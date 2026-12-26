@@ -143,6 +143,18 @@ console.log(await webR.evalRString("library(h3r); format(latLngToCell(lat = 40.7
 await webR.close();
 ```
 
+Without R, ask for the file `PACKAGES` of the same repository with `curl`. A line is printed for each package that has a build:
+
+```sh
+curl -fsSL https://repo.r-wasm.org/bin/emscripten/contrib/4.6/PACKAGES | grep -x -e 'Package: h3r' -e 'Package: arrow'
+```
+
+Was it among the packages that we tested? Look for it in the table of results; no line means not tested:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/noamross/r-cloud-pipelines/main/bench/packages/results/packages.csv | grep -F ',webr,sf,'
+```
+
 conda-forge, is there a build? The name is `r-` and the package in lower case; `404` means no:
 
 ```sh

@@ -1,0 +1,48 @@
+# Are the skills complete, are their pages up to date, and does the code that readers copy run?
+name: "Tests: skills"
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'references/**'
+      - 'data/sources/**'
+      - 'bench/*.R'
+      - 'bench/**/results/**'
+      - 'bench/tests/**'
+      - 'templates/**'
+      - 'actions/**'
+      - '.github/quarto2.sh'
+      - '.github/workflows/test-skills.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./actions/setup-r
+        with:
+          working-directory: bench
+          packages: rmarkdown jsonlite yaml readr tidyr broom
+      - run: .github/quarto2.sh
+      - name: actionlint
+        run: |
+          case $(uname -m) in
+          x86_64) arch=amd64 sum=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;;
+          *) arch=arm64 sum=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6 ;;
+          esac
+          mkdir -p ~/.local/bin && echo ~/.local/bin >>"$GITHUB_PATH"
+          curl -fsSL --retry 3 -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_$arch.tar.gz"
+          echo "$sum  actionlint.tar.gz" | sha256sum -c -
+          tar xzf actionlint.tar.gz -C ~/.local/bin actionlint
+      # tarchive and crew.gha are not installed, so the tests leave out the pipelines that need them
+      - working-directory: bench
+        run: Rscript tests/run_all.R 'skills|references|cloud_data|r-|targets-'

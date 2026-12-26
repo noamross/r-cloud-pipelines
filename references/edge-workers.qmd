@@ -20,6 +20,7 @@ supabase_not <- label(supabase$set[supabase$result == "fail: exceeded its resour
 # Sets that ran in one run and not in another
 supabase_mixed <- result("js_runtimes") |> filter(name == "supabase") |> filter(n_distinct(result) > 1, .by = set) |> pull(set) |> unique()
 stopifnot(length(supabase_ran) > 0, "dplyr" %in% supabase_not, supabase_mixed == "s2", val("supabase_edge_size_cli") < worker("bundle_mib", "base"))
+js_range <- between(workers$js_memory_mib[workers$result == "ok"], \(x) sprintf("%.0f MiB", x))
 platforms <- read_csv(file.path(root, "site/wasm/platforms.csv"), show_col_types = FALSE)
 stopifnot(filter(platforms, verdict == "Do not start there")$platform == "Deno Deploy")
 sunset <- str_extract(values()$quote_or_location[values()$key == "deno_deploy_sunset"], "in \\w+ \\d{4}$")
@@ -68,8 +69,11 @@ fits |>
 
 - R's memory grows in large steps, so a few more objects can add much, and small differences in the table say nothing about the packages.
 - Data counts too: the request, the result and what R keeps between requests.
+- Your own function: the build prints `r_memory_mib`, R's memory after one run of `example.R`. Add what JavaScript needs, `r js_range` in the table above. The sum must stay under `r sprintf("%.0f MiB", limit_mib)`, which is the limit. Both can grow with use.
 - Size of your own bundle: the build prints `bundle_mib`, and `npx wrangler deploy --dry-run` the upload.
-- The template does not report its memory. In the source repository, `check/wasm/worker.mjs` answers `GET /memory` with R's part, and `check/wasm/heap.mjs` reads the JavaScript part from `wrangler dev`.
+- The template does not report the memory of a running Worker. In the source repository, `check/wasm/worker.mjs` answers `GET /memory` with R's part, and `check/wasm/heap.mjs` reads the JavaScript part from `wrangler dev`.
+
+One try with a model: `mgcv::gam` on `r val("webr_gam_rows")` rows.`r fn("webr_gam_rows")` After the start, R had `r val("webr_gam_r_start")` MiB and JavaScript `r val("webr_gam_js_start")` MiB.`r fn("webr_gam_r_start")` After `r val("webr_gam_requests")` requests, they had `r val("webr_gam_r_later")` and `r val("webr_gam_js_later")` MiB.`r fn("webr_gam_r_later")` Both sums are over the limit. Fitting the model before the build saved no memory.
 
 ### What the template does about memory
 
