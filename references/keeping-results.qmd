@@ -24,13 +24,13 @@ ways <- c(folder = "`_targets/` as one cache entry", artifact = "`_targets/` as 
 
 ## Choose
 
-Take the first row that fits. Everything below the second row needs more setup.
+Take the first row that fits. The order goes by the work of setting up. It is a judgment; only the ways in GitHub Actions were measured.
 
 | Case | Way | Needs tarchive |
 |---|---|---|
 | The pipeline builds again quickly enough | keep nothing | no |
 | One move, or results with a paper, and the store is small enough to copy | copy the project with `_targets/` | no |
-| It runs only in GitHub Actions | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
+| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
 | Branches and worktrees on one computer | `tar_repository_cas_local()` of \{targets\} | no |
 | One pipeline at a time, one version of each result, an S3 or Google bucket | the cloud storage of \{targets\} | no |
 | Laptops, colleagues and CI reuse each other's results; several places; GitHub release files; a few large targets in the Actions cache | \{tarchive\} | yes |
@@ -58,7 +58,7 @@ tar_option_set(
 
 On an empty machine, run `targets::tar_meta_download()` before `targets::tar_make()`. Without it everything looks outdated (tried with the S3 server versitygw).
 
-One name holds one result. To get an earlier one back, the bucket has to keep versions`r ffn("cas_targets_cloud_versioning")`, and with other services than AWS that may not work`r ffn("cas_targets_cloud_other_s3")`. Two runs at once write over each other's metadata.
+One name holds one result. To get an earlier one back, the bucket has to keep versions`r ffn("cas_targets_cloud_versioning")`, and with other services than AWS that may not work`r ffn("cas_targets_cloud_other_s3")`. Two runs at once write over each other's metadata, and a committed `_targets/meta/meta` can replace the one in the bucket: use one of the two.
 
 ## In GitHub Actions
 
@@ -73,12 +73,13 @@ keep |>
   print()
 ```
 
-Time to restore the store, run a pipeline whose targets take almost no time, and save. The targets themselves take almost no time. `r measured(keep, "keep.csv")`
+Time to restore the store, run a pipeline whose targets take almost no time, and save. One or two runs of each. The entries per target were made with test functions, not with \{tarchive\}. `r measured(keep, "keep.csv")`
 
 - **Keep the folder as one entry.** It took at most `r seconds(max(filter(keep, keep == "folder")$total))` with up to `r megabytes(largest("folder"))` of results.
 - **One entry per target pays for large results of which few change**: `r between(total("cas", "large", "late"))` against `r between(total("folder", "large", "late"))` when the last step changed, but `r between(total("cas", "large", "first"))` against `r between(total("folder", "large", "first"))` on the first run. With many small results it is slow: `r between(total("cas", "small", c("first", "early")))`.
 - GitHub takes `r val("gha_cache_uploads_per_minute")` new cache entries per minute and repository`r fn("gha_cache_uploads_per_minute")`, shared with every other job that saves a cache.
 - It deletes entries unused for `r val("gha_cache_unused_eviction")` days`r fn("gha_cache_unused_eviction")`, keeps `r val("gha_cache_size_default")` GB per repository by default`r fn("gha_cache_size_default")`, and a run sees only the entries of its own branch and of the default branch`r ffn("gha_cache_scope")`. A pipeline that runs seldom loses its store: add a bucket or a release.
+- Whoever can open a pull request can read the caches of the base branch`r ffn("cas_gha_cache_readable")`, in a public repository everybody. Keep confidential results elsewhere.
 
 ## Cost of a bucket
 
@@ -93,7 +94,7 @@ data.frame(
   print()
 ```
 
-Amazon S3 charges `r val("store_aws_internet_egress_price")` USD per GB that leaves AWS`r fn("store_aws_internet_egress_price")`, which includes downloads to GitHub's runners and to laptops. GitHub release files have no limit on total size or traffic`r ffn("store_release_no_bandwidth_limit")`.
+Amazon S3 charges `r val("store_aws_internet_egress_price")` USD per GB that leaves AWS`r fn("store_aws_internet_egress_price")` (region us-east-1, after the free allowance), which includes downloads to GitHub's runners and to laptops. GitHub release files, public in a public repository, have no limit on total size or traffic`r ffn("store_release_no_bandwidth_limit")`.
 
 ## Traps
 

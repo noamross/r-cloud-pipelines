@@ -136,10 +136,19 @@ stopifnot(length(outdated()) == 2) # nothing is known before the download
 invisible(r("targets::tar_meta_download()")); stopifnot(!length(outdated()), tar_read(y) == 6)
 
 # An archive of code and store for a paper ----
-checkout("paper"); write_data(); writeLines(here(definition), "_targets.R"); invisible(make())
-writeLines("SECRET=1", ".Renviron")
-pack <- block("cas-publishing", "tar czf", "sh")
-stopifnot(system(pack) == 0, !any(grepl("Renviron", system("tar tzf ../results.tar.gz", intern = TRUE))))
+# Packed on a second computer, which has read nothing yet. A secret, an old result and a removed target stay out.
+checkout("paper"); stopifnot(system2("git", c("init", "-q")) == 0); write_data()
+writeLines(c("_targets/*", "!_targets/meta", "_targets/meta/*", "!_targets/meta/meta", ".Renviron"), ".gitignore")
+branches <- sub("tar_target(model, lm(y ~ x, data))", "tar_target(model, lm(y ~ x, data)), tar_target(i, 1:2), tar_target(b, i, pattern = map(i))", here(definition), fixed = TRUE)
+writeLines(sub("tar_target(i, 1:2)", 'tar_target(i, 1:2), tar_target(removed, "private")', branches, fixed = TRUE), "_targets.R"); invisible(make())
+removed <- tar_meta(removed)$data
+writeLines(branches, "_targets.R"); invisible(make()); commit()
+checkout("packer", "paper"); writeLines("SECRET=1", ".Renviron")
+dir.create("_targets/cas"); writeLines("old", "_targets/cas/0123456789abcdef")
+invisible(r(paste(here(block("cas-publishing", "cas_download")), collapse = "\n")))
+stopifnot(system(block("cas-publishing", "tar czf", "sh")) == 0)
+packed <- system("tar tzf ../results.tar.gz", intern = TRUE)
+stopifnot(!any(grepl("Renviron|0123456789abcdef", packed)), !any(grepl(removed, packed)), sum(grepl("_targets/cas/", packed)) == 5)
 dir.create(file.path(top, "reader")); stopifnot(utils::untar(file.path(top, "results.tar.gz"), exdir = file.path(top, "reader")) == 0)
 setwd(file.path(top, "reader")); Sys.unsetenv(names(keys)) # a reader without credentials
 do.call(Sys.setenv, as.list(empty))

@@ -31,7 +31,7 @@ list(
 - **Name the nearest layer first**, and `cas_local()` before any remote one: results wait there until they are sent.
 - **Name all layers from the start**, also those that this computer cannot use. A layer without credentials, or the Actions cache outside GitHub, is left out with a message. {targets} compares the definition as text: a changed layer, path, bucket or prefix rebuilds everything once. `upload =` and the limits of a layer are not in the text and can change at any time.
 - **Put no secret in it.** The text is written into the metadata, which you share.
-- **Do not add `cue = tar_cue(repository = FALSE)`** to avoid that rebuild, although `?tar_cas_layered` suggests it. With tarchive 0.0.0.9000 and targets 1.12.1, the next `tar_make()` stopped with `'what' must be a function or character string`.
+- **Do not add `cue = tar_cue(repository = FALSE)`** to avoid that rebuild, although `?tar_cas_layered` suggests it. With tarchive 0.0.0.9000 and targets 1.12.1, `tar_outdated()` then lists every target and `tar_make()` stops with `'what' must be a function or character string`.
 - **Every `format = "file"` target of a file that you write yourself needs `repository = "local"`.** Otherwise an edit of the file goes unnoticed, and the next target that reads it puts the old version back over your edit.
 - **A target cannot return a folder.** Pack it into one file, or return the files with `tarchetypes::tar_files()`.
 
@@ -72,7 +72,12 @@ tar_option_set(
 )
 ```
 
-The job runs `targets::tar_meta_download()` first, then `targets::tar_make()`. In the first run the download says that nothing is there. One job at a time: two write over each other's metadata. A service other than AWS needs `endpoint`, `region` and `s3_force_path_style = TRUE` in `tar_resources_aws()`.
+The job runs `targets::tar_meta_download()` first, then `targets::tar_make()`. In the first run the download says that nothing is there. Tried with the S3 server versitygw.
+
+- **One job at a time**, over all branches. If two overlap, the metadata of the one that ends last replaces the other's. No result is damaged, but the next job builds again what the lost metadata named (tried).
+- **Do not commit `_targets/meta/meta` as well.** `tar_make()` takes the newer file, and a fresh checkout is always newer: without the download first, it replaces the metadata in the bucket with the old one from git (tried).
+
+A service other than AWS needs `endpoint`, `region` and `s3_force_path_style = TRUE` in `tar_resources_aws()`.
 
 ## S3 and compatible services
 
@@ -95,13 +100,14 @@ In a cloud session of an agent, the host of the bucket must be allowed by the se
 tarchive::cas_release("owner/name") # tag targets-cas, made by the first upload
 ```
 
+- **In a public repository this publishes every result at once**, also of targets that only read raw data. Ask the user first. A target whose result must stay private gets `repository = "local"`.
 - Reading a public repository needs no token; without one, GitHub allows 60 API requests per hour[^3]. Storing needs `GITHUB_PAT` or `GITHUB_TOKEN` that may write contents.
 - At most 1000 files per release, each under 2 GiB[^4]: few or large results. `max_n =` keeps it below the limit.
 - A repository with immutable releases does not allow files to change after publication[^5], so this layer is not expected to work there (not tried).
 
 ## GitHub Actions
 
-For a pipeline with a bucket or a release. The Actions cache layer `tarchive::cas_actions_cache()` exists only here, and `cache-token: 'true'` gives R access to it.
+For a pipeline with a bucket or a release. The Actions cache layer `tarchive::cas_actions_cache()` exists only here, and `cache-token: 'true'` gives R access to it. Leave that out with other layers: every later step could write to the caches.
 
 ``` yaml
 name: Pipeline
@@ -118,8 +124,9 @@ jobs:
       - uses: actions/checkout@v6
       - uses: noamross/r-cloud-pipelines/actions/setup-r@main
       - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
-        with:
-          cache-token: 'true' # only for cas_actions_cache()
+        # only for cas_actions_cache():
+        # with:
+        #   cache-token: 'true'
       - run: Rscript -e 'targets::tar_make()'
         timeout-minutes: 300
         env:
@@ -135,6 +142,7 @@ jobs:
 ```
 
 - For `cas_release()`, give both R steps `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}`.
+- **Whoever can open a pull request can read the caches of the base branch**[^6]. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
 - Pull requests from forks get no secrets: exclude them from the `cas_push()` step, or it fails.
 - The restore and save steps keep the metadata and the list of what still has to be sent. To share the metadata with other computers, use one of the two ways above.
 
@@ -175,3 +183,5 @@ With metadata in the bucket, run `targets::tar_meta_download()` first. Listing e
 [^4]: Source: <https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas> (retrieved 2026-12-25; Up to 1000 release assets may be associated with a single release.).
 
 [^5]: Source: <https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases> (retrieved 2026-12-26; Immutable releases are releases where the assets and associated Git tag cannot be changed after publication.).
+
+[^6]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).

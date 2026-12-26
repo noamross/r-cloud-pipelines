@@ -25,10 +25,10 @@ In GitHub Actions, make it a step with `if: always()`. The list lives in `_targe
 
 ``` r
 tarchive::cas_status()          # per layer: results named, stored there, waiting
-tarchive::cas_push(all = TRUE)  # sends everything that a layer lacks, for example after a deletion
+tarchive::cas_push(all = TRUE)  # sends what a layer lacks and this computer has, for example after a deletion
 ```
 
-`cas_status()` counts what is in the local layer of this computer. A second computer has a lower number there until it reads results, which is not a fault.
+`cas_status()` counts what is in the local layer of this computer. A second computer has a lower number there until it reads results, which is not a fault. With `error = "null"`, a failed target counts under `results` but is never stored, so the numbers differ until it is repaired.
 
 ## Then the metadata
 
@@ -50,17 +50,18 @@ A CAS store only grows: each new version of a result is one more file. Deleting 
 
 ``` r
 folder <- tarchive::cas_local("~/targets-cas")
-tarchive::cas_purge(folder) # a dry run: shows what no target of this store uses
+print(tarchive::cas_purge(folder)) # a dry run: lists what no target of this store uses
 # tarchive::cas_purge(folder, dry_run = FALSE) # deletes it
 # tarchive::cas_purge(folder, keep = c("_targets", "../other/_targets"), dry_run = FALSE)
 ```
 
 - `keep =` names the stores whose results stay. By default only the current one: **in a shared folder or bucket, a purge deletes what other branches and projects use**, and they build it again.
+- **Get the newest metadata first, and purge after a run without errors.** A purge follows the metadata on this computer. With `error = "null"`, the last good result of a failed target is no longer named there and goes too. Going back to an earlier commit builds again what was purged.
 - Limits delete by themselves at the end of each run that built something: `cas_local(max_size = 20e9)`, `cas_s3(..., max_days = 90)`, `cas_release(..., max_n = 900)`. They know only the running pipeline, so set them generously in a shared place. What this pipeline uses or still has to send stays.
 - Do not purge while a pipeline runs.
-- S3 can delete old files itself by a lifecycle rule of the bucket[^1], also files that are in use: such a result is built again.
+- S3 can delete old files itself by a lifecycle rule of the bucket[^1], also files that are in use, and metadata kept in the bucket: they are built again.
 - GitHub deletes cache entries unused for 7 days[^2]; `cas_purge()` does not delete there.
-- `targets::tar_repository_cas_local_gc()`, for the folder of {targets} itself, looks at one checkout only and deletes the rest.
+- `targets::tar_repository_cas_local_gc()`, for the folder of {targets} itself, looks at one checkout only and deletes the rest without a dry run.
 
 ## Limits of the Actions cache
 

@@ -4,13 +4,13 @@
 
 ## Choose
 
-Take the first row that fits. Everything below the second row needs more setup.
+Take the first row that fits. The order goes by the work of setting up. It is a judgment; only the ways in GitHub Actions were measured.
 
 | Case | Way | Needs tarchive |
 |----|----|----|
 | The pipeline builds again quickly enough | keep nothing | no |
 | One move, or results with a paper, and the store is small enough to copy | copy the project with `_targets/` | no |
-| It runs only in GitHub Actions | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
+| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
 | Branches and worktrees on one computer | `tar_repository_cas_local()` of {targets} | no |
 | One pipeline at a time, one version of each result, an S3 or Google bucket | the cloud storage of {targets} | no |
 | Laptops, colleagues and CI reuse each other's results; several places; GitHub release files; a few large targets in the Actions cache | {tarchive} | yes |
@@ -38,7 +38,7 @@ tar_option_set(
 
 On an empty machine, run `targets::tar_meta_download()` before `targets::tar_make()`. Without it everything looks outdated (tried with the S3 server versitygw).
 
-One name holds one result. To get an earlier one back, the bucket has to keep versions[^2], and with other services than AWS that may not work[^3]. Two runs at once write over each other's metadata.
+One name holds one result. To get an earlier one back, the bucket has to keep versions[^2], and with other services than AWS that may not work[^3]. Two runs at once write over each other's metadata, and a committed `_targets/meta/meta` can replace the one in the bucket: use one of the two.
 
 ## In GitHub Actions
 
@@ -53,21 +53,22 @@ One name holds one result. To get an earlier one back, the bucket has to keep ve
 | 500 of 10 kB and 1 of 25 MB | `_targets/` as an artifact | 5.1 s | 5.0 s | 6.1 s | 6.5 s |
 | 500 of 10 kB and 1 of 25 MB | one cache entry per target | 3 min | 5.3 s | 4.8 s | 3 min |
 
-Time to restore the store, run a pipeline whose targets take almost no time, and save. The targets themselves take almost no time. Source: measurements `stores/keep.csv`, GitHub Actions, 2026-12-25.
+Time to restore the store, run a pipeline whose targets take almost no time, and save. One or two runs of each. The entries per target were made with test functions, not with {tarchive}. Source: measurements `stores/keep.csv`, GitHub Actions, 2026-12-25.
 
 - **Keep the folder as one entry.** It took at most 8.5 s with up to 501 MB of results.
 - **One entry per target pays for large results of which few change**: 3.6 to 4.8 s against 7.8 s when the last step changed, but 71 to 85 s against 8.1 s on the first run. With many small results it is slow: 3 min.
 - GitHub takes 200 new cache entries per minute and repository[^4], shared with every other job that saves a cache.
 - It deletes entries unused for 7 days[^5], keeps 10 GB per repository by default[^6], and a run sees only the entries of its own branch and of the default branch[^7]. A pipeline that runs seldom loses its store: add a bucket or a release.
+- Whoever can open a pull request can read the caches of the base branch[^8], in a public repository everybody. Keep confidential results elsewhere.
 
 ## Cost of a bucket
 
-| Service       | USD per GB and month                               | Data out  |
-|:--------------|:---------------------------------------------------|:----------|
-| Cloudflare R2 | 0.015[^8], new subscriptions from 2027: 0.0185[^9] | free[^10] |
-| Tigris        | 0.02[^11]                                          | free[^12] |
+| Service | USD per GB and month | Data out |
+|:---|:---|:---|
+| Cloudflare R2 | 0.015[^9], new subscriptions from 2027: 0.0185[^10] | free[^11] |
+| Tigris | 0.02[^12] | free[^13] |
 
-Amazon S3 charges 0.09 USD per GB that leaves AWS[^13], which includes downloads to GitHub's runners and to laptops. GitHub release files have no limit on total size or traffic[^14].
+Amazon S3 charges 0.09 USD per GB that leaves AWS[^14] (region us-east-1, after the free allowance), which includes downloads to GitHub's runners and to laptops. GitHub release files, public in a public repository, have no limit on total size or traffic[^15].
 
 ## Traps
 
@@ -89,16 +90,18 @@ Amazon S3 charges 0.09 USD per GB that leaves AWS[^13], which includes downloads
 
 [^7]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-25; Workflow runs can restore caches created in either the current branch or the default branch).
 
-[^8]: Source: <https://developers.cloudflare.com/r2/pricing/> (retrieved 2026-12-25; R2 Standard storage pricing is changing from \$0.015 / GB-month to \$0.0185 / GB-month).
+[^8]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).
 
 [^9]: Source: <https://developers.cloudflare.com/r2/pricing/> (retrieved 2026-12-25; R2 Standard storage pricing is changing from \$0.015 / GB-month to \$0.0185 / GB-month).
 
-[^10]: Source: <https://developers.cloudflare.com/r2/pricing/> (retrieved 2026-12-25; There are no charges for egress for any storage class.).
+[^10]: Source: <https://developers.cloudflare.com/r2/pricing/> (retrieved 2026-12-25; R2 Standard storage pricing is changing from \$0.015 / GB-month to \$0.0185 / GB-month).
 
-[^11]: Source: <https://www.tigrisdata.com/pricing/> (retrieved 2026-12-25; Data Storage \| \$0.02/GB/month).
+[^11]: Source: <https://developers.cloudflare.com/r2/pricing/> (retrieved 2026-12-25; There are no charges for egress for any storage class.).
 
-[^12]: Source: <https://www.tigrisdata.com/pricing/> (retrieved 2026-12-25; S3-compatible object storage. Zero egress fees.).
+[^12]: Source: <https://www.tigrisdata.com/pricing/> (retrieved 2026-12-25; Data Storage \| \$0.02/GB/month).
 
-[^13]: Source: <https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/datatransfer/USD/current/datatransfer.json> (retrieved 2026-12-25; "price":"0.0900000000","RegionlessRateCode":"UA6GLOusl27m66H5hOCnt45AXGlmJkj7i1nLGDFFz_s").
+[^13]: Source: <https://www.tigrisdata.com/pricing/> (retrieved 2026-12-25; S3-compatible object storage. Zero egress fees.).
 
-[^14]: Source: <https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas> (retrieved 2026-12-25; There is no limit on the total size of a release, nor bandwidth usage.).
+[^14]: Source: <https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/datatransfer/USD/current/datatransfer.json> (retrieved 2026-12-25; "price":"0.0900000000","RegionlessRateCode":"UA6GLOusl27m66H5hOCnt45AXGlmJkj7i1nLGDFFz_s").
+
+[^15]: Source: <https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas> (retrieved 2026-12-25; There is no limit on the total size of a release, nor bandwidth usage.).

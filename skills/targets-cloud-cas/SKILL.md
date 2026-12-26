@@ -26,7 +26,7 @@ The simplest way that is enough comes first.
 | Situation | Set up | Page |
 |---|---|---|
 | Unsure, or one machine to another once | compare the ways and their costs | `references/keeping-results.md` |
-| Only GitHub Actions | `_targets/` in the Actions cache, no new package | `references/keeping-results.md` |
+| Only GitHub Actions, at least once a week | `_targets/` in the Actions cache, no new package | `references/keeping-results.md` |
 | One bucket, one pipeline at a time | the cloud storage of \{targets\} | `references/keeping-results.md` |
 | Several people or machines; release files; large targets in the Actions cache | a store of \{tarchive\} | `references/cas-stores.md` |
 | Jobs that cannot commit to git | metadata in the bucket | `references/cas-stores.md` |
@@ -41,7 +41,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 2. **Set `repository = "local"` on every `format = "file"` target of an input file**, before the first build with CAS. Works: `grep -n 'format = "file"\|tar_file' _targets.R` shows each one handled.
 3. **Define the store with all its layers** (`cas-stores.md`), no secrets in the text. Works: `tar_manifest()` reads the script.
 4. **The user sets the credentials** where each machine reads them. Do not ask to see them.
-5. **Build**, with approval. Then `tarchive::cas_push()`. Works: no error, and `cas_status()` shows as many `stored` in the remote layer as `results`.
+5. **Build**, with approval. Then `tarchive::cas_push()`. Works: no error, and `cas_status()` shows as many `stored` in the remote layer as `results` (failed targets can count as results).
 6. **Let the metadata travel**: commit `_targets/meta/meta` after the upload, or keep it in the bucket. Works: `git status` shows the file, or the next machine downloads it.
 7. **Add the last step to CI**: `cas_push()` with `if: always()`, because an upload that fails at the end does not make `tar_make()` fail.
 8. **Prove it in a second, empty checkout** with its own empty local folder: `targets::tar_outdated()` must be `character(0)`. This is the only check that shows that a new machine will not build again.
@@ -62,6 +62,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 ## Guardrails
 
 - Ask before: pushing (also the metadata), starting workflows, creating buckets or releases, anything that costs money, setting secrets, publishing data, and every deletion (`cas_purge(dry_run = FALSE)`, limits, `tar_destroy()`, lifecycle rules).
+- **Results are data.** Every target is stored, also one that only reads raw data. Release files and the Actions cache of a public repository can be read by everybody, and committed metadata holds error messages and paths. Ask what may leave before the first upload.
 - Never run `tar_make()` without approval in a pipeline that deploys, uploads or writes outside the store.
 - Never read or print credentials, `.Renviron` or `.env` files. No secret goes into the definition of a store.
 - `TAR_ASK=false` and foreign metadata run foreign code. Use only stores the user trusts.
