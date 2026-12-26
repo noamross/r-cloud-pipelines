@@ -19,6 +19,13 @@ stopifnot(
   price["ubuntu-slim"] < price[-1], per_task("ubuntu-slim") > per_task("ubuntu-24.04-arm"),
   time_on("ubuntu-slim") > 2 * time_on("ubuntu-latest")
 )
+# The same test, limited to two of the four processors, as a multiple of half the full speed
+half <- result("cpu") |>
+  filter(threads == "1", processes == 2, cpus_allowed == 2) |>
+  inner_join(select(full, run_id, label, all = tasks_per_minute), join_by(run_id, label), relationship = "one-to-one") |>
+  mutate(ratio = tasks_per_minute / (all / 2))
+half_on <- \(name) between(half$ratio[half$label == name], \(v) sprintf("%.2f", v))
+stopifnot(half$ratio > 0.95, half$ratio[half$label == "ubuntu-24.04-arm"] < 1.1)
 free <- val("gha_included_usage_free") / val("gha_price_x64_2core")
 ```
 
@@ -29,11 +36,11 @@ free <- val("gha_included_usage_free") / val("gha_price_x64_2core")
 | Job | `runs-on` |
 |---|---|
 | Most things | `ubuntu-latest` |
-| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and each processor is a real core. x64 and arm can differ in the last digits of results |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and four processes do nearly four times the work of one, on x64 two to three times. x64 and arm can differ in the last digits of results |
 | A short, light job: a label, a message, a small script | `ubuntu-slim`: one processor, no Docker, ends after `r val("gha_job_timeout_slim")` minutes`r fn("gha_job_timeout_slim")` |
 | The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
 
-`ubuntu-slim` is the cheapest per minute but slow per task. Installing R and `r size_of("pipeline")` packages there took `r seconds(time_on("ubuntu-slim"))`, against `r seconds(time_on("ubuntu-latest"))` on `ubuntu-latest`. `r measured(installed, "installs.csv")`
+`ubuntu-slim` is the cheapest per minute, but the same work takes longer. Installing R and `r size_of("pipeline")` packages there took `r seconds(time_on("ubuntu-slim"))`, against `r seconds(time_on("ubuntu-latest"))` on `ubuntu-latest`. `r measured(installed, "installs.csv")`
 
 You cannot choose the processor model. The same label gets different ones.
 
@@ -51,7 +58,7 @@ tbl(data.frame(
 
 GitHub's pages: public`r fn("gha_public_x64_vcpu")`, private`r fn("gha_private_x64_vcpu")`, macOS`r fn("gha_macos_arm_vcpu")`. `windows-latest` has the same sizes as `ubuntu-latest`.
 
-A script that starts as many processes as the runner has processors must count them (`parallelly::availableCores()`), not assume the number of public repositories. Set `OMP_NUM_THREADS=1` if you start several R processes.
+A script that starts as many processes as the runner has processors must count them (`parallelly::availableCores()`), because private repositories get fewer. Set `OMP_NUM_THREADS=1` if you start several R processes.
 
 ## Price
 
@@ -68,7 +75,7 @@ tbl(data.frame(
 
 GitHub's prices`r fn("gha_price_windows_2core")`. The included amount of the Free plan is `r val("gha_included_usage_free")` US dollars a month`r fn("gha_included_usage_free")`, about `r num(free)` minutes of `ubuntu-latest`.
 
-Per task, with half the processors of the measured public runners:
+What the same work costs in a private repository, **as an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed:
 
 ```{r}
 cost |>
@@ -78,14 +85,16 @@ cost |>
   tbl()
 ```
 
-Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`. The private sizes were not measured. `r measured(full, "cpu.csv")`
+Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`; the range is over runs that got different processor models. `r measured(full, "cpu.csv")`
+
+To test the assumption, the public runners were also limited to two of their processors. They then did `r half_on("ubuntu-24.04-arm")` times half the work on arm, and `r half_on("ubuntu-latest")` times on `ubuntu-latest`. So the estimate holds for arm, and x64 can be cheaper than the table says, depending on the processor.
 
 ## Fewer billed minutes
 
 In this order. None changes what is tested on the pull request that you merge.
 
 1. **Install faster** (`setting-up-r.md`). A job that takes seconds costs one minute.
-2. **Fewer jobs, not more.** `r { n <- 10; s <- 20; sprintf("%d jobs of %d seconds are billed %d minutes; the same work in one job, %d", n, s, n * ceiling(s / 60), ceiling(n * s / 60)) }` (less, as R is set up once). Split only when a job would take much more than a minute and somebody waits for it.
+2. **Fewer jobs, not more.** `r { n <- 10; s <- 20; sprintf("%d jobs of %d seconds are billed %d minutes; the same work in one job, %d minutes", n, s, n * ceiling(s / 60), ceiling(n * s / 60)) }` or fewer, because R is set up once. Split only when a job would take much more than a minute and somebody waits for it.
 3. **Stop runs that a newer push replaced:**
 
    ```yaml
@@ -93,6 +102,8 @@ In this order. None changes what is tested on the pull request that you merge.
      push:
        branches: ['**']
        paths-ignore: ['**.md']
+   permissions:
+     contents: read
    concurrency:
      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
      cancel-in-progress: true
@@ -109,7 +120,7 @@ In this order. None changes what is tested on the pull request that you merge.
    Do not cancel a run that keeps results or publishes something. Leave `paths-ignore` out if Markdown files are inputs of the job.
 4. **macOS and Windows only for pull requests that are ready** (`package-checks.md`).
 5. **Always set `timeout-minutes`.** Without it a hanging job runs for `r val("gha_job_timeout_hosted")` hours`r fn("gha_job_timeout_hosted")`.
-6. **Keep less.** Artifacts and caches have their own included amounts; set `retention-days` on uploads.
+6. **Keep less.** Artifacts and caches have their own included amounts`r fn("gha_included_usage_free")`; set `retention-days` on uploads.
 
 ## Limits
 
@@ -123,6 +134,8 @@ on:
   schedule:
     - cron: '17 5 * * 1' # Mondays, 05:17 UTC
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   weekly:
     runs-on: ubuntu-slim

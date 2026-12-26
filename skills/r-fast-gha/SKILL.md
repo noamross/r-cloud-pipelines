@@ -37,6 +37,8 @@ The least that runs R on a runner:
 
 ```yaml
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -51,11 +53,11 @@ jobs:
 
 - rig projects and `rproj.lock` are new (September 2026). Run `rig proj --help` instead of relying on memory.
 - With `r-version` set, lock files are ignored and packages come from `DESCRIPTION`.
-- `setup-r` keeps no cache on purpose: installing is faster than most caches. Do not add `actions/cache` for R or its library.
-- `setup-r` installs neither Quarto nor Pandoc.
+- `setup-r` keeps no cache on purpose: a cache saves a few seconds at most and has to be kept up to date. Do not add `actions/cache` for R or its library.
+- `setup-r` installs neither Quarto nor Pandoc. `r-lib/actions/setup-r-dependencies` does, so a changed workflow may need a step for each.
 - In the check workflow, a ready pull request runs all five checks, a draft from the same repository none. Warnings fail, notes do not.
 - Private repositories get smaller runners than public ones and pay per started minute and job: many short jobs cost more than one. Public repositories pay nothing on standard runners.
-- `ubuntu-slim` is cheapest per minute but slow per task.
+- `ubuntu-slim` is cheapest per minute, but the same work takes longer.
 - Schedules run only from the default branch.
 - An account runs a limited number of jobs at once, across all repositories.
 
@@ -87,7 +89,8 @@ More error texts: `references/known-failures.md`. Whether a package works on a s
 
 - Ask before you push, open pull requests, start workflows or change what runs on a schedule. A push can start paid jobs.
 - Ask before larger runners, macOS or Windows jobs in a private repository: they cost more.
-- Secrets go into GitHub's secrets by the user. Do not print them, and do not put them in workflow files.
+- Secrets go into GitHub's secrets by the user. Do not print them, and do not put them in workflow files. A project's `.Renviron` can hold keys: read `references/setting-up-r.md` ("Traps") before you commit it.
+- The actions are used from the branch `main`, which can change. Tell the user. In a job with secrets or write permission, put a commit SHA in place of `main`.
 - Do not delete caches, artifacts or workflows without a yes.
 - Do not remove a check or a system to make a run faster without saying so.
 - Do not promise the measured times for the user's repository.

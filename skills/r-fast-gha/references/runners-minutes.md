@@ -7,11 +7,11 @@
 | Job | `runs-on` |
 |----|----|
 | Most things | `ubuntu-latest` |
-| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and each processor is a real core. x64 and arm can differ in the last digits of results |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and four processes do nearly four times the work of one, on x64 two to three times. x64 and arm can differ in the last digits of results |
 | A short, light job: a label, a message, a small script | `ubuntu-slim`: one processor, no Docker, ends after 15 minutes[^1] |
 | The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
 
-`ubuntu-slim` is the cheapest per minute but slow per task. Installing R and 146 packages there took 26 s, against 6.2 s on `ubuntu-latest`. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
+`ubuntu-slim` is the cheapest per minute, but the same work takes longer. Installing R and 146 packages there took 26 s, against 6.2 s on `ubuntu-latest`. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
 
 You cannot choose the processor model. The same label gets different ones.
 
@@ -26,7 +26,7 @@ You cannot choose the processor model. The same label gets different ones.
 
 GitHub's pages: public[^2], private[^3], macOS[^4]. `windows-latest` has the same sizes as `ubuntu-latest`.
 
-A script that starts as many processes as the runner has processors must count them (`parallelly::availableCores()`), not assume the number of public repositories. Set `OMP_NUM_THREADS=1` if you start several R processes.
+A script that starts as many processes as the runner has processors must count them (`parallelly::availableCores()`), because private repositories get fewer. Set `OMP_NUM_THREADS=1` if you start several R processes.
 
 ## Price
 
@@ -43,7 +43,7 @@ A script that starts as many processes as the runner has processors must count t
 
 GitHub's prices[^8]. The included amount of the Free plan is 12 US dollars a month[^9], about 2,000 minutes of `ubuntu-latest`.
 
-Per task, with half the processors of the measured public runners:
+What the same work costs in a private repository, **as an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed:
 
 | Runner             | USD per 10,000 tasks, private repository |
 |:-------------------|:-----------------------------------------|
@@ -51,7 +51,9 @@ Per task, with half the processors of the measured public runners:
 | `ubuntu-24.04-arm` | 0.03 to 0.05                             |
 | `ubuntu-latest`    | 0.05 to 0.09                             |
 
-Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`. The private sizes were not measured. Source: measurements `runners/cpu.csv`, GitHub Actions, 2026-12-25.
+Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`; the range is over runs that got different processor models. Source: measurements `runners/cpu.csv`, GitHub Actions, 2026-12-25.
+
+To test the assumption, the public runners were also limited to two of their processors. They then did 1.01 to 1.04 times half the work on arm, and 0.99 to 1.68 times on `ubuntu-latest`. So the estimate holds for arm, and x64 can be cheaper than the table says, depending on the processor.
 
 ## Fewer billed minutes
 
@@ -59,7 +61,7 @@ In this order. None changes what is tested on the pull request that you merge.
 
 1.  **Install faster** (`setting-up-r.md`). A job that takes seconds costs one minute.
 
-2.  **Fewer jobs, not more.** 10 jobs of 20 seconds are billed 10 minutes; the same work in one job, 4 (less, as R is set up once). Split only when a job would take much more than a minute and somebody waits for it.
+2.  **Fewer jobs, not more.** 10 jobs of 20 seconds are billed 10 minutes; the same work in one job, 4 minutes or fewer, because R is set up once. Split only when a job would take much more than a minute and somebody waits for it.
 
 3.  **Stop runs that a newer push replaced:**
 
@@ -68,6 +70,8 @@ In this order. None changes what is tested on the pull request that you merge.
       push:
         branches: ['**']
         paths-ignore: ['**.md']
+    permissions:
+      contents: read
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
       cancel-in-progress: true
@@ -87,11 +91,11 @@ In this order. None changes what is tested on the pull request that you merge.
 
 5.  **Always set `timeout-minutes`.** Without it a hanging job runs for 6 hours[^10].
 
-6.  **Keep less.** Artifacts and caches have their own included amounts; set `retention-days` on uploads.
+6.  **Keep less.** Artifacts and caches have their own included amounts[^11]; set `retention-days` on uploads.
 
 ## Limits
 
-- Jobs at once, for the whole account: 20 on Free, 40 on Pro, 60 on Team[^11]; of these 5 on macOS[^12]. All repositories share them, so a large matrix delays everything else. `strategy: max-parallel:` limits one matrix.
+- Jobs at once, for the whole account: 20 on Free, 40 on Pro, 60 on Team[^12]; of these 5 on macOS[^13]. All repositories share them, so a large matrix delays everything else. `strategy: max-parallel:` limits one matrix.
 - A job ends after 6 hours, on `ubuntu-slim` after 15 minutes.
 
 ## Schedules
@@ -101,6 +105,8 @@ on:
   schedule:
     - cron: '17 5 * * 1' # Mondays, 05:17 UTC
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   weekly:
     runs-on: ubuntu-slim
@@ -111,9 +117,9 @@ jobs:
       - run: Rscript weekly.R
 ```
 
-- Schedules run only from the default branch[^13]: on another branch nothing happens, without any message.
-- They can start late[^14]; avoid the full hour. The shortest interval is 5 minutes.
-- In a public repository they are switched off after 60 days without activity[^15].
+- Schedules run only from the default branch[^14]: on another branch nothing happens, without any message.
+- They can start late[^15]; avoid the full hour. The shortest interval is 5 minutes.
+- In a public repository they are switched off after 60 days without activity[^16].
 
 [^1]: Source: <https://docs.github.com/en/actions/reference/runners/github-hosted-runners#usage-limits> (retrieved 2026-12-25; The job timeout for single-CPU runners is 15 minutes.).
 
@@ -135,12 +141,14 @@ jobs:
 
 [^10]: Source: <https://docs.github.com/en/actions/reference/limits#existing-system-limits> (retrieved 2026-12-25; Each job in a workflow can run for up to 6 hours of execution time.).
 
-[^11]: Source: <https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners> (retrieved 2026-12-25; Standard GitHub-hosted runner Free 20 5 Not applicable).
+[^11]: Source: <https://docs.github.com/en/billing/concepts/product-billing/github-actions#included-compute-usage-and-storage> (retrieved 2026-12-25; GitHub Free 500 MB \$12 USD 10 GB).
 
-[^12]: Source: <https://docs.github.com/en/actions/reference/limits> (retrieved 2026-12-26; Standard GitHub-hosted runner \| Free \| 20 \| 5 \| Not applicable).
+[^12]: Source: <https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners> (retrieved 2026-12-25; Standard GitHub-hosted runner Free 20 5 Not applicable).
 
-[^13]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; Scheduled workflows will only run on the default branch.).
+[^13]: Source: <https://docs.github.com/en/actions/reference/limits> (retrieved 2026-12-26; Standard GitHub-hosted runner \| Free \| 20 \| 5 \| Not applicable).
 
-[^14]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; The `schedule` event can be delayed during periods of high loads of GitHub Actions workflow runs.).
+[^14]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; Scheduled workflows will only run on the default branch.).
 
-[^15]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.).
+[^15]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; The `schedule` event can be delayed during periods of high loads of GitHub Actions workflow runs.).
+
+[^16]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.).

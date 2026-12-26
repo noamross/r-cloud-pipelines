@@ -8,7 +8,7 @@
 |----|----|----|
 | GitHub Actions | the step `actions/setup-r` | `rproj.lock`, `renv.lock` or `DESCRIPTION` |
 | Agent session, image, other Linux | rig, in a `setup.sh` that you commit | the same |
-| macOS or Windows computer | [install rig](https://github.com/r-lib/rig#installation), then the same `rig` commands | the same |
+| macOS or Windows computer | [install rig](https://github.com/r-lib/rig#installation), then the `rig` commands below, without `--platform` | the same |
 | A network that blocks R's hosts | pixi with conda-forge | `pixi.toml`, `pixi.lock` |
 | A platform that only runs images | `setup.sh` in a `Dockerfile` | built once, when the lock file changes |
 
@@ -18,6 +18,8 @@ rig installs R and portable binary packages without root and without system libr
 
 ``` yaml
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -36,12 +38,12 @@ jobs:
 
 - Without `r-version`, the first of `rproj.lock`, `renv.lock`, `DESCRIPTION` that exists counts. The lock file also gives the version of R. With none of them, you get the current R and `packages`.
 - With `DESCRIPTION`, `Suggests` are installed too. A suggested package without an installable version is left out without stopping the job.
-- There is no cache step, on purpose: installing is faster than most caches (below).
-- The action is for runners with glibc Linux, macOS and Windows. It works on `ubuntu-slim`. Do not use it in an Alpine container (below).
+- There is no cache step, on purpose: a cache saves a few seconds at most (below).
+- The action is for runners with glibc Linux, macOS and Windows. It works on `ubuntu-slim`. In a job with `container:`, the image needs `bash`, `curl` and `jq`, and must not be Alpine (below).
 
 ## On other Linux machines
 
-Commit a `setup.sh` that skips what is there, and let the hook of the agent or the `Dockerfile` run it. Copy a tried one instead of writing it: [`templates/pipeline/setup.sh`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/pipeline/setup.sh) for a lock file (it also installs Quarto, and `bash setup.sh dev` adds developer tools), [`templates/package/setup.sh`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/package/setup.sh) for a `DESCRIPTION`. Both check what they download against checksums. By hand, the steps are:
+Commit a `setup.sh` that skips what is there, and let the `Dockerfile` or the agent's hook run it (in the templates: `.claude/settings.json` for Claude, `.github/hooks/setup.json` and `.github/workflows/copilot-setup-steps.yml` for Copilot). Copy a tried one instead of writing it: [`templates/pipeline/setup.sh`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/pipeline/setup.sh) for a lock file (it also installs Quarto, and `bash setup.sh dev` adds developer tools), [`templates/package/setup.sh`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/package/setup.sh) for a `DESCRIPTION`. Both check what they download against checksums. By hand, the steps are:
 
 ``` sh
 curl -fsSL "https://github.com/r-lib/rig/releases/download/v0.12.1/rig-linux-$(uname -m)-0.12.1.tar.gz" | sudo tar xz -C /usr/local bin/rig
@@ -57,11 +59,12 @@ rig proj sync --frozen
 # then: rig run script.R
 ```
 
-With `renv.lock` (the first command writes `rproj.toml` into the folder; the GitHub action does this in a copy):
+With `renv.lock` (this turns the folder into a rig project, with `rproj.toml`, `rproj.lock` and changes to `.Renviron` and `.gitignore`; the GitHub action does it in a copy):
 
 ``` sh
 export RENV_CONFIG_AUTOLOADER_ENABLED=FALSE # renv's .Rprofile would hide the packages
 rig proj renv import && rig proj sync
+# then: rig run script.R
 ```
 
 With `DESCRIPTION`:
@@ -69,9 +72,10 @@ With `DESCRIPTION`:
 ``` sh
 rig -q add release --without-pak
 rig -q pkg install --dev --no-install-self --platform "$(uname -m)-unknown-linux-gnu" .
+# then: rig run script.R
 ```
 
-`--platform` asks for portable binaries. Without it, a distribution can get binaries that need system packages, or sources.
+`Rscript` is not on `PATH` until you add `~/.local/bin`. `--platform` asks for portable binaries. Without it, a distribution can get binaries that need system packages, or sources.
 
 ### Hosts to allow
 
@@ -79,7 +83,7 @@ GitHub's runners reach any host. Agents' sessions do not. Allow `p3m.dev`, `rspm
 
 ### If they cannot be allowed: conda-forge
 
-[pixi](https://pixi.sh) installs R, packages and Quarto from conda-forge, which the imitations reached with their default rules. Fewer packages exist there, some in older versions, and new R versions arrive late. The page `packages-by-platform`, where the skill has it, says which work. List yours in `pixi.toml`, run `pixi lock`, and run commands with `pixi run`.
+[pixi](https://pixi.sh) installs R, packages and Quarto from conda-forge, which the imitations reached with their default rules. Fewer packages exist there, some in older versions, and new R versions arrive late: if a package is missing for R 4.6, set `r-base` to `4.5.*`. The page `packages-by-platform`, where the skill has it, says which work. List yours in `pixi.toml`, run `pixi lock`, and run commands with `pixi run`.
 
 ``` toml
 [workspace]
@@ -138,7 +142,7 @@ Install at the start of each job or session.
 
 146 packages of a typical pipeline on `ubuntu-latest`, medians. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
 
-A cache of R and the library took 8.0 s to restore for 269 packages, against 7.5 s to install them; for 514, 25 s against 21 s. It also has to be saved and counts toward the repository's limit. Source: measurements `install/prebuilt.csv`, GitHub Actions, 2026-12-25.
+A cache of R and the library saves a few seconds at most. Restoring it took 3 s for 146 packages, against 5.9 s to install R and the packages; for 269, 8 s against 7.5 s; for 514, 25 s against 21 s (one run each). Saving it took 3 to 10 s more, and it counts toward the repository's limit. Source: measurements `install/prebuilt.csv`, GitHub Actions, 2026-12-25.
 
 Build an image instead when the platform runs only images, when a package has to compile, when you need large system programs (TeX, Java), or when the network allows registries but not R's hosts (this last route was not tried). Build it when the lock file changes, not in every run. The [template's `Dockerfile`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/pipeline/Dockerfile) uses the same `setup.sh` and lock file:
 
@@ -155,10 +159,10 @@ CMD ["rig", "run", "make"]
 ## Binaries and system libraries
 
 - **Portable binaries** (Posit Package Manager) carry their libraries inside[^2]. Do not add `apt-get install lib...-dev` steps for them. Their libraries get security fixes only when the package is installed again[^3], so move `exclude-newer` in `rproj.toml` forward from time to time.
-- A few packages still want a program or a setting (`zip` for openxlsx2, Java for rJava, a display variable for rgl). The page `packages-by-platform` has them.
+- A few packages still want a program or a setting (`zip` for openxlsx2, Java for rJava, `RGL_USE_NULL=TRUE` for rgl where there is no display). The page `packages-by-platform`, where the skill has it, lists them.
 - A package **without a binary** is compiled. That needs a compiler and sometimes a system library (JAGS for rjags), and can take longer than everything else together.
 - **Alpine** uses musl, for which these binaries are not made[^4]. `actions/setup-r` in an Alpine container ends without an error, but compiled packages then fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. To use Alpine anyway, compile: `rhub/r-minimal` took 3 min for 32 packages, against 1.3 s for portable binaries on a runner. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
-- **R-devel** has no binaries at Posit. `actions/setup-r` takes them from R-universe when the runner's Ubuntu release is the one that R-universe builds for, and adds the system libraries that they need with `apt-get`. On another release it compiles.
+- **R-devel** has no binaries at Posit. `actions/setup-r` takes them from R-universe when the runner's Ubuntu release is the one that R-universe builds for, and adds the system libraries that they need with `apt-get`. On 2026-12-26 that release was 26.04[^5], and `ubuntu-latest` was the same[^6]. rig's log calls these binaries `source`. On another release, such as `ubuntu-24.04`, everything is compiled, and you have to add the system libraries.
 - **Windows:** binaries need no Rtools. With `DESCRIPTION` and a `src/` folder the action adds Rtools. It does not add it for a lock file, or for a dependency that has to compile; add `run: rig add rtools` if a job asks for `make` (not tried).
 - **macOS:** CRAN's binaries; a package that has to compile uses the runner's tools.
 
@@ -173,7 +177,7 @@ CMD ["rig", "run", "make"]
 - Set `r-version` and you lose the pins of the lock file, silently if there is a `DESCRIPTION`.
 - A repository with `renv.lock` has an `.Rprofile` that loads renv and hides other libraries. The action turns that off (`RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`); in your own scripts set it too.
 - Do not run `install.packages()` in a `rig proj` project. Use `rig proj add <package>` and commit both files.
-- Add `.Renviron` and `.rvenvlib/`, which rig writes, to git. GitHub's `.gitignore` for R leaves `.Renviron` out.
+- rig writes `.Renviron` and `.rvenvlib/`, and both belong in git. GitHub's `.gitignore` for R leaves `.Renviron` out. **If `.Renviron` was there before, rig keeps its lines: move keys and passwords to `.Renviron.rig`, which git ignores, before you commit it.**
 
 [^1]: Source: <https://github.com/r-lib/rig/releases/tag/v0.10.0> (retrieved 2026-12-25; New and redesigned `rig proj` commands to manage isolated R projects and virtual environments).
 
@@ -182,3 +186,7 @@ CMD ["rig", "run", "make"]
 [^3]: Source: <https://docs.posit.co/rspm/admin/serving-binaries.html> (retrieved 2026-12-25; users must reinstall the R package to receive the latest security updates).
 
 [^4]: Source: <https://docs.posit.co/rspm/admin/serving-binaries.html> (retrieved 2026-12-25; musl libc library instead of glibc are not currently supported).
+
+[^5]: Source: <https://cran.r-universe.dev/api/sysdeps> (retrieved 2026-12-26; "distro": "resolute").
+
+[^6]: Source: <https://github.com/actions/runner-images/blob/main/README.md> (retrieved 2026-12-26; `ubuntu-latest` or `ubuntu-26.04`).

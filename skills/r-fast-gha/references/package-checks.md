@@ -57,6 +57,8 @@ Needed for other systems (arm, other R versions), for packages from private repo
 
 ``` yaml
 on: [pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     strategy:
