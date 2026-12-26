@@ -79,7 +79,7 @@ rig -q pkg install --dev --no-install-self --platform "$(uname -m)-unknown-linux
 
 ### Hosts to allow
 
-GitHub's runners reach any host. Agents' sessions do not. Allow `p3m.dev`, `rspm-sync.rstudio.com` (packages), `cdn.posit.co` (R) and `api.r-hub.io` (list of R versions); to add or lock packages, and to install from a `DESCRIPTION`, also `ppm.r-pkg.org` and `ppm-bioc.r-pkg.org`. With them, the template ran in an imitation of Claude's machine. Copilot's setup steps on GitHub Actions run before its firewall; its sandbox needs the hosts.
+GitHub's runners reach any host. Agents' sessions do not. Allow `p3m.dev`, `rspm-sync.rstudio.com` (packages), `cdn.posit.co` (R) and `api.r-hub.io` (list of R versions); to add or lock packages, and to install from a `DESCRIPTION`, also `ppm.r-pkg.org` and `ppm-bioc.r-pkg.org`. With only the first four, the template `pipeline` ran in imitations of Claude's machine and of Copilot's sandbox (measurements `environments/hosts.csv`, one computer, 2026-12-26). Copilot's setup steps on GitHub Actions run before its firewall; its sandbox needs the hosts.
 
 ### If they cannot be allowed: conda-forge
 

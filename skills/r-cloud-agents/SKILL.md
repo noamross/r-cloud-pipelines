@@ -108,7 +108,7 @@ Add only what an agent cannot see in the files. Claude reads it through `CLAUDE.
 
 ### 4. Tell the user what only they can do
 
-1. Allow these hosts, those that the code gets data from, and those that reports load scripts from (tables of tinytable and modelsummary: `cdn.jsdelivr.net`). The last two are for `setup.sh dev`, for adding or locking packages, and always for `templates/package`.
+1. Allow these hosts, those that the code gets data from, and those that reports load scripts from (tables of tinytable and modelsummary: `cdn.jsdelivr.net`). The first four are enough to install from a lock file. The last two are for adding or locking packages, for `setup.sh dev`, and always for `templates/package`.
 
    ```text
    p3m.dev

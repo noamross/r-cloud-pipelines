@@ -7,6 +7,7 @@
 #          in_images, prebuilt, pulls (images), apps and app_runs (web apps by size of the container)
 #          pipelines, pipeline("F-one-runner") runs on several runners, with pipeline_jobs, pipeline_tasks, arrivals
 #          store_keep, store_transfers (results between runs)
+#          task_cost (model fitting on the runners of a private repository, in dollars)
 # Text     seconds(), megabytes(), percent(), between() for a range, size_of(set), in_public(recipe)
 # Sources  measured(data, "installs.csv") a source line without links, run_source() one with links;
 #          published(key), source_url(key) from data/sources/*_cloud.csv
@@ -310,6 +311,16 @@ arrivals <- pipeline_tasks |>
     started_at,
     first_task
   )
+
+# What model fitting costs in a private repository, whose runners have two processors, ubuntu-slim one. The public
+# runners were limited to two for these rows.
+task_cost <- result("cpu") |>
+  filter(threads == "1", processes == 2, cpus_allowed == if_else(label == "ubuntu-slim", 1, 2)) |>
+  mutate(
+    price_key = c(`ubuntu-24.04-arm` = "gha_price_linux_arm64_2core", `ubuntu-latest` = "gha_price_linux_x64_2core", `ubuntu-slim` = "gha_price_slim")[label],
+    usd = 10000 / tasks_per_minute * as.numeric(published_values$value[match(price_key, published_values$key)])
+  )
+stopifnot(!anyNA(task_cost$usd))
 
 # Ways to keep the store of a pipeline between runs, and to move results
 store_keep <- result("keep") |> mutate(total = restore_s + pipeline_s + save_s)

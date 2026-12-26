@@ -7,7 +7,7 @@
 | Job | `runs-on` |
 |----|----|
 | Most things | `ubuntu-latest` |
-| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and four processes do nearly four times the work of one, on x64 two to three times. x64 and arm can differ in the last digits of results |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: usually a little cheaper for the same work, and its price varies less from run to run (table below). x64 and arm can differ in the last digits of results |
 | A short, light job: a label, a message, a small script | `ubuntu-slim`: one processor, no Docker, ends after 15 minutes[^1] |
 | The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
 
@@ -43,17 +43,15 @@ A script that starts as many processes as the runner has processors must count t
 
 GitHub's prices[^8]. Included are 12 US dollars a month with the Free plan[^9], about 2,000 minutes of `ubuntu-latest`, and 18 with Pro and 18 with Team[^10].
 
-What the same work costs in a private repository, **as an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed:
+What the same work costs in a private repository, **as an estimate** from 3 runs. Only public runners were measured. They were limited to two processors, which is what private ones have:
 
-| Runner             | USD per 10,000 tasks, private repository |
-|:-------------------|:-----------------------------------------|
-| `ubuntu-slim`      | 0.05 to 0.06                             |
-| `ubuntu-24.04-arm` | 0.03 to 0.05                             |
-| `ubuntu-latest`    | 0.05 to 0.09                             |
+| Runner             | USD per 10,000 tasks, median | Range          |
+|:-------------------|:-----------------------------|:---------------|
+| `ubuntu-slim`      | 0.053                        | 0.053 to 0.056 |
+| `ubuntu-24.04-arm` | 0.044                        | 0.028 to 0.046 |
+| `ubuntu-latest`    | 0.050                        | 0.038 to 0.096 |
 
-Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`; the range is over runs that got different processor models. Source: measurements `runners/cpu.csv`, GitHub Actions, 2026-12-25.
-
-To test the assumption, the public runners were also limited to two of their processors. They then did 1.01 to 1.04 times half the work on arm, and 0.99 to 1.68 times on `ubuntu-latest`. So the estimate holds for arm, and x64 can be cheaper than the table says, depending on the processor.
+Model fits and matrix algebra with two R processes, `OMP_NUM_THREADS=1`. The runs got different processor models, and on x64 the model matters most. Source: measurements `runners/cpu.csv`, GitHub Actions, 2026-12-25.
 
 ## Fewer billed minutes
 

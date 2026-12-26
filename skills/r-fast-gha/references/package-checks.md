@@ -116,5 +116,5 @@ jobs:
 - A package with C or C++ code is compiled on every system. On Windows the action adds Rtools, which takes time.
 - `Suggests` that cannot be installed are skipped, and `_R_CHECK_FORCE_SUGGESTS_` is false. Tests that need one must use `skip_if_not_installed()`.
 - A test that needs a program (a database, Java, Quarto) needs it in `before`, or its own step.
-- Runners have no `qpdf`, so the size of PDF files in `inst/doc` is not checked. For vignettes in PDF add `before: sudo apt-get install -y qpdf`.
+- Runners have no `qpdf`, so the size of PDF files in `inst/doc` is not checked. For vignettes in PDF add `before: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y qpdf; fi`.
 - To check on Linux before you push, run the same `R CMD build` and `R CMD check --as-cran` in a container, with `LANG=C.UTF-8`; without a UTF-8 locale the check warns.

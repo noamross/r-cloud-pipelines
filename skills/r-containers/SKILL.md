@@ -33,7 +33,7 @@ A scheduled script in a repository on GitHub may need no container: GitHub Actio
 1. Make sure there is a lock file: `rig proj init --scan` (or `rig proj renv import`), then set `platforms` under `[tool.rig]` in `rproj.toml` as in `templates/app/rproj.toml`, then `rig proj lock`. See that `rproj.lock` names `aarch64-unknown-linux-gnu` and `x86_64-unknown-linux-gnu`. Keep renv's `.Rprofile` out of the image: it hides the installed packages.
 2. Copy the template and put the user's code in (an app that exists: `container-web-apps.md`). See that `rig run` works on their computer, if R is there.
 3. Build the image. Change a line of code and build again: the step that installs packages must say `CACHED`.
-4. Run it with the memory and processors of the platform (`docker run --memory 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
+4. Run it with the memory and processors of the platform (`docker run --memory 1g --memory-swap 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
 5. For the platform, give the user the deploy command from the page, say what it uploads, makes public and costs, and say that it was not tried on an account.
 
 ## Rules that are often broken

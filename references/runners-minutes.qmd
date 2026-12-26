@@ -9,23 +9,15 @@ source("_helpers.R")
 source("../bench/cloud_data.R")
 price <- c("ubuntu-slim" = val("gha_price_slim"), "ubuntu-24.04-arm" = val("gha_price_arm64_2core"), "ubuntu-latest" = val("gha_price_x64_2core"))
 usd <- \(v) sprintf("%.3f", v)
-full <- result("cpu") |> filter(threads == "1", processes == pmax(2, cpus_allowed), cpus_allowed != 2)
-cost <- full |>
-  mutate(private = if_else(label == "ubuntu-slim", tasks_per_minute, tasks_per_minute / 2), cost = 10000 / private * price[label])
-per_task <- \(name) median(cost$cost[cost$label == name])
+per_task <- \(name) median(task_cost$usd[task_cost$label == name])
 installed <- installs |> filter(recipe == "rig", set == "pipeline")
 time_on <- \(runner) median(with(filter(installed, where == runner), tools_s + r_s + packages_s))
 stopifnot(
-  price["ubuntu-slim"] < price[-1], per_task("ubuntu-slim") > per_task("ubuntu-24.04-arm"),
+  price["ubuntu-slim"] < price[-1], per_task("ubuntu-24.04-arm") < per_task("ubuntu-latest"),
+  per_task("ubuntu-slim") > per_task("ubuntu-latest"),
+  diff(range(task_cost$usd[task_cost$label == "ubuntu-24.04-arm"])) < diff(range(task_cost$usd[task_cost$label == "ubuntu-latest"])),
   time_on("ubuntu-slim") > 2 * time_on("ubuntu-latest")
 )
-# The same test, limited to two of the four processors, as a multiple of half the full speed
-half <- result("cpu") |>
-  filter(threads == "1", processes == 2, cpus_allowed == 2) |>
-  inner_join(select(full, run_id, label, all = tasks_per_minute), join_by(run_id, label), relationship = "one-to-one") |>
-  mutate(ratio = tasks_per_minute / (all / 2))
-half_on <- \(name) between(half$ratio[half$label == name], \(v) sprintf("%.2f", v))
-stopifnot(half$ratio > 0.95, half$ratio[half$label == "ubuntu-24.04-arm"] < 1.1)
 free <- val("gha_included_usage_free") / val("gha_price_x64_2core")
 ```
 
@@ -36,7 +28,7 @@ free <- val("gha_included_usage_free") / val("gha_price_x64_2core")
 | Job | `runs-on` |
 |---|---|
 | Most things | `ubuntu-latest` |
-| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: cheaper per minute than x64, and four processes do nearly four times the work of one, on x64 two to three times. x64 and arm can differ in the last digits of results |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: usually a little cheaper for the same work, and its price varies less from run to run (table below). x64 and arm can differ in the last digits of results |
 | A short, light job: a label, a message, a small script | `ubuntu-slim`: one processor, no Docker, ends after `r val("gha_job_timeout_slim")` minutes`r fn("gha_job_timeout_slim")` |
 | The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
 
@@ -75,19 +67,17 @@ tbl(data.frame(
 
 GitHub's prices`r fn("gha_price_windows_2core")`. Included are `r val("gha_included_usage_free")` US dollars a month with the Free plan`r fn("gha_included_usage_free")`, about `r num(free)` minutes of `ubuntu-latest`, and `r val("gha_included_usage_pro")` with Pro and `r val("gha_included_usage_team")` with Team`r fn("gha_included_usage_team")`.
 
-What the same work costs in a private repository, **as an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed:
+What the same work costs in a private repository, **as an estimate** from `r n_distinct(task_cost$run_id)` runs. Only public runners were measured. They were limited to two processors, which is what private ones have:
 
 ```{r}
-cost |>
-  summarise(cost = between(cost, \(v) sprintf("%.2f", v)), .by = label) |>
+task_cost |>
+  summarise(median = sprintf("%.3f", median(usd)), range = between(usd, \(v) sprintf("%.3f", v)), .by = label) |>
   arrange(match(label, names(price))) |>
-  transmute(Runner = paste0("`", label, "`"), `USD per 10,000 tasks, private repository` = cost) |>
+  transmute(Runner = paste0("`", label, "`"), `USD per 10,000 tasks, median` = median, `Range` = range) |>
   tbl()
 ```
 
-Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`; the range is over runs that got different processor models. `r measured(full, "cpu.csv")`
-
-To test the assumption, the public runners were also limited to two of their processors. They then did `r half_on("ubuntu-24.04-arm")` times half the work on arm, and `r half_on("ubuntu-latest")` times on `ubuntu-latest`. So the estimate holds for arm, and x64 can be cheaper than the table says, depending on the processor.
+Model fits and matrix algebra with two R processes, `OMP_NUM_THREADS=1`. The runs got different processor models, and on x64 the model matters most. `r measured(task_cost, "cpu.csv")`
 
 ## Fewer billed minutes
 
