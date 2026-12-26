@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-25, after steps 1 to 3 were merged. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-26, during step 5. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -8,19 +8,27 @@ As of 2026-12-25, after steps 1 to 3 were merged. Read this first, then [merge-p
 |---|---|
 | 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
 | 2. Actions and templates | merged, pull request 7 |
-| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). All checks pass on Linux, macOS and Windows |
-| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1), ready for review since 2026-12-25. Reviewed, the findings are repaired, all live cases pass |
-| 5. Skills | only `targets-performance` exists. Work goes on the branch `skills` of this repository, which so far has only this handoff and three helper scripts |
-| 6. Website | not begun, see "Website" in the plan. The two old ones are unchanged |
+| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge |
+| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge |
+| 5. Skills | the frame is on the branch `skills` (see below). Six agents write one skill each on the branches `skills-<name>`, worktrees `.worktrees/<name>` |
+| 6. Website | an inventory of the two old sites exists (`notes/website-step6/inventory.csv`, private, with open contradictions beside it). Pages not begun |
 | 7. Release | not begun |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
-1. **Look after crew.gha's pull request** (branch `first-version` of its repository). `gh pr checks 1 -R noamross/crew.gha` shows the five checks that began when it became ready. If one fails, repair it. The maintainer merges.
-2. **tarchive:** in `check.yml` and `services.yml`, replace the fixed commit `9ad3ea3…` of the actions by `main`, as crew.gha has done, in a small pull request.
-3. **Step 5, the skills,** as described in the next section.
+The frame for the skills, on the branch `skills`:
+
+- [`.agents/shared/context/writing-skills.md`](../.agents/shared/context/writing-skills.md): borders between the skills, shape of a skill, rules for pages, sources and tests, when a skill is done.
+- `references/render.R`: Quarto 2, one source for each page, copies for the skills that its header names. `bench/cloud_data.R`: the numbers about cloud machines, shared with the old site.
+- `bench/tests/test_skills.R` (rules for all skills), `bench/tests/_blocks.R` (code blocks of pages, to run them), `evals/` (do the right skills load?).
+
+Still to do:
+
+1. For each skill: review by a fresh agent (top tier, because of the numbers), a trial by another one that sees only the folder of the skill, corrections, merge into `skills`.
+2. When all six are in: delete `planned` in `references/render.R` and `bench/tests/test_skills.R`; link `targets-performance` to the two packages; run `evals/run.R`; versions, README, `docs/architecture.md`; one pull request.
+3. The website, on a branch that starts from `skills`.
 
 ## Work in parallel
 

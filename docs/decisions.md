@@ -143,6 +143,11 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | A pull request that can be merged is changed from draft to ready for review at once, in all three repositories. It can be merged when it is reviewed, its checks pass and its text is final. | agreed | maintainer |
 | 2026-12-25 | Steps 4 to 7 are done with parallel subagents as far as possible. Each one that edits a repository together with others gets a worktree in `.worktrees/`. The main session alone changes shared files, pushes and opens pull requests. | parallel work agreed, rules proposed | maintainer; [status](status.md#work-in-parallel) |
 | 2026-12-25 | Helper scripts for work on the two packages are kept here in `.agents/shared/scripts/`, one copy for both: tests in parallel, a check on Linux, and a script that breaks a copy to see whether the tests notice. | proposed | `.agents/shared/scripts/` |
+| 2026-12-26 | Reference pages are rendered with Quarto 2. The header of a page names the skills that ship it, and `references/render.R` makes the copies. A second pass through Pandoc keeps each paragraph on one line, because Quarto 2 ignores `wrap: none`. With both versions of Quarto the 16 old pages come out identical. | proposed | `references/render.R` |
+| 2026-12-26 | The shape that all skills share, their borders and the owners of the shared pages are written down for the agents that write them. | proposed | `.agents/shared/context/writing-skills.md` |
+| 2026-12-26 | Whether the right skills load is tested with `claude plugin eval`, from one table of questions. The sessions see a copy of the plugin and nothing else, and nothing is published. | proposed | `evals/` |
+| 2026-12-26 | The loaders of the measurements about cloud machines are shared by the old site, the findings and the reference pages. Pages that use them may use dplyr and its relatives; `references/_helpers.R` stays with base R. | proposed | `bench/cloud_data.R` |
+| 2026-12-26 | `run_all.R` runs the tests at the same time, except those that start `run_suite.R`. | proposed | `bench/tests/run_all.R` |
 
 ## Open questions
 
