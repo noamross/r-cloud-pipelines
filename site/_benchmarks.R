@@ -139,10 +139,10 @@ platform_table <- function(d) {
 n_label <- function(d) {
   lo <- stats::ave(d$n, d$task, FUN = min); hi <- stats::ave(d$n, d$task, FUN = max)
   named <- lo == hi & mapply(grepl, sprintf("(^|[^0-9,])%s([^0-9,]|$)", fmt_n(hi)), d$task)
-  ifelse(hi == 0 | named, "", ifelse(lo == hi, paste0("  (n = ", fmt_n(hi), ")"),
-                             paste0("  (n = ", fmt_n(lo), " to ", fmt_n(hi), ", by platform)")))
+  ifelse(hi == 0 | named, "", ifelse(lo == hi, paste0("  (n\u00a0=\u00a0", fmt_n(hi), ")"),
+                             paste0("  (n\u00a0=\u00a0", fmt_n(lo), " to ", fmt_n(hi), ", by platform)")))
 }
-PANEL_WIDTH <- 38 # characters per line of a panel title; longer lines run into the next panel
+PANEL_WIDTH <- c(75, 31) # characters per line of a panel title, with one panel or two side by side; longer lines do not fit
 wrap <- function(x, width) vapply(x, \(s) paste(strwrap(s, width), collapse = "\n"), "")
 theme_site <- function() {
   theme_minimal(base_size = 10) +
@@ -153,12 +153,15 @@ theme_site <- function() {
           legend.position = "top", legend.justification = "left", plot.title.position = "plot")
 }
 
+# Panels stand side by side if the names beside them are short enough to leave room for the dots.
+panel_columns <- \(d) if (max(nchar(unlist(strsplit(wrap(unique(d$method), 42), "\n")))) > 26) 1 else 2
+
 # Dot plot for some tasks of one results file: one row per method (fastest at
 # the top), one dot per platform, a black bar at the median across platforms.
 plot_methods <- function(d) {
-  st <- method_stats(d)
+  st <- method_stats(d); ncol <- panel_columns(d)
   d <- merge(d, stats::setNames(st[, c("task", "method", "ratio")], c("task", "method", "med")))
-  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH)
+  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH[ncol])
   d$row <- paste0(d$panel, "\r", wrap(d$method, 42), "   ", fmt_x(d$med))
   d$row <- stats::reorder(d$row, -d$med)
   med <- unique(d[, c("panel", "row", "med")])
@@ -170,21 +173,21 @@ plot_methods <- function(d) {
     scale_x_log10(labels = \(x) paste0(format(x, big.mark = ",", scientific = FALSE, drop0trailing = TRUE, trim = TRUE), "x"),
                   limits = c(1, max(2, top)), expand = expansion(mult = c(0.03, 0.06))) +
     scale_y_discrete(labels = \(x) sub("^[^\r]*\r", "", x)) +
-    facet_wrap(~panel, ncol = 2, scales = "free_y") +
+    facet_wrap(~panel, ncol = ncol, scales = "free_y", space = if (ncol == 1) "free_y" else "fixed") +
     labs(x = "Time relative to the fastest method on the same platform (1x = fastest; log scale)", y = NULL) +
     guides(fill = guide_legend(override.aes = list(size = 3))) +
     theme_site()
 }
-plot_height <- function(d, ncol = 2) {
+plot_height <- function(d, ncol = panel_columns(d)) {
   per <- tapply(paste(d$method), d$task, \(m) sum(lengths(strsplit(wrap(unique(m), 42), "\n"))))
   rows <- ceiling(length(per) / ncol)
-  title <- max(lengths(strsplit(wrap(unique(paste0(d$task, n_label(d))), PANEL_WIDTH), "\n")))
-  1.3 + rows * (0.45 + 0.16 * title + 0.19 * max(per))
+  title <- max(lengths(strsplit(wrap(unique(paste0(d$task, n_label(d))), PANEL_WIDTH[ncol]), "\n")))
+  1.3 + rows * (0.45 + 0.16 * title) + 0.19 * (if (ncol == 1) sum(per) else rows * max(per))
 }
 
 # One method per platform: seconds per platform, one panel per task.
 plot_platforms <- function(d) {
-  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH)
+  d$panel <- wrap(paste0(d$task, n_label(d)), PANEL_WIDTH[2])
   d$label <- ifelse(d$method == "(unnamed)", d$label, paste0(d$label, " (", d$method, ")"))
   d$label <- factor(d$label, levels = rev(sort(unique(d$label))))
   ggplot(d, aes(seconds, label)) +

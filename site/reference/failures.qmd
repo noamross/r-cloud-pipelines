@@ -20,7 +20,7 @@ failures_in <- function(section) {
   }
   for (text in names(elsewhere)) rows <- str_replace_all(rows, fixed(text), elsewhere[[text]])
   stopifnot(length(rows) > 2, !str_detect(rows, "\\[\\^|skill "))
-  cat(rows, "", sep = "\n")
+  cat("::: {.failures}", "", rows, "", ":::", "", sep = "\n")
 }
 ```
 

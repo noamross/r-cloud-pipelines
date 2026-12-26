@@ -54,7 +54,7 @@ The advice that follows from them is in the [guides](/faster/index.qmd).
 
 ```{r}
 #| fig-height: !expr status_height
-#| fig-width: 10
+#| fig-width: 8
 #| fig-alt: !expr status_alt
 cols <- c("ok" = "#0aac23", "skipped" = "#d0d0d0", "killed: memory" = "#fbb315",
           "killed: timeout" = "#f18a59", "failed" = "#dc3c3d")
@@ -84,7 +84,7 @@ if (nrow(bad)) {
 
 ```{r}
 #| fig-height: 4
-#| fig-width: 10
+#| fig-width: 8
 #| fig-alt: !expr times_alt
 ggplot(times, aes(date, minutes, colour = label, shape = scope)) +
   geom_point(size = 2.5) +

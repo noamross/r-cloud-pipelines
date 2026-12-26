@@ -260,9 +260,7 @@ flowchart TB
     T[tar_make with crew]
     H[helper script]
   end
-  subgraph more [Extra runners]
-    W[crew workers]
-  end
+  W[Extra runners with crew workers]
   H -- starts a workflow --> W
   W -- tunnel --> T
   T <-- store between runs --> C[(Actions cache)]

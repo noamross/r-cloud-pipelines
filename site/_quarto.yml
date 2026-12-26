@@ -82,6 +82,17 @@ format:
     toc: true
     css: styles.css
     code-overflow: wrap
+    include-after-body:
+      text: |
+        <script>
+        for (const table of document.querySelectorAll('main table')) {
+          const box = document.createElement('div');
+          box.className = 'table-responsive';
+          table.replaceWith(box);
+          box.append(table);
+          if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+        }
+        </script>
 execute:
   echo: false
   warning: false

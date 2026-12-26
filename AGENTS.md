@@ -29,7 +29,7 @@ The plugin ships seven skills, listed in the `README.md`. They tell agents what 
 | `skills/<name>/` | what the plugin ships: `SKILL.md`, `references/` (generated), and in `targets-performance` also `scripts/` (read-only) |
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
-| `.agents/shared/scripts/` | helpers for work on the packages `tarchive` and `crew.gha`, in folders beside this one; usage at the top of each |
+| `.agents/shared/scripts/` | helpers: the layout of the website, and work on the packages `tarchive` and `crew.gha` in folders beside this one; usage at the top of each |
 | `.agents/shared/context/` | context for agents, one topic per file |
 | `evals/` | questions, the skills that must load for each, and the script that asks them |
 | `references/` | Quarto sources of the skills' reference pages. The header of each names the skills that get a copy; `render.R` makes them |
@@ -88,6 +88,7 @@ cd bench/runners && Rscript probe_results.R      # tables of the probes
 
 git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 and the results of the branch bench-results
 Rscript site/check_links.R                       # afterwards: do the links lead to pages, headings and files that exist?
+Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five widths of the window (needs Chrome and chromote)
 ```
 
 ## Conventions

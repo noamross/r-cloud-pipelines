@@ -30,9 +30,9 @@ The names of tasks and methods are those in the scripts. The page of each topic 
 ```{r}
 md_table(data.frame(
   Topic = sprintf("[%s](/benchmarks/%s.qmd)", topics$title[match(largest$dir, topics$dir)], largest$dir),
-  Task = largest$task, Fastest = largest$fastest, Slowest = largest$slowest, `Slowest / fastest` = fmt_x(largest$gap),
-  check.names = FALSE), align = "llllr",
-  caption = sprintf("The %d tasks with the largest differences between methods. Medians over the platforms. %s", nrow(largest), src))
+  Task = largest$task, Ratio = fmt_x(largest$gap), Fastest = largest$fastest, Slowest = largest$slowest,
+  check.names = FALSE), align = "llrll",
+  caption = sprintf("The %d tasks with the largest ratio of the slowest to the fastest method. Medians over the platforms. %s", nrow(largest), src))
 ```
 
 ```{r}

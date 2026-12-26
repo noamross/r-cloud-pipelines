@@ -5,6 +5,8 @@
 }
 
 main {
+  :not(pre) > code { white-space: pre-wrap; overflow-wrap: break-word; }
+
   table {
     font-size: 0.92rem;
     font-variant-numeric: tabular-nums;
@@ -14,22 +16,42 @@ main {
     caption { color: var(--muted); font-size: 0.85rem; text-align: left; }
   }
 
+  .table a { word-break: normal; }
+
   figcaption { color: var(--muted); font-size: 0.85rem; text-align: left; }
 
   /* Failures stand out; what works is the normal case */
   .no { color: var(--no); font-weight: 600; }
 }
 
-/* Tables of environments are wider than the text */
-@media (max-width: 991px) {
-  main table {
-    display: block;
-    overflow-x: auto;
+/* A table that does not fit scrolls by itself (the script in _quarto.yml puts it into this box). A shadow at an edge
+   says that there is more: two white covers move with the content and hide the shadows at its ends. */
+main .table-responsive {
+  container-type: inline-size;
+  background:
+    linear-gradient(to right, white 50%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, white 50%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.8rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.8rem 100% no-repeat scroll;
 
-    :is(td, th) { min-width: 6.5rem; }
-    caption { display: block; max-width: calc(100vw - 3.5rem); }
-    :is(td, th, a) { overflow-wrap: normal; word-break: normal; }
-  }
+  caption { max-width: 100cqw; }
+}
+
+main .datatables { overflow-x: auto; }
+
+/* Long messages and settings may break anywhere, so that the repair stays in sight */
+@media (min-width: 992px) {
+  .failures td code { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 991px) {
+  main table :is(td, th) { min-width: 5rem; overflow-wrap: normal; word-break: normal; }
+}
+
+/* The labels of a chart cannot be read when it is as narrow as a phone */
+@media (max-width: 767px) {
+  main :is(figure, figure *):has(> img) { overflow-x: auto; }
+  main figure .img-fluid { max-width: none; width: 42rem; }
 }
 
 /* The same column widths in each table of tests, so that the eye can follow a column */
@@ -44,6 +66,7 @@ main {
 /* Quarto 2 draws diagrams with colours that cannot be read */
 pre.mermaid {
   --mermaid-label-fg-color: #191919;
+  --mermaid-edge-color: #41464b;
   --mermaid-fg-color--lighter: #f4f5f6;
   --mermaid-fg-color--lightest: #c9ccd1;
 }

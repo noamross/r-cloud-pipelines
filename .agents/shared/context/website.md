@@ -42,7 +42,7 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 - A sentence that compares ("faster", "enough") is computed, or a `stopifnot()` in the first chunk holds it.
 - Say how many runs a number comes from where one run could mislead. Say what was only imitated or not tried.
 - Plain, short sentences. No history of the text, the project or the measurements, no announcements of what follows.
-- One table instead of three paragraphs, but no table for two facts.
+- One table instead of three paragraphs, but no table for two facts. A table that is too wide scrolls in its own box, so put the columns that matter first. Write "not collected" instead of leaving a cell empty.
 - No em dashes. Headings in sentence case, and say what is found, if possible.
 
 ## Helpers
@@ -79,6 +79,6 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 ## Done when
 
 1. `Rscript site/render.R` and `Rscript site/check_links.R` end without an error, and `cd bench && Rscript tests/run_all.R 'site|guides|cloud_data'` passes. A new page is in the sidebar.
-2. You have read the page in a browser, wide and narrow: tables, charts, code, links.
+2. `Rscript .agents/shared/scripts/site-layout.R [page]` finds nothing that scrolls the page or sticks out, and you have looked at pictures of the page, wide and narrow: tables, charts, code.
 3. No other page says the same thing.
 4. Skills that give the same advice still agree (`grep` in `references/`).
