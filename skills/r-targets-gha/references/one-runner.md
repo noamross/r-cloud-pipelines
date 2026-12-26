@@ -102,8 +102,9 @@ Public repositories pay nothing for standard runners.[^8] In a private one each 
 
 ## Traps
 
-- One `concurrency` group and one store per pipeline. A second workflow that restores the same `name` needs the same group.
+- One `concurrency` group and one store per pipeline. A second workflow that restores the same `name` needs the same group, whatever its file is called.
 - A new branch starts with the store of the default branch, and its own saves are not seen there.[^9]
+- **In a public repository others can read what a run leaves behind.** Anybody with a GitHub account can download the uploaded `output`,[^10] and whoever can open a pull request can read the saved store.[^11] Neither may hold confidential data or secrets, also not in the value of a target.
 - Input files that are too large or too secret for git need another way onto the runner. The store is not for them.
 - On a runner with several processors, local workers (`crew::crew_controller_local()`) are often enough. Try them before extra runners.
 
@@ -124,3 +125,7 @@ Public repositories pay nothing for standard runners.[^8] In a private one each 
 [^8]: Source: <https://docs.github.com/en/billing/concepts/product-billing/github-actions> (retrieved 2026-12-25; Standard GitHub-hosted runners in public repositories.).
 
 [^9]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-25; Workflow runs can restore caches created in either the current branch or the default branch).
+
+[^10]: Source: <https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts> (retrieved 2026-12-26; People who are signed into GitHub and have read access to a repository can download workflow artifacts.).
+
+[^11]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).

@@ -6,9 +6,9 @@
 
 It helps if there are **many tasks that can run at the same time, and together they take more than a few minutes**. It does not help with one long target, with a chain of targets, or with a short pipeline: an extra runner starts a job, installs R and the packages and connects before its first task.
 
-- With the test version of this method, an extra runner had its first task 16 to 18 s after it was asked for. Source: measurements `runners/pipeline_tasks.csv`, GitHub Actions, 2026-12-25.
+- In a test of the same method before crew.gha existed, an extra runner had its first task 16 to 18 s after it was asked for. Source: measurements `runners/pipeline_tasks.csv`, GitHub Actions, 2026-12-25.
 - With crew.gha, 48 tasks of 20 s took 242 s on one runner and 94 s with three more on demand.[^2] The first tasks of the extra runners began 31 to 36 s after the first one of the pipeline.
-- It saves time, not minutes: 7 billed minutes on one runner, 12 with three more, for the same tasks. Source: measurements `runners/pipeline_runs.csv`, GitHub Actions, 2026-12-25.
+- It saves time, not minutes: 7 billed minutes on one runner, 12 with three more, for the same tasks, in that earlier test. Source: measurements `runners/pipeline_runs.csv`, GitHub Actions, 2026-12-25.
 
 Extra runners are free in public repositories.[^3] In a private one each is billed by the minute (0.006 USD per minute for Linux x64),[^4] has 2 processors instead of 4,[^5] and counts against the included minutes. Ask the user before the first run there.
 
@@ -16,10 +16,17 @@ The jobs that run at once are limited per account, over all repositories: 20 wit
 
 ## Set it up
 
-1.  Write the two workflows. This changes nothing else:
+1.  Install crew.gha on your computer and write the two workflows:
 
 ``` r
+# pak::pak("noamross/crew.gha")
 crew.gha::use_crew_gha()
+```
+
+**If there is a `pipeline.yml` already**, for example from `one-runner.md`, this stops with an error and writes nothing. Do not use `overwrite = TRUE`: your schedule, `also` and other steps would be gone. Write into an empty folder instead, copy only `crew-worker.yml` from there into `.github/workflows/`, and delete the folder:
+
+``` r
+crew.gha::use_crew_gha(path = "new-workflows")
 ```
 
 2.  Set the controller in `_targets.R`. On your computer the same code uses local workers only.
@@ -49,19 +56,19 @@ Remotes: noamross/crew.gha
 # or with renv: Rscript -e 'renv::install("noamross/crew.gha"); renv::snapshot()'
 ```
 
-4.  Change `.github/workflows/pipeline.yml`. What `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Delete the workflow of the one-runner setup**, or give both the same `concurrency` group: they use the same saved store.
+4.  Change `.github/workflows/pipeline.yml`. Your own one needs the lines of the table below. The one that `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Keep one workflow for the pipeline.** The written one has another `concurrency` group (`pipeline-...`) than that of `one-runner.md` (`targets-...`) but the same saved store. Two such workflows can run at once, and the results of one are lost.
 
 5.  Commit both files **to the default branch**. GitHub starts a workflow by hand, and crew.gha can start `crew-worker.yml`, only if the file is there.[^7] Then start "Pipeline" on the page "Actions". The page of the run links the extra runners.
 
-The two files need what is in them already. If you write your own workflow, keep:
+What the workflow of the pipeline needs:
 
-| In the workflow of the pipeline | Without it |
+| Lines | Without them |
 |----|----|
-| `permissions:` `contents: read` and `actions: write` | GitHub refuses to start the extra runners |
+| `permissions:` with `actions: write` beside `contents: read` | GitHub refuses to start the extra runners |
 | `env: GH_TOKEN: ${{ github.token }}` on the step that runs `tar_make()` | no extra runners, with a warning |
 | `timeout-minutes` on that step, `if: always()` on the save | results lost at the time limit |
 
-**In all these cases except the last, the pipeline ends well and is only slow.** Read the warnings of the run. Never give `crew-worker.yml` the `concurrency` group of the pipeline: its runners would wait for the pipeline to end.
+**Without the first or the second, the pipeline ends well and is only slow**, as it is if `crew-worker.yml` is not on the default branch. Read the warnings of the run. Never give `crew-worker.yml` the `concurrency` group of the pipeline: its runners would wait for the pipeline to end.
 
 ## Files: `deployment = "main"`
 
@@ -89,14 +96,21 @@ It does not happen on your computer, where all workers share one disk. Look for 
 
 ## What differs on an extra runner
 
-- **Environment variables and secrets of the step in `pipeline.yml` are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well.
+- **Environment variables and secrets of the step in `pipeline.yml` are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well, and only that:
+
+``` yaml
+      - uses: noamross/crew.gha/worker@main
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+```
+
 - Random numbers do not differ: {targets} gives each target a seed made from its name, on any number of runners.
 - The network does not differ for {targets}: a task reaches the internet from its runner as it would from the first one.
 - Processors differ between runners, and arm and x64 can differ in the last digits (not compared here).
 
 ## Trust
 
-The default connection is a free quick tunnel of Cloudflare, offered for testing.[^8] Traffic is encrypted from one R process to the other, and the address does not appear in the logs, but whoever got hold of it could join while the pipeline runs and would be given tasks. **Do not use it for confidential data.** `connect = "tailscale"` uses a private network instead; it has not been tested on GitHub.
+The default connection is a free quick tunnel of Cloudflare, offered for testing.[^8] Traffic is encrypted from one R process to the other, and the address does not appear in the logs, but whoever got hold of it could join while the pipeline runs, would be given tasks, and could send back objects that run code. **Do not use it for confidential data**, and not if a secret is part of a target's code or value. `connect = "tailscale"` uses a private network instead; it has not been tested on GitHub.
 
 ## Not tested
 

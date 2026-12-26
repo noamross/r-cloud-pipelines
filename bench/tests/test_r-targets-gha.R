@@ -70,6 +70,16 @@ if (have("crew.gha")) {
     token <- block("tarchive-and-crew-gha", "cache-token: 'true'", "yaml")
     lint(append(pipeline[-at], step(token), at - 1))
   })
+  # An existing workflow stays as it is, and another folder gets the new files
+  in_new_folder({
+    dir.create(".github/workflows", recursive = TRUE)
+    writeLines("mine", ".github/workflows/pipeline.yml")
+    stopifnot(inherits(try(crew.gha::use_crew_gha(), silent = TRUE), "try-error"), !file.exists(".github/workflows/crew-worker.yml"))
+    utils::capture.output(eval(parse(text = block("several-runners", "path = \"new-workflows\""))), type = "message")
+    stopifnot(readLines(".github/workflows/pipeline.yml") == "mine")
+    worker <- readLines("new-workflows/.github/workflows/crew-worker.yml")
+    lint(worker[-grep("noamross/crew.gha/worker@", worker)], step(block("several-runners", "API_KEY", "yaml")))
+  })
   # Quoted messages
   stopifnot(any(grepl("Workers on other runners cannot use the files of this one.", deparse(crew.gha:::check_storage), fixed = TRUE)))
   in_new_folder({
@@ -92,7 +102,12 @@ if (have("tarchive")) {
     stopifnot(tar_read(total) == 55, length(list.files("_targets/cas")) > 0)
   })
   if (have("crew.gha")) in_new_folder({
+    home <- Sys.getenv("HOME") # the example keeps results in ~/targets-cas
+    dir.create("home")
+    Sys.setenv(HOME = normalizePath("home"))
+    on.exit(Sys.setenv(HOME = home), add = TRUE)
     build(block("tarchive-and-crew-gha", "upload = \"now\""))
+    stopifnot(length(list.files("home/targets-cas")) > 0, !dir.exists("_targets/cas"))
     stopifnot(identical(unname(unlist(tar_read(square))), (1:4)^2))
   })
 } else skipped <- c(skipped, "tarchive")

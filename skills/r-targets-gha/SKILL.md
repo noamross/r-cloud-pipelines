@@ -36,7 +36,7 @@ How R and packages get onto the runner: `references/setting-up-r.md`.
 1. Run the pipeline on this computer, or read `tar_manifest()`. Ask before running one with side effects. *Worked:* `tar_make()` ends, or the user says that it does.
 2. Make the runner able to install: a lock file or `DESCRIPTION` that names `targets` and every package. *Worked:* every `library()` and `::` of the pipeline is listed.
 3. Write the workflow from `references/one-runner.md`: `concurrency`, a `timeout-minutes` on the pipeline step below that of the job, `if: always()` on the save, `also` for files outside `_targets/`. Move deployments behind the pipeline. *Worked:* `actionlint` says nothing.
-4. For several runners, only if the choice says so: `crew.gha::use_crew_gha()`, the controller, `storage = "main"`, `retrieval = "main"`, `deployment = "main"` on targets that write or read files, both permissions. *Worked:* the pipeline runs on this computer (local workers) and `actionlint` says nothing.
+4. For several runners, only if the choice says so: `crew-worker.yml` from `crew.gha::use_crew_gha()` (it stops if there is a `pipeline.yml`; do not overwrite that one), the controller, `storage = "main"`, `retrieval = "main"`, `deployment = "main"` on targets that write files or read those of other targets, and in the workflow of the pipeline `actions: write` and `GH_TOKEN`. One workflow per pipeline, not one for each setup. *Worked:* the pipeline runs on this computer (local workers) and `actionlint` says nothing.
 5. With the user's yes: commit, push, and get the files **onto the default branch**, or nothing can start them. *Worked:* `gh workflow list` shows them.
 6. Start a run, then a second one. *Worked:* the second says `0 built` on its page, or builds only what changed.
 
@@ -45,6 +45,7 @@ How R and packages get onto the runner: `references/setting-up-r.md`.
 | Symptom | Cause | Page |
 |---|---|---|
 | No button "Run workflow", or the schedule never fires | the file is not on the default branch | `references/one-runner.md` |
+| `pipeline.yml exists already` from `use_crew_gha()` | there is a workflow from the one-runner setup: keep it, take only `crew-worker.yml` | `references/several-runners.md` |
 | Every run builds everything | store expired, `also` changed or differs, other branch, no save | `references/runs-that-break.md` |
 | A scheduled run does nothing, but the data on the web is new | no `cue` on the target that fetches | `references/one-runner.md` |
 | `does not exist or has incorrect hash` | a file target ran on an extra runner: `deployment = "main"` | `references/several-runners.md` |
@@ -55,7 +56,7 @@ How R and packages get onto the runner: `references/setting-up-r.md`.
 ## Guardrails
 
 - Ask before: pushing or merging to the default branch, starting a workflow, adding a schedule (it runs from then on without anyone), extra runners in a private repository (each is billed), deleting caches or stores, adding secrets.
-- **No confidential data through the default tunnel of crew.gha** (Cloudflare).
+- **No confidential data through the default tunnel of crew.gha** (Cloudflare), **nor in the cache or the uploaded files of a public repository**: others can read them (`references/one-runner.md`).
 - Do not promise a speed-up: say which numbers were measured, and on what.
 - Say what is not tested: Tailscale, macOS and Windows as extra runners, private repositories, runs for pull requests.
 

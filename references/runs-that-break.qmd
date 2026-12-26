@@ -7,28 +7,26 @@ skills: [r-targets-gha]
 ```{r}
 source("_helpers.R")
 source("../bench/cloud_data.R")
-one <- pipeline("F-one-runner")
-runs_of <- \(label) pipeline(label)
-cancelled <- runs_of("F-cancelled"); resumed <- runs_of("F-resumed")
-limited <- runs_of("F-limit"); after <- runs_of("F-after-limit")
-early <- runs_of("F-crash-2"); lost <- runs_of("F-lose-worker")
-stopifnot(resumed$tasks < one$tasks, after$tasks < one$tasks, early$tasks == one$tasks, lost$tasks >= one$tasks)
+early <- pipeline("F-crash-2")
+stopifnot(
+  early$tasks == pipeline("F-one-runner")$tasks,
+  val("crewgha_resumed_built") < val("crewgha_targets"), val("crewgha_after_limit_built") < val("crewgha_targets")
+)
 ```
 
 **When this matters.** A run failed, was cancelled or reached its time limit, or it built what an earlier run had built already.
 
 ## What survives
 
-Tried on purpose with a pipeline of `r one$tasks` tasks on several runners, with a version of the workflows that kept the store in the same way:
+Tried on purpose on GitHub, with crew.gha, `actions/targets-store` and a pipeline of `r val("crewgha_targets")` targets, one run for each case:
 
 | What happened | What followed |
 |---|---|
-| The whole run was cancelled | the store was saved; the next run did the other `r resumed$tasks` tasks |
-| The step of the pipeline reached `timeout-minutes` | the store was saved; the next run did the other `r after$tasks` tasks |
-| Extra runners were cancelled | their tasks ran again elsewhere, and new runners came |
-| The next run started before the store was saved | it found nothing and did all `r early$tasks` tasks. `concurrency` prevents this |
+| The whole run was cancelled | the store was saved; the next run built `r val("crewgha_resumed_built")` targets. `r val("crewgha_cancelled_built")` were built before, and a few of the last ones were built again`r fn("crewgha_resumed_built")` |
+| The step of the pipeline reached `timeout-minutes` | the store was saved; the next run built the other `r val("crewgha_after_limit_built")` targets`r fn("crewgha_after_limit_built")` |
+| Extra runners were cancelled | their tasks ran again elsewhere, new runners came, and all targets were built`r ffn("crewgha_lost_runners")` |
 
-`r measured(bind_rows(cancelled, resumed, limited, after, early, lost), "pipeline_runs.csv")`
+Without `concurrency` it can go wrong. In an earlier test, before crew.gha existed, the next run started before the store was saved. It found nothing and did all `r early$tasks` tasks again. `r measured(early, "pipeline_runs.csv")`
 
 A runner that vanishes without closing its connection may not be noticed. The `timeout-minutes` of the step ends such a run, and the next one continues.
 
