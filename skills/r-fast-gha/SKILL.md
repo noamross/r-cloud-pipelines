@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
       - run: Rscript script.R
 ```
 

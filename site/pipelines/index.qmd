@@ -41,14 +41,14 @@ jobs:
     timeout-minutes: 60 # up to 360
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
       # Quarto reports need Quarto: uses: quarto-dev/quarto-actions/setup@v2
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v1
         with:
           also: output # what targets write outside _targets/
       - run: Rscript -e 'targets::tar_make()'
         timeout-minutes: 50 # less than the job has, so that there is time to save
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v1
         if: always()
         with:
           also: output

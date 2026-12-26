@@ -24,7 +24,7 @@ concurrency: # a new push stops the checks of the one before
 
 jobs:
   check:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v1
 ```
 
 | Event | Runs |
@@ -70,7 +70,7 @@ concurrency:
 
 jobs:
   check:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v1
     with:
       extent: ${{ github.event_name == 'workflow_dispatch' && 'full' || github.event.pull_request.draft && 'quick' || 'auto' }}
 ```
@@ -97,11 +97,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
         with:
           r-version: ${{ matrix.r }}
       - uses: r-lib/actions/setup-pandoc@v2
-      - uses: noamross/r-cloud-pipelines/actions/check-package@main
+      - uses: noamross/r-cloud-pipelines/actions/check-package@v1
         with:
           error-on: note
 ```

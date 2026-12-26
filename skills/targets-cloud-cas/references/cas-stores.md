@@ -147,8 +147,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v1
         # only for cas_actions_cache():
         # with:
         #   cache-token: 'true'
@@ -162,7 +162,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v1
         if: always()
 ```
 

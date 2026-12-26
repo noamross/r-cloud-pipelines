@@ -3,7 +3,7 @@
 # packages and R is the current release. With r-version, lock files are ignored.
 #
 #   - uses: actions/checkout@v6
-#   - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+#   - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
 #   - run: Rscript -e 'targets::tar_make()'
 name: Set up R with rig
 description: Installs R and the packages of rproj.lock, renv.lock or DESCRIPTION

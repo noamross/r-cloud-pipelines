@@ -26,7 +26,7 @@ Install with `Remotes: noamross/tarchive` in `DESCRIPTION`, or `rig proj add noa
 The cache of GitHub Actions is visible only to actions. In a workflow, `cache-token: 'true'` on our `targets-store/restore` passes it on to later steps, which can then read and write the caches of the branch:
 
 ``` yaml
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v1
         with:
           cache-token: 'true'
 ```
