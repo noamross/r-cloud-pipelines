@@ -147,7 +147,7 @@ jobs:
 
 [^13]: Source: <https://docs.github.com/en/actions/reference/limits> (retrieved 2026-12-26; Standard GitHub-hosted runner \| Free \| 20 \| 5 \| Not applicable).
 
-[^14]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; Scheduled workflows will only run on the default branch.).
+[^14]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule> (retrieved 2026-12-26; Scheduled workflows will only run on the default branch.).
 
 [^15]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows> (retrieved 2026-12-26; The `schedule` event can be delayed during periods of high loads of GitHub Actions workflow runs.).
 
