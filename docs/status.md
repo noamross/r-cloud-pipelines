@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-26, at the end of step 6. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-26, before the release (step 7). When this text is on `main`, all pull requests of steps 3 to 6 are merged. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -8,19 +8,23 @@ As of 2026-12-26, at the end of step 6. Read this first, then [merge-plan.md](me
 |---|---|
 | 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
 | 2. Actions and templates | merged, pull request 7 |
-| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` starts from `main` and touches none of the same files: version 0.0.0.9001, in which a layer can be added without building everything again |
-| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge. The branch `same-group` builds on it: the written workflow uses the same concurrency group as our template |
-| 5. Skills | done on the branch `skills`: seven skills with 39 pages, version 0.8.0. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
-| 6. Website | done on the branch `website`, which starts from `skills`: 38 pages in place of two old sites and one report. Merging it publishes it. Fresh agents compared its numbers and claims with the data |
-| 7. Release | not begun |
+| 3. tarchive | merged in [its repository](https://github.com/noamross/tarchive). The branch `release-0.1` is version 0.1.0: `NEWS.md`, and README and help corrected after a new user had followed them on a clean machine |
+| 4. crew.gha | merged in [its repository](https://github.com/noamross/crew.gha). The branch `release-0.1` is version 0.1.0. An extra runner now runs the script of the installed package, so both sides always have the same version. That step has not run on GitHub yet |
+| 5. Skills | merged: seven skills with 39 pages. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
+| 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
+| 7. Release | prepared: this version, 1.0.0, uses the actions at `v1`, and the packages have their branches. The tags, the releases and the entry at r-universe are still to be made |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
-1. **Merge in this order:** crew.gha 1, then its branch `same-group`; tarchive 2 and its branch `layers-changed-later`, in any order; here `skills`, then `website`. Two of the pull requests start from another branch: `same-group` from `first-version`, and `website` from `skills`. **Before you merge one of them, change its base to `main`.** Otherwise the merge goes into the old branch, and the website is not published. GitHub changes the base itself when you delete the merged branch on its website. The skills describe functions of both packages, and until their pull requests are merged, `main` of crew.gha holds no package.
-2. Then add `tarchive` and `crew.gha` to the packages in `.github/workflows/test-skills.yml`, so that the code that needs them also runs there. Until then it runs only on a computer that has both: `cd bench && R_ENVIRON_USER=/dev/null Rscript tests/test_targets-cloud-cas.R`, and the same with `test_r-targets-gha.R`.
-3. Step 7, the release: see the [plan](merge-plan.md#steps).
+1. **Release, in this order.** The commands are in [releasing.md](../.agents/shared/context/releasing.md).
+   1. Here: tag `v1.0.0` and `v1`. Until `v1` exists, code copied from the website or a skill does not run.
+   2. tarchive: merge `release-0.1`, tag, release.
+   3. crew.gha: on `release-0.1`, run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`). Then merge, tag, release.
+   4. r-universe: add both packages to `packages.json`.
+2. **Install from scratch, with the published parts:** both packages from r-universe on a clean machine, the plugin in a new profile of Claude Code, and `use_crew_gha()` with `targets-store` in a new repository. Only this runs the last step of the workflow that users get.
+3. The [open questions](decisions.md#open-questions).
 
 ## Work in parallel
 
@@ -37,7 +41,7 @@ Rules that keep parallel work safe:
 
 ## What needs the maintainer
 
-- **First:** the branches of 2026-12-26 are only on the maintainer's computer, because the SSH key was locked during the night. `bash notes/night-2026-12-26/publish.sh` pushes them and opens the pull requests.
+- **First:** the release, see "Next".
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
@@ -48,7 +52,6 @@ Rules that keep parallel work safe:
 ## Left from step 2
 
 - `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25).
-- Other repositories use the actions as `@main` until the tag `v1` exists (step 7).
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
 - Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
 - Other repositories get the actions as an archive of the whole repository, and GitHub stops at a link in it that leads nowhere. The tests here use the actions by their path and did not notice. `test-actions.yml` now looks for such links; the live tests of tarchive and crew.gha use the actions from outside.

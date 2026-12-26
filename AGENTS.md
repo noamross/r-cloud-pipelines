@@ -20,6 +20,7 @@ The plugin ships seven skills, listed in the `README.md`. They tell agents what 
 | Try a repository in imitated cloud environments | header of `check/check.sh` |
 | Change an action or a template | the comments at its top, and its test in `.github/workflows/test-actions.yml` |
 | The website | `.agents/shared/context/website.md`; `site/_quarto.yml` for its sections |
+| Make a release, here or of a package | `.agents/shared/context/releasing.md` |
 | Check a claim's source | `data/sources/` |
 
 ## Layout

@@ -209,13 +209,13 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ## Reusable workflows and templates
 
-Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used as `@main`.
+Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag moves to each release that breaks nothing ([how](../.agents/shared/context/releasing.md)).
 
 - **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`. With `r-version` always from `DESCRIPTION`.
 - **`actions/targets-store`:** restores and saves `_targets/`, and other files that `also` names. It skips the save when nothing changed, and fails if the entry is not there afterwards or a saved store cannot be downloaded. On the page of the run it says what was built, what failed and what took longest.
 - **`r-check.yml`:** `R CMD check`, quick or full. `actions/check-package` is the check alone.
 - **`r-env-check.yml`:** exists.
-- **The work of an extra runner** is an action in the repository of crew.gha, `noamross/crew.gha/worker`. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
+- **The work of an extra runner** is a script of the installed crew.gha, `worker.sh`, so that both sides have one version. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
 
 Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-function`.
 

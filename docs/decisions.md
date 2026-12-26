@@ -159,6 +159,9 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-26 | The website shows the table of failures from the page that the skills ship, so that people and agents read the same. | proposed | `site/reference/failures.qmd` |
 | 2026-12-26 | A sentence on a page that compares measurements is computed, or a `stopifnot()` holds it. If a new benchmark contradicts it, the page does not render and the published website stays as it was. | proposed | `.agents/shared/context/website.md` |
 | 2026-12-26 | Links are checked by a small script of our own, because Quarto 2 checks only whether a page exists. Links to other websites are not opened. | proposed | `site/check_links.R` |
+| 2026-12-26 | The tag `v1` moves to each release that breaks nothing, and `v1.0.0` and its successors stay. Code to copy names `v1`. Plugin, actions and templates have one version. | proposed | `.agents/shared/context/releasing.md` |
+| 2026-12-26 | r-universe builds the packages from their newest GitHub release, not from `main`. | proposed; the plan names only r-universe | `.agents/shared/context/releasing.md` |
+| 2026-12-26 | An extra runner runs `worker.sh` of the installed crew.gha instead of an action at `@main`. The runner of the pipeline and the extra ones then have the same version, and nobody has to pin it. | proposed | crew.gha, `inst/workflows/crew-worker.yml` |
 
 ## Open questions
 
