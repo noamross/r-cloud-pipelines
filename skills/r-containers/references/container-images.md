@@ -18,9 +18,9 @@ Do not start from a `rocker` image to save installing: pulling it takes longer t
 
 Source: measurements `containers/pulls.csv`, GitHub Actions, 2026-12-25. The installs and the image are from `install/prebuilt.csv`, same run.
 
-**No Alpine.** It has another C library (musl), portable binaries do not run there, and there are no binary packages for it. 32 packages took 3 min in `rhub/r-minimal`, mostly compiling, against 1.3 s with portable binaries.
+**No Alpine.** Portable binaries do not run there, and everything compiles (`setting-up-r.md`).
 
-A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system. How to choose between installing at the start of a job and prebuilding: the page `setting-up-r` of the skill `r-fast-gha`.
+A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system. Whether to build an image at all or to install at the start of each job: `setting-up-r.md`.
 
 ## Order of the layers
 
@@ -55,7 +55,7 @@ ENTRYPOINT ["tini", "--", ".rvenv/bin/Rscript", "serve.R"]
 
 ## Size
 
-In the order of what it saves:
+Lambda and Cloudflare limit the size (`choosing-where-to-run.md`). On Cloud Run it [does not change the start time](https://docs.cloud.google.com/run/docs/tips/general). What makes an image smaller:
 
 1.  A second stage (above), so that `curl`, caches and `setup.sh` stay behind.
 2.  Only the packages the server or job needs in `rproj.toml`. `devtools` and `testthat` go to rig's `tools` library (`bash setup.sh dev`), not into the image.
@@ -77,7 +77,7 @@ docker images myapp
 
 Source: measurements `install/prebuilt.csv`, GitHub Actions, 2026-12-25. Images of `debian:trixie-slim` with rig, R and the packages.
 
-A package without a binary compiles, which can take longer than all the others together, and needs `build-essential` in the build stage.
+A package without a binary compiles, which can take longer than all the others together, and needs `build-essential` in the build stage. A system library that it links to must be in the last stage too.
 
 ## The processor type
 
@@ -100,7 +100,6 @@ gcloud run deploy myapp --source . --region us-central1   # Cloud Run builds the
 ## Traps
 
 - A tag such as `debian:trixie-slim` moves. Pin a digest if two builds must be equal.
-- The limits of image size differ by platform: the page `choosing-where-to-run`.
-- Build on a registry's side or in CI when the lock file changes, not in every run.
+- Build when the code or the lock file changes, not in every run.
 
 [^1]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html> (retrieved 2026-12-26; Lambda does not support functions that use multi-architecture container images.).

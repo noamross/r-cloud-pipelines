@@ -6,6 +6,9 @@ app <- "../templates/app"
 read <- \(...) readLines(file.path(...), encoding = "UTF-8")
 pages <- c("container-images", "container-web-apps", "container-jobs")
 
+# Without a chunk of R, a page is copied with its inline code
+for (page in Sys.glob("../skills/r-containers/references/*.md")) stopifnot(!grepl("`r ", read(page), fixed = TRUE))
+
 # Shell blocks are valid shell
 for (page in pages) {
   l <- .pages[[page]]

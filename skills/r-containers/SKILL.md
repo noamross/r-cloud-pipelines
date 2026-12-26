@@ -25,15 +25,15 @@ Then ask in one batch, only what the repository does not say: which platform (or
 | An API or a Shiny app | The template `app`; Cloud Run or Cloudflare Containers | `container-web-apps.md` |
 | Something fails or hangs | Search the error text | `known-failures.md` |
 
-A scheduled script in a repository on GitHub may need no container: GitHub Actions runs it (skills `r-fast-gha` and `r-targets-gha`). Which platform fits which job, with limits and prices: the page `choosing-where-to-run` of the skill `r-cloud-agents`. How packages get onto a machine: the page `setting-up-r` of `r-fast-gha`.
+A scheduled script in a repository on GitHub may need no container: GitHub Actions runs it (skills `r-fast-gha` and `r-targets-gha`). Which platform fits which job, with limits and prices: `choosing-where-to-run.md`. How R and packages get onto a machine: `setting-up-r.md`. Which packages work there: `packages-by-platform.md`.
 
 ## Steps
 
-1. Make sure there is a lock file (`rig proj init --scan`, or `rig proj renv import`). See that `rproj.toml` and `rproj.lock` exist.
+1. Make sure there is a lock file (`rig proj init --scan`, or `rig proj renv import`). See that `rproj.toml` and `rproj.lock` exist. Keep renv's `.Rprofile` out of the image: it hides the installed packages.
 2. Copy the template and put the user's code in. See that `rig run` works on their computer, if R is there.
 3. Build the image. Change a line of code and build again: the step that installs packages must say `CACHED`.
 4. Run it with the memory and processors of the platform (`docker run --memory 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
-5. For the platform, give the user the deploy command from the page, and say that it was not tried on an account.
+5. For the platform, give the user the deploy command from the page, say what it uploads, makes public and costs, and say that it was not tried on an account.
 
 ## Rules that are often broken
 
@@ -58,9 +58,10 @@ A scheduled script in a repository on GitHub may need no container: GitHub Actio
 
 ## Guardrails
 
-- Ask before anything that creates or changes something on a platform (`gcloud ... deploy`, `wrangler deploy`, pushing an image), before pushing to git or starting a workflow, and before `--allow-unauthenticated`, which makes a service public.
+- Ask before anything that creates or changes something on a platform (`gcloud ... deploy`, `wrangler deploy`, pushing an image), and before pushing to git or starting a workflow.
+- Ask before anything becomes public: `--allow-unauthenticated` on Cloud Run, and every `wrangler deploy`, whose address is open to everybody.
 - All of these can cost money. Say so.
-- Secrets never go into an image, `.Renviron` or the repository. Never print them.
+- Secrets never go into an image, `.Renviron` or the repository. Never print them. Before `gcloud ... --source` or a build with `COPY . .`, check that `.gitignore` or `.gcloudignore`, and `.dockerignore`, name them.
 - Remove only the images and containers that you made.
 - Do not claim that it works on Cloud Run, Lambda or Cloudflare: these pages were tried with Docker, not on accounts.
 

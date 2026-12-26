@@ -14,8 +14,7 @@ pulled <- \(image, column = "seconds") value(pulls, column, .data$image == .env$
 stopifnot(
   pulled("rocker/r-ver:4.6.2") > installed("pipeline"),
   pulled("rocker/tidyverse:4.6.2") > installed("tidy"),
-  pulled("rocker/tidyverse:4.6.2", "compressed_mb") > way("tidy", "image_gzip", "transfer_mb"),
-  in_public("r_minimal") > 10 * installed("small")
+  pulled("rocker/tidyverse:4.6.2", "compressed_mb") > way("tidy", "image_gzip", "transfer_mb")
 )
 ```
 
@@ -40,9 +39,9 @@ tibble::tribble(
 
 `r measured(bind_rows(pulls, prebuilt), "pulls.csv")` The installs and the image are from `install/prebuilt.csv`, same run.
 
-**No Alpine.** It has another C library (musl), portable binaries do not run there, and there are no binary packages for it. `r size_of("small")` packages took `r seconds(in_public("r_minimal"))` in `rhub/r-minimal`, mostly compiling, against `r seconds(way("small", "install_packages"))` with portable binaries.
+**No Alpine.** Portable binaries do not run there, and everything compiles (`setting-up-r.md`).
 
-A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system. How to choose between installing at the start of a job and prebuilding: the page `setting-up-r` of the skill `r-fast-gha`.
+A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system. Whether to build an image at all or to install at the start of each job: `setting-up-r.md`.
 
 ## Order of the layers
 
@@ -77,7 +76,7 @@ ENTRYPOINT ["tini", "--", ".rvenv/bin/Rscript", "serve.R"]
 
 ## Size
 
-In the order of what it saves:
+Lambda and Cloudflare limit the size (`choosing-where-to-run.md`). On Cloud Run it `r published("cloudrun_image_streaming", "does not change the start time")`. What makes an image smaller:
 
 1. A second stage (above), so that `curl`, caches and `setup.sh` stay behind.
 2. Only the packages the server or job needs in `rproj.toml`. `devtools` and `testthat` go to rig's `tools` library (`bash setup.sh dev`), not into the image.
@@ -102,7 +101,7 @@ sizes |>
 
 `r measured(prebuilt, "prebuilt.csv")` Images of `debian:trixie-slim` with rig, R and the packages.
 
-A package without a binary compiles, which can take longer than all the others together, and needs `build-essential` in the build stage.
+A package without a binary compiles, which can take longer than all the others together, and needs `build-essential` in the build stage. A system library that it links to must be in the last stage too.
 
 ## The processor type
 
@@ -125,5 +124,4 @@ gcloud run deploy myapp --source . --region us-central1   # Cloud Run builds the
 ## Traps
 
 - A tag such as `debian:trixie-slim` moves. Pin a digest if two builds must be equal.
-- The limits of image size differ by platform: the page `choosing-where-to-run`.
-- Build on a registry's side or in CI when the lock file changes, not in every run.
+- Build when the code or the lock file changes, not in every run.

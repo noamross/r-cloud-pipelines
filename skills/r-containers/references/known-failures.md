@@ -10,7 +10,7 @@
 |----|----|----|----|
 | `st_area()` says 0, or shapes come back empty after `sf::st_transform()` | conda-forge's PROJ looks for grid files on the network, and the host is blocked | `sf::sf_proj_network(FALSE)`, or `PROJ_NETWORK = "OFF"` under `[activation.env]` in `pixi.toml`. A plain environment variable does not help: conda's environment sets it again | conda-forge, agents' default network, imitated |
 | `terra::writeRaster()` never returns | GDAL waits for threads, which WebAssembly does not have | `writeRaster(..., gdal = "NUM_THREADS=1")` | webR in Node |
-| A server in a container stops answering, also to quick requests. The container stays up and no message is written | Too little memory. No process was ended; probably the system was reading R's files again and again | Raise the memory limit. Only a request with a time limit shows it, not an exit code | Docker here |
+| A server in a container stops answering, also to quick requests. The container stays up and no message is written | Too little memory, but no process was killed: the system drops R's files from memory and reads them again without end. `docker stats` shows memory at the limit and `BLOCK I/O` that grows by gigabytes (237 GB in less than a minute[^1]) | Raise the memory limit. An exit code never comes, so check the server with a request that has a time limit | Docker here |
 | A container ends with exit code 137 or 255 and R wrote nothing | The memory limit: the system killed R | Raise the memory limit. `docker inspect -f '{{.State.OOMKilled}}' <name>` says `true` | Docker here |
 | A background task of a Cloud Run service stalls after the response was sent | With request-based billing, the default, the service has processors only while it handles requests | `--no-cpu-throttling`, or do the work in the request or in a job | Cloud Run's documentation, not tried |
 | `R CMD check` of a package that starts processes fails only in the check | On Linux it hides `Rscript`, and with `--as-cran` it allows two processors | Undo both in the tests | GitHub runners |
@@ -19,6 +19,9 @@
 
 | Symptom | Cause | Repair | Seen |
 |----|----|----|----|
+| Accents and other letters print as `<U+00EB>` or as numbers such as `\303\253` | The image sets no language, so R runs in the `C` locale | `ENV LANG=C.UTF-8` in the `Dockerfile` | Docker here, `debian:trixie-slim` |
+| `Failed to start container` with status 500 from Cloudflare | R did not answer on its port within about 20 seconds | A larger `instance_type`, fewer packages at the start | Source code of `@cloudflare/containers`, not tried |
+| `there is no package called` in a container, though `rproj.lock` has the package | `.Renviron` or `.rvenvlib/` is not in the image, or renv's `.Rprofile` is and hides the library | Copy the first two; name `.Rprofile` in `.dockerignore` or set `RENV_CONFIG_AUTOLOADER_ENABLED=FALSE` | Docker here: the `.Rprofile` ran. The rest is from the documentation of rig and renv |
 | `callr subprocess failed: could not start R, exited with non-zero status, has crashed or was killed` | `{targets}` or a report needs a second R process, and the memory limit has no room for it | Raise the memory limit | Docker here, a pipeline with a Quarto report |
 | `exited with code <signal 11>`, from `rig` while an image is built for `linux/amd64` on an Apple computer | rig's R for x86-64 crashes under Rosetta | Build on an x86-64 machine: a GitHub runner or the platform's build service. `skill r-containers` | Docker here |
 | `Fatal error: cannot create 'R_TempDir'` | The disk is read-only and no writable `/tmp` is mounted | Give the container a writable `/tmp`. On Lambda it is there | Docker here, `--read-only` |
@@ -30,8 +33,8 @@
 | `coordinate transformation failed` (gdalcubes) | It does not find PROJ's database | Set `PROJ_DATA` to `system.file("proj", package = "sf")` | rig's binaries |
 | `NonconformingDrawingPrimitiveDefinition` when magick draws text | The portable binary cannot draw text | Draw text with ggplot2 or ragg | rig's binaries |
 | `library(text2vec)` fails in `dyn.load` | The portable binary of its dependency rsparse does not load | Compile rsparse, or use another package | GitHub runner |
-| Portable binaries do not load on Alpine or FreeBSD | They need glibc. Alpine uses musl and has no binary packages for R | Use `debian:trixie-slim` | Alpine image; FreeBSD virtual machine |
-| Shared memory is too small (mori, mizu) | They write to `/dev/shm`, and Docker gives a container 64 MB `r ffn("containers_docker_shm")` | `docker run --shm-size=1g`; on a platform that has no such setting, pass data another way | Docker's documentation, not tried on a platform |
+| `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc. Alpine uses musl and has no binary packages for R | Use `debian:trixie-slim` | Alpine image; FreeBSD virtual machine |
+| Shared memory is too small (mori, mizu) | They write to `/dev/shm`, and Docker gives a container 64 MB[^2] | `docker run --shm-size=1g`; on a platform that has no such setting, pass data another way | Docker's documentation, not tried on a platform |
 
 ## Claude and Copilot in the cloud
 
@@ -51,7 +54,7 @@
 |----|----|----|----|
 | A workflow cannot be started by hand | Its file is not on the default branch | Merge the file; `--ref <branch>` then runs the branch's version | GitHub |
 | A job that uses an action from another repository stops before its first step | A link in that repository leads nowhere | Remove the link | GitHub |
-| Results or logs of an old run are gone | GitHub deletes artifacts and logs after 90 days | Keep results elsewhere | GitHub |
+| Results or logs of an old run are gone | GitHub deletes artifacts and logs, by default after 90 days | Keep results elsewhere | GitHub |
 
 ## WebAssembly
 
@@ -67,9 +70,15 @@
 | DuckDB cannot download an extension | DuckDB has none for webR's R | Do without | webR |
 | `terra` cannot read a remote file | GDAL cannot use the network | Download the file first | webR |
 | Node crashes (h3jsr) | Unknown | Do without | webR in Node |
-| `Cannot find module` for `webr-worker.js` after bundling | The bundler left out webR's worker script | Ship webR unbundled, for example as a Lambda layer `r ffn("A_lambda_bundling")` | A report of a user, not tried |
+| `Cannot find module` for `webr-worker.js` after bundling | The bundler left out webR's worker script | Ship webR unbundled, for example as a Lambda layer[^3] | A report of a user, not tried |
 
 ## Traps
 
 - A row that says "imitated" or "Docker here" has not been seen on the platform itself.
 - What is not on this page: which packages exist where (`packages-by-platform`) and the limits of the platforms (`choosing-where-to-run`).
+
+[^1]: Source: one computer, Docker, templates/app (retrieved 2026-12-26; docker stats: 219.3MiB / 220MiB, BLOCK I/O 237GB / 0B).
+
+[^2]: Source: <https://docs.docker.com/engine/containers/run/> (retrieved 2026-12-26; If you omit the size entirely, the system uses 64m.).
+
+[^3]: Source: <https://github.com/r-wasm/webr/issues/478> (retrieved 2026-12-25; Cannot find module '/var/task/webr-worker.js').
