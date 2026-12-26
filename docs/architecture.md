@@ -6,7 +6,7 @@ Three kinds of measurement feed the skills and the website. Each has its own way
 benchmarks.yml       -> artifacts -> branch bench-results -> site/, references/
 bench-cloud.yml      -> logs -> bench/logs/save_runs.sh    -> bench/logs/raw/         -> bench/logs/collect.R           -> bench/<topic>/results/ -> site/, references/
 bench-runners-*.yml,
-bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/runners/ -> bench/runners/probe_results.R  -> bench/{runners,stores}/results/ -> bench/runners/findings.md, references/
+bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/runners/ -> bench/runners/probe_results.R  -> bench/{runners,stores}/results/ -> site/, references/
 ```
 
 ## The skills
@@ -17,7 +17,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `skills/<name>/references/<page>.md` | `Rscript references/render.R`: Quarto 2, then Pandoc, then a copy for each skill that the header of the page names | `references/<page>.qmd`; numbers through `references/_helpers.R` and `bench/cloud_data.R` from `bench/*/results/*.csv` and `data/sources/`; hosts and environments from `check/domains-*.txt` and `check/environments.json` |
 | verdicts of `evals/run.R` (on the screen, not kept) | `claude plugin eval` in new sessions | `evals/prompts.csv`, a copy of `skills/` |
 
-## Benchmarks of pipelines, the skill targets-performance and its website
+## Benchmarks of pipelines, and the skill targets-performance
 
 | Path | Made by | From |
 |---|---|---|
@@ -77,7 +77,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/runners/results/runner_placement.csv` | `bench/runners/placement.sh` | the head of every job log of a repository |
 | `bench/runners/results/local_checks.csv`, `bench/stores/results/store_checks.csv` | `local_checks.R`, `store_checks.R` beside them | checks on one computer |
 | `bench/runners/results/idle_model.csv` | `bench/runners/idle_model.R` | a model, with start-up times from `pipeline_*.csv` |
-| `bench/runners/findings.md`, `figures/` | `quarto render findings.qmd` in `bench/runners/` | `report_data.R`, the tables above, `data/sources/*_runners.csv` and `*_cloud.csv` |
+| `bench/runners/findings.md` | by hand | only links to the website. The report that was there: commit a4d9ae0 |
 
 Known gaps in these data:
 

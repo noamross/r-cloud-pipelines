@@ -1,6 +1,6 @@
 # The website (`site/`)
 
-Checked at the commit that introduced this file. Read it before you change a page.
+Checked at commit 6ad80fe, 2026-12-26. Read it before you change a page.
 
 People read the website; agents read the skills. A page here shows what was measured, how large the differences are and why the advice follows from them. A page in `references/` tells an agent what to do. The advice of the two must agree, and code to copy must be the same: show the file from `templates/`, `actions/` or `check/` (`show_file()`), or the same short block.
 
@@ -30,7 +30,7 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 | `reference/choose` | From a job to a place to run it. Short, with links |
 | `reference/environments` | Limits, network rules and measured times of each environment |
 | `reference/capabilities`, `reference/packages` | What was tried and with which result |
-| `reference/failures` | Symptom, cause, what to do. Quiet failures first |
+| `reference/failures` | Symptom, cause, what to do. Quiet failures first. The tables are those of `references/known-failures.qmd`, which the skills ship: change them there |
 | `methods` | How everything was measured, what was imitated, terms, versions, what was not tested |
 | `benchmarks/*` | All results of the pipeline benchmarks, by topic, and whether the last run worked |
 
@@ -47,7 +47,7 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 
 ## Helpers
 
-`source("../_site.R")` for measurements of cloud machines, runners and stores (it loads `bench/cloud_data.R`: read its head for the tables and functions); `source("../_benchmarks.R")` or `source("../_guide.R")` for the pipeline benchmarks. Never both in one page.
+`source("../_site.R")` for measurements of cloud machines, runners and stores (it loads `bench/cloud_data.R`: read its head for the tables and functions); `source("../_benchmarks.R")` or `source("../_guide.R")` for the pipeline benchmarks. Both kinds use the same names for different things. A page that needs both (`index`, `methods`) loads the second one apart: `bench <- new.env(); sys.source("_benchmarks.R", bench)`, then `bench$labels`.
 
 | Function | What |
 |---|---|
@@ -55,6 +55,9 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 | `seconds()`, `megabytes()`, `percent()`, `between()` | formats |
 | `measured(data, "file.csv")`, `run_source()` | the source line of a caption, with the dates |
 | `published("key")`, `cited("text", "key")` | a value or a claim from `data/sources/`, linked to its page |
+| `num("key")` | the number of a published value, to compute with |
+| `limit_of("key1|key2")` | one or two published values for a cell of a table, "4, up to 8" |
+| `task_cost` | what a task costs on each kind of runner, from runs limited to two processors |
 | `table_md(data, caption, align)` | a table with a caption |
 | `show_file(path, language, lines)` | a file of this repository as a code block |
 | `versus()`, `grid_of()`, `winner()`, `source_note()`, `cite()`, `md_table()` | the same for `faster/`, see `_guide.R` |
@@ -69,13 +72,13 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 - A code span and inline R, or two pieces of inline R, need a character between them.
 - A figure from R stands in `::: {#fig-name}`, with its caption as the last paragraph and `fig-alt` in the chunk.
 - Terms with definitions: `::: {.definition-list}` around a list, see `methods.qmd`.
-- An empty line after each table.
+- An empty line after each table. The caption of a table that R writes has to come from R as well (`table_md(caption =)`, `md_table(caption =)`): a line `: caption` in the text below it stops the page.
 - Text from data goes through `verbatim()`; quotation marks in names of code through `straight()`.
 - A page that moves gets `aliases: [/old/address.html]`.
 
 ## Done when
 
-1. `Rscript site/render.R` ends without an error, and `cd bench && Rscript tests/run_all.R 'site|guides|cloud_data'` passes. A new page is in the sidebar.
+1. `Rscript site/render.R` and `Rscript site/check_links.R` end without an error, and `cd bench && Rscript tests/run_all.R 'site|guides|cloud_data'` passes. A new page is in the sidebar.
 2. You have read the page in a browser, wide and narrow: tables, charts, code, links.
 3. No other page says the same thing.
 4. Skills that give the same advice still agree (`grep` in `references/`).

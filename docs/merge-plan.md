@@ -1,6 +1,6 @@
 # Plan: r-cloud-pipelines
 
-Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-26, at the end of step 5.
+Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-26, at the end of step 6.
 
 ## What we end up with
 
@@ -26,7 +26,7 @@ actions/              setup-r, targets-store, check-package
 .github/workflows/    reusable: r-check, r-env-check; own: tests, site, benchmarks
 templates/            pipeline, package, app, webr-function
 check/                tries a repository in imitated cloud environments
-site/                 one website, from step 6 on; until then see "Website"
+site/                 the website
 bench/<topic>/        every experiment, with its results in bench/<topic>/results/
 data/sources/         facts_*.csv and values_*.csv: everything that comes from the web or a document
 docs/                 decisions, architecture, status
@@ -221,9 +221,9 @@ Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-
 
 ## Website
 
-**The website comes last.** It has to describe the functions of tarchive and crew.gha, so its content is not touched before the packages are built and the skills are revised (maintainer, 2026-12-25). Until then the two old sites stay as they are: `bench/site/` is published after each benchmark run, `site/` (from `rcloud`) is not published. Both render from this tree with the same text, tables and figures as before.
+One website, organised by the topics of the skills, in place of the two old ones (`bench/site/` and the `site/` from `rcloud`) and of the report `bench/runners/findings.md`. It says everything only once. It was written after the packages and the skills, because it describes their functions (maintainer, 2026-12-25). An inventory of the old pages has a row for each table, figure and claim, 351 in all, and a second list says where each one is now. Only the plan at the end of the report was left out.
 
-Then one website replaces both, organised by the topics of the skills. It merges their content and that of `bench/runners/findings.md`, and says everything only once. No measurement gets lost.
+The last column names the old files as they were at commit a4d9ae0. [website.md](../.agents/shared/context/website.md) says what each page answers.
 
 | Section | Pages | Content from |
 |---|---|---|
@@ -240,7 +240,7 @@ Then one website replaces both, organised by the topics of the skills. It merges
 | Methods | how everything was measured, terms, sources | `methods.qmd`, `findings.md` |
 
 - **For agents:** `llms-txt: true` writes `llms.txt`, a Markdown copy of each page and `llms-full.txt`. Each page gets a `description:`, which becomes its line in `llms.txt`.
-- **To correct on the way:** `bench/site/index.qmd` and `status.qmd` still call the benchmarks weekly. They run monthly.
+- **Old addresses** of `bench/site/` still work: each of its pages has an `alias` in the page that took over its content.
 
 **Quarto 2** (command `q2`) works, after small corrections. In a trial with q2 2.0.55 on 2026-12-25, 14 of the 26 pages of both sites rendered unchanged. After corrections in about 60 places, 31 of them links written in the same way, all 26 did, with the same number of tables, figures, headings and captions as with Quarto 1. The two sites took 2 to 3 s and 7 to 9 s, instead of 14 s and 41 s. The maintainer's private notes list the corrections (`notes/quarto-2-migration.md`) and get every new problem that comes up.
 
@@ -303,7 +303,7 @@ Tests are written before the code. Before each pull request is ready, a reviewer
 | What the test code takes for granted: paths, the job name `main`, the folder in `setup.sh`, tokens for all steps, four processors | gha-parallel | 4 | done in crew.gha |
 | Try the second tunnel after a real failure of the first | gha-parallel | 4 | happened in a live test and showed a fault, which is repaired |
 | Real sessions of Claude and Copilot, a real Cloudflare account | rcloud | maintainer | open |
-| Comments that still call the benchmarks weekly | this repository | 1, on the website 6 | open on the website |
+| Comments that still call the benchmarks weekly | this repository | 1, on the website 6 | done |
 | Pruning, terra over the network, h3jsr | all | later | open |
 
 Open questions are in `docs/decisions.md`.

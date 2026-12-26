@@ -2,7 +2,7 @@
 
 R {targets} pipelines that run fast, on your own computer and on machines that start empty and disappear: agent skills, templates, reusable workflows, and the research and benchmarks behind them. Platform-neutral: skills, templates and the benchmark suite must not assume an OS, CPU, core count, R installer or container runtime unless they are about one.
 
-The plugin ships seven skills, listed in the `README.md`. One website follows, see `docs/merge-plan.md`. The packages `tarchive` and `crew.gha` have repositories of their own.
+The plugin ships seven skills, listed in the `README.md`. They tell agents what to do; the website in `site/` shows people the same advice with its evidence. The packages `tarchive` and `crew.gha` have repositories of their own.
 
 ## Read first, by task
 
@@ -16,7 +16,7 @@ The plugin ships seven skills, listed in the `README.md`. One website follows, s
 | Refresh benchmarks and references | `.agents/skills/targets-performance-update/SKILL.md` |
 | Rerun or add a benchmark of pipelines | `bench/<topic>/`, `bench/suite.csv`, `.github/workflows/benchmarks.yml` |
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |
-| What was found about several runners, keeping results and tunnels | `bench/runners/findings.md` |
+| What was found about several runners, tunnels and keeping results | `site/pipelines/several.qmd`, `site/pipelines/tunnels.qmd`, `site/results/` |
 | Try a repository in imitated cloud environments | header of `check/check.sh` |
 | Change an action or a template | the comments at its top, and its test in `.github/workflows/test-actions.yml` |
 | The website | `.agents/shared/context/website.md`; `site/_quarto.yml` for its sections |
@@ -85,9 +85,9 @@ gh workflow run bench-cloud.yml --ref <branch> -f group=<group>
 bash bench/logs/save_runs.sh <run id> && Rscript bench/logs/collect.R
 bash bench/logs/save_runs.sh -r <run id>         # runs of bench-runners-*.yml and bench-stores.yml, then:
 cd bench/runners && Rscript probe_results.R      # tables of the probes
-cd bench/runners && quarto render findings.qmd   # findings.md and figures/
 
 git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 and the results of the branch bench-results
+Rscript site/check_links.R                       # afterwards: do the links lead to pages, headings and files that exist?
 ```
 
 ## Conventions
@@ -119,7 +119,7 @@ git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 a
 
 - zap (coolbutuseless/zap 0d4101d, 0.1.1.9002) fails to build on R 4.6.2 (`Rf_findVar` removed from the R API). A local patched build can go in `bench/.extralib/` (gitignored), which `_common.R` adds to the library path. Storage scripts skip zap and fst when they are missing or fail to load.
 - Packages of the pipeline benchmarks are in `bench/rproj.toml` (`Rscript deps.R` from `bench/` lists missing ones). Optional ones (experimental, large, or used by a few methods) are in `bench/extra_packages.csv`: `Rscript install_extra.R lib=.extralib` installs them outside the project library, and CI does it in a step that may fail. Methods of a missing package are skipped. rws is benchmarked at its development version (GitHub only), mizu at its CRAN release since 2026-12-22.
-- `site/`, `templates/pipeline/`, `bench/runners/` and `bench/install/sets/*` are rig projects of their own. `findings.qmd` and the tests of the stores use packages of the user's library that are not in `bench/runners/rproj.toml`: that lock file holds only what the runners need.
+- `site/`, `templates/pipeline/`, `bench/runners/` and `bench/install/sets/*` are rig projects of their own. The tests of the stores use packages of the user's library that are not in `bench/runners/rproj.toml`: that lock file holds only what the runners need.
 
 ## Don't
 

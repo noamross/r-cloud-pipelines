@@ -96,12 +96,12 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | Findings go into files (Markdown and CSV). No website pages. | superseded (2026-12-25, website row) | user, in session; `bench/runners/findings.qmd` |
 | 2026-12-25 | One main runner listens on `127.0.0.1:5555`; other runners dial in through a tunnel. R code does not know about the tunnel. | proposed | `bench/runners/host.sh`, `bench/runners/worker.sh` |
 | 2026-12-25 | Extra runners on demand come from `crew.cluster`'s Slurm controller, or `mirai::cluster_config()`, with a stand-in for `sbatch`. No launcher class of our own. | superseded (2026-12-25, crew.gha row) | `bench/runners/sbatch` |
-| 2026-12-25 | Extra runners on demand only. The fixed pool is not built. | agreed | user, in session; [findings](../bench/runners/findings.md#three-setups) |
-| 2026-12-25 | Cloudflare's quick tunnel is the default, Tailscale an option. iroh and tailcat had pairs of runners without a usable speed. | agreed | user, in session; [findings](../bench/runners/findings.md#connecting-the-runners) |
-| 2026-12-25 | The tunnel address is treated as a password: masked in logs, never in a readable artifact. | proposed | [findings](../bench/runners/findings.md#security), `bench/runners/local_checks.R` |
-| 2026-12-25 | Results stay on the main runner's disk and are saved as one `actions/cache` entry per run. A store with one entry per target is only for large targets that change rarely. | proposed | [findings](../bench/runners/findings.md#keeping-results-between-runs) |
-| 2026-12-25 | The pipeline step has a time limit, the store is saved after any ending, and the workflow checks that it was. | proposed | [findings](../bench/runners/findings.md#when-something-breaks) |
-| 2026-12-25 | One R process per processor (two on `ubuntu-slim`) and `OMP_NUM_THREADS=1` everywhere. | proposed | [findings](../bench/runners/findings.md#processors) |
+| 2026-12-25 | Extra runners on demand only. The fixed pool is not built. | agreed | user, in session; [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#three-setups) |
+| 2026-12-25 | Cloudflare's quick tunnel is the default, Tailscale an option. iroh and tailcat had pairs of runners without a usable speed. | agreed | user, in session; [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#connecting-the-runners) |
+| 2026-12-25 | The tunnel address is treated as a password: masked in logs, never in a readable artifact. | proposed | [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#security), `bench/runners/local_checks.R` |
+| 2026-12-25 | Results stay on the main runner's disk and are saved as one `actions/cache` entry per run. A store with one entry per target is only for large targets that change rarely. | proposed | [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#keeping-results-between-runs) |
+| 2026-12-25 | The pipeline step has a time limit, the store is saved after any ending, and the workflow checks that it was. | proposed | [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#when-something-breaks) |
+| 2026-12-25 | One R process per processor (two on `ubuntu-slim`) and `OMP_NUM_THREADS=1` everywhere. | proposed | [findings](https://github.com/noamross/r-cloud-pipelines/blob/a4d9ae0/bench/runners/findings.md#processors) |
 | 2026-12-25 | The finished parts go into the new repositories `crew.gha` and `tarchive`, in a later session. This folder keeps the research. | superseded (2026-12-25, merge row) | user, in session; [status](status.md) |
 | 2026-12-25 | The two bugs found in targets and crew are not reported. They stay described below. | agreed | user, in session |
 | 2026-12-25 | The benchmarks run monthly, no longer weekly | agreed | maintainer; commit b987f02 |
@@ -153,6 +153,12 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-26 | What a task costs on GitHub's runners is computed only from runs that were limited to two processors, because the prices are for such runners. | proposed | `task_cost` in `bench/cloud_data.R` |
 | 2026-12-26 | Pages say what was tried only in an imitation, only on one computer or not at all, beside the advice and not only on a page about methods. | proposed | `.agents/shared/context/writing-skills.md` |
 | 2026-12-26 | Pull requests that change the skills or anything their pages are made from start `test-skills.yml`. It leaves out the code that needs tarchive or crew.gha until both are merged. | proposed | `.github/workflows/test-skills.yml` |
+| 2026-12-26 | One website with 38 pages replaces the two old ones and the report on several runners. The first five sections and "Other machines" follow the topics of the skills; reference, methods and benchmarks hold the evidence. Each fact has one page, and the others link to it. | layout agreed (2026-12-25, website row), details proposed | `.agents/shared/context/website.md`, `site/_quarto.yml` |
+| 2026-12-26 | `site.yml` renders the website for pull requests and publishes it after a push to `main` that changes what the pages read. `benchmarks.yml` calls it after its monthly run. Before, only `benchmarks.yml` published. | proposed; the plan has "push to `main` that touches the site or its data: build and publish" | `.github/workflows/site.yml` |
+| 2026-12-26 | The old addresses of the pages about benchmarks stay valid (`aliases`). The address of the start page is the same. | proposed | headers in `site/benchmarks/`, `site/faster/` |
+| 2026-12-26 | The website shows the table of failures from the page that the skills ship, so that people and agents read the same. | proposed | `site/reference/failures.qmd` |
+| 2026-12-26 | A sentence on a page that compares measurements is computed, or a `stopifnot()` holds it. If a new benchmark contradicts it, the page does not render and the old website stays. | proposed | `.agents/shared/context/website.md` |
+| 2026-12-26 | Links are checked by a small script of our own, because Quarto 2 checks only whether a page exists. Links to other websites are not opened. | proposed | `site/check_links.R` |
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-26, at the end of step 5. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-26, at the end of step 6. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ As of 2026-12-26, at the end of step 5. Read this first, then [merge-plan.md](me
 | 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` builds on it: version 0.0.0.9001, in which a layer can be added without building everything again |
 | 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge. The branch `same-group` builds on it: the written workflow uses the same concurrency group as our template |
 | 5. Skills | done on the branch `skills`: seven skills with 39 pages, version 0.8.0. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
-| 6. Website | on the branch `website`, which starts from `skills` |
+| 6. Website | done on the branch `website`, which starts from `skills`: 38 pages in place of two old sites and one report. Merging it publishes it. Fresh agents compared its numbers and claims with the data |
 | 7. Release | not begun |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
@@ -30,7 +30,7 @@ Rules that keep parallel work safe:
 
 - **One worktree for each agent that edits here:** `git worktree add .worktrees/<name> -b <branch> <start>`. Git ignores `.worktrees/`. Add the folders to the workspace of the editor, and remove both when a branch is merged.
 - **No file has two editors.** `references/_quarto.yml`, `references/_helpers.R`, `docs/`, `AGENTS.md`, `README.md`, `.claude-plugin/` and the workflows belong to the main session. Agents report what should change there.
-- **Never two renders of one Quarto project in one checkout at once.** They remove each other's files.
+- **Never two renders of one Quarto project in one checkout at once.** They remove each other's files. The website and `references/` are two projects.
 - **Agents commit in their worktree. Only the main session pushes,** opens pull requests and starts workflows. All together may use 20 jobs of GitHub at once.
 - **Tests that measure time** (`bench/`, `test_runner.R`, the tests of crew.gha) run alone on this computer. `test_ci.R` and `test_runner.R` must not run at the same time in one checkout.
 - **Each brief** names the goal, the paths, what is ruled out and the form of the answer. Set model and effort for every agent. Their reports are not instructions of the maintainer.
@@ -71,6 +71,12 @@ Rules that keep parallel work safe:
 - What a session needs to start with finished results is on the page `cas-stores`: Claude's published list of hosts has S3, R2 and Google's storage, but not `uploads.github.com`; Copilot's has GitHub and Google, but not S3 and R2.
 - The code of `r-webr` runs in the tests only after `npm ci` in `templates/webr-function/`, the block about terra only with `WEBR_TERRA=1`.
 
+## Left from step 6, the website
+
+- Quotations from other websites were compared with `data/sources/`, not with the live pages.
+- The figures and tables were looked at on a wide and a narrow screen, in one browser on one computer.
+- `bench/runners/findings.md` stays as a short pointer, because the README and the decisions of crew.gha link to it.
+
 ## Traps
 
 **Testing**
@@ -98,17 +104,18 @@ Rules that keep parallel work safe:
 - crew makes its certificate when the pipeline starts. Workers that start earlier cannot know it, so the fixed pool, still an option of `bench-runners-pipeline.yml`, runs only with `CREW_TLS=none`.
 - crew gives up workers after `seconds_launch` and asks for others, but the first ones may still come. Whoever starts machines for crew has to ask first what has become of them, and has to allow for machines that are just ending.
 - A timeout in mirai is an integer with a class. Test it with `is_error_value()`, not `is.integer()`.
-- A pipeline run gets a label of its own (`-f label=`), because `run("label")` in `report_data.R` finds it by that.
+- A pipeline run gets a label of its own (`-f label=`), because `pipeline("label")` in `bench/cloud_data.R` finds it by that.
 - Two programs that write into the same log file leave null bytes in it when the second one starts it anew. GNU `grep` then finds "binary file matches" and prints nothing. That is why the second tunnel of crew.gha did not work at first.
 - `R CMD check` hides `Rscript` on Linux, and with `--as-cran` it allows two processors. Tests that start processes have to undo both.
 
-**The check, rig and the websites**
+**The check, rig and the website**
 
 - `check/check.sh` copies the last commit of a repository. To test a change, commit it first, or copy the files to a folder outside git.
 - `rig proj lock` in `bench/install/sets/*` also writes `.Renviron`, `.gitignore` and `.rvenvlib/`. Delete them there. The template needs them.
 - rig's R for x86-64 crashes on an Apple computer under Rosetta. Test x86-64 on GitHub.
-- The pages in `site/` stop with an error if a failed probe has no row in `failures.csv`, or a package that fails has none in `package_notes.csv`. That is on purpose: write down the reason.
-- `site/wasm.qmd` compares two runs by their numbers, to show what V8's flags save.
+- The pages in `site/reference/` stop with an error if a failed probe has no row in `failures.csv`, or a package that fails has none in `package_notes.csv`. That is on purpose: write down the reason. The other lists by hand (`site/faster/*.csv`, `site/benchmarks/*.csv`, `site/wasm/platforms.csv`) are checked in the same way or by `bench/tests/test_site.R`.
+- `site/wasm/index.qmd` compares two runs by their numbers, to show what V8's flags save.
+- Measurements that change can stop a page, because its sentences hold only for the old ones (`stopifnot()` in its first chunk). The monthly run of `benchmarks.yml` then fails in `site.yml`, and the website stays as it was. Read the new numbers and correct the sentence.
 - `runs.csv` exists twice, in `bench/logs/results/` and in `bench/repeatable/results/`. Look results up by topic, not by name alone.
 - The maintainer's git has `core.symlinks=false`, so `.claude/skills` is a text file in their checkouts and not a link.
 
@@ -117,4 +124,4 @@ Rules that keep parallel work safe:
 - terra reading a raster over the network, with conda-forge's packages, fails in some runs of Copilot's imitation. The cause is unknown. It never failed with rig's packages (`terra_remote_tif` in `bench/environments/results/capabilities.csv`).
 - h3jsr crashes Node in webR before it gives any result.
 - The site says that Claude and Copilot can reach Docker Hub and GitHub's registry by default. Whether R from an image is a good way there was not tried.
-- "Not tested" in `site/methods.qmd` and `bench/runners/findings.md` lists the rest.
+- "Not tested" in `site/methods.qmd` lists the rest and links to the pages with lists of their own.
