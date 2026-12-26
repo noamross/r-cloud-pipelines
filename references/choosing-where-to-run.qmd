@@ -58,7 +58,7 @@ Claude's and Copilot's machines block the hosts of R and its packages until you 
 
 ```{r}
 limit <- \(key) if (is.na(key)) "" else published(key)
-read_csv("../site/platforms.csv", show_col_types = FALSE) |>
+read_csv("../site/wasm/platforms.csv", show_col_types = FALSE) |>
   transmute(Platform = platform, Memory = map_chr(memory, limit), `CPU or wall time` = map_chr(time, limit), Size = map_chr(size, limit), Verdict = verdict, Why = why) |>
   tbl()
 ```
