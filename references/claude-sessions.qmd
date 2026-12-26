@@ -23,25 +23,15 @@ A new Ubuntu 24.04 x86-64 machine with a fresh clone, `r val("claude_cloud_vcpu"
 
 ## Hosts
 
-The default network level allows GitHub, conda-forge, PyPI, npm and Ubuntu's archives, but not the hosts of R and its packages`r ffn("claude_network_levels")`. Only the user can change this:
+The default network level allows GitHub, conda-forge, PyPI, npm and Ubuntu's archives, but not the hosts of R and its packages`r ffn("claude_network_levels")`. The user can change this. For an environment that an organization shares, only an Owner can.
 
 1. At claude.ai/code, open the environment selector under the message box`r ffn("rca_claude_environment_ui")`.
 2. Hover over the environment, select the settings icon, then **Network access**.
 3. Choose **Limited**, and keep **Allow package managers** checked.
-4. Under **Allowed domains**, one per line`r ffn("claude_custom_allowlist")`, add:
+4. Under **Allowed domains**, add the hosts of step 4 in `SKILL.md`, one per line`r ffn("claude_custom_allowlist")`.
+5. **Save changes**.
 
-```text
-p3m.dev
-cdn.posit.co
-api.r-hub.io
-rspm-sync.rstudio.com
-ppm.r-pkg.org
-ppm-bioc.r-pkg.org
-```
-
-5. Save, then start a new session.
-
-The last two are needed only to lock or add packages and for `setup.sh dev`. Code that downloads data needs its hosts too.
+A running session follows the new setting within about a minute`r ffn("rca_claude_hosts_running")`. Its hook has already failed, so run `bash setup.sh` there. In a session that uses a personal environment, you can also propose the change: the user gets a card and accepts it`r ffn("rca_claude_propose")`.
 
 ## Where setup goes
 
@@ -51,8 +41,8 @@ The last two are needed only to lock or add packages and for `setup.sh dev`. Cod
 | Runs | at every start and resume`r ffn("env_hook_idempotent")` | when the cache is built |
 | Use it for | the default: an install that takes seconds | several repositories in one session, project threads, installs that take minutes |
 
-- A session with several repositories loads no hooks`r ffn("claude_hook_one_repo")`. A cloud thread of a project loads none either`r ffn("rca_claude_project_threads")`. Use the setup script there, with `cd <repository> && bash setup.sh`.
-- The setup script is cached if it takes about `r val("claude_setup_cache_limit")` minutes or less`r fn("claude_setup_cache_limit")`. If it exits non-zero, the session fails to start or starts without what it installs`r ffn("rca_claude_setup_fail")`.
+- A session with several repositories loads no hooks`r ffn("claude_hook_one_repo")`. A cloud thread of a project loads none either`r ffn("rca_claude_project_threads")`. Use the setup script there: Claude clones the repositories before it runs`r ffn("rca_claude_clone_first")`. Its line is `cd <repository> && bash setup.sh`. In which folder it starts was not tried.
+- The setup script is cached if it takes about `r val("claude_setup_cache_limit")` minutes or less`r fn("claude_setup_cache_limit")`. If it exits non-zero, the session fails to start or starts without what it installs`r ffn("rca_claude_setup_fail")`. Add `|| true` if a session without R is better than none.
 - A hook is cancelled after `r val("rca_claude_hook_timeout")` seconds unless its `timeout` says otherwise`r fn("rca_claude_hook_timeout")`.
 - What a hook prints to standard output goes into Claude's context`r ffn("claude_hook_stdout")`. `setup.sh` starts with `exec >&2` for this reason. Keep that line, and do not add `echo` above it.
 - Hooks also run on your own computer. The template's command starts with `[ "$CLAUDE_CODE_REMOTE" != true ] ||`, which stops it there`r ffn("env_hook_remote_guard")`.
@@ -62,7 +52,7 @@ The last two are needed only to lock or add packages and for `setup.sh dev`. Cod
 | What | Next session |
 |---|---|
 | Commits that were pushed | yes |
-| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires`r ffn("rca_claude_cache_rebuild")` |
+| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires`r ffn("rca_claude_cache_rebuild")`, not after a change of `rproj.lock`. `rig run` then installs what is missing |
 | Files of a session that only paused | yes, in the same session. A paused machine can be reclaimed`r ffn("rca_claude_idle")` |
 | `_targets/`, other results, packages installed by hand, running processes | no |
 
@@ -93,5 +83,5 @@ conda-forge is on the default list. pixi installs R, the packages and Quarto fro
 | Symptom | Cause |
 |---|---|
 | `Failed to resolve R version: Cannot download JSON: error sending request for url (https://api.r-hub.io/...)` | the R hosts are not allowed |
-| `Rscript: command not found` or `library()` does not find a package | run R as `rig run`, not `Rscript` |
+| `Rscript: command not found` or `library()` does not find a package | R was not started with `rig run`; or renv's `.Rprofile` is active (step 1 in `SKILL.md`) |
 | R is missing although `.claude/settings.json` has the hook | several repositories or a project thread; or the file is not on the branch of the session |

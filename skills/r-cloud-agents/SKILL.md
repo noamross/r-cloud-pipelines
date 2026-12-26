@@ -1,6 +1,6 @@
 ---
 name: r-cloud-agents
-description: "Makes a repository with R code work in the cloud sessions of Claude Code (web, app, --cloud) and GitHub Copilot's coding agent, where R is missing and the hosts of R packages are blocked. Use when a user wants Claude or Copilot to run R, targets, tests or Quarto in the cloud; or when you are inside such a session and Rscript is not found, install.packages fails with 403, a proxy or certificate error, or api.r-hub.io or p3m.dev cannot be reached. Covers setup.sh, SessionStart hooks, copilot-setup-steps.yml, allowed hosts, conda-forge with pixi, renv and DESCRIPTION projects, checking the result, and choosing where to run. Keywords: Claude Code on the web, Copilot coding agent, cloud sandbox, SessionStart hook, network allowlist, firewall, rig, renv, pixi, R setup."
+description: "Makes a repository with R code work in the cloud sessions of Claude Code (web, app, --cloud) and GitHub Copilot's coding agent, where R is missing and the hosts of R packages are blocked. Use when a user wants Claude or Copilot to run R, targets, tests or Quarto in the cloud; or when you are inside such a session and Rscript is not found, install.packages fails with 403, a proxy or certificate error, or api.r-hub.io or p3m.dev cannot be reached. Covers setup.sh, SessionStart hooks, copilot-setup-steps.yml, allowed hosts, conda-forge with pixi, renv and DESCRIPTION projects, checking the result, and choosing where to run. Keywords: Claude Code on the web, Copilot coding agent, Copilot cloud agent, cloud sandbox, SessionStart hook, network allowlist, firewall, rig, renv, pixi, R setup."
 argument-hint: "[path to the repository] [goal]"
 ---
 
@@ -12,10 +12,10 @@ All of this was tried in imitations of the two clouds (their published limits an
 
 - **Local shell:** do all the steps.
 - **claude.ai or no shell:** give the user the files and commands, and read what they paste.
-- **Inside a cloud session without R:** you can write and commit files. You cannot change the allowed hosts, the environment's settings or the default branch. Find out which case you are in:
-  - `command -v rig R Rscript pixi` and `curl -sI https://cdn.posit.co | head -1`.
+- **Inside a cloud session without R:** you can write and commit files. You cannot allow hosts or change the default branch by yourself. Find out which case you are in:
+  - `command -v rig R Rscript pixi`, and `curl -s -o /dev/null -w '%{http_code}\n' https://api.r-hub.io/rversions/resolve/release`: `200` means that the R hosts are allowed.
   - Hosts reachable: `bash setup.sh` if the repository has one. Without `rproj.lock` it installs rig and then stops with `No rproj.lock found`; go on with step 1.
-  - Hosts blocked: conda-forge works now (step 6). Tell the user which hosts to add and where (step 4), and that it applies to a new session.
+  - Hosts blocked: tell the user which hosts to add and where (step 4). In Claude the running session can use them after about a minute: then run `bash setup.sh`. Copilot needs a new session. If they cannot be allowed, conda-forge works now (step 6).
 
 ## Find out first
 
@@ -39,7 +39,7 @@ How the tools differ: `references/setting-up-r.md`.
 
 ### 1. The lock file
 
-Not for packages. Needs [rig](https://github.com/r-lib/rig#installation), and the R hosts. One of:
+Not for packages. Needs [rig](https://github.com/r-lib/rig#installation) and the R hosts. One of:
 
 ```sh
 rig proj renv import     # there is an renv.lock: same versions
@@ -56,13 +56,20 @@ platforms = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-a
 rig proj lock
 ```
 
-Check: `rproj.lock` exists and `rproj.toml` names every package the code needs. Do not use `rig proj import` for a `DESCRIPTION` that is not a package: it either stops at `Missing Package field` or keeps `rproj.lock` out of git.
+Check: `rproj.lock` exists and `rproj.toml` names every package the code needs. Packages that `rig proj lock` prints as `source` are compiled in every new session. This happens with old versions from an `renv.lock`: propose newer ones to the user. Do not use `rig proj import` for a `DESCRIPTION` that is not a package: it either stops at `Missing Package field` or keeps `rproj.lock` out of git.
 
-**If `.Rprofile` sources `renv/activate.R`, change that line.** Otherwise renv hides rig's library and `library()` finds nothing. To keep renv on the user's computer:
+**If `.Rprofile` sources `renv/activate.R`, change that line.** Otherwise renv hides rig's library and `library()` finds nothing. An environment variable in `setup.sh` is not enough, because it ends with the script. This keeps renv for people who use it on their computers:
 
 ```r
 if (!dir.exists(".rvenv") && !dir.exists(".pixi")) source("renv/activate.R")
 ```
+
+Tell these people:
+
+- `rig run` and `rig proj sync` make the folder `.rvenv/`, and renv is off while it exists. Delete the folder to go back.
+- Without that folder, R warns at startup that `rvenv` was not found. It does no harm.
+- `renv::activate()` and `renv::upgrade()` write the old line again. Remove it.
+- After each change of `renv.lock`, run `rig proj renv import --dependencies` and commit both lock files.
 
 ### 2. The files
 
@@ -97,11 +104,21 @@ In a package: `rig run -e 'devtools::test()'`, and new packages go into `DESCRIP
 
 ### 4. Tell the user what only they can do
 
-1. Allow `p3m.dev`, `cdn.posit.co`, `api.r-hub.io`, `rspm-sync.rstudio.com`, and to add packages `ppm.r-pkg.org`, `ppm-bioc.r-pkg.org`.
+1. Allow these hosts, and those that the code gets data from. The last two are for `setup.sh dev`, for adding or locking packages, and always for `templates/package`.
+
+   ```text
+   p3m.dev
+   cdn.posit.co
+   api.r-hub.io
+   rspm-sync.rstudio.com
+   ppm.r-pkg.org
+   ppm-bioc.r-pkg.org
+   ```
+
    - Claude: claude.ai/code, environment selector under the message box, the environment's settings icon, Network access, Limited, Allowed domains; keep Allow package managers checked.
-   - Copilot: repository Settings, Copilot, Internet access, custom allowlist.
+   - Copilot: repository Settings, Copilot, Internet access, section "Copilot in the cloud", Custom allowlist.
 2. Merge the files into the default branch: Copilot reads its setup steps only there.
-3. Start a new session.
+3. Start a new session. A running Claude session also works: run `bash setup.sh` in it.
 
 Details: `references/claude-sessions.md`, `references/copilot-sessions.md`.
 
@@ -111,7 +128,7 @@ Details: `references/claude-sessions.md`, `references/copilot-sessions.md`.
 git check-ignore -v .Renviron .rvenvlib/rvenv setup.sh rproj.lock .claude/settings.json
 ```
 
-It must print nothing. GitHub's standard `.gitignore` for R lists `.Renviron`, which rig needs: remove that line. Commit `.Renviron` and `.rvenvlib/` with the rest, when the user agrees. Then check the last commit, with Docker or with the workflow of `references/trying-environments.md`:
+It must print nothing. GitHub's standard `.gitignore` for R lists `.Renviron`, which rig needs in git. **Before you remove that line, look whether `.Renviron` has lines outside the `rig rvenv` markers.** They may be keys: ask the user to move them to `~/.Renviron`, or to `.Renviron.rig`, which git ignores and R reads only after `rig proj sync`. Do not print them. Then commit `.Renviron` and `.rvenvlib/` with the rest, when the user agrees. Then check the last commit, with Docker or with the workflow of `references/trying-environments.md`:
 
 ```sh
 mkdir -p /tmp/rcheck && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C /tmp/rcheck --strip-components=1 r-cloud-pipelines-main/check
@@ -123,28 +140,16 @@ Both print `"status":"pass"`.
 
 ### 6. Without allowing hosts
 
-conda-forge is allowed by default. Instead of steps 1 and 2: take the files of step 2, but `setup.sh` from here, and write `pixi.toml`.
+conda-forge is allowed by default. Instead of steps 1 and 2: take the files of step 2, but `setup.sh` from here:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/noamross/r-cloud-pipelines/main/bench/install/pixi_template/setup.sh -o setup.sh
 ```
 
-```toml
-[workspace]
-name = "analysis"
-channels = ["conda-forge"]
-platforms = ["linux-64", "osx-arm64"]
-
-[dependencies]
-r-base = "4.6.*"
-r-dplyr = "*"
-r-nanoparquet = "*"
-
-[tasks]
-make = "Rscript analysis.R"
-```
-
-A CRAN package `name` is `r-name` in lower case. Lock it: `bash setup.sh || true` installs pixi and stops for lack of a lock file, then `pixi lock`. Add `.pixi/` to `.gitignore`, commit `pixi.toml` and `pixi.lock`, write `pixi run make` in `AGENTS.md`, and check with `claude` and `copilot-cloud` and the command `pixi run make`. Some packages are not on conda-forge: `references/packages-by-platform.md`. To test on an arm64 computer, add `linux-aarch64` to `platforms`; targets cannot be locked there.
+1. Write `pixi.toml` after the example in `references/setting-up-r.md`: your packages, and under `[tasks]` the command that shows the work is done, here called `make`. A CRAN package `name` is `r-name` in lower case. Some are not on conda-forge: `references/packages-by-platform.md`.
+2. Install pixi. In a Linux session: `bash setup.sh`, which then stops because there is no lock file, and `export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt`, because pixi does not know the proxy's certificate. On the user's computer: [pixi's own instructions](https://pixi.sh), not `setup.sh`, which downloads a Linux program.
+3. `pixi lock`. Add `.pixi/` to `.gitignore`, commit `pixi.toml` and `pixi.lock`, and write `pixi run make` in `AGENTS.md`.
+4. Check as in step 5, with the environments `claude` and `copilot-cloud` and the command `pixi run make`. On an arm64 computer this needs `linux-aarch64` in `platforms`; targets cannot be locked there, so use the workflow instead.
 
 ## When something goes wrong
 

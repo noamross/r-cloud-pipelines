@@ -64,7 +64,7 @@ R in WebAssembly has no processes, ports or threads. What runs where is in `pack
 | Cloudflare Containers | [0.000020 USD/vCPU-second](https://developers.cloudflare.com/containers/platform/pricing/), [0.0000025 USD/GiB-second](https://developers.cloudflare.com/containers/platform/pricing/), on the paid Workers plan |
 | Fly Machines, smallest | [2.19 USD/month](https://fly.io/docs/about/pricing/) |
 
-"Free" is from GitHub's billing page[^5]. Copilot and Actions compute draw on the same allowance of the account[^6]. Claude cloud sessions need a paid plan[^7]; this page has no price for their compute.
+"Free" is from GitHub's billing page[^5]. Copilot and Actions compute draw on the same allowance of the account[^6]. Claude cloud sessions need a paid plan[^7] and count toward its usage limits; the machine has no price of its own[^8].
 
 ## What the same pipeline took
 
@@ -94,10 +94,10 @@ In a container platform, the setup is done once, when the image is built. A sing
 ## Traps
 
 - **Memory, not time, ends small containers.** At the default of Cloud Run the template passed 2 of 7 runs. Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
-- **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^8].
+- **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^9].
 - **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
-- **Images for Cloud Run and Cloudflare are x86-64**[^9][^10]. An image built on an Apple Silicon Mac without `--platform` is not.
-- **Deno Deploy is shutting down**[^11].
+- **Images for Cloud Run and Cloudflare are x86-64**[^10][^11]. An image built on an Apple Silicon Mac without `--platform` is not.
+- **Deno Deploy is shutting down**[^12].
 
 [^1]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Each Copilot session that runs on GitHub Actions has a maximum execution time of 59 minutes.).
 
@@ -113,10 +113,12 @@ In a container platform, the setup is done once, when the image is built. A sing
 
 [^7]: Source: <https://code.claude.com/docs/en/cloud-environments> (retrieved 2026-12-26; which are available on Pro, Max, Ultra, and Team plans).
 
-[^8]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs> (retrieved 2026-12-25; defining a default Linux user with least-privileged permissions).
+[^8]: Source: <https://code.claude.com/docs/en/web-quickstart> (retrieved 2026-12-26; there's no separate charge for the cloud VM).
 
-[^9]: Source: <https://developers.cloudflare.com/containers/concepts/architecture/> (retrieved 2026-12-25; Containers should be built for the linux/amd64 architecture).
+[^9]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs> (retrieved 2026-12-25; defining a default Linux user with least-privileged permissions).
 
-[^10]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-25; Cloud Run specifically supports the Linux x86_64 ABI format.).
+[^10]: Source: <https://developers.cloudflare.com/containers/concepts/architecture/> (retrieved 2026-12-25; Containers should be built for the linux/amd64 architecture).
 
-[^11]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; We will provide migration support for paying customers moving to Cloudflare Workers).
+[^11]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-25; Cloud Run specifically supports the Linux x86_64 ABI format.).
+
+[^12]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; We will provide migration support for paying customers moving to Cloudflare Workers).

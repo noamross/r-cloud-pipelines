@@ -43,25 +43,16 @@ So set up both, and allow the hosts.
 ```
 
 - The default timeout is `r val("rca_copilot_hook_timeout")` seconds`r fn("rca_copilot_hook_timeout")`, too short for an installation. Keep `timeoutSec`.
-- The condition keeps the hook from running in Copilot CLI on your computer. `COPILOT_AGENT_PROMPT` is set in cloud jobs`r ffn("copilot_hook_env")`. **Not confirmed:** that it is set in a cloud sandbox that you use interactively. So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
-- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Tried once on 2026-12-26 in an imitation of a session on Actions without the R hosts: the hook ended with `Failed to resolve R version`, although R from the setup steps worked. Allow the hosts, or ignore that message.
+- The condition keeps the hook from running in Copilot CLI on your computer. GitHub documents `COPILOT_AGENT_PROMPT` for jobs of Copilot in the cloud, where it holds the prompt`r ffn("copilot_hook_env")`. A sandbox that you open with `copilot --cloud` starts without a prompt, so the hook may do nothing there (not tried). So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
+- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Without the R hosts, the hook of a session on Actions ends with `Failed to resolve R version`, although R from the setup steps works (tried in a container without a network, 2026-12-26). Copilot logs the failure and goes on`r ffn("rca_copilot_hook_fail")`. The pipeline template does not have this problem.
 
 ## Allow the hosts
 
-Repository **Settings**, then **Copilot**, then **Internet access**, then **Custom allowlist**`r ffn("rca_copilot_repo_path")`. Add:
-
-```text
-p3m.dev
-cdn.posit.co
-api.r-hub.io
-rspm-sync.rstudio.com
-ppm.r-pkg.org
-ppm-bioc.r-pkg.org
-```
+Repository **Settings**, then **Copilot**, then **Internet access**`r ffn("rca_copilot_repo_path")`. In the section "Copilot in the cloud", not "Copilot code review", open **Custom allowlist**, add the hosts of step 4 in `SKILL.md`, and select **Save changes**.
 
 - An organization can forbid rules of repositories`r ffn("rca_copilot_org_rules")`. Then ask its owner.
 - A running sandbox keeps the old list`r ffn("rca_copilot_allowlist_new_session")`. Start a new session.
-- Without these hosts, use conda-forge (`setting-up-r.md`): it is on Copilot's recommended list.
+- Without these hosts, use conda-forge (step 6 in `SKILL.md`): it is on Copilot's recommended list, which is on by default.
 
 ## Limits, secrets, what survives
 

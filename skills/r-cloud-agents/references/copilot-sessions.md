@@ -28,32 +28,23 @@ So set up both, and allow the hosts.
 ```
 
 - The default timeout is 30 seconds[^7], too short for an installation. Keep `timeoutSec`.
-- The condition keeps the hook from running in Copilot CLI on your computer. `COPILOT_AGENT_PROMPT` is set in cloud jobs[^8]. **Not confirmed:** that it is set in a cloud sandbox that you use interactively. So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
-- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Tried once on 2026-12-26 in an imitation of a session on Actions without the R hosts: the hook ended with `Failed to resolve R version`, although R from the setup steps worked. Allow the hosts, or ignore that message.
+- The condition keeps the hook from running in Copilot CLI on your computer. GitHub documents `COPILOT_AGENT_PROMPT` for jobs of Copilot in the cloud, where it holds the prompt[^8]. A sandbox that you open with `copilot --cloud` starts without a prompt, so the hook may do nothing there (not tried). So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
+- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Without the R hosts, the hook of a session on Actions ends with `Failed to resolve R version`, although R from the setup steps works (tried in a container without a network, 2026-12-26). Copilot logs the failure and goes on[^9]. The pipeline template does not have this problem.
 
 ## Allow the hosts
 
-Repository **Settings**, then **Copilot**, then **Internet access**, then **Custom allowlist**[^9]. Add:
+Repository **Settings**, then **Copilot**, then **Internet access**[^10]. In the section "Copilot in the cloud", not "Copilot code review", open **Custom allowlist**, add the hosts of step 4 in `SKILL.md`, and select **Save changes**.
 
-```text
-p3m.dev
-cdn.posit.co
-api.r-hub.io
-rspm-sync.rstudio.com
-ppm.r-pkg.org
-ppm-bioc.r-pkg.org
-```
-
-- An organization can forbid rules of repositories[^10]. Then ask its owner.
-- A running sandbox keeps the old list[^11]. Start a new session.
-- Without these hosts, use conda-forge (`setting-up-r.md`): it is on Copilot's recommended list.
+- An organization can forbid rules of repositories[^11]. Then ask its owner.
+- A running sandbox keeps the old list[^12]. Start a new session.
+- Without these hosts, use conda-forge (step 6 in `SKILL.md`): it is on Copilot's recommended list, which is on by default.
 
 ## Limits, secrets, what survives
 
-- A session on Actions ends after 59 minutes[^12], and changes only the repository of the task[^13].
-- A sandbox has 2 vCPUs and 8 GB by default, up to 8 and 32, billed by use[^14]. A stopped sandbox session keeps a snapshot and resumes[^15]. A job on Actions keeps nothing.
+- A session on Actions ends after 59 minutes[^13], and changes only the repository of the task[^14].
+- A sandbox has 2 vCPUs and 8 GB by default, up to 8 and 32, billed by use[^15]. A stopped sandbox session keeps a snapshot and resumes[^16]. A job on Actions keeps nothing.
 - Results of a pipeline do not carry over to a new session: see the skill `targets-cloud-cas`.
-- Agent secrets are environment variables of the session[^16]. `setup.sh` must not need one.
+- Agent secrets are environment variables of the session[^17]. `setup.sh` must not need one.
 
 ## Measured in the imitation
 
@@ -88,18 +79,20 @@ Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25
 
 [^8]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference#cloud-agent-execution-environment> (retrieved 2026-12-25; `COPILOT_AGENT_PROMPT` holds the prompt the job was invoked with).
 
-[^9]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; In the sidebar, under "Code, planning, and automation", click \*\*Copilot\*\* then \*\*Internet access\*\*.).
+[^9]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference> (retrieved 2026-12-26; For most events, non-zero exits and timeouts are logged and skipped).
 
-[^10]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; set the \*\*Allow repository custom rules\*\* setting to \*\*Enabled\*\* (default) or \*\*Disabled\*\*).
+[^10]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; In the sidebar, under "Code, planning, and automation", click \*\*Copilot\*\* then \*\*Internet access\*\*.).
 
-[^11]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; Allowlist changes don't apply to sessions that are already running.).
+[^11]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; set the \*\*Allow repository custom rules\*\* setting to \*\*Enabled\*\* (default) or \*\*Disabled\*\*).
 
-[^12]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Each Copilot session that runs on GitHub Actions has a maximum execution time of 59 minutes.).
+[^12]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; Allowlist changes don't apply to sessions that are already running.).
 
-[^13]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Copilot can only make changes in the repository specified when you start a task).
+[^13]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Each Copilot session that runs on GitHub Actions has a maximum execution time of 59 minutes.).
 
-[^14]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; Small (default) \| 2 \| 8 GB).
+[^14]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Copilot can only make changes in the repository specified when you start a task).
 
-[^15]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; While a session is stopped, the cloud sandbox keeps a snapshot of its state so you can pick up where you left off.).
+[^15]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; Small (default) \| 2 \| 8 GB).
 
-[^16]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/configure-secrets-and-variables> (retrieved 2026-12-25; Variables and secrets that you configure are exposed to Copilot as environment variables).
+[^16]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; While a session is stopped, the cloud sandbox keeps a snapshot of its state so you can pick up where you left off.).
+
+[^17]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/configure-secrets-and-variables> (retrieved 2026-12-25; Variables and secrets that you configure are exposed to Copilot as environment variables).

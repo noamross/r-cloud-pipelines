@@ -77,7 +77,7 @@ R in WebAssembly has no processes, ports or threads. What runs where is in `pack
 | Cloudflare Containers | `r p("cloudflare_price_vcpu")`, `r p("cloudflare_price_memory")`, on the paid Workers plan |
 | Fly Machines, smallest | `r p("fly_smallest_price")` |
 
-"Free" is from GitHub's billing page`r ffn("gha_free_public")`. Copilot and Actions compute draw on the same allowance of the account`r ffn("rca_copilot_allowance")`. Claude cloud sessions need a paid plan`r ffn("rca_claude_plans")`; this page has no price for their compute.
+"Free" is from GitHub's billing page`r ffn("gha_free_public")`. Copilot and Actions compute draw on the same allowance of the account`r ffn("rca_copilot_allowance")`. Claude cloud sessions need a paid plan`r ffn("rca_claude_plans")` and count toward its usage limits; the machine has no price of its own`r ffn("rca_claude_no_charge")`.
 
 ## What the same pipeline took
 

@@ -45,9 +45,9 @@ guard <- block("r-cloud-agents", "renv/activate.R")
 eval(parse(text = guard)); stopifnot(file.exists("renv-ran"))
 for (dir in c(".rvenv", ".pixi")) { unlink("renv-ran"); dir.create(dir); eval(parse(text = guard)); stopifnot(!file.exists("renv-ran")); unlink(dir, recursive = TRUE) }
 
-# pixi.toml parses as TOML that names what it must
-toml <- block("r-cloud-agents", "[workspace]", "toml")
-stopifnot(all(c("[workspace]", "[dependencies]", "[tasks]") %in% toml))
+# The hosts that the user is asked to allow are those of the imitated environments
+hosts <- readLines(file.path(repo, "check/domains-r.txt"))
+stopifnot(setequal(block("r-cloud-agents", "p3m.dev", "text"), hosts[!grepl("^#", hosts)]))
 
 # A script and nothing else: the lock file, with the platforms of the skill (needs rig and its hosts)
 if (nzchar(Sys.which("rig"))) {
