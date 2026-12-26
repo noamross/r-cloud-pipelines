@@ -37,7 +37,7 @@ The jobs that run at once are limited per account, over all repositories: `r val
 crew.gha::use_crew_gha()
 ```
 
-**If there is a `pipeline.yml` already**, for example from `one-runner.md`, this stops with an error and writes nothing. Do not use `overwrite = TRUE`: your schedule, `also` and other steps would be gone. Write into an empty folder instead, copy only `crew-worker.yml` from there into `.github/workflows/`, and delete the folder:
+**If the repository has a workflow for the pipeline already**, for example from `one-runner.md`, do not add a second one. If yours is called `pipeline.yml`, the function stops with an error and writes nothing; do not use `overwrite = TRUE`, because your schedule, `also` and other steps would be gone. If it has another name, the function would write `pipeline.yml` beside it. In both cases write into an empty folder, copy only `crew-worker.yml` from there into `.github/workflows/`, and delete the folder:
 
 ```r
 crew.gha::use_crew_gha(path = "new-workflows")
@@ -70,7 +70,7 @@ Remotes: noamross/crew.gha
 # or with renv: Rscript -e 'renv::install("noamross/crew.gha"); renv::snapshot()'
 ```
 
-4. Change `.github/workflows/pipeline.yml`. Your own one needs the lines of the table below. The one that `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Keep one workflow for the pipeline.** The written one has another `concurrency` group (`pipeline-...`) than that of `one-runner.md` (`targets-...`) but the same saved store. Two such workflows can run at once, and the results of one are lost.
+4. Change the workflow of the pipeline. Your own one needs the lines of the table below. The one that `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Keep one workflow for the pipeline.** The written one has another `concurrency` group (`pipeline-...`) than that of `one-runner.md` (`targets-...`) but the same saved store. Two such workflows can run at once, and the results of one are lost.
 
 5. Commit both files **to the default branch**. GitHub starts a workflow by hand, and crew.gha can start `crew-worker.yml`, only if the file is there.`r ffn("gha_dispatch_default_branch")` Then start "Pipeline" on the page "Actions". The page of the run links the extra runners.
 
@@ -112,7 +112,7 @@ It does not happen on your computer, where all workers share one disk. Look for 
 
 ## What differs on an extra runner
 
-- **Environment variables and secrets of the step in `pipeline.yml` are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well, and only that:
+- **Environment variables and secrets of the step that runs the pipeline are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well, and only that:
 
 ```yaml
       - uses: noamross/crew.gha/worker@main

@@ -36,7 +36,7 @@ tarchive::cas_status()          # per layer: results named, stored there, waitin
 tarchive::cas_push(all = TRUE)  # sends what a layer lacks and this computer has, for example after a deletion
 ```
 
-`cas_status()` counts what is in the local layer of this computer. A second computer has a lower number there until it reads results, which is not a fault. With `error = "null"`, a failed target counts under `results` but is never stored, so the numbers differ until it is repaired.
+`cas_status()` counts what is in the local layer of this computer. A second computer has a lower number there until it reads results, which is not a fault. A target that failed with `error = "null"` has no result and does not count (before tarchive 0.0.0.9001 it did).
 
 ## Then the metadata
 

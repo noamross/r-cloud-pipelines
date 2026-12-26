@@ -15,8 +15,8 @@ meta <- targets::tar_meta(targets_only = TRUE)
 now <- targets::tar_manifest(fields = "name")$name
 now <- c(now, unlist(meta$children[meta$name %in% now])) # the branches; no targets that were removed
 meta <- meta[meta$name %in% now & meta$type != "pattern", ]
-keys <- unique(meta$data)
-keys <- keys[tarchive::cas_exists(keys, layers)] # without CAS: keys <- character()
+keys <- unique(meta$data[startsWith(meta$repository, "repository_cas")]) # empty without CAS
+if (length(keys)) stopifnot("some results are in no layer" = tarchive::cas_exists(keys, layers))
 for (key in keys[!file.exists(file.path("_targets/cas", keys))]) {
   copy <- tempfile()
   tarchive::cas_download(key, copy, layers) # keeps a copy in _targets/cas
@@ -37,13 +37,15 @@ tar czf ../results.tar.gz -T ../results-files.txt
 
 Do not pack the whole folder instead: files that git ignores can hold secrets, and `_targets/cas` holds all earlier results, also of data that was removed since.
 
-Readers need the same packages: ship the lock file. They read with:
+Readers need the same packages, and for a CAS also {tarchive} from GitHub: ship the lock file. If there is none, add the output of `sessionInfo()`. They read with:
 
 ``` sh
 TAR_ASK=false Rscript -e 'print(targets::tar_read(model))'
 ```
 
-`TAR_ASK=false` is needed for CAS only. Tell readers that reading runs code from the archive's metadata.
+`TAR_ASK=false` is needed for CAS only. Tell readers that reading runs code from the archive's metadata. Files that targets write and git ignores, such as figures, are in the archive as results only, and appear when their target is read.
+
+**Put the main results beside the archive as plain files too**, for example the model with `saveRDS()` and tables as CSV. They can be read without {targets}, {tarchive} or the project, also in ten years.
 
 ## A DOI
 

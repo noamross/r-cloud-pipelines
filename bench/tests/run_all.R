@@ -1,4 +1,4 @@
-# Run every test in an R session of its own: one line per test, the last lines of output for a failure.
+# Run every test in an R session of its own: one line per test (what it ran or skipped), the last lines of output for a failure.
 # From bench/: Rscript tests/run_all.R [pattern]   (pattern: a regular expression on the file names)
 # The tests run at the same time, except those that start run_suite.R: it refuses to run beside another benchmark.
 pattern <- commandArgs(trailingOnly = TRUE)
@@ -15,7 +15,8 @@ run <- function(tests) {
   while (length(running)) {
     for (test in names(Filter(\(p) !p$is_alive(), running))) {
       bad <- !identical(running[[test]]$get_exit_status(), 0L)
-      cat(sprintf("%-28s %s (%.0f s)\n", basename(test), if (bad) "FAILED" else "ok", proc.time()[["elapsed"]] - began))
+      last <- c(grep("^ok", utils::tail(readLines(logs[[test]], warn = FALSE), 1), value = TRUE), "ok")[[1]]
+      cat(sprintf("%-28s %s (%.0f s)\n", basename(test), if (bad) "FAILED" else trimws(last), proc.time()[["elapsed"]] - began))
       if (bad) {
         failed <<- failed + 1
         cat(paste0("    ", utils::tail(readLines(logs[[test]], warn = FALSE), 15), "\n"), sep = "")

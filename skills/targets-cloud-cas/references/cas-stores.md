@@ -31,7 +31,7 @@ list(
 - **Name the nearest layer first**, and `cas_local()` before any remote one: results wait there until they are sent.
 - **Name all layers from the start**, also those that this computer cannot use. A layer without credentials, or the Actions cache outside GitHub, is left out with a message. {targets} compares the definition as text: a changed layer, path, bucket or prefix rebuilds everything once. `upload =` and the limits of a layer are not in the text and can change at any time.
 - **Put no secret in it.** The text is written into the metadata, which you share.
-- **Do not add `cue = tar_cue(repository = FALSE)`** to avoid that rebuild, although `?tar_cas_layered` suggests it. With tarchive 0.0.0.9000 and targets 1.12.1, `tar_outdated()` then lists every target and `tar_make()` stops with `'what' must be a function or character string`.
+- **To add a layer later without that rebuild**, set `cue = tar_cue(repository = FALSE)`. The results that exist stay where they are and are not sent to the new layer, so everybody who needs them has to reach the old one. This takes tarchive 0.0.0.9001: before, `tar_make()` stopped with `'what' must be a function or character string`.
 - **Every `format = "file"` target of a file that you write yourself needs `repository = "local"`.** Otherwise an edit of the file goes unnoticed, and the next target that reads it puts the old version back over your edit.
 - **A target cannot return a folder.** Pack it into one file, or return the files with `tarchetypes::tar_files()`.
 
@@ -54,7 +54,11 @@ _targets/meta/*
 _targets/meta/meta merge=union
 ```
 
-Check: of the store, `git status` shows only `_targets/meta/meta` and the `_targets/.gitignore` that {targets} writes.
+Check: of the store, `git status` shows only `_targets/meta/meta` and the `_targets/.gitignore` that {targets} writes. Commit both.
+
+- **The first time, commit the metadata only after the build with the new store and `cas_push()`.** Older metadata names results that no store has, and `git add -A` takes it along.
+- Bring the definition and `.gitignore` into every branch in use before anybody builds there.
+- A run that skips everything can still change the file. Then `git pull` and `git switch` stop with "local changes would be overwritten". If you built nothing, `git restore _targets/meta/meta` first.
 
 ## Metadata in the bucket
 
@@ -172,7 +176,7 @@ With metadata in the bucket, run `targets::tar_meta_download()` first. Listing e
 
 - **Scripts that read results outside a pipeline stop** with "Cannot ask for confirmation". Set `TAR_ASK=false` for them. This trusts whoever wrote the metadata: reading runs code from it.
 - **Credentials that are there but do not work stop the pipeline**, as does a server that does not answer or a bucket that does not exist. To work without the remote layers, set `TARCHIVE_OFFLINE=true`.
-- **`tar_outdated()` downloads nothing.** A second computer gets a result when something reads it.
+- **`tar_outdated()` downloads nothing.** A second computer gets a result when something reads it. This also counts for files that targets write: `figures/map.png` appears after `tar_read()` of its target.
 
 [^1]: Source: <https://developers.cloudflare.com/r2/api/s3/api/> (retrieved 2026-12-26; When using the S3 API, the region for an R2 bucket is auto. For compatibility with tools that do not allow you to specify a region, an empty value and us-east-1 will alias to the auto region.).
 

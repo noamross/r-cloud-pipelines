@@ -64,8 +64,12 @@ checkout("cue"); dir.create("second")
 cue <- \(layers, more = "") writeLines(c("library(targets)", sprintf("tar_option_set(repository = tarchive::tar_cas_layered(%s)%s)", layers, more), "list(tar_target(x, 1:3), tar_target(y, sum(x)))"), "_targets.R")
 cue('tarchive::cas_local("first")'); invisible(make())
 cue('tarchive::cas_local("first"), tarchive::cas_local("second")', ", cue = tar_cue(repository = FALSE)")
-# If this passes some day, take the warning out of cas-stores and SKILL.md
-stopifnot(grepl("'what' must be a function", r("targets::tar_make()", fails = TRUE)))
+# Older versions stopped with the message that SKILL.md names. What was built stays in the first layer.
+if (utils::packageVersion("tarchive") >= "0.0.0.9001") {
+  stopifnot(!length(outdated()), !length(make()), !length(list.files("second")))
+} else {
+  stopifnot(grepl("'what' must be a function", r("targets::tar_make()", fails = TRUE)))
+}
 
 # The plain folder travels as it is ----
 checkout("plain"); writeLines(c("library(targets)", "list(tar_target(x, 1:3))"), "_targets.R"); invisible(make())

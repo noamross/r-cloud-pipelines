@@ -37,11 +37,11 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 
 ## Steps
 
-1. **Say what will rebuild.** A first store, or a changed `repository`, rebuilds every target once. Get the user's yes if that is slow or costs money. Works: the user has agreed.
+1. **Say what will rebuild.** A first store, or a changed `repository`, rebuilds every target once. Results that are already in `_targets/objects` are not taken over. One computer builds, the others wait. Get the user's yes if that is slow or costs money. Works: the user has agreed.
 2. **Set `repository = "local"` on every `format = "file"` target of an input file**, before the first build with CAS. Works: `grep -n 'format = "file"\|tar_file' _targets.R` shows each one handled.
-3. **Define the store with all its layers** (`cas-stores.md`), no secrets in the text. Works: `tar_manifest()` reads the script.
+3. **Define the store with all its layers** (`cas-stores.md`), no secrets in the text. For runs of hours add `upload = "background"` (`cas-upkeep.md`). Works: `tar_manifest()` reads the script.
 4. **The user sets the credentials** where each machine reads them. Do not ask to see them.
-5. **Build**, with approval. Then `tarchive::cas_push()`. Works: no error, and `cas_status()` shows as many `stored` in the remote layer as `results` (failed targets can count as results).
+5. **Build**, with approval. Then `tarchive::cas_push()`. Works: no error, and `cas_status()` shows as many `stored` in the remote layer as `results`.
 6. **Let the metadata travel**: commit `_targets/meta/meta` after the upload, or keep it in the bucket. Works: `git status` shows the file, or the next machine downloads it.
 7. **Add the last step to CI**: `cas_push()` with `if: always()`, because an upload that fails at the end does not make `tar_make()` fail.
 8. **Prove it in a second, empty checkout** with its own empty local folder: `targets::tar_outdated()` must be `character(0)`. This is the only check that shows that a new machine will not build again.
@@ -55,7 +55,9 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 | `Cannot ask for confirmation in a non-interactive R session` | `TAR_ASK` is not set; reading runs code from the metadata | `cas-stores.md` |
 | `Could not find out which results are in ...` | server, bucket name or credentials; `TARCHIVE_OFFLINE=true` goes on without | `cas-stores.md` |
 | `tarchive stores single files, and ... is a folder` | a target returns a folder | `cas-stores.md` |
-| `'what' must be a function or character string` | `tar_cue(repository = FALSE)` after a change of layers | `cas-stores.md` |
+| `'what' must be a function or character string` | `tar_cue(repository = FALSE)` after a change of layers, with tarchive before 0.0.0.9001 | `cas-stores.md` |
+| Nothing is outdated, but a file that a target writes is not there | it comes when the target is read: `tar_read(<target>)` | `cas-stores.md` |
+| `git pull` stops: "local changes ... would be overwritten", `_targets/meta/meta` | a run that built nothing changed the file: `git restore` it | `cas-stores.md` |
 | An edit of an input file does nothing, or is undone | the input file is in the CAS | `cas-stores.md` |
 | `_targets/meta/meta` does not show in git | `_targets/` is ignored as a folder | `cas-stores.md` |
 
@@ -66,7 +68,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 - Never run `tar_make()` without approval in a pipeline that deploys, uploads or writes outside the store.
 - Never read or print credentials, `.Renviron` or `.env` files. No secret goes into the definition of a store.
 - `TAR_ASK=false` and foreign metadata run foreign code. Use only stores the user trusts.
-- \{tarchive\} is young (version 0.0.0.9000). Its S3 layer is tested with a test server, **not with Amazon S3 or Cloudflare R2**. Do not claim otherwise, and do not call a store working before step 8.
+- \{tarchive\} is young (version 0.0.0.9001). Its S3 layer is tested with a test server, **not with Amazon S3 or Cloudflare R2**. Do not claim otherwise, and do not call a store working before step 8.
 
 ## Other skills
 
