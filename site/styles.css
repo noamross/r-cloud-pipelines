@@ -40,3 +40,10 @@ main {
   th:first-child, td:first-child { width: 26.5%; }
   th { font-size: 0.8rem; }
 }
+
+/* Quarto 2 draws diagrams with colours that cannot be read */
+pre.mermaid {
+  --mermaid-label-fg-color: #191919;
+  --mermaid-fg-color--lighter: #f4f5f6;
+  --mermaid-fg-color--lightest: #c9ccd1;
+}

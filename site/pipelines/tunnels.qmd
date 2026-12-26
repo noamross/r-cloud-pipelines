@@ -5,17 +5,6 @@ description: "Which tunnels work between GitHub runners, how fast they are, and 
 
 ```{r}
 source("../_site.R")
-# Claims and values of the files that published() and cited() do not read
-sourced <- list.files(file.path(root, "data/sources"), "^(values|facts)_(runners|r-targets-gha)\\.csv$", full.names = TRUE) |>
-  map(\(file) read_csv(file, col_types = cols(.default = "c"))) |>
-  list_rbind()
-entry <- function(key) {
-  row <- filter(sourced, .data$key == .env$key)
-  stopifnot(nrow(row) == 1)
-  row
-}
-num <- \(key) as.numeric(entry(key)$value)
-linked <- \(text, key) sprintf("[%s](%s)", text, entry(key)$source_url)
 span <- \(x) str_flatten(unique(format(round(range(x)), trim = TRUE)), " to ")
 
 # Speed of each pair of runners in each direction. Under 3 MB/s, or no result within 40 s, means that
@@ -87,7 +76,7 @@ tibble(way = c("cf_tcp", "tailcat", "iroh"), name = c("Cloudflare", "tailcat", "
 
 - **Cloudflare is the best of the three.** tailcat had shorter round trips, and `r sprintf("%.0f MB/s", median(filter(speeds, method == "tailcat", metric == "to_worker_mb_s", !slow)$speed))` in the pairs where it got a direct path, but some pairs did not get one. iroh failed to move data in `r slow("iroh")` of `r pairs_of("iroh")` pairs.
 - **A vanished runner may not be noticed.** Give the pipeline step a time limit ([what happens then](/pipelines/several.qmd#breaks)).
-- **None of them promises anything.** Cloudflare offers its quick tunnels `r linked("for testing and development", "net_cf_quick_testing")`. The shared servers of `r linked("iroh", "net_iroh_public_limits")` and `r linked("tailcat", "net_tailcat_relays")` limit how much they pass on.
+- **None of them promises anything.** Cloudflare offers its quick tunnels `r cited("for testing and development", "net_cf_quick_testing")`. The shared servers of `r cited("iroh", "net_iroh_public_limits")` and `r cited("tailcat", "net_tailcat_relays")` limit how much they pass on.
 - **Too many new tunnels are refused.** After about 15 tunnels in 15 minutes from one computer, Cloudflare answered with status 429. This was seen by hand and there is no log of it.
 
 ## What the address gives away
@@ -95,12 +84,12 @@ tibble(way = c("cf_tcp", "tailcat", "iroh"), name = c("Cloudflare", "tailcat", "
 - **Traffic is encrypted from one R process to the other.** crew.gha turns this on. Cloudflare carries the data but cannot read it.
 - **Encryption does not keep strangers out.** In a [test on one computer](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/local_checks.R) with mirai, which crew uses, someone who knew only the address fetched the certificate from the pool itself, joined, and was given a task. `r measured(checks_local, "local_checks.csv")`
 - **So whoever gets the address while the pipeline runs** can be given tasks, sees their data and code, and can send back an R object that runs code on the first runner when it is read.
-- **The address is random and is not printed.** crew.gha passes it to the extra runners as an input of their workflow and masks it in their logs. It was in none of the logs of its `r linked("test runs", "crewgha_live_tasks")`.
+- **The address is random and is not printed.** crew.gha passes it to the extra runners as an input of their workflow and masks it in their logs. It was in none of the logs of its `r cited("test runs", "crewgha_live_tasks")`.
 - **Do not send** confidential data through it, and no secret as part of the code of a target or of a value. For such data use a network with accounts, such as Tailscale.
 
 A fixed pool of runners, tried in an earlier version, passed the address to the other jobs in an artifact, which anybody can download, and without encryption. Do not do that in a public repository. crew.gha does not use a fixed pool.
 
 ## Not tested
 
-- [Tailscale](https://tailscale.com/) between runners. Its free plan includes `r linked(paste(format(num("net_ts_free_ephemeral_min"), big.mark = ","), "minutes a month"), "net_ts_free_ephemeral_min")` for short-lived machines.
-- ngrok, whose free plan ends at `r linked(paste(num("net_ngrok_free_transfer"), "GB a month"), "net_ngrok_free_transfer")` and asks for `r linked("a payment card", "net_ngrok_tcp_card")`.
+- [Tailscale](https://tailscale.com/) between runners. Its free plan includes `r cited(paste(format(num("net_ts_free_ephemeral_min"), big.mark = ","), "minutes a month"), "net_ts_free_ephemeral_min")` for short-lived machines.
+- ngrok, whose free plan ends at `r cited(paste(num("net_ngrok_free_transfer"), "GB a month"), "net_ngrok_free_transfer")` and asks for `r cited("a payment card", "net_ngrok_tcp_card")`.

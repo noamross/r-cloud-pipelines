@@ -34,4 +34,6 @@ wall <- subset(read("runners/results/pipeline_runs.csv"), label == "F-fixed")
 stopifnot(all.equal(cloud$pipeline("F-fixed")$took, wall$end - wall$start))
 first <- utils::read.csv("data/sources/values_cloud.csv")[1, ]
 stopifnot(grepl(first$source_url, cloud$published(first$key), fixed = TRUE), grepl(first$value, cloud$published(first$key, first$value), fixed = TRUE))
+# A key names one row in all files of a kind: pages stop at a key that occurs twice, but only when they use it
+for (kind in list(cloud$published_values, cloud$published_facts)) stopifnot("a key occurs twice" = !anyDuplicated(kind$key))
 cat("ok\n")

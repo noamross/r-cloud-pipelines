@@ -14,6 +14,8 @@ table_md <- function(data, caption, align = NULL) {
 # Text that links to the page from which a claim or a value was read. R writes the whole link, because Quarto 2 does
 # not accept inline code as its target.
 cited <- \(text, key) sprintf("[%s](%s)", text, source_url(key))
+# The number of a published value, to compute with or to write its unit in words
+num <- \(key) as.numeric(value(published_values, "value", .data$key == .env$key))
 
 # Show a file of the repository in a code block. Use in a chunk with `output: asis`.
 show_file <- function(path, language, lines = TRUE) {

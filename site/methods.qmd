@@ -104,4 +104,4 @@ quarto render site
 
 ## Sources
 
-`r sum(!is.na(published_values$value))` limits and prices and `r nrow(published_facts)` other facts were read from the platforms' and tools' own pages on `r retrieved`. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+`r sum(!is.na(published_values$value))` limits, prices and other values and `r nrow(published_facts)` claims were read from web pages, mostly those of the platforms, tools and packages themselves, `r str_flatten(range(c(published_values$retrieved, published_facts$retrieved)), " to ")`. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.

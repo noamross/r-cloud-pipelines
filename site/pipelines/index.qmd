@@ -5,17 +5,6 @@ description: "A targets pipeline in GitHub Actions that builds only what changed
 
 ```{r}
 source("../_site.R")
-# Claims and values of the files that published() and cited() do not read
-sourced <- list.files(file.path(root, "data/sources"), "^(values|facts)_(runners|r-targets-gha)\\.csv$", full.names = TRUE) |>
-  map(\(file) read_csv(file, col_types = cols(.default = "c"))) |>
-  list_rbind()
-entry <- function(key) {
-  row <- filter(sourced, .data$key == .env$key)
-  stopifnot(nrow(row) == 1)
-  row
-}
-num <- \(key) as.numeric(entry(key)$value)
-linked <- \(text, key) sprintf("[%s](%s)", text, entry(key)$source_url)
 
 folder <- filter(store_keep, keep == "folder")
 again <- filter(folder, stage == "again")
@@ -73,7 +62,7 @@ A [ready project](https://github.com/noamross/r-cloud-pipelines/tree/main/templa
 
 | Part | Why |
 |---|---|
-| `concurrency` | Two runs at once restore the same store, and the results of one are lost. A run that waits is `r linked("replaced by a newer one that waits", "gha_concurrency_pending")`. |
+| `concurrency` | Two runs at once restore the same store, and the results of one are lost. A run that waits is `r cited("replaced by a newer one that waits", "gha_concurrency_pending")`. |
 | `timeout-minutes` on the step | A job that reaches its own limit may not get to the save. After a step reaches its limit, the save still runs. |
 | `if: always()` on the save | Without it, a failed or cancelled run throws away everything that was built before. |
 | `also` | `save` keeps only `_targets/`. List every other file or folder that targets write, the same in both steps, or delete both blocks. A change of `also`, `path` or `name` means that the saved store is not found. |
@@ -107,13 +96,13 @@ On a runner with several processors, local workers of \{crew\} may be enough. Th
 
 ## The store can expire
 
-GitHub deletes cache entries that were not used for `r linked(paste(num("gha_cache_unused_eviction"), "days"), "gha_cache_unused_eviction")`, and a repository has `r linked(paste(num("gha_cache_size_default"), "GB of cache"), "gha_cache_size_default")` in all. A pipeline that runs less often starts from nothing. Run it more often (a run with nothing to do still uses the entry), or [keep the results elsewhere](/results/index.qmd).
+GitHub deletes cache entries that were not used for `r cited(paste(num("gha_cache_unused_eviction"), "days"), "gha_cache_unused_eviction")`, and a repository has `r cited(paste(num("gha_cache_size_default"), "GB of cache"), "gha_cache_size_default")` in all. A pipeline that runs less often starts from nothing. Run it more often (a run with nothing to do still uses the entry), or [keep the results elsewhere](/results/index.qmd).
 
 ## Schedules
 
-- A schedule `r linked("counts only on the default branch", "gha_schedule_default_branch")`.
-- Runs can be `r linked("late or dropped", "gha_schedule_delay")`, mostly at the start of an hour. Choose an odd minute.
-- A public repository without activity gets its `r linked("schedules switched off", "gha_schedule_disabled")`.
+- A schedule `r cited("counts only on the default branch", "gha_schedule_default_branch")`.
+- Runs can be `r cited("late or dropped", "gha_schedule_delay")`, mostly at the start of an hour. Choose an odd minute.
+- A public repository without activity gets its `r cited("schedules switched off", "gha_schedule_disabled")`.
 - \{targets\} does not know that data on the web has changed. The scheduled run then does nothing, without an error. Give the target that fetches the data `cue = tar_cue(mode = "always")`: it runs every time, and what follows runs only if its value changed.
 
 ```r
@@ -125,7 +114,7 @@ list(
 
 ## After a run that failed or was cancelled
 
-The next run goes on from what was saved. In tests with [crew.gha](/pipelines/several.qmd) and a pipeline of `r num("crewgha_targets")` targets, the run after a `r linked("cancelled one", "crewgha_resumed_built")` built `r num("crewgha_resumed_built")`, and the run after one that reached a `r linked("time limit", "crewgha_after_limit_built")` built `r num("crewgha_after_limit_built")`. All [ways in which a run broke](/pipelines/several.qmd#breaks) are in one table.
+The next run goes on from what was saved. In tests with [crew.gha](/pipelines/several.qmd) and a pipeline of `r num("crewgha_targets")` targets, the run after a `r cited("cancelled one", "crewgha_resumed_built")` built `r num("crewgha_resumed_built")`, and the run after one that reached a `r cited("time limit", "crewgha_after_limit_built")` built `r num("crewgha_after_limit_built")`. All [ways in which a run broke](/pipelines/several.qmd#breaks) are in one table.
 
 If a run builds everything again, look at the step `restore` in its log and at `gh cache list --key targets--`:
 
@@ -139,7 +128,7 @@ If a run builds everything again, look at the step `restore` in its log and at `
 
 : Why a run builds everything again
 
-A new branch starts with the store of the default branch, and `r linked("its saves are not seen there", "gha_cache_scope")`.
+A new branch starts with the store of the default branch, and `r cited("its saves are not seen there", "gha_cache_scope")`.
 
 ## Keep deployments out of the pipeline
 
@@ -152,4 +141,4 @@ A target that uploads or sends something is skipped when its input did not chang
 
 ## Who can read the results
 
-In a public repository, anybody with a GitHub account can `r linked("download the uploaded output", "gha_artifact_readers")`, and whoever can open a pull request can `r linked("read the saved store", "gha_cache_readers")`. Neither may hold confidential data or secrets, also not in the value of a target.
+In a public repository, anybody with a GitHub account can `r cited("download the uploaded output", "gha_artifact_readers")`, and whoever can open a pull request can `r cited("read the saved store", "gha_cache_readers")`. Neither may hold confidential data or secrets, also not in the value of a target.

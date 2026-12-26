@@ -1,24 +1,10 @@
 ---
 title: "Several runners for one pipeline"
 description: "When extra runners pay, how crew.gha starts them, what they cost, and what a pipeline has to change."
-# Quarto 2's own colours for diagrams cannot be read
-include-in-header:
-  text: !str "<style>pre.mermaid { --mermaid-label-fg-color: #191919; --mermaid-fg-color--lighter: #f4f5f6; --mermaid-fg-color--lightest: #c9ccd1; }</style>"
 ---
 
 ```{r}
 source("../_site.R")
-# Claims and values of the files that published() and cited() do not read
-sourced <- list.files(file.path(root, "data/sources"), "^(values|facts)_(runners|r-targets-gha)\\.csv$", full.names = TRUE) |>
-  map(\(file) read_csv(file, col_types = cols(.default = "c"))) |>
-  list_rbind()
-entry <- function(key) {
-  row <- filter(sourced, .data$key == .env$key)
-  stopifnot(nrow(row) == 1)
-  row
-}
-num <- \(key) as.numeric(entry(key)$value)
-linked <- \(text, key) sprintf("[%s](%s)", text, entry(key)$source_url)
 
 clock <- \(x) sprintf("%d:%02d", round(x) %/% 60L, round(x) %% 60L)
 span <- \(x, digits = 0) str_flatten(unique(format(round(range(x), digits), nsmall = digits, trim = TRUE)), " to ")
@@ -88,7 +74,7 @@ stopifnot(
 )
 ```
 
-Extra runners help when **many tasks can run at the same time and together take more than a few minutes**. In a test of [crew.gha](https://github.com/noamross/crew.gha), our R package for this, `r num("crewgha_live_tasks")` tasks of `r num("crewgha_live_task_s")` s took `r num("crewgha_live_one_runner_s")` s on one runner and `r num("crewgha_live_on_demand_s")` s with three more, `r linked(sprintf("%.1f times as fast", live_times), "crewgha_live_on_demand_s")`. They save time, not billed minutes. They do not help with one long target, a chain of targets or a short pipeline.
+Extra runners help when **many tasks can run at the same time and together take more than a few minutes**. In a test of [crew.gha](https://github.com/noamross/crew.gha), our R package for this, `r num("crewgha_live_tasks")` tasks of `r num("crewgha_live_task_s")` s took `r num("crewgha_live_one_runner_s")` s on one runner and `r num("crewgha_live_on_demand_s")` s with three more, `r cited(sprintf("%.1f times as fast", live_times), "crewgha_live_on_demand_s")`. They save time, not billed minutes. They do not help with one long target, a chain of targets or a short pipeline.
 
 ## Set it up
 
@@ -120,7 +106,7 @@ crew.gha starts runners while tasks wait and lets them go when there is nothing 
    Remotes: noamross/crew.gha
    ```
 
-4. Commit both files to the default branch, because GitHub `r linked("starts a workflow by hand", "gha_dispatch_default_branch")` only if its file is there. Start "Pipeline" on the page "Actions".
+4. Commit both files to the default branch, because GitHub `r cited("starts a workflow by hand", "gha_dispatch_default_branch")` only if its file is there. Start "Pipeline" on the page "Actions".
 
 **If you have a workflow for the pipeline already**, do not add a second one: two of them can run at once, and the results of one are lost. Write into an empty folder with `use_crew_gha(path = "new-workflows")`, copy only `crew-worker.yml` into `.github/workflows/`, and add these lines to your own workflow:
 
@@ -243,7 +229,7 @@ When each R worker had work, in three setups. Each row is one worker, each bar o
 
 :::
 
-- **An extra runner needs about `r seconds(median(arm$first_task - arm$asked_at))` from request to first task.** GitHub starts the job after `r span(arm$started_at - arm$asked_at)` s. The rest is R, the packages and the tunnel. With crew.gha, the first tasks of the extra runners began `r linked(sprintf("%s to %s s", num("crewgha_first_task_min_s"), num("crewgha_first_task_max_s")), "crewgha_first_task_max_s")` after the first task of the pipeline.
+- **An extra runner needs about `r seconds(median(arm$first_task - arm$asked_at))` from request to first task.** GitHub starts the job after `r span(arm$started_at - arm$asked_at)` s. The rest is R, the packages and the tunnel. With crew.gha, the first tasks of the extra runners began `r cited(sprintf("%s to %s s", num("crewgha_first_task_min_s"), num("crewgha_first_task_max_s")), "crewgha_first_task_max_s")` after the first task of the pipeline.
 - **Runners that stop too soon cost time.** With a limit of 15 s without tasks, the extra runners stopped during the single task of 30 s and had to be started again. The pipeline took `r seconds(short$took - long$took)` longer than with 120 s, for the same billed minutes.
 - **The limit is `seconds_idle`, 60 s by default.** Where minutes cost money, take 30 to 60 s: in a [simple model](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/idle_model.R) with these start times, that is never more than `r sprintf("%.1f", max(filter(idle, idle %in% 30:60)$worst))` billed minutes per runner worse than the best choice, and five minutes can be `r sprintf("%.1f", value(idle, "worst", idle == 300))` worse. In a public repository, take a long limit.
 - **Twelve `ubuntu-slim` runners were slower** than three arm runners with as many processors.
@@ -290,10 +276,10 @@ flowchart TB
 
 All results pass through the runner of the pipeline. A store that all runners reach lets workers read and write them, but gained little or nothing at this size:
 
-- With crew.gha, a run with `r num("crewgha_live_tasks")` results of 10 MB took `r num("crewgha_10mb_tunnel_s")` s through the tunnel and `r linked(sprintf("%s s with a store", num("crewgha_10mb_store_s")), "crewgha_10mb_store_s")`, one run each.
+- With crew.gha, a run with `r num("crewgha_live_tasks")` results of 10 MB took `r num("crewgha_10mb_tunnel_s")` s through the tunnel and `r cited(sprintf("%s s with a store", num("crewgha_10mb_store_s")), "crewgha_10mb_store_s")`, one run each.
 - In the earlier test, the target that needed all results started `r seconds(collecting(pipeline("F-10MB-tunnel")))` after the last was done with the tunnel, and `r seconds(collecting(pipeline("F-10MB-cache")))` after with the cache as the store.
 
-For larger data, give all workers the input files through the cache or an artifact, keep tables as Parquet and `r linked("read only the parts that you need", "store_duckdb_range")` with DuckDB, or [keep large targets in a store](/results/index.qmd). Using the disk of the first runner as a network disk was not tested and is not recommended.
+For larger data, give all workers the input files through the cache or an artifact, keep tables as Parquet and `r cited("read only the parts that you need", "store_duckdb_range")` with DuckDB, or [keep large targets in a store](/results/index.qmd). Using the disk of the first runner as a network disk was not tested and is not recommended.
 
 ## When something breaks {#breaks}
 
@@ -314,7 +300,7 @@ tribble(
   table_md(paste("Failures, most of them on purpose, in the earlier version of the method, one run or test each.", measured(filter(pipelines, label %in% c("F-lose-worker", "F-mirai-lost", "F-cancelled", "F-resumed", "F-after-limit", "F-crash-2")), "pipeline_runs.csv"), measured(silence, "silence.csv"), measured(checks_local, "local_checks.csv")))
 ```
 
-crew.gha was tried too: after its extra runners were cancelled, `r linked("new ones started and all targets were built", "crewgha_lost_runners")`. A pipeline [continues from the saved store](/pipelines/index.qmd) after a cancelled run or a time limit.
+crew.gha was tried too: after its extra runners were cancelled, `r cited("new ones started and all targets were built", "crewgha_lost_runners")`. A pipeline [continues from the saved store](/pipelines/index.qmd) after a cancelled run or a time limit.
 
 ## Logs
 
@@ -325,17 +311,17 @@ crew.gha was tried too: after its extra runners were cancelled, `r linked("new o
 ```{r}
 tribble(
   ~Limit, ~Value,
-  "Jobs at once, whole account", sprintf("%s (Free), %s (Pro), %s (Team)", linked(num("gha_concurrent_jobs_free"), "gha_concurrent_jobs_free"), num("gha_concurrent_jobs_pro"), num("gha_concurrent_jobs_team")),
-  "Length of a job", sprintf("%s, %s minutes on `ubuntu-slim`", linked(paste(num("gha_job_timeout_hosted"), "hours"), "gha_job_timeout_hosted"), num("gha_job_timeout_slim")),
-  "Memory and disk of a runner", sprintf("%s and %s GB; %s and %s GB in a private repository", linked(paste(num("gha_public_x64_ram"), "GB"), "gha_public_x64_ram"), num("gha_public_x64_ssd"), num("gha_private_x64_ram"), num("gha_private_x64_ssd")),
-  "Requests at once through a Cloudflare quick tunnel", linked(num("net_cf_quick_inflight"), "net_cf_quick_inflight"),
+  "Jobs at once, whole account", sprintf("%s (Free), %s (Pro), %s (Team)", cited(num("gha_concurrent_jobs_free"), "gha_concurrent_jobs_free"), num("gha_concurrent_jobs_pro"), num("gha_concurrent_jobs_team")),
+  "Length of a job", sprintf("%s, %s minutes on `ubuntu-slim`", cited(paste(num("gha_job_timeout_hosted"), "hours"), "gha_job_timeout_hosted"), num("gha_job_timeout_slim")),
+  "Memory and disk of a runner", sprintf("%s and %s GB; %s and %s GB in a private repository", cited(paste(num("gha_public_x64_ram"), "GB"), "gha_public_x64_ram"), num("gha_public_x64_ssd"), num("gha_private_x64_ram"), num("gha_private_x64_ssd")),
+  "Requests at once through a Cloudflare quick tunnel", cited(num("net_cf_quick_inflight"), "net_cf_quick_inflight"),
   "Most R workers tested together", as.character(most_at_once)
 ) |>
   table_md("Limits that matter for a pool of runners")
 ```
 
-- GitHub's terms allow Actions only for work `r linked("related to the software project of the repository", "net_gh_actions_project_only")`. Large computations for their own sake are a risk.
-- Pull requests from forks get `r linked("a token that can only read", "gha_fork_token_read_only")`, so they cannot start runners.
+- GitHub's terms allow Actions only for work `r cited("related to the software project of the repository", "net_gh_actions_project_only")`. Large computations for their own sake are a risk.
+- Pull requests from forks get `r cited("a token that can only read", "gha_fork_token_read_only")`, so they cannot start runners.
 - In a private repository a runner has `r num("gha_private_x64_vcpu")` processors instead of `r num("gha_public_x64_vcpu")`, and every extra one is billed.
 - All results pass through the first runner, so its memory and the tunnel limit large data. Many small tasks are limited by the number of jobs: `r num("gha_concurrent_jobs_free")` jobs give at most `r num("gha_concurrent_jobs_free") * num("gha_public_x64_vcpu")` workers.
 

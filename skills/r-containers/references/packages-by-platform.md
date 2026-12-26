@@ -27,12 +27,12 @@ No binary, so it is compiled or cannot be installed: gdalraster, geotargets, ray
 | Package | Where | Why | What to do |
 |:---|:---|:---|:---|
 | forcats | also with a full system | The example draws random numbers and fails by chance, not because of the environment |  |
-| gdalcubes | also with a full system | Does not find PROJ's database | Set PROJ_DATA to system.file("proj", package = "sf") |
+| gdalcubes | also with a full system | Does not find PROJ's database | Set `PROJ_DATA` to `system.file("proj", package = "sf")` |
 | magick | also with a full system | Cannot draw text | Draw text with ggplot2 or ragg |
-| inline | slim container only | The slim image has no compiler | Install build-essential |
-| pkgbuild | slim container only | The slim image has no compiler | Install build-essential |
-| rJava | slim container only | The slim image has no Java | Install default-jre-headless and add \$JAVA_HOME/lib/server to LD_LIBRARY_PATH |
-| rgl | slim container only | The slim image has no OpenGL | Set RGL_USE_NULL=TRUE. Plots then go to rglwidget() |
+| inline | slim container only | The slim image has no compiler | Install `build-essential` |
+| pkgbuild | slim container only | The slim image has no compiler | Install `build-essential` |
+| rJava | slim container only | The slim image has no Java | Install `default-jre-headless` and add `$JAVA_HOME/lib/server` to `LD_LIBRARY_PATH` |
+| rgl | slim container only | The slim image has no OpenGL | Set `RGL_USE_NULL=TRUE`. Plots then go to `rglwidget()` |
 
 Outside the tables: polars is not on CRAN and needs a compiler or its own repository. openxlsx2 writes files with `/usr/bin/zip`, which slim images do not have: add the package zip and set `options(openxlsx2.no_utils_zip = TRUE)`.
 

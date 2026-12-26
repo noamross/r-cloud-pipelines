@@ -5,14 +5,6 @@ description: "One store for a laptop, runners and colleagues: how the layers wor
 
 ```{r}
 source("../_site.R")
-# published() and cited() also read the sources that other topics collected
-all_sources <- \(kind) Sys.glob(file.path(root, "data/sources", paste0(kind, "_*.csv"))) |>
-  map(\(path) read_csv(path, col_types = cols(.default = "c"))) |>
-  bind_rows()
-published_values <- all_sources("values")
-published_facts <- all_sources("facts")
-# The number of a published value, to put its unit in words
-num <- \(key) value(published_values, "value", key == !!key)
 
 live <- \(what, place) published(sprintf("tarchive_live_%s_%s", what, place))
 keep <- store_keep

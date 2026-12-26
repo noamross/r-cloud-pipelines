@@ -7,7 +7,7 @@ skills: [r-fast-gha, r-cloud-agents, r-containers, r-webr]
 source("_helpers.R")
 source("../bench/cloud_data.R")
 packages <- result("packages")
-notes <- read_csv(file.path(root, "site/package_notes.csv"), show_col_types = FALSE) |> separate_longer_delim(packages, "|")
+notes <- read_csv(file.path(root, "site/reference/package_notes.csv"), show_col_types = FALSE) |> separate_longer_delim(packages, "|")
 n <- n_distinct(packages$package)
 ways <- c(github = "rig's R, Posit binaries, x86-64", arm = "the same, arm64", slim = "the same, slim container", conda = "conda-forge", webr = "webR")
 list_of <- \(x) str_flatten_comma(x[order(str_to_lower(x))])

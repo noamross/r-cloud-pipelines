@@ -6,7 +6,6 @@ duckdb_http_retry_wait_ms_default,100,ms,https://duckdb.org/docs/2.0/configurati
 duckdb_http_timeout_default,30,seconds,https://duckdb.org/docs/2.0/configuration/overview.html,2026-11-02,"http_timeout",
 duckdb_ext_cache_remote_max_block,2097152,bytes,https://duckdb.org/docs/2.0/configuration/overview.html,2026-11-02,"external_file_cache_remote_max_block_size",
 duckdb_ext_cache_remote_min_block,4096,bytes,https://duckdb.org/docs/2.0/configuration/overview.html,2026-11-02,"external_file_cache_remote_min_block_size",
-duckdb_row_group_default,122880,rows,https://duckdb.org/docs/2.0/data/parquet/tips.html,2026-11-02,"ROW_GROUP_SIZE default",
 cache_httpfs_block_size_default,524288,bytes,https://github.com/dentiny/duck-read-cache-fs/blob/main/src/cache_filesystem_config.cpp,2026-11-02,"DEFAULT_CACHE_BLOCK_SIZE = 512_KiB",
 duckdb_async_s3_q6_sync,8.230,seconds,https://duckdb.org/2026/07/31/asynchronous-io.html,2026-11-02,"mean runtime v1.5.5","EC2 r7i.16xlarge, same-region S3, uncached"
 duckdb_async_s3_q6_async,2.844,seconds,https://duckdb.org/2026/07/31/asynchronous-io.html,2026-11-02,"mean runtime v2.0.0-dev","same setup"
