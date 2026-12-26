@@ -1,0 +1,88 @@
+---
+skills: [r-cloud-agents]
+---
+
+# Copilot in the cloud
+
+```{r}
+source("../bench/cloud_data.R")
+source("_helpers.R")
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
+```
+
+**When this matters.** A task goes to Copilot on GitHub or from `copilot --cloud`. Nothing on this page was tried in a real session: it comes from GitHub's pages and from imitations.
+
+## Two places
+
+| | GitHub Actions | Cloud sandbox |
+|---|---|---|
+| Chosen | when the session starts | the default where both are offered`r ffn("rca_copilot_sandbox_default")` |
+| `copilot-setup-steps.yml` | runs, before the firewall | does not apply`r ffn("rca_copilot_sandbox_no_setup_steps")` |
+| `.github/hooks/*.json` | runs, behind the firewall`r ffn("rca_copilot_hooks_cloud")` | behind the firewall |
+| R hosts on the allowlist | only for what a session installs | needed |
+
+So set up both, and allow the hosts.
+
+## The setup steps
+
+- The file must be on the default branch`r ffn("B_copilot_setup")`. A pull request that adds it changes nothing until it is merged.
+- The job must be named `copilot-setup-steps`. Its `timeout-minutes` can be at most `r val("rca_copilot_session_max")`, and only a few job settings are honoured.
+- If a step fails, the rest is skipped and Copilot starts anyway`r ffn("env_copilot_fail_continue")`. So a broken setup looks like missing R in the session, not like an error. Start the workflow by hand from the Actions tab after the merge and read its log.
+- It runs outside the firewall`r ffn("safety_firewall_gaps")`, so it can download from anywhere.
+
+## The hook
+
+```json
+{"version": 1, "hooks": {"sessionStart": [{"type": "command",
+  "bash": "[ -z \"${COPILOT_AGENT_PROMPT:-}\" ] || bash setup.sh", "cwd": ".", "timeoutSec": 600}]}}
+```
+
+- The default timeout is `r val("rca_copilot_hook_timeout")` seconds`r fn("rca_copilot_hook_timeout")`, too short for an installation. Keep `timeoutSec`.
+- The condition keeps the hook from running in Copilot CLI on your computer. `COPILOT_AGENT_PROMPT` is set in cloud jobs`r ffn("copilot_hook_env")`. **Not confirmed:** that it is set in a cloud sandbox that you use interactively. So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
+- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Tried once on 2026-12-26 in an imitation of a session on Actions without the R hosts: the hook ended with `Failed to resolve R version`, although R from the setup steps worked. Allow the hosts, or ignore that message.
+
+## Allow the hosts
+
+Repository **Settings**, then **Copilot**, then **Internet access**, then **Custom allowlist**`r ffn("rca_copilot_repo_path")`. Add:
+
+```text
+p3m.dev
+cdn.posit.co
+api.r-hub.io
+rspm-sync.rstudio.com
+ppm.r-pkg.org
+ppm-bioc.r-pkg.org
+```
+
+- An organization can forbid rules of repositories`r ffn("rca_copilot_org_rules")`. Then ask its owner.
+- A running sandbox keeps the old list`r ffn("rca_copilot_allowlist_new_session")`. Start a new session.
+- Without these hosts, use conda-forge (`setting-up-r.md`): it is on Copilot's recommended list.
+
+## Limits, secrets, what survives
+
+- A session on Actions ends after `r val("rca_copilot_session_max")` minutes`r fn("rca_copilot_session_max")`, and changes only the repository of the task`r ffn("rca_copilot_one_repo")`.
+- A sandbox has `r val("rca_sandbox_small_vcpu")` vCPUs and `r val("rca_sandbox_small_ram")` GB by default, up to `r val("rca_sandbox_large_vcpu")` and `r val("rca_sandbox_large_ram")`, billed by use`r fn("rca_sandbox_small_vcpu")`. A stopped sandbox session keeps a snapshot and resumes`r ffn("rca_copilot_sandbox_snapshot")`. A job on Actions keeps nothing.
+- Results of a pipeline do not carry over to a new session: see the skill `targets-cloud-cas`.
+- Agent secrets are environment variables of the session`r ffn("safety_copilot_env")`. `setup.sh` must not need one.
+
+## Measured in the imitation
+
+| What | Time, from a bare machine |
+|---|---|
+| Template pipeline and report on Actions | `r total("check", "copilot-actions")` |
+| The same from conda-forge in a small sandbox, default rules | `r total("check-pixi", "copilot-cloud")` |
+
+`r measured(filter(checks, variant %in% c("check", "check-pixi"), environment %in% c("copilot-actions", "copilot-cloud"), status == "pass"), "environments.csv")`
+
+## Traps
+
+| Symptom | Cause |
+|---|---|
+| R is missing in a session, though the workflow exists | not on the default branch; a step failed; or the session runs in a sandbox |
+| `Cannot download JSON: error sending request for url (https://api.r-hub.io/...)` | hosts not allowed |
+| The hook is stopped part way | `timeoutSec` is missing |
