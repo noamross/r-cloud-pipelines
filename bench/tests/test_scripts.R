@@ -174,9 +174,12 @@ cases <- list(
   "startup_cost.R" = case(\() call(plain, "startup_cost.R", "reps=1"), "targets"),
   "startup_cost.R with _targets.yaml" = case(\() call(yaml, "startup_cost.R", "reps=1"), "targets"),
   # targets that may write outside the store are left out, a harmless setting is not
-  "profile_pipeline.R only lists at first" = case(\() expect(call(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5"), \(out) !dir.exists(profiles)), c("no target has run", "run=TRUE")),
-  "profile_pipeline.R" = case(\() expect(untouched(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5", "run=TRUE"), \(out)
-    setequal(names_of(profiles), c("part", "by_format", "rows", "total", "asked"))), c("sent: curl_upload", "stored: dbExecute, SQL that writes")),
+  "profile_pipeline.R only lists at first" = case(\() expect(call(plain, "profile_pipeline.R", paste0("out=", profiles), "top=5"), \(out) !dir.exists(profiles)), c("would profile 5 targets", "no target has run", "run=TRUE")),
+  # (with top=50, because the order of the slowest ones changes on a busy computer)
+  "profile_pipeline.R" = case(\() expect(untouched(plain, "profile_pipeline.R", paste0("out=", profiles), "top=50", "run=TRUE"), \(out) {
+    ran <- names_of(profiles)
+    all(c("part", "by_format", "rows", "total", "asked") %in% ran) && !any(c("sent", "stored") %in% ran)
+  }), c("sent: curl_upload", "stored: dbExecute, SQL that writes")),
   "profile_pipeline.R with _targets.yaml" = case(\() expect(untouched(yaml, "profile_pipeline.R", paste0("out=", profiles, "-yaml"), "names=sent", "run=TRUE"), \(out)
     identical(names_of(paste0(profiles, "-yaml")), "sent")), "will run because names= has them"),
   "profile_pipeline.R, writes in disguise" = case(\() expect(untouched(troubled, "profile_pipeline.R", paste0("out=", profiles, "-2"), "top=50", "run=TRUE"), \(out) {
