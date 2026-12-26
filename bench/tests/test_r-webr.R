@@ -30,6 +30,10 @@ if (has("targets")) {
   stopifnot(targets::tar_read(x) == 42)
 } else skip("targets")
 
+# The page asks the same repository as the template's build
+address <- regmatches(b <- paste(block("packages-by-platform", "contrib/4.6"), collapse = "\n"), regexpr("https://[^\"]+", b))
+stopifnot(any(grepl(address, readLines(file.path(template, "webr/build.mjs")), fixed = TRUE)))
+
 if (online) {
   e <- new.env()
   out <- eval(parse(text = block("packages-by-platform", "contrib/4.6")), e)

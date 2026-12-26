@@ -1,6 +1,6 @@
 ---
 name: r-webr
-description: "Runs an R function as WebAssembly (webR) inside JavaScript: Node, Deno, Bun, a Cloudflare Worker or a Supabase Edge Function, without an R installation or a container. Use when a JavaScript or TypeScript app or backend needs to call R, when someone wants R in an edge worker or serverless function, asks whether an R package works in webR or WebAssembly, or sees webR hang, run out of memory, 'there is no package called', ERR_WORKER_PATH or a worker over 128 MB. Also covers which packages work, are missing or are older with Posit binaries, conda-forge, slim images and webR, and what to use instead. Keywords: webR, WebAssembly, wasm, Node, Deno, Bun, Cloudflare Workers, wrangler, Supabase Edge Functions, edge, serverless, JavaScript, packages, repo.r-wasm.org, targets, terra."
+description: "Runs an R function as WebAssembly (webR) inside JavaScript: Node, Deno, Bun, a Cloudflare Worker or a Supabase Edge Function, without an R installation or a container. Use when a JavaScript or TypeScript app or backend needs to call R, when someone wants R in an edge worker or serverless function, asks whether an R package works in webR or WebAssembly, or sees webR hang, run out of memory, 'there is no package called', ERR_WORKER_PATH or a worker over 128 MB. Also covers which R packages are missing or fail in WebAssembly, and what to use instead. Keywords: webR, WebAssembly, wasm, Node, Deno, Bun, Cloudflare Workers, wrangler, Supabase Edge Functions, edge, serverless, JavaScript, repo.r-wasm.org."
 argument-hint: "[path to the repository] [goal]"
 ---
 
@@ -30,7 +30,7 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 ## Steps
 
 1. Check each package: `references/packages-by-platform.md`. Works when each one loads in webR and the needed call returns.
-2. Look for what cannot work: other processes (`callr`, `system()`, crew, mirai workers), threads, listening ports, network from R. `tar_make()` becomes `tar_make(callr_function = NULL)`. `terra::writeRaster()` needs `gdal = "NUM_THREADS=1"`. Works when none is left.
+2. Look for what cannot work: other processes (`callr`, `system()`, crew, mirai workers), threads, listening ports, network from R. `tar_make()` becomes `tar_make(callr_function = NULL)`. `terra::writeRaster()` always needs `gdal = "NUM_THREADS=1"`. Works when none is left.
 3. Copy the template and run it unchanged: `npm ci && npm test`. Works when both lines start with `ok`.
 4. Put the function in: delete `R/slope.R`, add yours, change `handler.mjs`, `example.R` and `test.mjs`. Works when `npm test` passes with the user's answers.
 5. For Cloudflare: check `bundle_mib` in the build output and the memory. Works when both are under the limits in `references/edge-workers.md`.
@@ -44,7 +44,7 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 | `writeRaster()` never returns | GDAL waits for threads | `node-deno-bun.md` |
 | `unsupported under Emscripten`, `Cannot find R executable`, `Out of memory` from mirai or crew | R tries to start a process | `node-deno-bun.md` |
 | `randomPort` or `startDaemonizedServer` not exported | no listening ports | `node-deno-bun.md` |
-| `ERR_WORKER_PATH` when h3jsr loads | h3jsr needs V8, which fails in Node | `packages-by-platform.md` |
+| `ERR_WORKER_PATH` | the package V8, or h3jsr, which uses it, ends the Node process | `packages-by-platform.md` |
 | `No prebuilt JavaScript for:` or `No prebuilt wrapper for signature:` | `example.R` did not reach that code | `edge-workers.md` |
 | A new function is ignored | a later file in `R/` has the same function | `node-deno-bun.md` |
 | Node uses very much memory | V8 flags are missing | `node-deno-bun.md` |
@@ -52,7 +52,7 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 
 ## Guardrails
 
-- Ask before `npm run deploy` or `wrangler login`: both use the user's account, and a Worker is public and may cost money.
+- Ask before `npm run deploy` or `wrangler login`: both use the user's account, and the paid plan costs money. A Worker is public and the template has no login: do not put a function over confidential data there without adding one.
 - Secrets go into the platform's secret store, never into R files or the bundle.
 - Request text reaches R as data in a file, never as code. R's error text stays in the log.
 - Nothing was run on a real account of Cloudflare, Deno or Supabase. Local tests do not enforce their limits. Say so; do not promise that a deploy works.

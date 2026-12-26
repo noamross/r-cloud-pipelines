@@ -36,7 +36,7 @@ cd webr-function && npm ci && npm test   # builds, then asks Node and wrangler d
 # npm start                              # Node, port 8000 or $PORT
 ```
 
-The build needs bash, Node 22 or later and access to `repo.r-wasm.org`. Deno serves the same build:
+The template needs bash, Node 22.19.0 or later (for wrangler) and access to `repo.r-wasm.org`. Deno serves the same build:
 
 ``` sh
 deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering server.mjs
@@ -44,7 +44,7 @@ deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-u
 
 ### Put your function in
 
-1.  Delete `R/slope.R` and write your own file. All files in `R/` are loaded in the order of their names, so an old `answer()` in a later file silently replaces yours.
+1.  Delete `R/slope.R` and write your own file. All files in `R/` are loaded in the order of their names, so an old `answer()` in a later file silently replaces yours, and `npm test` still passes with the old answers.
 2.  Write `package::function()` or `library(package)`. The build finds packages in that form. A package that is named only in a string goes into `WASM_PACKAGES="a b" npm run build`.
 3.  Change `handler.mjs` (which parameters are allowed), `example.R` (one call that reaches every package and branch) and the expected answers in `test.mjs`.
 
@@ -95,7 +95,7 @@ node --liftoff-only --no-wasm-tier-up --no-wasm-dynamic-tiering run.mjs
 targets::tar_make(callr_function = NULL)
 ```
 
-terra and GDAL wait for threads that never start, and `writeRaster()` does not return. A raster of a few cells is written all the same, so a small test does not show it.
+terra and GDAL wait for threads that never start, and `writeRaster()` does not return. Always set this option. Do not test without it: a tiny raster may be written all the same.
 
 ``` r
 terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
@@ -103,9 +103,9 @@ terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
 
 Files: R sees a file system of its own, in memory. JavaScript writes into it with `webR.FS.writeFile()` (npm package) or `R.Module.FS.writeFile()` (bundle).
 
-## V8 flags: memory, not speed
+## V8 flags save memory, not time
 
-Without the flags, V8 compiles R a second time in the background. The flags save that memory. The start is about as long, and the first call that computes is slower.
+Without the flags, V8 compiles R a second time in the background. With the flags, the process took 49% to 62% less memory with the bundle and 28% to 36% less with the npm package. R started in about the same time. The first dplyr call took 1.5x to 1.6x as long with the npm package, and 1.0x to 1.2x with the bundle. Bun has another engine and does not need the flags.
 
 | Runtime | Way    | Flags | Memory | R starts | First dplyr call |
 |:--------|:-------|:------|:-------|:---------|:-----------------|
@@ -118,9 +118,9 @@ Without the flags, V8 compiles R a second time in the background. The flags save
 | Deno 2  | npm    | yes   | 391 MB | 8.4 s    | 3.6 s            |
 | Deno 2  | npm    | no    | 542 MB | 7.5 s    | 2.3 s            |
 
-Source: measurements `wasm/js_runtimes.csv`, GitHub Actions, 2026-12-25. Containers with 2 CPUs and 1 GB.
+Source: measurements `wasm/js_runtimes.csv`, GitHub Actions, 2026-12-25. Containers with 2 CPUs and 1 GB. Memory is that of the whole process.
 
-In a long-running server that computes much, try without the flags, if the machine has the memory. `saveMemory()` in `webr/kit.mjs` sets them from inside Node, before R starts. `npm start` passes them on the command line.
+In a long-running server that computes much, measure without the flags too, if the machine has the memory. `saveMemory()` in `webr/kit.mjs` sets them from inside Node, before R starts. `npm start` passes them on the command line.
 
 ## Time and memory
 
@@ -134,19 +134,20 @@ In a long-running server that computes much, try without the flags, if the machi
 | Bun 1             | npm    | 0.6 s    | 4.6 s             | 15 ms       | 478 MB |
 | AWS Lambda, 1 CPU | bundle | 1.2 s    | 2.2 s             | 14 ms       | 236 MB |
 
-Source: measurements `wasm/js_runtimes.csv`, GitHub Actions, 2026-12-25. Containers with 2 CPUs and 1 GB, Node and Deno with the flags. For npm the first call includes the download of the packages. Lambda was tried in AWS's image for Node, not on an AWS account.
+Source: measurements `wasm/js_runtimes.csv`, GitHub Actions, 2026-12-25. Containers with 2 CPUs and 1 GB, Node and Deno with the flags. For npm the first call includes the download of the packages. Lambda was tried in AWS's image for Node with the memory that gives one CPU[^1], not on an AWS account.
 
 Start R once and keep it: the template's handler holds it for later requests and starts a new one after a failure. Requests to one R run one after another. For more at once, run more processes.
 
-Deno itself has an end date: its makers stop its development after another year.[^1] Take Node or Bun for something new.
+Deno itself has an end date: its makers stop its development after another year.[^2] Take Node or Bun for something new.
 
 ## Traps
 
-- h3jsr ends the Node process when it loads: `ERR_WORKER_PATH`. h3r loaded and returned a cell index in one call.
+- V8 and h3jsr, which uses it, end the Node process: `ERR_WORKER_PATH`. h3r loaded and returned a cell index in one call.
 - A package can load and still fail at a call. Call what you need, in webR, before you build on it.
-- Node needs a current version: the template says 22 or later.
 - The build takes the newest package versions from `repo.r-wasm.org`. `rproj.lock` and `renv.lock` play no part.
 - `webr/.cache/` keeps the downloads. Delete it to update.
 - Bun was tried with the npm way and the server of the template, not with `npm test`.
 
-[^1]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; After that year we will end our development of the Deno runtime.).
+[^1]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html> (retrieved 2026-12-25; At 1,769 MB, a function has the equivalent of one vCPU.).
+
+[^2]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; After that year we will end our development of the Deno runtime.).

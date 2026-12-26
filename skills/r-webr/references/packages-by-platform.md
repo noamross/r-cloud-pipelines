@@ -4,7 +4,11 @@
 
 ## In short
 
-| Way | All examples run or none to run | Some or all examples fail | Does not load or crashes | No binary | Older than on CRAN |
+- **R on a machine, in an image or on a runner:** Posit binaries, with rig or `actions/setup-r`. Almost every package works, also in a slim image.
+- **The network blocks their hosts:** conda-forge. Fewer packages, and some are older.
+- **R inside JavaScript:** webR. Look up each package below.
+
+| Way | Works | Examples fail | Does not load | No binary | Older than on CRAN |
 |:---|---:|---:|---:|---:|---:|
 | rig's R, Posit binaries, x86-64 | 472 | 3 | 0 | 5 | 0 |
 | the same, arm64 | 472 | 3 | 0 | 5 | 0 |
@@ -12,7 +16,7 @@
 | conda-forge | 439 | 13 | 0 | 28 | 62 |
 | webR | 370 | 63 | 26 | 21 | 140 |
 
-Source: measurements `packages/packages.csv`, GitHub Actions, 2026-12-25. Counts out of 480 packages per way. "Older" compares with rig's version in the same runs.
+Source: measurements `packages/packages.csv`, GitHub Actions, 2026-12-25. Counts out of 480 packages per way. "Works": it loads, and all examples that were tried ran (with Posit binaries 38 packages have none). "Examples fail": at least one. "Does not load" includes crashes. "Older" compares with rig's version in the same runs.
 
 A package that is not in this list was not tested.
 
@@ -40,13 +44,13 @@ Use it where the other hosts are blocked (`setting-up-r.md`).
 
 - **Not there:** adbcdrivermanager, archdata, btw, CoordinateCleaner, crew.aws.batch, elevatr, EpiEstim, EpiNow2, fiery, geos, geotargets, incidence2, keras3, mapgl, mapsf, mcptools, Microsoft365R, mizu, mori, osrm, outbreaker2, plumber2, ragnar, sfnetworks, shinylive, shinytest2, tidyterra, watcher.
 - **Older than on CRAN:** arrow, bookdown, colorspace, curl, Deriv, glmmTMB, glmnet, goodpractice, gstat, gtsummary, highcharter, Hmisc, jpeg, lava, lavaan, leafgl, litedown, markdown, Matrix, mgcv, mvtnorm, nlme, openssl, openxlsx2, paws, paws.storage, pbapply, purrr, qs2, quanteda, QuickJSR, RcppParallel, RCurl, reticulate, roxygen2, RPostgres, rstan, rstantools, s2, selectr, Seurat, sf, shiny, shinystan, sp, spatstat, spdep, StanHeaders, survival, terra, tidycensus, tidygraph, tidymodels, tinytable, tinytex, tm, units, vapour, vegan, vetiver, xfun, zoo. Examples that use newer functions fail.
-- **Fail to run fully:** glmmTMB, goodpractice, gtsummary, highcharter, leafgl, pdftools, selectr, spdep, stars, tidygraph, tinytable, units, vapour.
+- **Examples fail:** glmmTMB, goodpractice, gtsummary, highcharter, leafgl, pdftools, selectr, spdep, stars, tidygraph, tinytable, units, vapour. For pdftools and highcharter only the example is at fault: it needs a manual that is not there, or a file from the network.
 
 For a package that is not there, use rig, or compile it with the compiler packages of conda-forge.
 
 ## webR
 
-webR has its own repository of WebAssembly builds. A package is missing, loads and fails, or works.
+webR has its own repository of WebAssembly builds. A package is missing, loads and fails, or works. First what to use instead:
 
 | You need | Not in webR, or broken | Use |
 |----|----|----|
@@ -56,18 +60,21 @@ webR has its own repository of WebAssembly builds. A package is missing, loads a
 | Data frames | polars (needs a compiler) | dplyr, data.table |
 | Maps | tmap (needs XML) | ggplot2 with `geom_sf()` |
 | Geometry | lwgeom | sf, s2 |
-| H3 cells | h3jsr (crashes Node), h3o (fails at the first call) | h3r |
+| H3 cells | h3jsr (crashes Node, because of V8), h3o (fails at the first call) | h3r |
 | Parallel work | crew, mirai workers, `future` | one R; `tar_make(callr_function = NULL)` |
 | Web server | plumber, plumber2, Shiny server | a handler in JavaScript |
 | Documents | Quarto, rmarkdown (pandoc) | knitr, litedown |
-| Tests and documentation | testthat, roxygen2, devtools (pkgload does not load) | a native R |
+| Package development | devtools (`evaluation nested too deeply` from pkgload) | a native R. For a small test: `library(pkgload)` first, on its own line. devtools then loads, and `testthat::test_local()` and `roxygen2::roxygenise()` run |
 
-h3r and h3o were tried with one call each in Node, outside the tables.
+h3r, h3o and the row on package development were tried with one small case each in Node, outside the tables.
 
 - **No binary:** arrow, clustermq, EpiNow2, gdalcubes, landscapemetrics, ncdf4, odbc, pak, prophet, qs2, rjags, rJava, RMariaDB, RNetCDF, RPostgres, rstan, rstanarm, vapour, watcher, websocket, XML.
 - **Does not load, or crashes:** chromote, crew.aws.batch, devtools, fiery, fst, gdalraster, geos, glmmTMB, h3jsr, lightgbm, lwgeom, paws, paws.storage, phytools, pkgload, plumber2, quanteda, rayshader, RCurl, RSQLite, shinymanager, text2vec, tidync, tmap, webshot2, xgboost.
-- **Loads, then some or all examples fail:** brew, caret, carrier, covr, datawizard, dbplyr, digest, dismo, doParallel, dplyr, e1071, exactextractr, fasterize, flextable, forcats, future, gdtools, gert, gtsummary, haven, hdf5r, highcharter, igraph, inline, iterators, jose, languageserver, listenv, litedown, mirai, mizu, mnormt, mori, mvtnorm, nanonext, officer, parallelly, pbkrtest, pkgbuild, plotly, processx, progressr, psych, ragnar, ranger, readr, rmapshaper, rnaturalearth, rvest, S7, secretbase, sodium, spdep, sys, textshaping, tinytable, units, V8, vroom, withr, xfun, xts, zip.
+- **Loads, but all examples fail:** carrier, doParallel, exactextractr, fasterize, inline, languageserver, ranger, rmapshaper, sys, V8.
+- **Some examples fail, others run:** brew, caret, covr, datawizard, dbplyr, digest, dismo, dplyr, e1071, flextable, forcats, future, gdtools, gert, gtsummary, haven, hdf5r, highcharter, igraph, iterators, jose, listenv, litedown, mirai, mizu, mnormt, mori, mvtnorm, nanonext, officer, parallelly, pbkrtest, pkgbuild, plotly, processx, progressr, psych, ragnar, readr, rnaturalearth, rvest, S7, secretbase, sodium, spdep, textshaping, tinytable, units, vroom, withr, xfun, xts, zip. Often one function is the reason: dplyr ran 7 of 8, litedown 7 of 8.
 - **Older than on CRAN:** 140 packages; the file has the versions.
+
+callr, crew, plumber and shiny are not in these lists: they load, and the examples that were tried ran. Starting a process or a server fails all the same.
 
 GDAL in webR cannot use the network: download the file first. `terra::writeRaster()` needs `gdal = "NUM_THREADS=1"`.
 
@@ -102,7 +109,7 @@ conda-forge, is there a build? The name is `r-` and the package in lower case; `
 curl -s -o /dev/null -w '%{http_code}\n' https://api.anaconda.org/package/conda-forge/r-arrow
 ```
 
-Posit binaries: install in the same kind of machine or image, into a scratch library, and load it. The output says whether it compiled.
+Posit binaries: install in the same kind of machine or image, into a scratch library, and load it. The output says `installing *binary* package`, or `*source*` if it had to compile. rig sets the repository; with another R on Linux, set `repos` to one with binaries for your system.
 
 ``` r
 lib <- tempfile()
@@ -114,6 +121,6 @@ library("jsonlite", lib.loc = lib)
 ## Traps
 
 - Loading is not working. Call the function that you need.
-- A small input can hide a hang: `writeRaster()` returned in webR for a raster of a few cells.
+- A small input can hide a hang: `writeRaster()` returned in webR for a tiny raster and not for a larger one.
 - A missing package can be a missing dependency: tmap fails for want of XML.
 - Versions change daily in all these repositories. These results have the date above.
