@@ -56,7 +56,7 @@ platforms = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-a
 rig proj lock
 ```
 
-Check: `rproj.lock` exists and `rproj.toml` names every package the code needs. Packages that `rig proj lock` prints as `source` are compiled in every new session. This happens with old versions from an `renv.lock`: propose newer ones to the user. Do not use `rig proj import` for a `DESCRIPTION` that is not a package: it either stops at `Missing Package field` or keeps `rproj.lock` out of git.
+Check: `rproj.lock` exists and `rproj.toml` names every package the code needs. After an import it names all packages of `renv.lock`, also those that only others need, and the lock file keeps their versions. Packages that `rig proj lock` prints as `source` are compiled in every new session. This happens with old versions from an `renv.lock`: propose newer ones to the user. Do not use `rig proj import` for a `DESCRIPTION` that is not a package: it either stops at `Missing Package field` or keeps `rproj.lock` out of git.
 
 **If `.Rprofile` sources `renv/activate.R`, change that line.** Otherwise renv hides rig's library and `library()` finds nothing. An environment variable in `setup.sh` is not enough, because it ends with the script. This keeps renv for people who use it on their computers:
 
@@ -69,7 +69,7 @@ Tell these people:
 - `rig run` and `rig proj sync` make the folder `.rvenv/`, and renv is off while it exists. Delete the folder to go back.
 - Without that folder, R warns at startup that `rvenv` was not found. It does no harm.
 - `renv::activate()` and `renv::upgrade()` write the old line again. Remove it.
-- After each change of `renv.lock`, run `rig proj renv import --dependencies` and commit both lock files.
+- The two lock files must not drift apart. After a change of `renv.lock`, run `rig proj renv import --dependencies`. After `rig proj add`, run `rig proj renv export`: it writes a shorter `renv.lock` with CRAN as its only repository, which `renv::restore()` accepts. Commit both.
 
 ### 2. The files
 
@@ -87,10 +87,12 @@ done
 - Only for Claude or only for Copilot: copy only its files.
 - Keep the conditions in the hooks: they stop the hooks on the user's own computer. Keep `exec >&2` in `setup.sh`: what a hook prints to stdout goes into the session's context.
 - `setup.sh` must run without secrets. It installs Quarto too; delete those lines if there are no Quarto files.
+- The workflow of `templates/pipeline` calls `bash setup.sh dev`, which adds devtools, testthat and lintr. Drop `dev` if the agent only runs the code.
+- On macOS and Windows `setup.sh` points people to the README. Say there: install rig (and Quarto), then the command of step 3.
 
 ### 3. AGENTS.md
 
-Add only what an agent cannot see in the files. If `CLAUDE.md` exists, it needs the line `@AGENTS.md`.
+Add only what an agent cannot see in the files. Claude reads it through `CLAUDE.md`: that file needs the line `@AGENTS.md`; create it if there is none.
 
 ```markdown
 ## R
@@ -100,11 +102,13 @@ Add only what an agent cannot see in the files. If `CLAUDE.md` exists, it needs 
 - Add a package with `rig proj add <package>`, never `install.packages()`. Commit `rproj.toml` and `rproj.lock`.
 ```
 
-In a package: `rig run -e 'devtools::test()'`, and new packages go into `DESCRIPTION`, then `bash setup.sh`.
+- **Quarto files:** write `QUARTO_R="$PWD/.rvenv/bin/Rscript" quarto render paper.qmd`. Plain `quarto render` stops with `Unable to locate an installed version of R`. From an R script, `quarto::quarto_render()` and `tar_quarto()` find it.
+- **Several steps:** join them with `&&`, or give a script a name in `rproj.toml`, as the template does (`[[bin]]`, `name = "make"`, `path = "make.R"`), and write `rig run make`.
+- **Packages:** `rig run -e 'devtools::test()'`. New packages go into `DESCRIPTION`, then `bash setup.sh`.
 
 ### 4. Tell the user what only they can do
 
-1. Allow these hosts, and those that the code gets data from. The last two are for `setup.sh dev`, for adding or locking packages, and always for `templates/package`.
+1. Allow these hosts, those that the code gets data from, and those that reports load scripts from (tables of tinytable and modelsummary: `cdn.jsdelivr.net`). The last two are for `setup.sh dev`, for adding or locking packages, and always for `templates/package`.
 
    ```text
    p3m.dev
@@ -125,7 +129,7 @@ Details: `references/claude-sessions.md`, `references/copilot-sessions.md`.
 ### 5. Commit and check
 
 ```sh
-git check-ignore -v .Renviron .rvenvlib/rvenv setup.sh rproj.lock .claude/settings.json
+git check-ignore .Renviron .rvenvlib/rvenv setup.sh rproj.lock .claude/settings.json
 ```
 
 It must print nothing. GitHub's standard `.gitignore` for R lists `.Renviron`, which rig needs in git. **Before you remove that line, look whether `.Renviron` has lines outside the `rig rvenv` markers.** They may be keys: ask the user to move them to `~/.Renviron`, or to `.Renviron.rig`, which git ignores and R reads only after `rig proj sync`. Do not print them. Then commit `.Renviron` and `.rvenvlib/` with the rest, when the user agrees. Then check the last commit, with Docker or with the workflow of `references/trying-environments.md`:
@@ -136,7 +140,7 @@ bash /tmp/rcheck/check/check.sh claude-r . "bash setup.sh" "rig run analysis.R"
 bash /tmp/rcheck/check/check.sh copilot-r . "bash setup.sh" "rig run analysis.R"
 ```
 
-Both print `"status":"pass"`.
+Both print `"status":"pass"`. Read `denied` as well: it lists the hosts that were refused, also when the run passed, for example those of scripts that a report could not embed.
 
 ### 6. Without allowing hosts
 
@@ -160,6 +164,7 @@ curl -fsSL https://raw.githubusercontent.com/noamross/r-cloud-pipelines/main/ben
 | `there is no package called` although setup passed; `Bootstrapping renv` | renv's `.Rprofile` | step 1 |
 | `self signed certificate in certificate chain` | a program ignores the system's certificates | `references/claude-sessions.md` |
 | R missing in a Copilot session | setup steps not on the default branch, or a sandbox | `references/copilot-sessions.md` |
+| `Failed to spawn 'Rscript'`, `Unable to locate an installed version of R` | Quarto does not know rig's R | step 3 |
 | other errors | | `references/known-failures.md` |
 
 ## Guardrails

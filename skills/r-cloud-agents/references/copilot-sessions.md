@@ -28,8 +28,8 @@ So set up both, and allow the hosts.
 ```
 
 - The default timeout is 30 seconds[^7], too short for an installation. Keep `timeoutSec`.
-- The condition keeps the hook from running in Copilot CLI on your computer. GitHub documents `COPILOT_AGENT_PROMPT` for jobs of Copilot in the cloud, where it holds the prompt[^8]. A sandbox that you open with `copilot --cloud` starts without a prompt, so the hook may do nothing there (not tried). So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
-- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Without the R hosts, the hook of a session on Actions ends with `Failed to resolve R version`, although R from the setup steps works (tried in a container without a network, 2026-12-26). Copilot logs the failure and goes on[^9]. The pipeline template does not have this problem.
+- A hook that fails is logged, and the session goes on[^8]. If R is missing in a session, look there first.
+- The condition keeps the hook from running in Copilot CLI on your computer. GitHub documents `COPILOT_AGENT_PROMPT` for jobs of Copilot in the cloud, where it holds the prompt[^9]. A sandbox that you open with `copilot --cloud` starts without a prompt, so the hook may do nothing there (not tried). So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
 
 ## Allow the hosts
 
@@ -77,9 +77,9 @@ Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25
 
 [^7]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference> (retrieved 2026-12-26; Timeout in seconds. Default: `30`.).
 
-[^8]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference#cloud-agent-execution-environment> (retrieved 2026-12-25; `COPILOT_AGENT_PROMPT` holds the prompt the job was invoked with).
+[^8]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference> (retrieved 2026-12-26; For most events, non-zero exits and timeouts are logged and skipped).
 
-[^9]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference> (retrieved 2026-12-26; For most events, non-zero exits and timeouts are logged and skipped).
+[^9]: Source: <https://docs.github.com/en/copilot/reference/hooks-reference#cloud-agent-execution-environment> (retrieved 2026-12-25; `COPILOT_AGENT_PROMPT` holds the prompt the job was invoked with).
 
 [^10]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; In the sidebar, under "Code, planning, and automation", click \*\*Copilot\*\* then \*\*Internet access\*\*.).
 

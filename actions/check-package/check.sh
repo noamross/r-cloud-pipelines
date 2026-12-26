@@ -8,6 +8,12 @@ export _R_CHECK_CRAN_INCOMING_=${_R_CHECK_CRAN_INCOMING_:-false}
 export _R_CHECK_FORCE_SUGGESTS_=${_R_CHECK_FORCE_SUGGESTS_:-false}
 export _R_CHECK_SYSTEM_CLOCK_=${_R_CHECK_SYSTEM_CLOCK_:-false}
 export _R_CHECK_TESTS_NLINES_=${_R_CHECK_TESTS_NLINES_:-0} # show the whole output of failed tests
+if ! command -v "${R_QPDF:-qpdf}" >/dev/null; then
+  # R would warn that it cannot check the size of PDF files, before 4.6 even if there are none. The
+  # program `true` stands in for qpdf: it makes no smaller file, so R has nothing to say.
+  echo "qpdf is not installed: the size of PDF files in inst/doc is not checked"
+  export R_QPDF=true
+fi
 
 package=$(cd "$DIR" && pwd)
 rm -rf "$RUNNER_TEMP/r-check"

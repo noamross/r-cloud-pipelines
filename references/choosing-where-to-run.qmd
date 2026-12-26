@@ -52,7 +52,7 @@ tribble(
 ) |> tbl()
 ```
 
-Claude's and Copilot's machines block the hosts of R and its packages until you add them (`setting-up-r.md`). Image limits: Lambda `r p("lambda_image_max")`; Cloud Run has no direct limit; Cloudflare's image must fit the instance's disk. Cloudflare containers lose their disk after each pause`r fn("cloudflare_sleep_disk")`.
+Claude's and Copilot's machines block the hosts of R and its packages until you add them (skill `r-cloud-agents`). Image limits: Lambda `r p("lambda_image_max")`; Cloud Run has no direct limit; Cloudflare's image must fit the instance's disk. Cloudflare containers lose their disk after each pause`r fn("cloudflare_sleep_disk")`.
 
 ### WebAssembly hosts
 

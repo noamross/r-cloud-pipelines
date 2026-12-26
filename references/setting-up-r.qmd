@@ -100,7 +100,7 @@ rig -q pkg install --dev --no-install-self --platform "$(uname -m)-unknown-linux
 
 ### Hosts to allow
 
-GitHub's runners reach any host. Agents' sessions do not. Allow `p3m.dev`, `rspm-sync.rstudio.com` (packages), `cdn.posit.co` (R) and `api.r-hub.io` (list of R versions); to add or lock packages also `ppm.r-pkg.org` and `ppm-bioc.r-pkg.org`. With them, the template ran in an imitation of Claude's machine. Copilot's setup steps on GitHub Actions run before its firewall; its sandbox needs the hosts.
+GitHub's runners reach any host. Agents' sessions do not. Allow `p3m.dev`, `rspm-sync.rstudio.com` (packages), `cdn.posit.co` (R) and `api.r-hub.io` (list of R versions); to add or lock packages, and to install from a `DESCRIPTION`, also `ppm.r-pkg.org` and `ppm-bioc.r-pkg.org`. With them, the template ran in an imitation of Claude's machine. Copilot's setup steps on GitHub Actions run before its firewall; its sandbox needs the hosts.
 
 ### If they cannot be allowed: conda-forge
 
@@ -140,7 +140,7 @@ show_file("templates/pipeline/Dockerfile", "dockerfile")
 - **Portable binaries** (Posit Package Manager) carry their libraries inside`r ffn("D_how")`. Do not add `apt-get install lib...-dev` steps for them. Their libraries get security fixes only when the package is installed again`r ffn("D_security")`, so move `exclude-newer` in `rproj.toml` forward from time to time.
 - A few packages still want a program or a setting (`zip` for openxlsx2, Java for rJava, `RGL_USE_NULL=TRUE` for rgl where there is no display). The page `packages-by-platform`, where the skill has it, lists them.
 - A package **without a binary** is compiled. That needs a compiler and sometimes a system library (JAGS for rjags), and can take longer than everything else together.
-- **Alpine** uses musl, for which these binaries are not made`r ffn("D_no_musl")`. `actions/setup-r` in an Alpine container ends without an error, but compiled packages then fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. To use Alpine anyway, compile: `rhub/r-minimal` took `r seconds(in_public("r_minimal"))` for `r size_of("small")` packages, against `r seconds(way("small", "install_packages"))` for portable binaries on a runner. `r measured(filter(in_images, recipe == "r_minimal"), "installs.csv")`
+- **Alpine** uses musl, for which these binaries are not made`r ffn("D_no_musl")`. `actions/setup-r` stops in an Alpine container. Installed by hand, compiled packages fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. To use Alpine anyway, compile: `rhub/r-minimal` took `r seconds(in_public("r_minimal"))` for `r size_of("small")` packages, against `r seconds(way("small", "install_packages"))` for portable binaries on a runner. `r measured(filter(in_images, recipe == "r_minimal"), "installs.csv")`
 - **R-devel** has no binaries at Posit. `actions/setup-r` takes them from R-universe when the runner's Ubuntu release is the one that R-universe builds for, and adds the system libraries that they need with `apt-get`. On 2026-12-26 that release was 26.04`r ffn("runiverse_release")`, and `ubuntu-latest` was the same`r ffn("gha_latest_release")`. rig's log calls these binaries `source`. On another release, such as `ubuntu-24.04`, everything is compiled, and you have to add the system libraries.
 - **Windows:** binaries need no Rtools. With `DESCRIPTION` and a `src/` folder the action adds Rtools. It does not add it for a lock file, or for a dependency that has to compile; add `run: rig add rtools` if a job asks for `make` (not tried).
 - **macOS:** CRAN's binaries; a package that has to compile uses the runner's tools.
@@ -148,6 +148,8 @@ show_file("templates/pipeline/Dockerfile", "dockerfile")
 ## Quarto and Pandoc
 
 `actions/setup-r` installs neither. The R package `quarto` is not the program. For a `.qmd`, add the step `quarto-dev/quarto-actions/setup@v2`; for R Markdown, `r-lib/actions/setup-pandoc@v2`. The template's `setup.sh` downloads Quarto itself, and its workflow therefore needs no extra step. pixi installs it as `quarto`.
+
+In a rig project, Quarto called from a shell does not find R (`Unable to locate an installed version of R`). Write `QUARTO_R="$PWD/.rvenv/bin/Rscript" quarto render report.qmd`. Called from R, by `quarto::quarto_render()` or `tar_quarto()`, it does.
 
 ## Traps
 

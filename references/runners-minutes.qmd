@@ -73,7 +73,7 @@ tbl(data.frame(
 ))
 ```
 
-GitHub's prices`r fn("gha_price_windows_2core")`. The included amount of the Free plan is `r val("gha_included_usage_free")` US dollars a month`r fn("gha_included_usage_free")`, about `r num(free)` minutes of `ubuntu-latest`.
+GitHub's prices`r fn("gha_price_windows_2core")`. Included are `r val("gha_included_usage_free")` US dollars a month with the Free plan`r fn("gha_included_usage_free")`, about `r num(free)` minutes of `ubuntu-latest`, and `r val("gha_included_usage_pro")` with Pro and `r val("gha_included_usage_team")` with Team`r fn("gha_included_usage_team")`.
 
 What the same work costs in a private repository, **as an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed:
 
@@ -117,7 +117,7 @@ In this order. None changes what is tested on the pull request that you merge.
          - run: Rscript -e 'testthat::test_local()'
    ```
 
-   Do not cancel a run that keeps results or publishes something. Leave `paths-ignore` out if Markdown files are inputs of the job.
+   Do not cancel a run that keeps results or publishes something. Leave `paths-ignore` out if Markdown files are inputs of the job, and never put it on an event whose check is required: a skipped workflow stays pending, and the pull request cannot be merged`r ffn("gha_skipped_required")`.
 4. **macOS and Windows only for pull requests that are ready** (`package-checks.md`).
 5. **Always set `timeout-minutes`.** Without it a hanging job runs for `r val("gha_job_timeout_hosted")` hours`r fn("gha_job_timeout_hosted")`.
 6. **Keep less.** Artifacts and caches have their own included amounts`r fn("gha_included_usage_free")`; set `retention-days` on uploads.

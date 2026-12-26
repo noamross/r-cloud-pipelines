@@ -28,14 +28,14 @@ Triggers, `runs-on`, the matrix, `actions/checkout`, your own steps, `setup-pand
 | Before | After |
 |----|----|
 | `r-lib/actions/setup-r` and `setup-r-dependencies` | one step, `noamross/r-cloud-pipelines/actions/setup-r@main` |
-| `r-lib/actions/setup-renv` | the same step |
+| `r-lib/actions/setup-renv` | the same step; R is then the version of the lock file |
 | `r-version: oldrel-1` | `r-version: oldrel` |
 | `extra-packages: any::covr, local::.` | `packages: covr`; if a later step needs your package installed, `run: R CMD INSTALL .` |
 | `extra-packages: any::rcmdcheck`, `needs: check` | remove: `check-package` does not need them |
 | Pandoc and Quarto, which `setup-r-dependencies` adds by itself[^3][^4] | steps of their own: `r-lib/actions/setup-pandoc@v2`, `quarto-dev/quarto-actions/setup@v2` |
 | `needs: website` | list the packages in `packages` |
 | `use-public-rspm`, `http-user-agent`, `cache-version` | remove |
-| `check-r-package` with `error-on: '"note"'` | `actions/check-package` with `error-on: note` |
+| `check-r-package` with `error-on: '"note"'` | `actions/check-package` with `error-on: note`. It does not upload results, see `package-checks.md` |
 
 ``` yaml
 on: [pull_request]

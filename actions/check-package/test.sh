@@ -18,6 +18,9 @@ variant noted R/slopes.R 'unknown <- function() nowhere'
 variant undocumented R/slopes.R 'more <- function() 1' NAMESPACE 'export(more)'
 variant failing tests/testthat/test-slopes.R 'test_that("one fails", expect_true(FALSE))'
 variant unbuildable DESCRIPTION 'Imports: again'
+variant pdf
+mkdir -p "$work/pdf/inst/doc"
+Rscript -e 'pdf(commandArgs(TRUE)); plot(1)' "$work/pdf/inst/doc/plot.pdf" >/dev/null
 
 # try <variant> <error-on> <exit status> <pattern in the status>
 try() {
@@ -41,6 +44,7 @@ try() {
   try failing error 1 '1 ERROR' &
   try unbuildable error 1 '' &
   try good wrong 1 OK &
+  R_QPDF=missing try pdf note 0 OK &
   wait
 } | tee "$work/results"
 ! grep -q FAIL "$work/results"
