@@ -33,7 +33,7 @@ copies <- split(Sys.glob("skills/*/references/*.md"), basename(Sys.glob("skills/
 for (page in names(copies)) if (length(unique(tools::md5sum(copies[[page]]))) > 1) problem(page, " differs between ", toString(dirname(dirname(copies[[page]]))))
 if (nzchar(Sys.which("q2"))) {
   out <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("references/render.R", "check"), stdout = TRUE, stderr = TRUE,
-    env = c("R_LIBS_USER=", "R_LIBS_SITE=")))
+    env = c("R_LIBS_USER=", paste0("R_LIBS_SITE=", paste(.libPaths(), collapse = .Platform$path.sep)))))
   if (!is.null(attr(out, "status"))) problem(paste(utils::tail(out, 12), collapse = "\n"))
 } else message("skipping: Quarto 2 (q2) is missing, so the pages are not compared with their sources")
 if (length(problems)) stop(length(problems), " problems:\n", paste(problems, collapse = "\n"), call. = FALSE)
