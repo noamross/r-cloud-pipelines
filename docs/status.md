@@ -8,7 +8,7 @@ As of 2026-12-26, at the end of step 6. Read this first, then [merge-plan.md](me
 |---|---|
 | 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
 | 2. Actions and templates | merged, pull request 7 |
-| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` builds on it: version 0.0.0.9001, in which a layer can be added without building everything again |
+| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` starts from `main` and touches none of the same files: version 0.0.0.9001, in which a layer can be added without building everything again |
 | 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge. The branch `same-group` builds on it: the written workflow uses the same concurrency group as our template |
 | 5. Skills | done on the branch `skills`: seven skills with 39 pages, version 0.8.0. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
 | 6. Website | done on the branch `website`, which starts from `skills`: 38 pages in place of two old sites and one report. Merging it publishes it. Fresh agents compared its numbers and claims with the data |
@@ -18,7 +18,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 
 ## Next
 
-1. **Merge in this order:** crew.gha 1, then its branch `same-group`; tarchive 2, then its branch `layers-changed-later`; here `skills`, then `website`. The skills describe functions of both packages, and until their pull requests are merged, `main` of crew.gha holds no package.
+1. **Merge in this order:** crew.gha 1, then its branch `same-group`; tarchive 2 and its branch `layers-changed-later`, in any order; here `skills`, then `website`. Two of the pull requests start from another branch: `same-group` from `first-version`, and `website` from `skills`. **Before you merge one of them, change its base to `main`.** Otherwise the merge goes into the old branch, and the website is not published. GitHub changes the base itself when you delete the merged branch on its website. The skills describe functions of both packages, and until their pull requests are merged, `main` of crew.gha holds no package.
 2. Then add `tarchive` and `crew.gha` to the packages in `.github/workflows/test-skills.yml`, so that the code that needs them also runs there. Until then it runs only on a computer that has both: `cd bench && R_ENVIRON_USER=/dev/null Rscript tests/test_targets-cloud-cas.R`, and the same with `test_r-targets-gha.R`.
 3. Step 7, the release: see the [plan](merge-plan.md#steps).
 
