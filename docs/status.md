@@ -21,7 +21,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 1. **Release, in this order.** The commands are in [releasing.md](../.agents/shared/context/releasing.md).
    1. Here: tag `v1.0.0` and `v1`. Until `v1` exists, code copied from the website or a skill does not run.
    2. tarchive: merge `release-0.1`, tag, release.
-   3. crew.gha: run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`) in the folder where `release-0.1` is checked out, because the script tests the branch of its folder. Then merge, tag, release.
+   3. crew.gha: open the pull request of `release-0.1` now, because GitHub cannot start its checks without the tag `v1`. Run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`) in the folder where `release-0.1` is checked out, because the script tests the branch of its folder. Then merge, tag, release.
    4. r-universe: add both packages to `packages.json`.
 2. **Install from scratch, with the published parts:** both packages from r-universe on a clean machine, the plugin in a new profile of Claude Code, and `use_crew_gha()` with `targets-store` in a new repository. Only this tries the released packages, and `crew-worker.yml` as `use_crew_gha()` writes it.
 3. The [open questions](decisions.md#open-questions).

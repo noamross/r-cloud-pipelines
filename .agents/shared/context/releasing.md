@@ -54,4 +54,4 @@ It breaks something if an input disappears or changes its meaning, or if a file 
 
 4. The next change on `main` raises the version to `0.1.0.9000`.
 
-**Order:** crew.gha writes workflows that use `v1` of this repository, and its own checks use it. A change to an action that they need is released here first.
+**Order:** crew.gha writes workflows that use `v1` of this repository, and its own checks use it. A change to an action that they need is released here first. Open the pull request of crew.gha after the tag that it names exists: GitHub cannot start its checks before.
