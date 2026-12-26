@@ -10,7 +10,7 @@ FROM debian:trixie-slim
 # R as the first process of a container ignores SIGTERM, so tini is first.
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tini \
   && rm -rf /var/lib/apt/lists/*
-ENV HOME=/opt/r LANG=C.UTF-8
+ENV HOME=/opt/r LANG=C.UTF-8 R_USER_CACHE_DIR=/tmp/r-cache
 COPY --from=build /opt/r/.local/share/rig /opt/r/.local/share/rig
 COPY --from=build /app /app
 WORKDIR /app

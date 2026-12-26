@@ -21,6 +21,7 @@ Then ask in one batch, only what the repository does not say: which platform (or
 |---|---|---|
 | Any of these | An image: `debian:trixie-slim`, rig, lock file first, code last | `container-images.md` |
 | A script or a `{targets}` pipeline | The template `pipeline`; Cloud Run jobs | `container-jobs.md` |
+| Data that a job writes and a service reads (a nightly refresh for an app) | One image, a Cloud Run service and a job, a bucket that both mount | `container-jobs.md` |
 | A function called for each event | Lambda with lambdr | `container-jobs.md` |
 | An API or a Shiny app | The template `app`; Cloud Run or Cloudflare Containers | `container-web-apps.md` |
 | Something fails or hangs | Search the error text | `known-failures.md` |
@@ -29,10 +30,10 @@ A scheduled script in a repository on GitHub may need no container: GitHub Actio
 
 ## Steps
 
-1. Make sure there is a lock file (`rig proj init --scan`, or `rig proj renv import`). See that `rproj.toml` and `rproj.lock` exist. Keep renv's `.Rprofile` out of the image: it hides the installed packages.
-2. Copy the template and put the user's code in. See that `rig run` works on their computer, if R is there.
+1. Make sure there is a lock file: `rig proj init --scan` (or `rig proj renv import`), then set `platforms` under `[tool.rig]` in `rproj.toml` as in `templates/app/rproj.toml`, then `rig proj lock`. See that `rproj.lock` names `aarch64-unknown-linux-gnu` and `x86_64-unknown-linux-gnu`. Keep renv's `.Rprofile` out of the image: it hides the installed packages.
+2. Copy the template and put the user's code in (an app that exists: `container-web-apps.md`). See that `rig run` works on their computer, if R is there.
 3. Build the image. Change a line of code and build again: the step that installs packages must say `CACHED`.
-4. Run it with the memory and processors of the platform (`docker run --memory 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
+4. Run it with the memory and processors of the platform (`docker run --memory 1g --memory-swap 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
 5. For the platform, give the user the deploy command from the page, say what it uploads, makes public and costs, and say that it was not tried on an account.
 
 ## Rules that are often broken
@@ -54,6 +55,7 @@ A scheduled script in a repository on GitHub may need no container: GitHub Actio
 | `callr subprocess failed` | Memory, in a second R process | `container-jobs.md` |
 | `exited with code <signal 11>` while building | Rosetta | `container-images.md` |
 | `cannot create 'R_TempDir'` | Read-only disk without `/tmp` | `known-failures.md` |
+| `g++: not found` while building | The lock has no binaries for this processor | `known-failures.md` |
 | `there is no package called` in the running container | The package is not in `rproj.lock`: add it with `rig proj add` and build again | `container-web-apps.md` |
 
 ## Guardrails

@@ -29,6 +29,26 @@ if (requireNamespace("broom", quietly = TRUE)) {
 } else message("skipping the example function: broom is missing")
 invisible(parse(text = block("container-jobs", "start_lambda")))
 
+# The refresh script keeps the old file after a bad download, and replaces it after a good one
+d <- tempfile()
+dir.create(file.path(d, "data"), recursive = TRUE)
+writeLines(block("container-jobs", "SOURCE_URL"), file.path(d, "refresh.R"))
+writeLines(c("state", "A", "B"), file.path(d, "data", "stations.csv"))
+refresh <- \(rows) {
+  writeLines(c("state", rows), file.path(d, "new"))
+  old <- setwd(d)
+  on.exit(setwd(old))
+  system2(file.path(R.home("bin"), "Rscript"), "refresh.R", stdout = FALSE, stderr = FALSE,
+    env = paste0("SOURCE_URL=file://", normalizePath("new", "/")))
+}
+stopifnot(refresh(character()) != 0, identical(read(d, "data", "stations.csv"), c("state", "A", "B")))
+stopifnot(refresh(c("C", "D")) == 0, identical(read(d, "data", "stations.csv"), c("state", "C", "D")))
+stopifnot(identical(list.files(file.path(d, "data")), "stations.csv"))
+
+# The platforms and COPY lines for an existing app fit the template
+platforms <- grep("^platforms", read(app, "rproj.toml"), value = TRUE)
+stopifnot(identical(block("container-web-apps", "platforms = ", "toml")[2], platforms))
+
 # The Dockerfiles of the pages are the template's: the same build stage, nothing that it does not have
 template <- grep("^\\s*(#|$)", read(app, "Dockerfile"), value = TRUE, invert = TRUE)
 stopifnot(identical(grep("^$", block("container-images", "ENTRYPOINT", "dockerfile"), value = TRUE, invert = TRUE), template))

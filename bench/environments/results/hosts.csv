@@ -1,0 +1,3 @@
+"date","machine","environment","hosts_added","status","setup_s","run_s","peak_mib","denied"
+"2026-12-26","arm64","claude","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",7.4,3.4,1621,"r-lib.github.io"
+"2026-12-26","arm64","copilot-cloud","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",7.0,3.4,1578,"r-lib.github.io"

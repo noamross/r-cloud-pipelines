@@ -24,8 +24,8 @@ mkdir -p myjob && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipeli
 
 ```sh
 docker build -t myjob .
-docker run --rm --memory 1g myjob                  # the pipeline, `rig run make`
-# one script of the project instead: docker run --rm --memory 1g myjob rig run script.R
+docker run --rm --memory 1g --memory-swap 1g myjob   # the pipeline, `rig run make`
+# one script of the project instead: docker run --rm --memory 1g --memory-swap 1g myjob rig run script.R
 ```
 
 ## Memory and processors
@@ -39,8 +39,10 @@ callr subprocess failed: could not start R, exited with non-zero status, has cra
 `{targets}` runs the pipeline in a second R process, and Quarto starts more. Workers add one R each. The template starts as many workers as `NPROC` says, one by default. R does not see a container's processor limit by itself, so set both:
 
 ```sh
-docker run --rm --memory 2g --cpus 2 -e NPROC=2 myjob
+docker run --rm --memory 2g --memory-swap 2g --cpus 2 -e NPROC=2 myjob
 ```
+
+Without `--memory-swap`, Docker can give the container as much swap again `r ffn("containers_docker_swap")`, and the test then passes with less memory than the job needs.
 
 ## Cloud Run jobs (not tried on an account)
 
@@ -56,6 +58,65 @@ gcloud run jobs execute myjob --region us-central1 --wait
 - `--source .` uploads the folder: see `container-web-apps.md` for what to keep out.
 - On a schedule: a Cloud Scheduler job calls it. Google's page has [the command](https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule).
 - The job must exit with 0 when it succeeded. `Rscript` exits with 1 after an error.
+
+## A job that writes data for an app (not tried on an account)
+
+A service and a job share no disk. Both mount one bucket where the app reads its files, here `/app/data`. The app has to read the file in each session, not once when it starts.
+
+The job writes a new file, checks it, and only then renames it over the old one, so that a bad download does not replace good data. `refresh.R`:
+
+```r
+local({
+  new <- tempfile(tmpdir = "data", fileext = ".csv")
+  on.exit(unlink(new))
+  download.file(Sys.getenv("SOURCE_URL"), new) # the address of the data
+  d <- read.csv(new)
+  # checks that fit the data: its columns, and not far fewer rows than before
+  stopifnot("state" %in% names(d), nrow(d) >= 0.9 * nrow(read.csv("data/stations.csv")))
+  stopifnot(file.rename(new, "data/stations.csv"))
+})
+```
+
+One image serves both: the `Dockerfile` for an existing app on the page `container-web-apps`, with `refresh.R` added to `COPY` and `.dockerignore`. The job's `--args` replace the `CMD` of the image`r ffn("containers_run_job_args")`. Once:
+
+```sh
+project=my-project-id   # change
+region=us-central1      # the free amounts are counted at the prices of this region
+bucket=$project-data
+account=myapp@$project.iam.gserviceaccount.com
+gcloud config set project "$project"
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com cloudscheduler.googleapis.com
+gcloud artifacts repositories create myapp --repository-format docker --location "$region"
+gcloud storage buckets create "gs://$bucket" --location "$region" --uniform-bucket-level-access
+gcloud storage cp data/stations.csv "gs://$bucket/"   # the mount hides the data folder of the image
+gcloud iam service-accounts create myapp
+gcloud storage buckets add-iam-policy-binding "gs://$bucket" --member "serviceAccount:$account" --role roles/storage.objectUser
+```
+
+Then, in the same shell. Repeat the first three commands after a change of code or packages:
+
+```sh
+image=$region-docker.pkg.dev/$project/myapp/myapp
+volume='name=data,type=cloud-storage,bucket='$bucket',mount-options=uid=65534;gid=65534'   # nobody, the user of the image
+gcloud builds submit --tag "$image"
+gcloud run deploy myapp --image "$image" --region "$region" --service-account "$account" --memory 512Mi --max-instances 1 --timeout 3600 --add-volume "$volume" --add-volume-mount volume=data,mount-path=/app/data
+gcloud run jobs deploy myapp-refresh --image "$image" --region "$region" --service-account "$account" --memory 512Mi --max-retries 1 --args refresh.R --set-env-vars SOURCE_URL=https://example.org/stations.csv --add-volume "$volume" --add-volume-mount volume=data,mount-path=/app/data
+gcloud run jobs execute myapp-refresh --region "$region" --wait
+# public, for everybody: add --allow-unauthenticated to the run deploy line
+```
+
+Once, to start the job every night at 03:00, let Cloud Scheduler send a request to it`r ffn("containers_run_schedule")`.
+
+```sh
+gcloud run jobs add-iam-policy-binding myapp-refresh --region "$region" --member "serviceAccount:$account" --role roles/run.invoker
+gcloud scheduler jobs create http myapp-nightly --location "$region" --schedule "0 3 * * *" --time-zone Etc/UTC --http-method POST --uri "https://run.googleapis.com/v2/projects/$project/locations/$region/jobs/myapp-refresh:run" --oauth-service-account-email "$account"
+```
+
+- `builds submit --tag` builds the `Dockerfile` on Google's machines`r ffn("containers_run_builds_tag")`. It uploads the folder as `run deploy --source` does`r ffn("containers_run_builds_upload")`, so a `data/` that `.gitignore` names is missing there and `COPY data` fails.
+- The mount belongs to root unless `uid` and `gid` are set`r ffn("containers_run_volume_owner")`, and writing needs the role Storage Object User`r ffn("containers_run_volume_role")`. Running the job needs Cloud Run Invoker`r ffn("containers_run_invoker")`.
+- A mount needs the second generation`r ffn("containers_run_volume_gen2")`, which needs 512 MiB or more`r ffn("containers_run_gen2_memory")`. Each file open for writing takes memory too`r ffn("containers_run_volume_write_memory")`.
+- The bucket is not a full file system`r ffn("containers_run_volume_posix")` and has no file locks`r ffn("containers_run_volume_lastwrite")`: let one job write. The app may see the old file for up to a minute`r ffn("containers_run_volume_cache")`. Whether a session that reads during the rename gets an error was not tried.
+- What all this costs: `choosing-where-to-run`.
 
 ## Lambda (not tried on an account)
 
@@ -88,7 +149,7 @@ RUN bash setup.sh && rm -rf "$HOME/.cache" setup.sh
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-ENV HOME=/opt/r LANG=C.UTF-8
+ENV HOME=/opt/r LANG=C.UTF-8 R_USER_CACHE_DIR=/tmp/r-cache
 COPY --from=build /opt/r/.local/share/rig /opt/r/.local/share/rig
 COPY --from=build /app /app
 WORKDIR /app
