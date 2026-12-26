@@ -1,0 +1,157 @@
+---
+skills: [r-fast-gha, r-cloud-agents, r-containers, r-webr]
+---
+
+```{r}
+#| include: false
+source("_helpers.R")
+source("../bench/cloud_data.R")
+packages <- result("packages")
+notes <- read_csv(file.path(root, "site/package_notes.csv"), show_col_types = FALSE) |> separate_longer_delim(packages, "|")
+n <- n_distinct(packages$package)
+ways <- c(github = "rig's R, Posit binaries, x86-64", arm = "the same, arm64", slim = "the same, slim container", conda = "conda-forge", webr = "webR")
+list_of <- \(x) str_flatten_comma(x[order(str_to_lower(x))])
+in_way <- \(way, status, older = FALSE) {
+  found <- filter(packages, .data$way == .env$way, .data$status %in% .env$status)
+  list_of(found$package)
+}
+status_of <- \(package, way = "webr") value(packages, "status", .data$package == .env$package, .data$way == .env$way)
+works <- c("runs", "loads, no examples")
+# The replacements named below
+stopifnot(
+  map_lgl(c("nanoparquet", "data.table", "duckdb", "sf", "s2", "ggplot2", "targets", "knitr"), \(p) status_of(p) %in% works),
+  map_chr(c("arrow", "qs2", "XML"), status_of) == "no binary",
+  status_of("tmap") == "does not load", status_of("lwgeom") == "does not load",
+  status_of("h3jsr") == "no result", status_of("RSQLite") == "does not load"
+)
+portable <- filter(packages, way == "github")
+problems_of <- \(data) data |> filter(!status %in% c(works, "no binary"))
+```
+
+# Which packages work where
+
+**When this matters.** Before you choose how R and packages get onto a machine, and when a package is missing or fails there. Tested: `r n` packages, the most downloaded of CRAN and some for special topics, with up to `r max(packages$examples)` examples from their help pages.
+
+## In short
+
+```{r}
+#| echo: false
+packages |>
+  summarise(
+    `All examples run or none to run` = sum(status %in% works), `Some or all examples fail` = sum(status %in% c("runs in part", "loads, examples fail")),
+    `Does not load or crashes` = sum(status %in% c("does not load", "no result")), `No binary` = sum(status == "no binary"),
+    `Older than on CRAN` = sum(older, na.rm = TRUE), .by = way
+  ) |>
+  arrange(match(way, names(ways))) |>
+  mutate(way = ways[way]) |>
+  rename(Way = way) |>
+  tbl()
+```
+
+`r measured(packages, "packages.csv")` Counts out of `r n` packages per way. "Older" compares with rig's version in the same runs.
+
+A package that is not in this list was not tested.
+
+## Posit binaries (rig, `actions/setup-r`, slim containers)
+
+No binary, so it is compiled or cannot be installed: `r in_way("github", "no binary")`.
+
+```{r}
+#| echo: false
+native <- packages |> filter(way %in% c("github", "slim")) |> problems_of()
+native |>
+  summarise(Where = if_else(all(way == "slim"), "slim container only", "also with a full system"), .by = package) |>
+  inner_join(filter(notes, way %in% c("rig", "slim")) |> select(package = packages, reason, fix), join_by(package)) |>
+  arrange(Where, package) |>
+  transmute(Package = package, Where, Why = verbatim(reason), `What to do` = verbatim(coalesce(fix, ""))) |>
+  tbl()
+stopifnot(all(native$package %in% filter(notes, way %in% c("rig", "slim"))$packages))
+```
+
+Outside the tables: polars is not on CRAN and needs a compiler or its own repository. openxlsx2 writes files with `/usr/bin/zip`, which slim images do not have: add the package zip and set `options(openxlsx2.no_utils_zip = TRUE)`.
+
+A slim image has no compiler, no Java and no OpenGL: add them when you build the image, not when it starts.
+
+## conda-forge
+
+Use it where the other hosts are blocked (`setting-up-r.md`).
+
+- **Not there:** `r in_way("conda", "no binary")`.
+- **Older than on CRAN:** `r list_of(filter(packages, way == "conda", older)$package)`. Examples that use newer functions fail.
+- **Fail to run fully:** `r list_of(problems_of(filter(packages, way == "conda"))$package)`.
+
+For a package that is not there, use rig, or compile it with the compiler packages of conda-forge.
+
+## webR
+
+webR has its own repository of WebAssembly builds. A package is missing, loads and fails, or works.
+
+| You need | Not in webR, or broken | Use |
+|---|---|---|
+| Parquet | arrow | nanoparquet, or duckdb |
+| Save objects fast | qs2 | `saveRDS()` |
+| SQL | RSQLite (does not load) | duckdb, without downloaded extensions |
+| Data frames | polars (needs a compiler) | dplyr, data.table |
+| Maps | tmap (needs XML) | ggplot2 with `geom_sf()` |
+| Geometry | lwgeom | sf, s2 |
+| H3 cells | h3jsr (crashes Node), h3o (fails at the first call) | h3r |
+| Parallel work | crew, mirai workers, `future` | one R; `tar_make(callr_function = NULL)` |
+| Web server | plumber, plumber2, Shiny server | a handler in JavaScript |
+| Documents | Quarto, rmarkdown (pandoc) | knitr, litedown |
+| Tests and documentation | testthat, roxygen2, devtools (pkgload does not load) | a native R |
+
+h3r and h3o were tried with one call each in Node, outside the tables.
+
+- **No binary:** `r in_way("webr", "no binary")`.
+- **Does not load, or crashes:** `r in_way("webr", c("does not load", "no result"))`.
+- **Loads, then some or all examples fail:** `r in_way("webr", c("runs in part", "loads, examples fail"))`.
+- **Older than on CRAN:** `r sum(filter(packages, way == "webr")$older, na.rm = TRUE)` packages; the file has the versions.
+
+GDAL in webR cannot use the network: download the file first. `terra::writeRaster()` needs `gdal = "NUM_THREADS=1"`.
+
+The full table, with versions and error messages, is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv).
+
+## Check another package
+
+webR, is there a build? Ask the index of the binaries:
+
+```r
+index <- available.packages(contriburl = "https://repo.r-wasm.org/bin/emscripten/contrib/4.6")
+c("h3r", "arrow") %in% rownames(index)
+```
+
+`4.6` is the R version of webR. Do not use `repos = "https://repo.r-wasm.org"`: that lists source packages, arrow among them.
+
+webR, does it work? Load it and call what you need, in Node (`npm install webr`):
+
+```javascript
+import { WebR } from "webr";
+
+const webR = new WebR({ interactive: false });
+await webR.init();
+await webR.installPackages(["h3r"]);
+console.log(await webR.evalRString("library(h3r); format(latLngToCell(lat = 40.7, lng = -74, resolution = 7))"));
+await webR.close();
+```
+
+conda-forge, is there a build? The name is `r-` and the package in lower case; `404` means no:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://api.anaconda.org/package/conda-forge/r-arrow
+```
+
+Posit binaries: install in the same kind of machine or image, into a scratch library, and load it. The output says whether it compiled.
+
+```r
+lib <- tempfile()
+dir.create(lib)
+install.packages("jsonlite", lib = lib)
+library("jsonlite", lib.loc = lib)
+```
+
+## Traps
+
+- Loading is not working. Call the function that you need.
+- A small input can hide a hang: `writeRaster()` returned in webR for a raster of a few cells.
+- A missing package can be a missing dependency: tmap fails for want of XML.
+- Versions change daily in all these repositories. These results have the date above.
