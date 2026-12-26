@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 concurrency: # one run after the other, so that each builds on the results of the last one
-  group: run-${{ github.ref }}
+  group: targets-${{ github.ref }}
 
 jobs:
   run:

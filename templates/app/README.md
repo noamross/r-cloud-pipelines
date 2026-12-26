@@ -7,7 +7,7 @@ R over HTTP from one container, as a plumber API or as a Shiny app. Both fit a s
 |---|---|
 | Your computer | [Install rig](https://github.com/r-lib/rig#installation), then `rig run api` or `rig run app`, and open <http://localhost:8080> |
 | Any container host | `docker build -t r-anywhere-app .`, then `docker run --rm -p 8080:8080 -e SERVE=api r-anywhere-app` |
-| Google Cloud Run | `gcloud run deploy r-anywhere-app --source . --region us-central1 --memory 512Mi --max-instances 1 --allow-unauthenticated --set-env-vars SERVE=api` |
+| Google Cloud Run | `gcloud run deploy r-anywhere-app --source . --region us-central1 --memory 1Gi --max-instances 1 --allow-unauthenticated --set-env-vars SERVE=api` |
 | Cloudflare Containers | `cd cloudflare && npm ci && npx wrangler deploy` (needs Docker and a paid Workers plan) |
 
 `SERVE` is `api` or `app`. On Cloudflare, set it in `cloudflare/wrangler.jsonc`.
@@ -42,7 +42,7 @@ can run more.
 ## Memory
 In local Docker on arm64, 256 MiB was enough with two workers, with little to spare. 192 MiB was
 not: the container was killed for lack of memory. With `WORKERS=1`, 192 MiB was enough for a few
-requests. Cloudflare's `basic` (1 GiB) and the 512 MiB above leave room for your own packages.
+requests. Cloudflare's `basic` (1 GiB) and the 1 GiB above leave room for your own packages.
 
 ## What was tested
 - `bash test.sh`: the image in local Docker on arm64.

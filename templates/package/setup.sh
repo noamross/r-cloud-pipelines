@@ -33,7 +33,7 @@ if ! command -v rig >/dev/null; then
   get "r-lib/rig/releases/download/v0.12.1/rig-linux-$arch-0.12.1.tar.gz" "$prefix" bin/rig
   rig config set mode=user # R goes into the home folder and needs no system packages
 fi
-rig -q add release --without-pak
+rig default >/dev/null 2>&1 || rig -q add release --without-pak # asks the network for the newest version
 # Naming the platform gets portable binaries, which need no system packages either.
 rig -q pkg install --dev --no-install-self --platform "$arch-unknown-linux-gnu" . devtools lintr
 

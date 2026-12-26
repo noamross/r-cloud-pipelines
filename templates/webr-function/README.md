@@ -17,7 +17,7 @@ returned as sent.
     # npm run dev      # Worker on your computer (wrangler dev)
     # npm test         # builds, then checks the answers in Node and wrangler dev
 
-The build needs bash, Node 22 or later, and network access to `repo.r-wasm.org`.
+The build needs bash, Node 22.19 or later, and network access to `repo.r-wasm.org`.
 Build again after a change to `R/`.
 
 | Where | How |
@@ -30,7 +30,8 @@ No real Cloudflare account was used to test this. The Worker ran only in `wrangl
 does not enforce the memory or CPU limits.
 
 ## Change it
-- **Function:** edit or add files in `R/`. All of them are loaded when R starts.
+- **Function:** delete `R/slope.R` and put your own file with `answer()` into `R/`. All files there
+  are loaded when R starts, and exactly one of them defines `answer()`.
 - **Parameters:** `handler.mjs` checks them, and `answer()` reads them from a JSON file. Change
   both. Never paste request text into R code.
 - **Example:** `example.R` must call your function with every package it needs. The build runs it
