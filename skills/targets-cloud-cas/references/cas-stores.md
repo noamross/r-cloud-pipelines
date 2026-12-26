@@ -1,0 +1,177 @@
+# Setting up a store with tarchive
+
+**When this matters.** `keeping-results.md` led to {tarchive}, or to `tar_repository_cas_local()` with a shared folder.
+
+``` r
+pak::pak("noamross/tarchive")
+# for S3:       install.packages("paws.storage")
+# for releases: install.packages("gh")
+```
+
+Add it to the project's lock file too (`DESCRIPTION` with `Remotes:`, `renv.lock` or `rproj.lock`).
+
+## The definition
+
+``` r
+# _targets.R
+library(targets)
+tar_option_set(
+  repository = tarchive::tar_cas_layered(
+    tarchive::cas_local(), # the folder cas/ in the store
+    tarchive::cas_s3("my-bucket", prefix = "my-project")
+  )
+)
+list(
+  tar_target(data_file, "data.csv", format = "file", repository = "local"), # a file you edit
+  tar_target(data, read.csv(data_file)),
+  tar_target(model, lm(y ~ x, data))
+)
+```
+
+- **Name the nearest layer first**, and `cas_local()` before any remote one: results wait there until they are sent.
+- **Name all layers from the start**, also those that this computer cannot use. A layer without credentials, or the Actions cache outside GitHub, is left out with a message. {targets} compares the definition as text: a changed layer, path, bucket or prefix rebuilds everything once. `upload =` and the limits of a layer are not in the text and can change at any time.
+- **Put no secret in it.** The text is written into the metadata, which you share.
+- **Do not add `cue = tar_cue(repository = FALSE)`** to avoid that rebuild, although `?tar_cas_layered` suggests it. With tarchive 0.0.0.9000 and targets 1.12.1, the next `tar_make()` stopped with `'what' must be a function or character string`.
+- **Every `format = "file"` target of a file that you write yourself needs `repository = "local"`.** Otherwise an edit of the file goes unnoticed, and the next target that reads it puts the old version back over your edit.
+- **A target cannot return a folder.** Pack it into one file, or return the files with `tarchetypes::tar_files()`.
+
+`cas_local("~/targets-cas")` shares one folder between several copies of a project. Use a path that works on every computer.
+
+## Metadata in git
+
+Commit `_targets/meta/meta` with the code. A line `_targets/` in `.gitignore` hides it, because git does not look into an ignored folder. Replace that line:
+
+``` sh
+# .gitignore
+_targets/*
+!_targets/meta
+_targets/meta/*
+!_targets/meta/meta
+```
+
+``` sh
+# .gitattributes: no conflict when two branches both built something
+_targets/meta/meta merge=union
+```
+
+Check: of the store, `git status` shows only `_targets/meta/meta` and the `_targets/.gitignore` that {targets} writes.
+
+## Metadata in the bucket
+
+For a job that cannot commit (a container, a scheduled job), let {targets} keep the metadata in the same bucket. This works beside any store of {tarchive}:
+
+``` r
+tar_option_set(
+  repository = tarchive::tar_cas_layered(
+    tarchive::cas_local(),
+    tarchive::cas_s3("my-bucket", prefix = "my-project"),
+    upload = "now" # results are in the bucket before the metadata names them
+  ),
+  repository_meta = "aws",
+  resources = tar_resources(aws = tar_resources_aws(bucket = "my-bucket", prefix = "my-project"))
+)
+```
+
+The job runs `targets::tar_meta_download()` first, then `targets::tar_make()`. In the first run the download says that nothing is there. One job at a time: two write over each other's metadata. A service other than AWS needs `endpoint`, `region` and `s3_force_path_style = TRUE` in `tar_resources_aws()`.
+
+## S3 and compatible services
+
+Credentials come from where Amazon's tools look: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, a profile in `~/.aws`, or the machine's role. The user sets them; do not ask to see them. They need `s3:GetObject`, `s3:PutObject`, `s3:ListBucket` and `s3:AbortMultipartUpload`, and `s3:DeleteObject` for clean-up. The bucket must exist.
+
+| Service | `cas_s3()` arguments besides `bucket` |
+|----|----|
+| Amazon S3 | `region =`, or `AWS_REGION` |
+| Cloudflare R2 | `endpoint = "https://<account id>.r2.cloudflarestorage.com"`; the region can stay empty[^1] |
+| Tigris | `endpoint = "https://t3.storage.dev", region = "auto"`, one address for all[^2] |
+| MinIO, versitygw | `endpoint =` the server's address |
+
+Tested with the S3 server versitygw only. **Amazon S3, Cloudflare R2, Tigris and MinIO themselves are not tested.**
+
+In a cloud session of an agent, the host of the bucket must be allowed by the session's network rules.
+
+## GitHub release files
+
+``` r
+tarchive::cas_release("owner/name") # tag targets-cas, made by the first upload
+```
+
+- Reading a public repository needs no token; without one, GitHub allows 60 API requests per hour[^3]. Storing needs `GITHUB_PAT` or `GITHUB_TOKEN` that may write contents.
+- At most 1000 files per release, each under 2 GiB[^4]: few or large results. `max_n =` keeps it below the limit.
+- A repository with immutable releases does not allow files to change after publication[^5], so this layer is not expected to work there (not tried).
+
+## GitHub Actions
+
+For a pipeline with a bucket or a release. The Actions cache layer `tarchive::cas_actions_cache()` exists only here, and `cache-token: 'true'` gives R access to it.
+
+``` yaml
+name: Pipeline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read # write only for cas_release()
+concurrency:
+  group: pipeline-${{ github.ref }}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+        with:
+          cache-token: 'true' # only for cas_actions_cache()
+      - run: Rscript -e 'targets::tar_make()'
+        timeout-minutes: 300
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: Rscript -e 'tarchive::cas_push()' # fails if something could not be sent
+        if: always()
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+        if: always()
+```
+
+- For `cas_release()`, give both R steps `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}`.
+- Pull requests from forks get no secrets: exclude them from the `cas_push()` step, or it fails.
+- The restore and save steps keep the metadata and the list of what still has to be sent. To share the metadata with other computers, use one of the two ways above.
+
+This workflow passes `actionlint` and was not run. tarchive's own tests ran the release and cache layers on GitHub.
+
+## Without tarchive
+
+One computer, several branches or worktrees:
+
+``` r
+tar_option_set(repository = tar_repository_cas_local("~/targets-cas"))
+```
+
+The rules above about input files, the rebuild and `TAR_ASK` count here too.
+
+## Check that it works
+
+In a second, empty checkout, with the same credentials and nothing in the local folder:
+
+``` sh
+Rscript -e 'targets::tar_outdated()' # character(0): nothing to build
+```
+
+With metadata in the bucket, run `targets::tar_meta_download()` first. Listing every target as outdated usually means that this computer cannot see the store: look for "Going on without" in the output.
+
+## Traps
+
+- **Scripts that read results outside a pipeline stop** with "Cannot ask for confirmation". Set `TAR_ASK=false` for them. This trusts whoever wrote the metadata: reading runs code from it.
+- **Credentials that are there but do not work stop the pipeline**, as does a server that does not answer or a bucket that does not exist. To work without the remote layers, set `TARCHIVE_OFFLINE=true`.
+- **`tar_outdated()` downloads nothing.** A second computer gets a result when something reads it.
+
+[^1]: Source: <https://developers.cloudflare.com/r2/api/s3/api/> (retrieved 2026-12-26; When using the S3 API, the region for an R2 bucket is auto. For compatibility with tools that do not allow you to specify a region, an empty value and us-east-1 will alias to the auto region.).
+
+[^2]: Source: <https://www.tigrisdata.com/docs/sdks/s3/aws-cli/> (retrieved 2026-12-26; with the --endpoint-url flag set to https://t3.storage.dev).
+
+[^3]: Source: <https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api> (retrieved 2026-12-26; The primary rate limit for unauthenticated requests is 60 requests per hour.).
+
+[^4]: Source: <https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas> (retrieved 2026-12-25; Up to 1000 release assets may be associated with a single release.).
+
+[^5]: Source: <https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases> (retrieved 2026-12-26; Immutable releases are releases where the assets and associated Git tag cannot be changed after publication.).

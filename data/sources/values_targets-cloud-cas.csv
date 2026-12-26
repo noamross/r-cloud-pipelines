@@ -1,0 +1,4 @@
+"key","value","unit","source_url","retrieved","quote_or_location","notes"
+"cas_zenodo_record_gb","50","GB per record","https://help.zenodo.org/docs/deposit/manage-files/","2026-12-26","You can upload up to a 100 files and a total volume of 50GB (50,000,000,000 bytes).",""
+"cas_zenodo_record_files","100","files per record","https://help.zenodo.org/docs/deposit/manage-files/","2026-12-26","You can upload up to a 100 files and a total volume of 50GB (50,000,000,000 bytes).",""
+"cas_gh_unauth_per_hour","60","requests per hour","https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api","2026-12-26","The primary rate limit for unauthenticated requests is 60 requests per hour.",""
