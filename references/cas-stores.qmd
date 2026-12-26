@@ -47,7 +47,7 @@ list(
 - **Name the nearest layer first**, and `cas_local()` before any remote one: results wait there until they are sent.
 - **Name all layers from the start**, also those that this computer cannot use. A layer without credentials, or the Actions cache outside GitHub, is left out with a message. \{targets\} compares the definition as text: a changed layer, path, bucket or prefix rebuilds everything once. `upload =` and the limits of a layer are not in the text and can change at any time.
 - **Put no secret in it.** The text is written into the metadata, which you share.
-- **To add a layer later without that rebuild**, set `cue = tar_cue(repository = FALSE)`. The results that exist stay where they are and are not sent to the new layer, so everybody who needs them has to reach the old one. This takes tarchive 0.0.0.9001: before, `tar_make()` stopped with `'what' must be a function or character string`.
+- **To add a layer later without that rebuild**, set `cue = tar_cue(repository = FALSE)`. The results that exist stay where they are and are not sent to the new layer, so everybody who needs them has to reach the old one. This takes tarchive 0.1.0: before, `tar_make()` stopped with `'what' must be a function or character string`.
 - **Every `format = "file"` target of a file that you write yourself needs `repository = "local"`.** Otherwise an edit of the file goes unnoticed, and the next target that reads it puts the old version back over your edit.
 - **A target cannot return a folder.** Pack it into one file, or return the files with `tarchetypes::tar_files()`.
 

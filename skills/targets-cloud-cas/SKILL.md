@@ -58,7 +58,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 | `Cannot ask for confirmation in a non-interactive R session` | `TAR_ASK` is not set; reading runs code from the metadata | `cas-stores.md` |
 | `Could not find out which results are in ...` | server, bucket name or credentials; `TARCHIVE_OFFLINE=true` goes on without | `cas-stores.md` |
 | `tarchive stores single files, and ... is a folder` | a target returns a folder | `cas-stores.md` |
-| `'what' must be a function or character string` | `tar_cue(repository = FALSE)` after a change of layers, with tarchive before 0.0.0.9001 | `cas-stores.md` |
+| `'what' must be a function or character string` | `tar_cue(repository = FALSE)` after a change of layers, with tarchive before 0.1.0 | `cas-stores.md` |
 | Nothing is outdated, but a file that a target writes is not there | it comes when the target is read: `tar_read(<target>)` | `cas-stores.md` |
 | `git pull` stops: "local changes ... would be overwritten", `_targets/meta/meta` | a run that built nothing changed the file: `git restore` it | `cas-stores.md` |
 | An edit of an input file does nothing, or is undone | the input file is in the CAS | `cas-stores.md` |
@@ -71,7 +71,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 - Never run `tar_make()` without approval in a pipeline that deploys, uploads or writes outside the store.
 - Never read or print credentials, `.Renviron` or `.env` files. No secret goes into the definition of a store.
 - `TAR_ASK=false` and foreign metadata run foreign code. Use only stores the user trusts.
-- \{tarchive\} is young (version 0.0.0.9001). Its S3 layer is tested with a test server, **not with Amazon S3 or Cloudflare R2**. Do not claim otherwise, and do not call a store working before step 8.
+- \{tarchive\} is young. Its S3 layer is tested with a test server, **not with Amazon S3 or Cloudflare R2**. Do not claim otherwise, and do not call a store working before step 8.
 
 ## Other skills
 
