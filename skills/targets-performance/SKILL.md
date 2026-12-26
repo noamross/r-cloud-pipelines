@@ -1,6 +1,6 @@
 ---
 name: targets-performance
-description: "Diagnose and speed up R {targets} pipelines. Profiles the store (slow and large targets, time outside the commands), the build graph (critical path, predicted wall time per worker count), which part of big targets each reader uses, what an edit reruns, and the machine (cores, memory, container limits, BLAS). Then picks measured strategies: fast functions, vectorization, model fitting, query order, storage formats, shared inputs, memory, branching, crew workers, shorter edit loops, content-addressed stores, remote data, BLAS. Each comes with expected gain, risk to identical output and a regression check. Ships read-only scripts. Use when a targets pipeline is slow, runs out of memory, reruns too much, lives in several git branches or worktrees, or gains little from workers. Keywords: targets, tar_make, tar_meta, crew, mirai, mori, mizu, qs2, parquet, duckdb, collapse, data.table, Rfast, vectorize, lm, glm, glmnet, branching, tar_rep, CAS, worktree, cue, BLAS, renv, profiling, benchmark."
+description: "Diagnose and speed up R {targets} pipelines. Profiles the store (slow and large targets, time outside the commands), the build graph (critical path, predicted wall time per worker count), which part of big targets each reader uses, what an edit reruns, and the machine (cores, memory, container limits, BLAS). Then picks measured strategies: fast functions, vectorization, model fitting, query order, storage formats, shared inputs, memory, branching, crew workers, shorter edit loops, remote data, BLAS. Each comes with expected gain, risk to identical output and a regression check. Ships read-only scripts. Use when a targets pipeline is slow, runs out of memory, reruns too much, lives in several git branches or worktrees, or gains little from workers. Keywords: targets, tar_make, tar_meta, crew, mirai, mori, mizu, qs2, parquet, duckdb, collapse, data.table, Rfast, vectorize, lm, glm, glmnet, branching, tar_rep, CAS, worktree, cue, BLAS, renv, profiling, benchmark."
 argument-hint: "[path to targets project] [goal, e.g. 'halve wall time' or 'fit in 16 GB']"
 ---
 
@@ -67,6 +67,8 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Adding/removing branches at all | weigh organization and incremental caching first | `branching.md` |
 | Idle cores; wide DAG; speedup bound well above 1 | crew sized by env var; threads in a single bottleneck target | `parallelism.md` |
 | One target is a long R-level loop over independent elements that cannot be vectorized; cores idle | parallel map inside the target: chunked mirai or a mizu pool, shared inputs, seed and a fixed number of chunks for random numbers | `parallelism.md` |
+| Many tasks could run at once, but the machine has no cores left | GitHub runners as extra crew workers | `tarchive-and-crew-gha.md`; skill `r-targets-gha`, if installed |
+| Every new machine, runner or colleague builds everything again | a store that they share | `keeping-results.md`; skill `targets-cloud-cas`, if installed |
 | Parallel run slower than predicted | main process loading the inputs of branches, oversubscription, thread env vars, start-up, dispatch floor | `parallelism.md`, `branching.md` |
 | Killed / swapping / OOM; big object × many workers | memory budget, retrieval settings, partial reads, fewer workers for heavy targets, backup controller | `memory.md` |
 | Remote parquet or many downloads; one duckdb file used by several workers | projection, partitions, sorted row groups, duckdb caches, one connection per process, download vs range read, parallel downloads, per-host controllers, read-only opens | `remote-data.md` |
@@ -86,6 +88,13 @@ Every reference opens with when it matters and ends with traps. Numbers in them 
 - Size by **available** memory, not physical RAM; other processes share the machine. Run one heavy benchmark at a time, on subsets, in a scratch directory outside the project.
 - Propose; the user picks. Report every intended output change (text normalization, binned predictors, another picture) separately from pure speedups.
 - Keep scratch stores and scripts out of the repo.
+
+## Other skills
+
+If they are installed:
+- `r-targets-gha`: the pipeline runs in GitHub Actions, on one runner or several.
+- `targets-cloud-cas`: results on more than one computer, for colleagues or with a publication.
+- `r-fast-gha`: not the pipeline is slow in GitHub Actions, but installing R and packages.
 
 ## Subagents
 

@@ -1,0 +1,103 @@
+---
+skills: [targets-cloud-cas, r-targets-gha, targets-performance]
+---
+
+```{r}
+source("_helpers.R")
+source("../bench/cloud_data.R")
+keep <- store_keep
+total <- \(way, set, when) filter(keep, keep == way, shape == set, stage %in% when)$total
+largest <- \(way) max(filter(keep, keep == way)$folder_mb)
+# What the sentences below compare
+stopifnot(
+  max(filter(keep, keep == "folder")$total) < min(total("cas", "small", c("first", "early"))),
+  max(total("cas", "large", "late")) < min(total("folder", "large", "late")),
+  min(total("cas", "large", "first")) > max(total("folder", "large", "first"))
+)
+size <- c(large = "20 of 25 MB", mixed = "300 of 10 kB and 10 of 25 MB", small = "500 of 10 kB and 1 of 25 MB")
+ways <- c(folder = "`_targets/` as one cache entry", artifact = "`_targets/` as an artifact", cas = "one cache entry per target", mix = "large targets one per entry, the rest in the folder")
+```
+
+# Keeping the results of a pipeline
+
+**When this matters.** A \{targets\} pipeline runs on a machine that disappears, or results have to reach another computer or a reader.
+
+## Choose
+
+Take the first row that fits. The order goes by the work of setting up. It is a judgment; only the ways in GitHub Actions were measured.
+
+| Case | Way | Needs tarchive |
+|---|---|---|
+| The pipeline builds again quickly enough | keep nothing | no |
+| One move, or results with a paper, and the store is small enough to copy | copy the project with `_targets/` | no |
+| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
+| Branches and worktrees on one computer | `tar_repository_cas_local()` of \{targets\} | no |
+| One pipeline at a time, one version of each result, an S3 or Google bucket | the cloud storage of \{targets\} | no |
+| Laptops, colleagues and CI reuse each other's results; several places; GitHub release files; a few large targets in the Actions cache | \{tarchive\} | yes |
+
+\{tarchive\} is a young package from GitHub (`noamross/tarchive`, not on CRAN). Say so before you add it.
+
+## What has to travel
+
+A store without CAS (content-addressed storage, files named by their hash) is one folder, `_targets/`. Copy it whole, with the code and the input files, and nothing is built again (tried on one computer).
+
+With CAS, the results are in the store and the metadata file `_targets/meta/meta` says which result belongs to which target. Both have to arrive. The metadata travels in git, in a bucket or with the machine's disk. Send the results first, then the metadata. The skill `targets-cloud-cas` sets this up.
+
+## The cloud storage of targets
+
+\{targets\} can use a bucket without another package`r ffn("cas_targets_cloud_store")`:
+
+```r
+# _targets.R
+tar_option_set(
+  repository = "aws",
+  repository_meta = "aws", # the metadata goes to the bucket too
+  resources = tar_resources(aws = tar_resources_aws(bucket = "my-bucket", prefix = "my-project"))
+)
+```
+
+On an empty machine, run `targets::tar_meta_download()` before `targets::tar_make()`. Without it everything looks outdated (tried with the S3 server versitygw).
+
+One name holds one result. To get an earlier one back, the bucket has to keep versions`r ffn("cas_targets_cloud_versioning")`, and with other services than AWS that may not work`r ffn("cas_targets_cloud_other_s3")`. Two runs at once write over each other's metadata, and a committed `_targets/meta/meta` can replace the one in the bucket: use one of the two.
+
+## In GitHub Actions
+
+```{r}
+keep |>
+  summarise(total = between(total), .by = c(shape, keep, stage)) |>
+  pivot_wider(id_cols = c(shape, keep), names_from = stage, values_from = total) |>
+  arrange(match(shape, names(size)), match(keep, names(ways))) |>
+  mutate(shape = size[shape], keep = ways[keep]) |>
+  select(Results = shape, `Kept as` = keep, `First run` = first, `Nothing changed` = again, `Last step changed` = late, `First step changed` = early) |>
+  tbl() |>
+  print()
+```
+
+Time to restore the store, run a pipeline whose targets take almost no time, and save. One or two runs of each. The entries per target were made with test functions, not with \{tarchive\}. `r measured(keep, "keep.csv")`
+
+- **Keep the folder as one entry.** It took at most `r seconds(max(filter(keep, keep == "folder")$total))` with up to `r megabytes(largest("folder"))` of results.
+- **One entry per target pays for large results of which few change**: `r between(total("cas", "large", "late"))` against `r between(total("folder", "large", "late"))` when the last step changed, but `r between(total("cas", "large", "first"))` against `r between(total("folder", "large", "first"))` on the first run. With many small results it is slow: `r between(total("cas", "small", c("first", "early")))`.
+- GitHub takes `r val("gha_cache_uploads_per_minute")` new cache entries per minute and repository`r fn("gha_cache_uploads_per_minute")`, shared with every other job that saves a cache.
+- It deletes entries unused for `r val("gha_cache_unused_eviction")` days`r fn("gha_cache_unused_eviction")`, keeps `r val("gha_cache_size_default")` GB per repository by default`r fn("gha_cache_size_default")`, and a run sees only the entries of its own branch and of the default branch`r ffn("gha_cache_scope")`. A pipeline that runs seldom loses its store: add a bucket or a release.
+- Whoever can open a pull request can read the caches of the base branch`r ffn("cas_gha_cache_readable")`, in a public repository everybody. Keep confidential results elsewhere.
+
+## Cost of a bucket
+
+```{r}
+data.frame(
+  Service = c("Cloudflare R2", "Tigris"),
+  `USD per GB and month` = c(paste0(val("store_r2_storage_price"), fn("store_r2_storage_price"), ", new subscriptions from 2027: ", val("store_r2_storage_price_2027"), fn("store_r2_storage_price_2027")), paste0(val("store_tigris_storage_price"), fn("store_tigris_storage_price"))),
+  `Data out` = c(paste0("free", ffn("store_r2_egress_free")), paste0("free", ffn("store_tigris_zero_egress"))),
+  check.names = FALSE
+) |>
+  tbl() |>
+  print()
+```
+
+Amazon S3 charges `r val("store_aws_internet_egress_price")` USD per GB that leaves AWS`r fn("store_aws_internet_egress_price")` (region us-east-1, after the free allowance), which includes downloads to GitHub's runners and to laptops. GitHub release files, public in a public repository, have no limit on total size or traffic`r ffn("store_release_no_bandwidth_limit")`.
+
+## Traps
+
+- **A store is not a backup of the inputs.** Raw files stay outside CAS, with `repository = "local"`, and need their own way to the other machine.
+- **Changing where results are kept rebuilds everything once**, slow and paid steps included. Decide before the long run.
+- **Reading a result can run code.** Use only stores and metadata of people you trust.

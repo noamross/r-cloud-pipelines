@@ -1,0 +1,8 @@
+"key","value","unit","source_url","retrieved","quote_or_location","notes"
+"gha_price_windows_2core","0.010","USD per minute","https://docs.github.com/en/billing/reference/actions-runner-pricing","2026-12-26","Windows 2-core (x64) | actions_windows | $0.010",""
+"gha_price_macos","0.062","USD per minute","https://docs.github.com/en/billing/reference/actions-runner-pricing","2026-12-26","macOS 3-core or 4-core (M1 or Intel) | actions_macos | $0.062",""
+"gha_macos_arm_vcpu","3","processors","https://docs.github.com/en/actions/reference/runners/github-hosted-runners","2026-12-26","macOS | 3 (M1) | 7 GB | 14 GB | arm64 | macos-latest","same in public and private repositories"
+"gha_concurrent_macos_jobs","5","jobs","https://docs.github.com/en/actions/reference/limits","2026-12-26","Standard GitHub-hosted runner | Free | 20 | 5 | Not applicable","the same for Pro and Team"
+"gha_schedule_min_interval","5","minutes","https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows","2026-12-26","The shortest interval you can run scheduled workflows is once every 5 minutes.",""
+"gha_schedule_inactive_days","60","days","https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows","2026-12-26","In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.",""
+"gha_macos_arm_ram","7","GB","https://docs.github.com/en/actions/reference/runners/github-hosted-runners","2026-12-26","macOS | 3 (M1) | 7 GB | 14 GB | arm64 | macos-latest",""
