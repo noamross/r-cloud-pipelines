@@ -4,15 +4,7 @@ source("_common.R")
 suppressPackageStartupMessages(library(targets)); set.seed(1)
 Sys.setenv(TAR_ASK = "false", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep)) # workers find the optional packages too
 skill <- normalizePath("../skills/targets-performance", "/")
-pages <- lapply(stats::setNames(nm = sub("\\.qmd$", "", list.files("../references", "\\.qmd$"))), \(p) readLines(file.path("../references", paste0(p, ".qmd"))))
-# The ```r block of a page that contains `mark`
-block <- function(page, mark) {
-  l <- pages[[page]]; open <- grep("^\\s*```r\\s*$", l)
-  b <- lapply(open, \(i) { end <- i + which(grepl("^\\s*```\\s*$", l[(i + 1):length(l)]))[1]; l[(i + 1):(end - 1)] })
-  hit <- Filter(\(x) any(grepl(mark, x, fixed = TRUE)), b)
-  if (length(hit) != 1) stop(length(hit), " code blocks in ", page, " contain: ", mark, call. = FALSE)
-  hit[[1]]
-}
+source("tests/_blocks.R")
 run <- function(code, ...) { e <- list2env(list(...), parent = globalenv()); out <- utils::capture.output(eval(parse(text = code, keep.source = FALSE), e)); e }
 # Definitions first, then the targets of a block in a list
 as_pipeline <- function(code) { x <- as.list(parse(text = code, keep.source = FALSE)); def <- vapply(x, \(e) identical(e[[1]], quote(`<-`)), NA); text <- \(e) paste(deparse(e), collapse = "\n"); c(vapply(x[def], text, ""), "list(", paste(vapply(x[!def], text, ""), collapse = ",\n"), ")") }

@@ -12,7 +12,7 @@ The plugin ships one skill so far, `targets-performance`. Six more and one websi
 | The plan: packages, skills, actions, website | `docs/merge-plan.md` |
 | Any change | `docs/decisions.md` |
 | Where a file comes from | `docs/architecture.md` |
-| Change the skill | `skills/targets-performance/SKILL.md`; edit references in `references/*.qmd`, never the rendered `.md` |
+| Write or change a skill or one of its pages | `.agents/shared/context/writing-skills.md`; edit pages in `references/*.qmd`, never the rendered `.md` |
 | Refresh benchmarks and references | `.agents/skills/targets-performance-update/SKILL.md` |
 | Rerun or add a benchmark of pipelines | `bench/<topic>/`, `bench/suite.csv`, `.github/workflows/benchmarks.yml` |
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |
@@ -30,7 +30,9 @@ The plugin ships one skill so far, `targets-performance`. Six more and one websi
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
 | `.agents/shared/scripts/` | helpers for work on the packages `tarchive` and `crew.gha`, in folders beside this one; usage at the top of each |
-| `references/` | Quarto sources of the skill's reference pages |
+| `.agents/shared/context/` | context for agents, one topic per file |
+| `evals/` | questions, the skills that must load for each, and the script that asks them |
+| `references/` | Quarto sources of the skills' reference pages. The header of each names the skills that get a copy; `render.R` makes them |
 | `templates/` | folders to copy: `pipeline`, `package`, `app` (API or Shiny in a container), `webr-function` |
 | `actions/` | actions for other repositories: `setup-r`, `targets-store/restore` and `save`, `check-package`. `.github/workflows/r-check.yml` is built from them |
 | `check/` | imitated cloud environments; `check/wasm/` runs R in JavaScript runtimes |
@@ -54,10 +56,12 @@ Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they 
 ## How to run
 
 ```sh
-cd bench && Rscript tests/run_all.R              # all R tests, about two minutes; run_all.R '<pattern>' runs some. Do not run
-                                                 # test_ci.R and test_runner.R at once: the runner refuses to start twice
-Rscript bench/refresh_outputs.R                  # from the repo root: versions, throughput, reference pages, checks;
+cd bench && Rscript tests/run_all.R              # all R tests, 90 seconds; run_all.R '<pattern>' runs some. Do not start
+                                                 # test_ci.R beside others by hand: run_suite.R refuses to run twice
+Rscript bench/refresh_outputs.R                  # from the repo root: versions, throughput, reference pages (Quarto 2), checks;
                                                  # keep_versions=TRUE when no benchmark was rerun
+Rscript references/render.R <page>                # one page, into the skills that ship it; `check` compares only
+Rscript evals/run.R [pattern]                    # do the right skills load? Sessions on your own account, a few cents each
 cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
 bash actions/check-package/test.sh               # after a change to that action
