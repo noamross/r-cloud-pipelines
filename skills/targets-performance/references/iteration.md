@@ -1,6 +1,5 @@
 # Changing code often: rebuild quickly, rerun less, keep old results
 
-
 **When this matters.** The pipeline is edited and rebuilt many times a day, or it lives in several versions (git branches, worktrees), and each change reruns more targets, or takes longer, than it should. Ask the user two questions: how often do you rebuild after a small edit, and do you switch branches or use worktrees?
 
 ## Rebuild quickly after a small edit

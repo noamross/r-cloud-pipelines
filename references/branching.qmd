@@ -1,6 +1,8 @@
 ---
-title: "Branching and batching"
+skills: targets-performance
 ---
+
+# Branching and batching
 
 ```{r}
 source("_helpers.R")
@@ -100,5 +102,5 @@ d_def <- bm(cm("nproc=3", "auto", lay[4]))
 - `iteration = "list"` vs `"vector"`: vectors and data frames split by row with vctrs; non-vctrs objects need `"list"`.
 - `format = "file"` branches store one file bundle per branch.
 - Seeds: branches get their own seeds from their names; renaming branches changes random results.
-- With crew, {targets} sends every object that `_targets.R` creates at its top level along with every single task, also objects that no target uses. Keep data out of the top level of `_targets.R`; make them targets.
+- With crew, \{targets\} sends every object that `_targets.R` creates at its top level along with every single task, also objects that no target uses. Keep data out of the top level of `_targets.R`; make them targets.
 - To try a pattern on a few branches first, use `pattern = head(map(x), n = 3)` (`iteration.md`).

@@ -1,6 +1,5 @@
 # Remote data: parquet over HTTP/S3 and downloads
 
-
 **When this matters.** Targets read parquet files from object storage (S3, R2, GCS) or plain HTTPS, or the pipeline downloads many files. Remote reads are bound by requests and bytes, not CPU, so the levers are: read fewer bytes (columns, partitions, sorted row groups), reuse what was fetched (caches, one connection per process), and decide when to download the whole file instead.
 
 The measurements use a public test file, `blobs.duckdb.org/flight-data-partitioned/Year=2024/data_0.parquet` (201 MB, 110 columns, sorted by date[^1]), over a home connection with duckdb 2.0.0. Seconds are single runs and noisy; bytes are exact (from duckdb's HTTP log).
@@ -119,8 +118,8 @@ Rule: one narrow query, read remotely; two or more queries, or a large share of 
 |----|----|
 | Many files, no extra packages | `download.file(urls, destfiles, method = "libcurl")`: simultaneous; `method = "libcurl"` must be given explicitly; check `attr(res, "retvals")` per file[^9] |
 | Many files, resumable | `curl::multi_download(urls, destfiles, resume = TRUE)`; returns a status table |
-| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )` with `req_throttle()` and `req_retry()`[^10] |
-| Custom handlers | `curl::curl_fetch_multi()` with a `new_pool(host_con = )`[^11] |
+| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )`, with throttling and retries[^10] by `req_throttle()` and `req_retry()` |
+| Custom handlers | `curl::curl_fetch_multi()` with a pool[^11], `new_pool(host_con = )` |
 | One huge file | `aria2c -x4 -s4` (parallel ranges; measured 1.2 s vs 3.3 s for curl on one run, so not a reliable win for a single file); verify a checksum |
 | One huge file, R only | ranged requests: one `curl::new_handle(range = "<from>-<to>")` per part in `curl_fetch_multi()`, then concatenate the parts in order and verify a checksum. Not tested here. |
 | Crawling a site | `wget -m -np --wait=1 --random-wait`; respects robots.txt |
@@ -145,7 +144,7 @@ Sum the response `Content-Length` of GET requests for bytes; `EXPLAIN` shows whi
 
 - `union_by_name = true` over many remote files reads every file's schema up front.
 - Parquet files with few, huge row groups cannot use many threads or skip much.
-- Never paste secret values into SQL strings: they appear in logs and error messages. Let duckdb read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the environment: `INSTALL aws; LOAD aws; CREATE SECRET (TYPE s3, PROVIDER credential_chain, CHAIN 'env', REGION '...')`[^13]; other S3-compatible stores also need `ENDPOINT`. The SQL function `getenv()` exists only in duckdb's command-line client[^14].
+- Never paste secret values into SQL strings: they appear in logs and error messages. Let duckdb read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the environment[^13]: `INSTALL aws; LOAD aws; CREATE SECRET (TYPE s3, PROVIDER credential_chain, CHAIN 'env', REGION '...')`; other S3-compatible stores also need `ENDPOINT`. The SQL function `getenv()` exists only in duckdb's command-line client[^14].
 - A remote object replaced under the same name is invisible to cache_httpfs until you clear its cache.
 - Connections and lazy tables are external pointers: never store them as target values.
 - Not tested here: duckdb 1.x behaviour, S3/R2 with credentials, arrow on S3.

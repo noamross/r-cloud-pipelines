@@ -1,12 +1,12 @@
-# Renders every reference: quarto render references (from the repo root).
-# Output: skills/targets-performance/references/<name>.md (GitHub-flavored markdown).
+# Sources of the skills' reference pages. Rscript references/render.R renders them and copies each page into the
+# skills that its header names. Written for Quarto 2 (q2); Quarto 1 reads them too.
 project:
   type: default
-  output-dir: ../skills/targets-performance/references
-format:
-  gfm:
-    wrap: none
-    from: markdown-smart
+  output-dir: _output
+quarto-required: ">=1.4"
+diagnostics:
+  Q-5-54: off
+format: gfm
 execute:
   echo: false
   warning: false

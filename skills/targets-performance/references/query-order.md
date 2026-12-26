@@ -1,6 +1,5 @@
 # Operation order: do less work, earlier
 
-
 **When this matters.** A target filters, joins, aggregates or sorts a large table and spends its time on rows or columns it later drops; or big intermediate targets are cached only to be filtered downstream. Database optimizers reorder such work automatically. dplyr, data.table and base R run your steps in the order written.
 
 ## The rules
@@ -52,7 +51,7 @@ Smaller stored targets save write time, every downstream load, memory per worker
 
 ## A stored SQL result must be the same on every run
 
-A target whose value differs in row order or in the last digits counts as changed: everything downstream reruns, and `tar_snapshot.R compare` reports a difference that no edit caused. duckdb returns rows in any order without `ORDER BY`[^1], and several threads add up decimal numbers in a different order each time[^2]. Distinct results in repeated runs of one query:
+A target whose value differs in row order or in the last digits counts as changed: everything downstream reruns, and `tar_snapshot.R compare` reports a difference that no edit caused. duckdb returns rows in any order[^1] without `ORDER BY`, and several threads add up decimal numbers in a different order each time[^2]. Distinct results in repeated runs of one query:
 
 | query | different results | largest difference |
 |:---|:---|:---|
@@ -72,7 +71,7 @@ A target whose value differs in row order or in the last digits counts as change
 Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). 8,000,000 rows, 4 threads where the table does not say 1.
 
 - End every stored query with `ORDER BY` over columns that identify a row.
-- For sums and averages of decimal numbers use `fsum()` and `favg()`[^3], a sum of `DECIMAL` values (exact: money, counts) or one thread (`SET threads = 1`), which is also the way for `stddev()` and other statistics that have no exact version. `round()` is no cure: some values lie next to a rounding boundary.
+- For sums and averages of decimal numbers use the exact functions[^3] `fsum()` and `favg()`, a sum of `DECIMAL` values (exact: money, counts) or one thread (`SET threads = 1`), which is also the way for `stddev()` and other statistics that have no exact version. `round()` is no cure: some values lie next to a rounding boundary.
 - A few equal runs prove nothing: on small tables the difference rarely shows.
 - The same holds for `collapse::fsum(x, nthreads = )` on one long vector: its last digits depend on the number of threads (3 results in 6 runs with 1, 2 and 4 threads).
 

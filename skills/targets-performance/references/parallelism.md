@@ -1,6 +1,5 @@
 # Parallelism: workers, branches and threads
 
-
 **When this matters.** The build is slow and the machine has idle cores, or a parallel build is slower or uses more memory than expected. Parallel R work happens at three levels: **pipeline workers** (crew runs independent targets at once), **branches** (dynamic or static branches give workers more independent pieces), and **threads or a process pool inside a target** (threads in data.table, collapse, BLAS, duckdb, arrow, qs2, Stan; a pool of R processes for an R-level loop). Speed comes from using the right level, and from never stacking them so that workers × threads exceeds the cores.
 
 ## Before changing anything
@@ -179,7 +178,7 @@ So:
 
 [^3]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; then workers claim contiguous ranges of elements from a shared cursor and balance by stealing).
 
-[^4]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/README.md> (retrieved 2026-12-20; Parallel map of 2,000 ~10 µs tasks, 4 workers \| 5.0 ms \| 198 ms \| 40x).
+[^4]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/README.md> (retrieved 2026-12-20; Parallel map of 2,000 \~10 µs tasks, 4 workers \| 5.0 ms \| 198 ms \| 40x).
 
 [^5]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; large vectors and data frames arrive as zero-copy views instead of copies).
 

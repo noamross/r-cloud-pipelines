@@ -1,6 +1,8 @@
 ---
-title: "Every row of the benchmark results: search, do not read"
+skills: targets-performance
 ---
+
+# Every row of the benchmark results: search, do not read
 
 ```{r}
 source("_helpers.R")
@@ -21,6 +23,7 @@ for (p in files) {
   if (untimed) keep <- setdiff(names(d), c("topic", "machine", "cores", "r_version", "run_date", "packages", "notes"))
   d <- d[keep]; d <- d[!vapply(d, \(v) all(is.na(v)), NA)]
   for (k in names(d)) if (is.numeric(d[[k]])) d[[k]] <- signif(d[[k]], 4)
+  for (k in names(d)) if (is.character(d[[k]])) d[[k]] <- verbatim(d[[k]])
   if (untimed) for (k in names(d)) if (is.double(d[[k]])) d[[k]] <- vapply(d[[k]], format, "") # values far apart in one column
   out <- c(out, paste("##", sub("/results/", "/", p, fixed = TRUE)), "", src_line(p), "", tbl(d), "")
 }

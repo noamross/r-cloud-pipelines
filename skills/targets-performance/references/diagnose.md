@@ -1,6 +1,5 @@
 # Diagnose: read the profile, find hidden costs, predict
 
-
 **When this matters.** Always, first. Before changing code, know where the time goes, what share of it any change could remove, and what you expect a change to do. The scripts below are read-only unless stated; they never build targets.
 
 ## The scripts, in order

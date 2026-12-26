@@ -1,6 +1,5 @@
 # Environment: BLAS, OpenMP builds, versions and start-up
 
-
 **When this matters.** Targets spend their time in linear algebra (regressions on wide model matrices, `crossprod`, matrix factorizations, GAMs, mixed models), in packages that may or may not have been built with OpenMP, or in starting R workers. These are machine and installation settings, not pipeline code. Changing them needs the user's approval: it affects every project that uses that R installation, and it can change numerical results.
 
 ## Which BLAS R uses
@@ -28,7 +27,7 @@ Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 - Matrix products and factorizations gain the most. `qr()` gains little because R's default `qr()` uses LINPACK (`dqrdc2`), which calls only level-1 (vector) BLAS; `qr(x, LAPACK = TRUE)` uses LAPACK instead (not measured here). `lm()` and `glm()` gain less than raw products because they do more than BLAS work.
 - **Results change in the last bits.** `identical()` regression checks fail after a switch; use `all.equal()` with a stated tolerance, and re-snapshot (`tar_snapshot.R`) after switching, not across the switch.
-- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on, the new file must contain `dgemmtr` and `zgemmtr`[^3], as OpenBLAS does from version 0.3.29[^4]. The other two switches do not depend on this: CRAN's R for macOS is configured with `--with-2025blas`, and `update-alternatives` replaces LAPACK as well.
+- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on[^3], the new file must contain `dgemmtr` and `zgemmtr`, as OpenBLAS does from version 0.3.29[^4]. The other two switches do not depend on this: CRAN's R for macOS is configured with `--with-2025blas`, and `update-alternatives` replaces LAPACK as well.
 - Predict the payoff before suggesting it: profile (`profile_pipeline.R`) and check the share of time in `%*%`, `crossprod`, `solve`, `chol`, `La_*`, `lm.fit`, `glm.fit`. If it is small, skip it.
 
 ## BLAS on Linux

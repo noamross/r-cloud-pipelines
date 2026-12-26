@@ -1,6 +1,8 @@
 ---
-title: "Memory: settings, budgets and limits"
+skills: targets-performance
 ---
+
+# Memory: settings, budgets and limits
 
 ```{r}
 source("_helpers.R")
@@ -76,7 +78,7 @@ When over budget: partial reads or shared memory for a big read-only object (`sh
 
 ## When a worker is killed
 
-By default {targets} starts a target again after its worker crashed, on the same controller, with the same memory. Give the pipeline a second controller with fewer workers instead, so that the target gets more memory on its second try:
+By default \{targets\} starts a target again after its worker crashed, on the same controller, with the same memory. Give the pipeline a second controller with fewer workers instead, so that the target gets more memory on its second try:
 
 ```r
 # _targets.R

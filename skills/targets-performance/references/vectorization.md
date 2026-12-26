@@ -1,6 +1,5 @@
 # Vectorization: replacing loops, map and apply
 
-
 **When this matters.** A profile shows time in `lapply`, `purrr::map*`, `sapply`, `apply`, `mapply`, `Reduce` or `do.call(rbind, ...)`, or in many string operations over a long character vector. The fix is to call one function on the whole vector, or to do less work (filter first, compute on unique values). Loops over a few dozen heavy items (model fits, files, API calls) are fine; leave them.
 
 ## Loop and apply patterns
@@ -80,7 +79,7 @@ Many "vectorized" string idioms just move the same loop into C. With fixed (lite
 | `stringr::str_detect(fixed())` loop     | 1.0x              |
 | base `grepl(fixed = TRUE)` loop         | 1.0x              |
 | outer product (`rep()` docs x terms)    | 1.1x              |
-| one alternation regex `a\|b\|c`         | 4.0x              |
+| one alternation regex `a\|b\|c`             | 4.0x              |
 | per-document `vapply`                   | 1.6x              |
 
 Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). 1e5 documents of about 300 characters; values above 1 are slower.
@@ -92,7 +91,7 @@ The real wins skip work. Each trick below was measured on synthetic text (Zipf v
 
 | trick | n | speedup | identical | exact |
 |:---|:---|:---|:---|:---|
-| fixed-string prefilter before regex, literal in ~1% of docs | 1e5 | 6.3x | TRUE | by construction |
+| fixed-string prefilter before regex, literal in \~1% of docs | 1e5 | 6.3x | TRUE | by construction |
 | same, literal in 50-90% of docs | 1e5 | 1.0x | TRUE | by construction (no gain) |
 | regex only in a window around each literal hit | 1e4 | 6.0x | TRUE | no: see trap |
 | same, larger corpus | 1e5 | 5.8x | FALSE | no: see trap |

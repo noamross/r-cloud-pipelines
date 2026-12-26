@@ -1,6 +1,8 @@
 ---
-title: "Storage formats"
+skills: targets-performance
 ---
+
+# Storage formats
 
 ```{r}
 source("_helpers.R")
@@ -58,7 +60,7 @@ tbl(do.call(rbind, rows))
 
 Inside a pipeline the same holds: saving a `r mb(tsr("sav_rds", "bytes_meta") / 1e6)` text table took `r secs(tsr("sav_rds"))` as `rds`, `r secs(tsr("sav_qs"))` as `qs` and `r secs(tsr("sav_qs4"))` with `tar_resources_qs(nthreads = 4L)`. Every load pays the read side of this too, once per downstream target under worker retrieval (`branching.md`, `memory.md`).
 
-**Threads.** qs2 threads help big flat buffers and hurt small ones. On a list of 1e5 small data frames, reading with 4 threads took `r secs(r("qs2_t4", "c_listdf"))` vs `r secs(r("qs2_t1", "c_listdf"))` with 1. Use `tar_resources_qs(nthreads = 4L)` on the few big targets when cores are free, and `1L` inside parallel workers (see `parallelism.md`); {targets} stops at a number without the `L`. Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
+**Threads.** qs2 threads help big flat buffers and hurt small ones. On a list of 1e5 small data frames, reading with 4 threads took `r secs(r("qs2_t4", "c_listdf"))` vs `r secs(r("qs2_t1", "c_listdf"))` with 1. Use `tar_resources_qs(nthreads = 4L)` on the few big targets when cores are free, and `1L` inside parallel workers (see `parallelism.md`); \{targets\} stops at a number without the `L`. Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
 
 **Compression.** Random doubles barely compress (matrix of `r mb(pick(csv(st), task = "d_matrix_write", method = "rds_none", col = "file_mb"))` uncompressed vs `r mb(pick(csv(st), task = "d_matrix_write", method = "qs2_t1", col = "file_mb"))` in qs2). Compression level is rarely worth tuning.
 
@@ -212,7 +214,7 @@ tar_target(fits, fit_all(data), format = format_rws)
 
 Before proposing it:
 
-- It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store`r ffn("rws_format_unstable")``r ffn("rws_github_only")`. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
+- It is not on CRAN and its file format may still change, after which a newer rws may not read an existing store`r paste0(ffn("rws_format_unstable"), ffn("rws_github_only"))`. Use it only for targets that can be rebuilt, pin the installed commit, and expect one rebuild when rws is upgraded. Ask before installing.
 - Scripts that read such a target need `TAR_ASK=false` (see Traps).
 
 ## Parquet: partial reads
@@ -325,6 +327,7 @@ stopifnot(median(over_wrap(geo, "peak_rss_mb", ci_ratio)) > 1.3, median(over_wra
 | Lazy tables, connections, Arrow Datasets | never a target value; open them inside the command |
 | Whole object used by many parallel readers | shared memory, `shared-inputs.md` |
 | Several versions of the code or data, switched often | content-addressed storage, `iteration.md` |
+
 Changing a target's format invalidates it and everything downstream once. `tar_format()` read/write functions must be self-contained (namespace every call, helpers inside the function).
 
 ## Traps

@@ -1,6 +1,8 @@
 ---
-title: "Diagnose: read the profile, find hidden costs, predict"
+skills: targets-performance
 ---
+
+# Diagnose: read the profile, find hidden costs, predict
 
 ```{r}
 source("_helpers.R")
@@ -41,7 +43,7 @@ Run them from the project root with the project's R (`Rscript path/to/scripts/<n
 - **Top by seconds.** `tar_meta()` seconds time the command only. A target at 30% of total seconds caps any gain elsewhere at 70%.
 - **Top by bytes.** Big objects cost save and load time and memory per reader.
 - **Branched targets.** Many branches with tiny medians mean overhead dominates (`branching.md`). A pattern's total is the sum of its branches; with workers they overlap.
-- **Time outside the commands.** After a build that ran one target at a time, the time stamps in the metadata show how long {targets} loaded inputs, saved values and did its own work, in total and for the worst targets. Where this is a large share, start with storage (`storage-formats.md`), not with the code. After a parallel build, or one with failed targets, it cannot be measured, and the script says so.
+- **Time outside the commands.** After a build that ran one target at a time, the time stamps in the metadata show how long \{targets\} loaded inputs, saved values and did its own work, in total and for the worst targets. Where this is a large share, start with storage (`storage-formats.md`), not with the code. After a parallel build, or one with failed targets, it cannot be measured, and the script says so.
 - **One real read** of each big object that is read three times or more: size on disk and in memory, seconds per read, number of loads. `downstream` counts direct downstream targets. `loads` counts every branch of a reader that does not map over the object, because each branch loads it again; with crew and the default retrieval the main process does these loads, one after the other. Next step: `tar_partial.R` and `shared-inputs.md`.
 - **Estimate per target.** Save and load time from the stored bytes and the measured speed of each format (`format-throughput.csv`), for builds that could not be measured. It runs low for tables with much text.
 
@@ -58,7 +60,7 @@ A large target that holds a fitted model or a ggplot is often large for reasons 
 - **Fan-out of big objects**: MB × direct downstream targets, the load cost parallel consumers will pay.
 - **Predicted wall time** per worker count, from last build times: a simulated schedule that starts each ready target (or branch) on the next free worker, longest remaining chain first. `outdated=TRUE` predicts only what `tar_make()` would rebuild now. That is an upper limit, because a target that reruns and returns the same value stops the spread.
 
-Calibrating `overhead=` (seconds added per dispatched task): from the benchmarks, per-target overhead was about `r ms(ov_serial)` serial and `r ms(ov_crew)` through a crew worker, and starting a crew worker cost roughly `r secs(start1)` once per build. `r src_line(c1)` Use `overhead=`r round(ov_crew, 3)`` for crew builds of many small targets; add the start-up once.
+Calibrating `overhead=` (seconds added per dispatched task): from the benchmarks, per-target overhead was about `r ms(ov_serial)` serial and `r ms(ov_crew)` through a crew worker, and starting a crew worker cost roughly `r secs(start1)` once per build. `r src_line(c1)` Use `r code(paste0("overhead=", round(ov_crew, 3)))` for crew builds of many small targets; add the start-up once.
 
 `tar_partial.R` is explained in `shared-inputs.md`, `tar_blast.R` in `iteration.md`. Both read the code: check the functions before you act on a line.
 

@@ -1,6 +1,5 @@
 # Memory: settings, budgets and limits
 
-
 **When this matters.** A parallel build is killed, swaps, or slows down as it runs; or a big object is read by many targets and each read costs seconds. The knobs are `memory`, `retrieval`, `storage`, `deployment` and `garbage_collection` in `tar_option_set()` / `tar_target()`, plus the worker count. The budget that matters is **available** memory, which is often far less than physical RAM because other processes share the machine.
 
 ## What the settings do (targets ≥ 1.11)

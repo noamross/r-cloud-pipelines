@@ -1,6 +1,5 @@
 # One big object, many readers
 
-
 **When this matters.** One object is loaded many times (`tar_profile.R` lists such objects), or a copy of it in every worker does not fit in memory. First find out how much of the object each reader uses. The layout follows from that, and the usual one, a single parquet file, also makes the pipeline shorter.
 
 ## Find out what each reader uses

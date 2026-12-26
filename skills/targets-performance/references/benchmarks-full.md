@@ -1,6 +1,5 @@
 # Every row of the benchmark results: search, do not read
 
-
 This file is hundreds of kilobytes long. Search it for a task, a method or a file (`grep -n "matrix_rowSums" benchmarks-full.md`), then read a few lines around the hit; `grep -n "^## "` lists the files. The column names stand in the first row of each table. Times are in seconds, from the machine named above the table; `benchmarks.md` describes the machines and says how far results carry over to others.
 
 ## blas/blas_diffs.csv
@@ -22,8 +21,8 @@ Source: benchmark results `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 Source: benchmark results `blas/blas_dt_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
-| task                    |    n | method              | median_s |
-|:------------------------|-----:|:--------------------|---------:|
+| task                    |    n | method            | median_s |
+|:------------------------|-----:|:------------------|---------:|
 | dt_alone                | 1500 | pthread\|OB=6,OMP=6 |    0.073 |
 | blas_alone              | 1500 | pthread\|OB=6,OMP=6 |    0.021 |
 | dt_plus_blas_sequential | 1500 | pthread\|OB=6,OMP=6 |    0.119 |
@@ -196,8 +195,8 @@ Source: benchmark results `blas/blas_linux.csv` (Linux aarch64, 12 cores, R 4.6.
 
 Source: benchmark results `blas/blas_workers_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms).
 
-| task        |   n | method              | median_s |
-|:------------|----:|:--------------------|---------:|
+| task        |   n | method            | median_s |
+|:------------|----:|:------------------|---------:|
 | W1_rt_none  |   6 | pthread\|OB=6,OMP=- |    3.053 |
 | W3_rt_none  |   6 | pthread\|OB=6,OMP=- |    8.075 |
 | W3_rt_none  |   6 | pthread\|OB=1,OMP=- |    2.947 |
@@ -1060,15 +1059,15 @@ Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03).
 
 | engine | condition | OMP | RDT | MYVAR | dt_threads | dt_after_setDTthreads1 | run_date | parent_default_dt_threads |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
-| mirai | none | <unset> | <unset> | <unset> | 6 | 1 | 2026-11-03 | 6 |
-| crew | none | <unset> | <unset> | <unset> | 6 | 1 | 2026-11-03 | 6 |
-| mirai | RDT1_only | <unset> | 1 | <unset> | 1 | 1 | 2026-11-03 | 6 |
-| crew | RDT1_only | <unset> | 1 | <unset> | 1 | 1 | 2026-11-03 | 6 |
-| mirai | OMP1_only | 1 | <unset> | <unset> | 1 | 1 | 2026-11-03 | 6 |
-| crew | OMP1_only | 1 | <unset> | <unset> | 1 | 1 | 2026-11-03 | 6 |
+| mirai | none | \<unset\> | \<unset\> | \<unset\> | 6 | 1 | 2026-11-03 | 6 |
+| crew | none | \<unset\> | \<unset\> | \<unset\> | 6 | 1 | 2026-11-03 | 6 |
+| mirai | RDT1_only | \<unset\> | 1 | \<unset\> | 1 | 1 | 2026-11-03 | 6 |
+| crew | RDT1_only | \<unset\> | 1 | \<unset\> | 1 | 1 | 2026-11-03 | 6 |
+| mirai | OMP1_only | 1 | \<unset\> | \<unset\> | 1 | 1 | 2026-11-03 | 6 |
+| crew | OMP1_only | 1 | \<unset\> | \<unset\> | 1 | 1 | 2026-11-03 | 6 |
 | mirai | both_1_plus_MYVAR | 1 | 1 | hello | 1 | 1 | 2026-11-03 | 6 |
 | crew | both_1_plus_MYVAR | 1 | 1 | hello | 1 | 1 | 2026-11-03 | 6 |
-| crew | env set after worker already running (same worker reused) | <unset> | <unset> | <unset> | 1 | 1 | 2026-11-03 | 6 |
+| crew | env set after worker already running (same worker reused) | \<unset\> | \<unset\> | \<unset\> | 1 | 1 | 2026-11-03 | 6 |
 
 ## fastfns/b6_identity.csv
 
@@ -1378,10 +1377,10 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 | 2,000 separate fits of 100 rows x 5 columns | 1e+02 | fixest::feols.fit() | 3.242000 | 279.600 | TRUE |
 | one factor with 200 levels, 100,000 rows | 1e+05 | lm() | 2.752000 | 1244.000 | TRUE |
 | one factor with 200 levels, 100,000 rows | 1e+05 | sparse.model.matrix() + Cholesky (Matrix) | 0.015740 | 7.119 | TRUE |
-| one factor with 200 levels, 100,000 rows | 1e+05 | fixest::feols(y ~ x1 + x2 \| f) | 0.006435 | 2.910 | TRUE |
+| one factor with 200 levels, 100,000 rows | 1e+05 | fixest::feols(y \~ x1 + x2 \| f) | 0.006435 | 2.910 | TRUE |
 | one factor with 200 levels, 100,000 rows | 1e+05 | collapse::fwithin() + flm() | 0.002212 | 1.000 | TRUE |
 | two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | sparse.model.matrix() + Cholesky (Matrix) | 0.357800 | 6.233 | TRUE |
-| two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | fixest::feols(y ~ x1 + x2 \| f1 + f2) | 0.130700 | 2.277 | TRUE |
+| two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | fixest::feols(y \~ x1 + x2 \| f1 + f2) | 0.130700 | 2.277 | TRUE |
 | two factors with 5,000 and 100 levels, 1,000,000 rows | 1e+06 | fixest::feols(), up to 4 threads | 0.057400 | 1.000 | TRUE |
 | 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | lm.fit() on the dense matrix | 2.029000 | 149.600 | TRUE |
 | 1% of cells filled, 20,000 rows x 400 columns | 2e+04 | qr() of the sparse matrix (Matrix) | 2.195000 | 161.800 | TRUE |
@@ -1661,7 +1660,7 @@ Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 
 | exponential and logarithm | 1e+05 | exp(x / 50) | 93b12a067fa26857f254b0e3b0bec2f5 | 1.1721698099662614 | C.UTF-8 | 8 |
 | exponential and logarithm | 1e+05 | log(x + 1) | e238fb6c78fd066cf28f2dc470948231 | 2.1908519245439213 | C.UTF-8 | 8 |
 | exponential and logarithm | 1e+05 | sqrt(x) | de5d0628676ca3e6e0451907f01a4587 | 2.8183024119949174 | C.UTF-8 | 8 |
-| linear model | 11 | coef(lm(y ~ m)) | 459b804b4cda350ca34e2430a106e5b4 | 512.97448145345459 | C.UTF-8 | 8 |
+| linear model | 11 | coef(lm(y \~ m)) | 459b804b4cda350ca34e2430a106e5b4 | 512.97448145345459 | C.UTF-8 | 8 |
 | linear model | 100 | crossprod(m) | 2c758aff88bdfe84cc70e108c0d2afd1 | 33535653.798033081 | C.UTF-8 | 8 |
 | quantiles | 5 | quantile(x) | f4be848d4401a98107c786f35e92cad5 | 0.0010030090270812437 | C.UTF-8 | 8 |
 | sort text | 15 | sort(txt) | 11c9122ed5d282e6b71ab890beff7600 | \_x 10 9 a A b | C.UTF-8 | 8 |
@@ -1671,7 +1670,7 @@ Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 
 | random numbers after set.seed(1) | 1000 | rnorm(1000) | b181dedcfa1871e7cd8d5ad47da5aae0 | -0.62645381074233242 | C.UTF-8 | 8 |
 | random numbers after set.seed(1) | 1000 | sample(1000) | fb8aae2a2536b47b3d21a87d10f1315a | 836 | C.UTF-8 | 8 |
 | row sums | 10000 | signif(rowSums(m), 10) | 612dc6336643b94f0b4dcb3bdd673c83 | 523.87161479999997 | C.UTF-8 | 8 |
-| linear model | 11 | signif(coef(lm(y ~ m)), 10) | 06871482d77b8c0fecc1ed478751ddb1 | 512.97448150000002 | C.UTF-8 | 8 |
+| linear model | 11 | signif(coef(lm(y \~ m)), 10) | 06871482d77b8c0fecc1ed478751ddb1 | 512.97448150000002 | C.UTF-8 | 8 |
 
 ## repeatable/runs.csv
 
@@ -3168,20 +3167,20 @@ Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| G1 fixed prefilter, rare literal (hit ~1%) | 1e+04 | regex_only | 1.33600 | 6.407 | TRUE |
-| G1 fixed prefilter, rare literal (hit ~1%) | 1e+04 | fixed_prefilter | 0.20850 | 1.000 | TRUE |
-| G1 fixed prefilter, common literal (hit ~50-90%) | 1e+04 | regex_only | 1.70700 | 1.037 | TRUE |
-| G1 fixed prefilter, common literal (hit ~50-90%) | 1e+04 | fixed_prefilter | 1.64600 | 1.000 | TRUE |
+| G1 fixed prefilter, rare literal (hit \~1%) | 1e+04 | regex_only | 1.33600 | 6.407 | TRUE |
+| G1 fixed prefilter, rare literal (hit \~1%) | 1e+04 | fixed_prefilter | 0.20850 | 1.000 | TRUE |
+| G1 fixed prefilter, common literal (hit \~50-90%) | 1e+04 | regex_only | 1.70700 | 1.037 | TRUE |
+| G1 fixed prefilter, common literal (hit \~50-90%) | 1e+04 | fixed_prefilter | 1.64600 | 1.000 | TRUE |
 | G2 windowed regex anchored on rare token | 1e+04 | full_regex | 1.32500 | 6.011 | TRUE |
 | G2 windowed regex anchored on rare token | 1e+04 | windowed | 0.22040 | 1.000 | TRUE |
 | G4 lowercase once vs case_insensitive per term | 1e+04 | fixed_case_insensitive | 5.68000 | 6.919 | TRUE |
 | G4 lowercase once vs case_insensitive per term | 1e+04 | lowercase_once | 0.82090 | 1.000 | FALSE |
 | G4 lowercase once vs case_insensitive per term | 1e+04 | lowercase_once_base_tolower | 0.99550 | 1.213 | FALSE |
 | G4 lowercase once vs case_insensitive per term | 1e+04 | regex_case_insensitive | 5.88400 | 7.168 | TRUE |
-| G1 fixed prefilter, rare literal (hit ~1%) | 1e+05 | regex_only | 13.27000 | 6.257 | TRUE |
-| G1 fixed prefilter, rare literal (hit ~1%) | 1e+05 | fixed_prefilter | 2.12000 | 1.000 | TRUE |
-| G1 fixed prefilter, common literal (hit ~50-90%) | 1e+05 | regex_only | 17.08000 | 1.035 | TRUE |
-| G1 fixed prefilter, common literal (hit ~50-90%) | 1e+05 | fixed_prefilter | 16.51000 | 1.000 | TRUE |
+| G1 fixed prefilter, rare literal (hit \~1%) | 1e+05 | regex_only | 13.27000 | 6.257 | TRUE |
+| G1 fixed prefilter, rare literal (hit \~1%) | 1e+05 | fixed_prefilter | 2.12000 | 1.000 | TRUE |
+| G1 fixed prefilter, common literal (hit \~50-90%) | 1e+05 | regex_only | 17.08000 | 1.035 | TRUE |
+| G1 fixed prefilter, common literal (hit \~50-90%) | 1e+05 | fixed_prefilter | 16.51000 | 1.000 | TRUE |
 | G2 windowed regex anchored on rare token | 1e+05 | full_regex | 13.33000 | 5.755 | TRUE |
 | G2 windowed regex anchored on rare token | 1e+05 | windowed | 2.31600 | 1.000 | FALSE |
 | G4 lowercase once vs case_insensitive per term | 1e+05 | fixed_case_insensitive | 57.05000 | 6.899 | TRUE |

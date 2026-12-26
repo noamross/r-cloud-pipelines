@@ -1,6 +1,5 @@
 # Storage formats
 
-
 **When this matters.** `tar_profile.R` shows big targets in `rds` format, much time outside the commands, or big objects read by many targets. Saving and loading are hidden costs: `tar_meta()$seconds` times the command only. In a test the save of a 53 MB target showed 0 s in `tar_meta()` while `tar_make()` took 1.2 s.
 
 ## The default: `format = "qs"`

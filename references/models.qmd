@@ -1,6 +1,8 @@
 ---
-title: "Fitting models faster"
+skills: targets-performance
 ---
+
+# Fitting models faster
 
 ```{r}
 source("_helpers.R")
@@ -147,7 +149,7 @@ ci_behind <- unlist(lapply(file.path("ci-results", ci_labels, pen), \(p) if (fil
 
 `r src_line(pen)` `oem` suits only data with many more rows than columns.
 
-- `glmnet` took at most `r x(behind)` the time of the fastest package on every shape`r if (length(ci_behind)) sprintf(" (on the CI platforms at most %s)", x(max(ci_behind)))`: keep it. Give it a sparse matrix when most cells are zero (`r tm(pen, task = sp_t, method = "glmnet::glmnet() on the sparse matrix")` for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties in `adelie``r ffn("adelie_group_penalties")` or data larger than memory in `biglasso``r ffn("biglasso_out_of_core")`.
+- `glmnet` took at most `r x(behind)` the time of the fastest package on every shape`r if (length(ci_behind)) sprintf(" (on the CI platforms at most %s)", x(max(ci_behind)))`: keep it. Give it a sparse matrix when most cells are zero (`r tm(pen, task = sp_t, method = "glmnet::glmnet() on the sparse matrix")` for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties`r ffn("adelie_group_penalties")` in `adelie` or data larger than memory`r ffn("biglasso_out_of_core")` in `biglasso`.
 - Logistic regression, 300,000 rows x 20 columns: `glm()` `r tm(logit, task = t_log, method = "glm()")`, `fastglm::fastglm(method = 2)` `r tm(logit, task = t_log, method = "fastglm::fastglm(method = 2)")` (`r ci_span(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` faster on `r ci_count(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` CI platforms). If rows repeat, collapsing them saves more.
 
 ## In a pipeline

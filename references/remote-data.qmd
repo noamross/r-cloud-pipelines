@@ -1,6 +1,8 @@
 ---
-title: "Remote data: parquet over HTTP/S3 and downloads"
+skills: targets-performance
 ---
+
+# Remote data: parquet over HTTP/S3 and downloads
 
 ```{r}
 source("_helpers.R")
@@ -137,8 +139,8 @@ Rule: one narrow query, read remotely; two or more queries, or a large share of 
 |---|---|
 | Many files, no extra packages | `download.file(urls, destfiles, method = "libcurl")`: simultaneous; `method = "libcurl"` must be given explicitly; check `attr(res, "retvals")` per file`r ffn("f3_download_file_vector")` |
 | Many files, resumable | `curl::multi_download(urls, destfiles, resume = TRUE)`; returns a status table |
-| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )` with `req_throttle()` and `req_retry()``r ffn("f3_httr2_parallel")` |
-| Custom handlers | `curl::curl_fetch_multi()` with a `new_pool(host_con = )``r ffn("f3_pool")` |
+| Many API calls, pipeline already uses httr2 | `httr2::req_perform_parallel(reqs, max_active = )`, with throttling and retries`r ffn("f3_httr2_parallel")` by `req_throttle()` and `req_retry()` |
+| Custom handlers | `curl::curl_fetch_multi()` with a pool`r ffn("f3_pool")`, `new_pool(host_con = )` |
 | One huge file | `aria2c -x4 -s4` (parallel ranges; measured `r secs(q(b4, "b4_download", "aria2c -x4 -s4"))` vs `r secs(dl)` for curl on one run, so not a reliable win for a single file); verify a checksum |
 | One huge file, R only | ranged requests: one `curl::new_handle(range = "<from>-<to>")` per part in `curl_fetch_multi()`, then concatenate the parts in order and verify a checksum. Not tested here. |
 | Crawling a site | `wget -m -np --wait=1 --random-wait`; respects robots.txt |
@@ -163,7 +165,7 @@ Sum the response `Content-Length` of GET requests for bytes; `EXPLAIN` shows whi
 
 - `union_by_name = true` over many remote files reads every file's schema up front.
 - Parquet files with few, huge row groups cannot use many threads or skip much.
-- Never paste secret values into SQL strings: they appear in logs and error messages. Let duckdb read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the environment: `INSTALL aws; LOAD aws; CREATE SECRET (TYPE s3, PROVIDER credential_chain, CHAIN 'env', REGION '...')``r ffn("duckdb_credential_chain")`; other S3-compatible stores also need `ENDPOINT`. The SQL function `getenv()` exists only in duckdb's command-line client`r ffn("duckdb_getenv_cli_only")`.
+- Never paste secret values into SQL strings: they appear in logs and error messages. Let duckdb read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the environment`r ffn("duckdb_credential_chain")`: `INSTALL aws; LOAD aws; CREATE SECRET (TYPE s3, PROVIDER credential_chain, CHAIN 'env', REGION '...')`; other S3-compatible stores also need `ENDPOINT`. The SQL function `getenv()` exists only in duckdb's command-line client`r ffn("duckdb_getenv_cli_only")`.
 - A remote object replaced under the same name is invisible to cache_httpfs until you clear its cache.
 - Connections and lazy tables are external pointers: never store them as target values.
 - Not tested here: duckdb 1.x behaviour, S3/R2 with credentials, arrow on S3.

@@ -1,6 +1,8 @@
 ---
-title: "Changing code often: rebuild quickly, rerun less, keep old results"
+skills: targets-performance
 ---
+
+# Changing code often: rebuild quickly, rerun less, keep old results
 
 ```{r}
 source("_helpers.R")
@@ -54,10 +56,10 @@ Fixed costs of every run (`.Rprofile`, packages, the check of the store) are in 
 
 `tar_blast.R` lists, for each project function and global object, how many targets an edit can rerun and how long their commands took last time. Look at functions that are edited often and stand high in that list.
 
-{targets} compares values, not only code: a target that reruns and returns the same value stops the spread (`r of("a step is edited, its result stays the same", "4 steps in a row, edit the second")` targets ran after such an edit). Comments and layout do not count as an edit.
+\{targets\} compares values, not only code: a target that reruns and returns the same value stops the spread (`r of("a step is edited, its result stays the same", "4 steps in a row, edit the second")` targets ran after such an edit). Comments and layout do not count as an edit.
 
 - **No unused inputs.** Every target and function that a command names is a dependency, also one that is only passed on. Leave out the argument.
-- **No functions in lists or R6 classes that many targets use.** {targets} compares a function by its code. A list or a class that holds functions counts as changed after every edit of its file: an added comment reran `r of(cm, "functions in a list")` targets, against `r of(cm, "each function on its own")` with plain functions. Define each function on its own, or give the list a file that seldom changes.
+- **No functions in lists or R6 classes that many targets use.** \{targets\} compares a function by its code. A list or a class that holds functions counts as changed after every edit of its file: an added comment reran `r of(cm, "functions in a list")` targets, against `r of(cm, "each function on its own")` with plain functions. Define each function on its own, or give the list a file that seldom changes.
 - **Keep what changes often out of what is expensive.** Labels, themes, messages and table formats belong in a function that only a late, quick target calls, not in a helper that the model target also reaches.
 - **Rules in small tables.** Thresholds, code lists and mappings in a table target (or a CSV as a `format = "file"` target) rerun only what reads that table. The same values inside a widely used function rerun everything that calls it.
 - **The same value on every run.** Time stamps inside a value, rows without a fixed order, sums over several threads (`query-order.md`) and random numbers that depend on the number of workers (`parallelism.md`) make a value new each time.
@@ -106,7 +108,7 @@ ran("first build in a second checkout", c("empty store", "copied store", "shared
 `r src_line(ver)`
 
 - **Without CAS**, one store per worktree works too: copy `_targets/` into the new worktree (`cp -Rc` on macOS and `cp -r --reflink=auto` on Linux share the disk blocks where the file system can).
-- After a merge conflict in the metadata file either side is safe to keep: {targets} checks each target again and reruns what does not match.
+- After a merge conflict in the metadata file either side is safe to keep: \{targets\} checks each target again and reruns what does not match.
 - **One parquet file with many readers** needs a name per version. With a fixed name each version overwrites the other; the CAS or a content hash in the name keeps both:
 
 ```{r}
@@ -127,8 +129,8 @@ tar_target(big_file, write_big(make_big()), format = "file", repository = "local
 
 Before you propose CAS, tell the user:
 
-- {targets} still calls it experimental`r ffn("targets_cas_experimental")`.
-- **Raw input files must stay out of it.** Give every `format = "file"` target that points to a raw file `repository = "local"` before the first build with CAS. Otherwise {targets} keeps its own copy and no longer looks at the file: an edit of the raw file goes unnoticed, and the next reader that runs puts the old version back over the edit. If such a target is later removed, pruning the metadata and collecting garbage deletes the only copy.
+- \{targets\} still calls it experimental`r ffn("targets_cas_experimental")`.
+- **Raw input files must stay out of it.** Give every `format = "file"` target that points to a raw file `repository = "local"` before the first build with CAS. Otherwise \{targets\} keeps its own copy and no longer looks at the file: an edit of the raw file goes unnoticed, and the next reader that runs puts the old version back over the edit. If such a target is later removed, pruning the metadata and collecting garbage deletes the only copy.
 - **The switch reruns the whole pipeline once, slow or paid fetches included.** A new `repository` or `format` makes a target outdated, also behind `tar_cue_force()` with `command = FALSE, depend = FALSE`. Write the current values into the fetch targets first (`repository = "local"` and their `format`), then change the option.
 - **Garbage collection looks at one checkout only.** `tar_repository_cas_local_gc()` deletes every object that the metadata of this checkout does not name`r ffn("targets_cas_gc_deletes")`, also those that other branches and worktrees still need; they then rebuild. The folder grows until you run it.
 - Scripts that read the store need `TAR_ASK=false` (`storage-formats.md`).
@@ -166,4 +168,4 @@ tar_option_set(error = Sys.getenv("TARGETS_ERROR", "stop"), workspace_on_error =
 
 - `tar_make(names = )` leaves everything else out of date. Run a plain `tar_make()` before you trust a report.
 - Renaming a target, a branch key or a function's argument reruns it. Do that together with a change that reruns it anyway.
-- In CI and in a second checkout the time stamps of files differ. {targets} then compares hashes, which takes longer but reruns nothing`r ffn("targets_trust_timestamps")`.
+- In CI and in a second checkout the time stamps of files differ. \{targets\} then compares hashes, which takes longer but reruns nothing`r ffn("targets_trust_timestamps")`.

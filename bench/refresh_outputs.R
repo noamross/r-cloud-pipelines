@@ -2,7 +2,7 @@
 # Usage (from the repo root; the project library that R uses in bench/ may lack knitr and rmarkdown): Rscript bench/refresh_outputs.R [keep_versions=TRUE]
 # keep_versions=TRUE leaves tested-versions.csv alone: use it when the benchmarks behind the skill were not rerun.
 # Writes: skills/targets-performance/tested-versions.csv, skills/targets-performance/format-throughput.csv,
-#         skills/targets-performance/references/*.md. Runs no benchmarks.
+#         skills/*/references/*.md (references/render.R, needs Quarto 2). Runs no benchmarks.
 # Private-name check: regexes (one per line) from <repo root>/.private-names, if present.
 rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
 here <- normalizePath(getwd())
@@ -20,10 +20,9 @@ for (s in c(if (!keep) "write_tested_versions.R", "storage/write_throughput.R"))
   r <- run(rscript, s, file.path(root, "bench"))
   if (r$status != 0) fail(s, " failed:\n", paste(utils::tail(r$out, 15), collapse = "\n"))
 }
-r <- run("quarto", c("render", "references"), root)
-if (r$status != 0 || any(grepl("ERROR|Error|WARN", r$out))) fail("render failed:\n", paste(utils::tail(r$out, 20), collapse = "\n"))
-refs <- list.files(file.path(root, "skills/targets-performance/references"), "\\.md$")
-cat("refresh: references rendered:", length(refs), "files\n")
+r <- run(rscript, "references/render.R", root)
+if (r$status != 0) fail("render failed:\n", paste(utils::tail(r$out, 40), collapse = "\n"))
+cat("refresh:", utils::tail(r$out, 1), "\n")
 
 pn <- file.path(root, ".private-names")
 if (file.exists(pn)) {
