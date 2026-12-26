@@ -61,10 +61,10 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 
 ## The machines that start empty: what the seconds mean
 
-- **Installation times** start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. The test also checks that the caches were empty, and times how long the machine takes to write everything to its disk.
+- **Installation times** start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. (One of the checks downloads a file; a failed download alone was not held against the tool.) The test also checks that the caches were empty, and times how long the machine takes to write everything to its disk.
 - **Setup and run times** of an environment come from such new machines too. In a real session of Claude or Copilot the network may be slower or faster than GitHub's.
 - **Start times of apps** run from `docker run` to the first correct answer. The platform's own time to find a machine and copy the image comes on top.
-- **Slow requests** are four at once that each take one second, handed to mirai workers. Quick requests are measured meanwhile.
+- **Slow requests** are four at once that each take one second, handed to mirai workers that have loaded their packages. Quick requests are measured meanwhile.
 - **Package tests** run up to eight examples of a package from its help pages, chosen evenly over the alphabet, each limited to 20 seconds, or 60 in webR. Examples that failed everywhere do not count, and neither do those that lacked only a suggested package.
 
 ## Terms {#terms}
