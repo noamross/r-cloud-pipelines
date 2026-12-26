@@ -1,6 +1,15 @@
 # Readers, formats and tables of the measurements about cloud machines, for site/, references/ and
 # bench/runners/. Numbers come from bench/<topic>/results/ (measured; docs/architecture.md says by
 # what) and data/sources/ (published, with URLs).
+#
+# Tables   result("installs") one results file by name; newest(data, by) newest run per group; value(data, column, ...) one value
+#          runs, set_sizes, checks (a template in each environment), tools and installs (time to install, by tool),
+#          in_images, prebuilt, pulls (images), apps and app_runs (web apps by size of the container)
+#          pipelines, pipeline("F-one-runner") runs on several runners, with pipeline_jobs, pipeline_tasks, arrivals
+#          store_keep, store_transfers (results between runs)
+# Text     seconds(), megabytes(), percent(), between() for a range, size_of(set), in_public(recipe)
+# Sources  measured(data, "installs.csv") a source line without links, run_source() one with links;
+#          published(key), source_url(key) from data/sources/*_cloud.csv
 library(dplyr)
 library(purrr)
 library(readr)
