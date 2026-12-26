@@ -1,3 +1,5 @@
-"date","machine","environment","hosts_added","status","setup_s","run_s","peak_mib","denied"
-"2026-12-26","arm64","claude","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",7.4,3.4,1621,"r-lib.github.io"
-"2026-12-26","arm64","copilot-cloud","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",7.0,3.4,1578,"r-lib.github.io"
+"date","machine","project","environment","hosts_added","status","setup_s","run_s","peak_mib","denied"
+"2026-12-26","arm64","template","claude","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",11.6,3.7,1575,"r-lib.github.io"
+"2026-12-26","arm64","template","copilot-cloud","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",9.9,3.3,1590,"r-lib.github.io"
+"2026-12-26","arm64","template with tarchive","claude","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",11.3,3.4,1623,"r-lib.github.io"
+"2026-12-26","arm64","template with tarchive","copilot-cloud","p3m.dev rspm-sync.rstudio.com cdn.posit.co api.r-hub.io","pass",10.8,3.3,1618,"r-lib.github.io"

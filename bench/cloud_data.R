@@ -156,6 +156,8 @@ published <- function(key, text = NULL) {
   text <- text %||% readable(row$value, row$unit)
   sprintf("[%s](%s)", text, row$source_url)
 }
+# Published limits by their keys. Two keys with | between them: the usual value and the highest
+limit_of <- \(key) map_chr(key, \(k) if (is.na(k)) "" else str_flatten(map_chr(str_split_1(k, fixed("|")), published), ", up to "))
 # The page that a claim or a value was read from
 source_url <- function(key) {
   url <- bind_rows(published_facts, published_values) |>

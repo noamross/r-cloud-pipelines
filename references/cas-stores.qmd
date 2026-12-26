@@ -4,16 +4,13 @@ skills: [targets-cloud-cas]
 
 ```{r}
 source("_helpers.R")
-# Is a host on the published list of an agent? An entry of Copilot also allows subdomains, one of Claude only with "*.".
-on_list <- \(host, agent) {
-  rules <- grep("^#|^$", readLines(sprintf("../check/domains-%s.txt", agent)), invert = TRUE, value = TRUE)
-  below <- startsWith(rules, "*.") | agent == "copilot"
-  any(host == rules | below & endsWith(host, paste0(".", sub("^\\*\\.", "", rules))))
-}
-hosts <- c(
-  "Amazon S3" = "my-bucket.s3.us-east-1.amazonaws.com", "Cloudflare R2" = "<account id>.r2.cloudflarestorage.com",
-  "Google Cloud Storage" = "storage.googleapis.com", "Tigris" = "t3.storage.dev",
-  "GitHub release, to read" = "api.github.com", "GitHub release, to send" = "uploads.github.com"
+# What the table of hosts says about Claude, and the tries of the template with tarchive
+claude <- readLines("../check/domains-claude.txt")
+tried <- subset(read.csv("../bench/environments/results/hosts.csv"), project == "template with tarchive")
+stopifnot(
+  c("*.amazonaws.com", "*.r2.cloudflarestorage.com", "storage.googleapis.com", "api.github.com") %in% claude,
+  !c("t3.storage.dev", "*.storage.dev", "uploads.github.com") %in% claude,
+  setequal(tried$environment, c("claude", "copilot-cloud")), tried$status == "pass"
 )
 ```
 
@@ -27,7 +24,7 @@ pak::pak("noamross/tarchive")
 # for releases: install.packages("gh")
 ```
 
-Add it to the project's lock file too (`DESCRIPTION` with `Remotes:`, `renv.lock` or `rproj.lock`).
+Add tarchive **and** the package for your store to the lock file too, or the next machine installs tarchive alone and the store stops: `DESCRIPTION` with `Remotes:`, or `renv.lock`. In a rig project, one command does all of it: `rig proj add noamross/tarchive paws.storage`.
 
 ## The definition
 
@@ -132,24 +129,22 @@ A session starts from a clone of the repository, without results. To take them f
 
 - **The metadata.** It comes with the clone if `_targets/meta/meta` is committed. If it is in the bucket, run `targets::tar_meta_download()` first.
 - **A way to the store.** Its host has to be on the agent's list, see the table. Add a missing one where the hosts of R are added (skill `r-cloud-agents`).
-- **Credentials**, set by the user as environment variables of the environment (Claude) or as agent secrets (Copilot). The agent can read them, and so can everybody who uses the environment`r ffn("safety_network_secrets")`. Use a key that reaches only this bucket.
-- **tarchive.** rig gets it from GitHub with git, which worked in the imitations of both agents. Claude refuses the archives of other repositories that other tools download`r ffn("cas_claude_repo_scope")`.
+- **Credentials**, set by the user as environment variables of the environment (Claude) or as agent secrets (Copilot). The agent can read them, and on Claude so can everybody who uses the environment`r ffn("safety_network_secrets")`. Use a key that reaches only this bucket.
+- **tarchive.** rig gets it from GitHub with git, which worked in the imitations of both agents on `r unique(tried$date)`. Claude refuses the archives of other repositories that other tools download`r ffn("cas_claude_repo_scope")`.
 
-```{r}
-data.frame(
-  Store = names(hosts), Host = code(hosts),
-  `Claude, default list` = ifelse(sapply(hosts, on_list, "claude"), "allowed", "add it"),
-  `Copilot, recommended list` = ifelse(sapply(hosts, on_list, "copilot"), "allowed", "add it"),
-  check.names = FALSE
-) |>
-  tbl() |>
-  print()
-```
+| Store | Host | Claude, default list`r ffn("cas_claude_hosts")` | Copilot, recommended list`r ffn("cas_copilot_hosts")` |
+|---|---|---|---|
+| Amazon S3 | `*.amazonaws.com` | allowed | add it |
+| Cloudflare R2 | `*.r2.cloudflarestorage.com` | allowed | add it |
+| Google Cloud Storage | `storage.googleapis.com` | allowed | add it |
+| Tigris | `t3.storage.dev` | add it | add it |
+| GitHub release, to read | `api.github.com` | allowed | not named, but some hosts of GitHub are always allowed`r ffn("cas_copilot_github")` |
+| GitHub release, to send | `uploads.github.com` | add it | add it |
 
-Published lists of both`r paste0(ffn("claude_network_levels"), ffn("B_copilot_allow"))`. None of this was tried in a real session.
+None of this was tried in a real session.
 
-- Claude's proxy answers GitHub's API only for the repositories of the session. So name the session's own repository in `cas_release()`. \{gh\} warns there about the format of the token `proxy-injected`: that is a placeholder, for which the proxy puts in the real one`r ffn("cas_claude_token_placeholder")`.
-- To let only CI send results, set `upload = Sys.getenv("STORE_UPLOAD", "manual")` in `tar_cas_layered()`, and the variable `STORE_UPLOAD: after` in the workflow. Sessions and laptops then read from the store and keep what they build to themselves. Do not test for `CI` instead: Copilot's sessions on Actions have it too.
+- Claude's proxy answers GitHub's API only for the repositories of the session. So name the session's own repository in `cas_release()`. There, `GITHUB_TOKEN` is `proxy-injected`, for which the proxy puts in the real token`r ffn("cas_claude_token_placeholder")`. \{gh\} takes this placeholder and warns about its format; that does no harm.
+- To let only CI send results, set `upload = Sys.getenv("STORE_UPLOAD", "manual")` in `tar_cas_layered()`, and the variable `STORE_UPLOAD: after` in the workflow. Sessions and laptops then read from the store and keep what they build to themselves. This needs the metadata in git: with `repository_meta`, their `tar_make()` would send metadata that names results which nobody else has. Do not test for `CI` instead: Copilot's sessions on Actions have it too.
 
 ## GitHub Actions
 
@@ -162,7 +157,7 @@ on:
 permissions:
   contents: read # write only for cas_release()
 concurrency:
-  group: pipeline-${{ github.ref }}
+  group: targets-${{ github.ref }} # the same in every workflow that uses this store
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -190,7 +185,7 @@ jobs:
 - For `cas_release()`, give both R steps `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}`.
 - **Whoever can open a pull request can read the caches of the base branch**`r ffn("cas_gha_cache_readable")`. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
 - Pull requests from forks get no secrets: exclude them from the `cas_push()` step, or it fails.
-- The restore and save steps keep the metadata and the list of what still has to be sent. To share the metadata with other computers, use one of the two ways above.
+- The restore and save steps keep all of `_targets/`: the metadata, the list of what still has to be sent, and the folder of `cas_local()`, so nothing is lost if an upload fails. That folder grows with every version. Give `cas_local()` a `max_size`. With several runners, put it outside `_targets/` (`tarchive-and-crew-gha.md`). To share the metadata with other computers, use one of the two ways above.
 
 This workflow passes `actionlint` and was not run. tarchive's own tests ran the release and cache layers on GitHub.
 

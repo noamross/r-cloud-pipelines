@@ -160,7 +160,6 @@ ran |>
 ## Which platforms
 
 ```{r}
-limit_of <- \(key) map_chr(key, \(k) if (is.na(k)) "" else published(k))
 read_csv("platforms.csv", show_col_types = FALSE) |>
   transmute(
     Platform = platform, Verdict = str_replace(verdict, "^No$", "[No]{.no}"),

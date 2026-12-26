@@ -8,6 +8,11 @@ on:
       - 'data/sources/**'
       - 'bench/*.R'
       - 'bench/**/results/**'
+      - 'bench/ci-results/**'
+      - 'bench/logs/raw/runners/**'
+      - 'bench/wasm/edge/runtimes.sh'
+      - 'bench/site/files.csv'
+      - 'bench/rproj.*'
       - 'bench/tests/**'
       - 'templates/**'
       - 'bench/install/pixi_template/**'
@@ -49,4 +54,4 @@ jobs:
           tar xzf actionlint.tar.gz -C ~/.local/bin actionlint
       # tarchive and crew.gha are not installed, so the tests leave out the pipelines that need them
       - working-directory: bench
-        run: Rscript tests/run_all.R 'skills|references|cloud_data|r-|targets-'
+        run: Rscript tests/run_all.R 'skills|references|cloud_data|scripts|r-|targets-'

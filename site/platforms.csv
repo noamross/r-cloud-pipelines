@@ -1,5 +1,5 @@
 platform,memory,time,size,verdict,why
-Cloudflare Workers,workers_memory,workers_cpu_paid_default,workers_size,Works for small sets,"Tested on its local platform. Needs the paid plan: the free one allows 10 ms of CPU time"
+Cloudflare Workers,workers_memory,workers_cpu_paid_default|workers_cpu_paid_max,workers_size,Works for small sets,"Tested on its local platform. Needs the paid plan: the free one allows 10 ms of CPU time"
 Supabase Edge Functions,supabase_edge_memory,supabase_edge_cpu,supabase_edge_size_cli,Works for the smallest sets,"Tested with its open-source runtime. R before compression is larger than the size limit, and Supabase does not say which size counts. If it does not fit, the function has to load R from storage"
 "AWS Lambda, Node",lambda_node_memory_max,lambda_node_wall,lambda_node_zip_unzipped,Works,Tested with AWS's image for Node
 "Vercel Functions, Node",vercel_node_memory_pro,vercel_node_wall_default,vercel_node_size_unzipped,Should work,Not tested. The same Node as elsewhere

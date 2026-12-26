@@ -40,7 +40,7 @@ What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.
 
 ## Steps
 
-1. **Say what will rebuild.** A first store, or a changed `repository`, rebuilds every target once. Results that are already in `_targets/objects` are not taken over. One computer builds, the others wait. Get the user's yes if that is slow or costs money. Works: the user has agreed.
+1. **Say what will rebuild.** A first store rebuilds every target once: results that are already in `_targets/objects` are not taken over. So does a change of its layers, unless `cue = tar_cue(repository = FALSE)` is set (`cas-stores.md`). One computer builds, the others wait. Get the user's yes if that is slow or costs money. Works: the user has agreed.
 2. **Set `repository = "local"` on every `format = "file"` target of an input file**, before the first build with CAS. Works: `grep -n 'format = "file"\|tar_file' _targets.R` shows each one handled.
 3. **Define the store with all its layers** (`cas-stores.md`), no secrets in the text. For runs of hours add `upload = "background"` (`cas-upkeep.md`). Works: `tar_manifest()` reads the script.
 4. **The user sets the credentials** where each machine reads them. Do not ask to see them.

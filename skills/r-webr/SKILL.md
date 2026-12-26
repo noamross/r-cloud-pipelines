@@ -32,7 +32,7 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 ## Steps
 
 1. Check each package: `references/packages-by-platform.md`. Works when each one loads in webR and the needed call returns.
-2. Look for what cannot work: other processes (`callr`, `system()`, crew, mirai workers), threads, listening ports, network from R. `tar_make()` becomes `tar_make(callr_function = NULL)`. `terra::writeRaster()` always needs `gdal = "NUM_THREADS=1"`. Works when none is left.
+2. Look for what cannot work: other processes (`callr`, `system()`, crew, mirai workers), threads, listening ports, network from R (only httr2 worked, with the npm package in Node and Deno). `tar_make()` becomes `tar_make(callr_function = NULL)`. `terra::writeRaster()` always needs `gdal = "NUM_THREADS=1"`. Works when none is left.
 3. Copy the template (the command is in `references/node-deno-bun.md`, heading "The template") and run it unchanged: `npm ci && npm test`. Works when both lines start with `ok`.
 4. Put the function in: delete `R/slope.R`, add yours, change `handler.mjs`, `example.R` and `test.mjs`. Files that it reads go into `data/`. Works when `npm test` passes with the user's answers. For a server that exists already, see the row in "Choose".
 5. For Cloudflare: check `bundle_mib` in the build output and the memory: `r_memory_mib` of the build output plus what JavaScript needs. Works when both are under the limits in `references/edge-workers.md`, heading "Memory", which says how to add them.

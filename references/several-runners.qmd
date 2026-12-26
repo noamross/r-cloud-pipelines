@@ -70,7 +70,7 @@ Remotes: noamross/crew.gha
 # or with renv: Rscript -e 'renv::install("noamross/crew.gha"); renv::snapshot()'
 ```
 
-4. Change the workflow of the pipeline. Your own one needs the lines of the table below. The one that `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Keep one workflow for the pipeline.** The written one has another `concurrency` group (`pipeline-...`) than that of `one-runner.md` (`targets-...`) but the same saved store. Two such workflows can run at once, and the results of one are lost.
+4. Change the workflow of the pipeline. Your own one needs the lines of the table below. The one that `use_crew_gha()` writes can only be started by hand and keeps only `_targets/`: add `schedule:` and `also:` as in `one-runner.md`. **Keep one workflow for the pipeline.** Two workflows with the same saved store need the same `concurrency` group, or they run at once and the results of one are lost. The written one and that of `one-runner.md` both have `targets-...`.
 
 5. Commit both files **to the default branch**. GitHub starts a workflow by hand, and crew.gha can start `crew-worker.yml`, only if the file is there.`r ffn("gha_dispatch_default_branch")` Then start "Pipeline" on the page "Actions". The page of the run links the extra runners.
 

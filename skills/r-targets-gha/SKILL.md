@@ -23,7 +23,7 @@ Then ask, in one batch, only what is still open: when it should run; how long a 
 
 | Situation | Set up | Page |
 |---|---|---|
-| Any pipeline, to begin with | one runner that keeps its store: `actions/setup-r`, `actions/targets-store` | `references/one-runner.md` |
+| Any pipeline, to begin with | one runner that keeps its store: `actions/setup-r`, `actions/targets-store/restore` and `save` | `references/one-runner.md` |
 | One runner with several processors is idle but for one | local workers of crew | `references/one-runner.md` |
 | Many tasks that can run at once, together more than a few minutes, or over the time limit of a job | several runners with crew.gha | `references/several-runners.md` |
 | One long target, or a chain | make the code faster first (skill `targets-performance`, if installed) | |

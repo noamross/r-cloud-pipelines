@@ -58,9 +58,8 @@ Claude's and Copilot's machines block the hosts of R and its packages until you 
 ### WebAssembly hosts
 
 ```{r}
-limit <- \(key) if (is.na(key)) "" else published(key)
 read_csv("../site/platforms.csv", show_col_types = FALSE) |>
-  transmute(Platform = platform, Memory = map_chr(memory, limit), `CPU or wall time` = map_chr(time, limit), Size = map_chr(size, limit), Verdict = verdict, Why = why) |>
+  transmute(Platform = platform, Memory = limit_of(memory), `CPU or wall time` = limit_of(time), Size = limit_of(size), Verdict = verdict, Why = why) |>
   tbl()
 ```
 
@@ -114,5 +113,5 @@ In a container platform, the setup is done once, when the image is built. A sing
 - **Memory, not time, ends small containers.** At the default of Cloud Run the template passed `r sum(cloud_run$status == "pass")` of `r nrow(cloud_run)` runs. `r measured(cloud_run, "environments.csv")`
 - **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user`r ffn("lambda_user")`.
 - **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
-- **Images for Cloud Run and Cloudflare are x86-64**`r paste0(fn("cloudflare_arch"), fn("cloudrun_arch"))`. An image built on an Apple Silicon Mac without `--platform` is not.
+- **Images for Cloud Run and Cloudflare are x86-64**`r paste0(fn("cloudflare_arch"), fn("cloudrun_arch"))`. An Apple Silicon Mac builds arm64 images, and with `--platform linux/amd64` rig's R crashes there. Build them on `ubuntu-latest` or with the build service of the platform.
 - **Deno Deploy is shutting down**`r ffn("deno_joins_cloudflare")`.

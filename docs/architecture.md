@@ -14,7 +14,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | Path | Made by | From |
 |---|---|---|
 | `skills/<name>/SKILL.md` | by hand, after `.agents/shared/context/writing-skills.md` | the pages, trials by fresh agents |
-| `skills/<name>/references/<page>.md` | `Rscript references/render.R`: Quarto 2, then Pandoc, then a copy for each skill that the header of the page names | `references/<page>.qmd`; numbers through `references/_helpers.R` and `bench/cloud_data.R` from `bench/*/results/*.csv` and `data/sources/`; hosts and environments from `check/domains-*.txt` and `check/environments.json` |
+| `skills/<name>/references/<page>.md` | `Rscript references/render.R`: Quarto 2, then Pandoc, then a copy for each skill that the header of the page names | `references/<page>.qmd`; numbers through `references/_helpers.R` and `bench/cloud_data.R` from `bench/*/results/*.csv`, `bench/ci-results/`, `bench/logs/raw/runners/` (dates of runs) and `data/sources/`; environments from `check/environments.json`; tables by hand from `site/platforms.csv` and `site/package_notes.csv`; files that readers copy from `templates/` and `bench/install/pixi_template/`. All of these start `test-skills.yml` |
 | verdicts of `evals/run.R` (on the screen, not kept) | `claude plugin eval` in new sessions | `evals/prompts.csv`, a copy of `skills/` |
 
 ## Benchmarks of pipelines, the skill targets-performance and its website
@@ -48,7 +48,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run |
 | `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>` | package indexes, downloaded by `bench/install/fetch_indexes.sh` |
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
-| `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
+| `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |
 | all other tables in the results of `install`, `environments`, `packages`, `containers`, `wasm` and `logs` | `bench/logs/collect.R` | `bench/logs/raw/`, `bench/install/sets/` |
 | `bench/packages/packages.csv`, `bench/install/sets/matrix.txt` | `bench/packages/select.R` | CRAN downloads, and the topics listed in the script |

@@ -52,7 +52,7 @@ In `.dockerignore`, replace `!serve.R` and `!api.R` with `!data` and whatever el
 
 ``` sh
 docker build -t myapp .
-docker run --rm -p 8080:8080 --memory 512m --cpus 1 myapp
+docker run --rm -p 8080:8080 --memory 512m --memory-swap 512m --cpus 1 myapp
 ```
 
 For data that a job refreshes, see the page `container-jobs`.

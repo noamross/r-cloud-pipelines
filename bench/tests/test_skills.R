@@ -31,10 +31,12 @@ for (skill in list.files("skills")) {
 # A page that several skills ship is the same in all of them
 copies <- split(Sys.glob("skills/*/references/*.md"), basename(Sys.glob("skills/*/references/*.md")))
 for (page in names(copies)) if (length(unique(tools::md5sum(copies[[page]]))) > 1) problem(page, " differs between ", toString(dirname(dirname(copies[[page]]))))
-if (nzchar(Sys.which("q2"))) {
+compared <- nzchar(Sys.which("q2"))
+if (!compared && nzchar(Sys.getenv("CI"))) problem("Quarto 2 (q2) is missing, so the pages are not compared with their sources")
+if (compared) {
   out <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("references/render.R", "check"), stdout = TRUE, stderr = TRUE,
     env = c("R_LIBS_USER=", paste0("R_LIBS_SITE=", paste(.libPaths(), collapse = .Platform$path.sep)))))
   if (!is.null(attr(out, "status"))) problem(paste(utils::tail(out, 12), collapse = "\n"))
-} else message("skipping: Quarto 2 (q2) is missing, so the pages are not compared with their sources")
+}
 if (length(problems)) stop(length(problems), " problems:\n", paste(problems, collapse = "\n"), call. = FALSE)
-cat("ok,", length(list.files("skills")), "skills\n")
+cat("ok,", length(list.files("skills")), "skills", if (!compared) "; skipped: Quarto 2 (q2) is missing, so the pages are not compared with their sources", "\n")

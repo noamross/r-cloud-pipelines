@@ -8,7 +8,7 @@ pak::pak("noamross/tarchive")
 # for releases: install.packages("gh")
 ```
 
-Add it to the project's lock file too (`DESCRIPTION` with `Remotes:`, `renv.lock` or `rproj.lock`).
+Add tarchive **and** the package for your store to the lock file too, or the next machine installs tarchive alone and the store stops: `DESCRIPTION` with `Remotes:`, or `renv.lock`. In a rig project, one command does all of it: `rig proj add noamross/tarchive paws.storage`.
 
 ## The definition
 
@@ -113,22 +113,22 @@ A session starts from a clone of the repository, without results. To take them f
 
 - **The metadata.** It comes with the clone if `_targets/meta/meta` is committed. If it is in the bucket, run `targets::tar_meta_download()` first.
 - **A way to the store.** Its host has to be on the agent's list, see the table. Add a missing one where the hosts of R are added (skill `r-cloud-agents`).
-- **Credentials**, set by the user as environment variables of the environment (Claude) or as agent secrets (Copilot). The agent can read them, and so can everybody who uses the environment[^6]. Use a key that reaches only this bucket.
-- **tarchive.** rig gets it from GitHub with git, which worked in the imitations of both agents. Claude refuses the archives of other repositories that other tools download[^7].
+- **Credentials**, set by the user as environment variables of the environment (Claude) or as agent secrets (Copilot). The agent can read them, and on Claude so can everybody who uses the environment[^6]. Use a key that reaches only this bucket.
+- **tarchive.** rig gets it from GitHub with git, which worked in the imitations of both agents on 2026-12-26. Claude refuses the archives of other repositories that other tools download[^7].
 
-| Store | Host | Claude, default list | Copilot, recommended list |
-|:---|:---|:---|:---|
-| Amazon S3 | `my-bucket.s3.us-east-1.amazonaws.com` | allowed | add it |
-| Cloudflare R2 | `<account id>.r2.cloudflarestorage.com` | allowed | add it |
-| Google Cloud Storage | `storage.googleapis.com` | allowed | allowed |
+| Store | Host | Claude, default list[^8] | Copilot, recommended list[^9] |
+|----|----|----|----|
+| Amazon S3 | `*.amazonaws.com` | allowed | add it |
+| Cloudflare R2 | `*.r2.cloudflarestorage.com` | allowed | add it |
+| Google Cloud Storage | `storage.googleapis.com` | allowed | add it |
 | Tigris | `t3.storage.dev` | add it | add it |
-| GitHub release, to read | `api.github.com` | allowed | allowed |
-| GitHub release, to send | `uploads.github.com` | add it | allowed |
+| GitHub release, to read | `api.github.com` | allowed | not named, but some hosts of GitHub are always allowed[^10] |
+| GitHub release, to send | `uploads.github.com` | add it | add it |
 
-Published lists of both[^8][^9]. None of this was tried in a real session.
+None of this was tried in a real session.
 
-- Claude's proxy answers GitHub's API only for the repositories of the session. So name the session's own repository in `cas_release()`. {gh} warns there about the format of the token `proxy-injected`: that is a placeholder, for which the proxy puts in the real one[^10].
-- To let only CI send results, set `upload = Sys.getenv("STORE_UPLOAD", "manual")` in `tar_cas_layered()`, and the variable `STORE_UPLOAD: after` in the workflow. Sessions and laptops then read from the store and keep what they build to themselves. Do not test for `CI` instead: Copilot's sessions on Actions have it too.
+- Claude's proxy answers GitHub's API only for the repositories of the session. So name the session's own repository in `cas_release()`. There, `GITHUB_TOKEN` is `proxy-injected`, for which the proxy puts in the real token[^11]. {gh} takes this placeholder and warns about its format; that does no harm.
+- To let only CI send results, set `upload = Sys.getenv("STORE_UPLOAD", "manual")` in `tar_cas_layered()`, and the variable `STORE_UPLOAD: after` in the workflow. Sessions and laptops then read from the store and keep what they build to themselves. This needs the metadata in git: with `repository_meta`, their `tar_make()` would send metadata that names results which nobody else has. Do not test for `CI` instead: Copilot's sessions on Actions have it too.
 
 ## GitHub Actions
 
@@ -141,7 +141,7 @@ on:
 permissions:
   contents: read # write only for cas_release()
 concurrency:
-  group: pipeline-${{ github.ref }}
+  group: targets-${{ github.ref }} # the same in every workflow that uses this store
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -167,9 +167,9 @@ jobs:
 ```
 
 - For `cas_release()`, give both R steps `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}`.
-- **Whoever can open a pull request can read the caches of the base branch**[^11]. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
+- **Whoever can open a pull request can read the caches of the base branch**[^12]. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
 - Pull requests from forks get no secrets: exclude them from the `cas_push()` step, or it fails.
-- The restore and save steps keep the metadata and the list of what still has to be sent. To share the metadata with other computers, use one of the two ways above.
+- The restore and save steps keep all of `_targets/`: the metadata, the list of what still has to be sent, and the folder of `cas_local()`, so nothing is lost if an upload fails. That folder grows with every version. Give `cas_local()` a `max_size`. With several runners, put it outside `_targets/` (`tarchive-and-crew-gha.md`). To share the metadata with other computers, use one of the two ways above.
 
 This workflow passes `actionlint` and was not run. tarchive's own tests ran the release and cache layers on GitHub.
 
@@ -213,10 +213,12 @@ With metadata in the bucket, run `targets::tar_meta_download()` first. Listing e
 
 [^7]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-26; An API request for another repository gets a 403 whose message starts with `GitHub access to` and contains `is not enabled for this session`.).
 
-[^8]: Source: <https://code.claude.com/docs/en/cloud-environments#access-levels> (retrieved 2026-12-25; A new environment starts at \*\*Limited\*\* with \*\*Allow package managers\*\* checked).
+[^8]: Source: <https://code.claude.com/docs/en/cloud-environments#default-allowed-domains> (retrieved 2026-12-26; \*.r2.cloudflarestorage.com).
 
-[^9]: Source: <https://docs.github.com/en/copilot/reference/copilot-allowlist-reference> (retrieved 2026-12-25; Common operating system package repositories (for example, Debian, Ubuntu, Red Hat).).
+[^9]: Source: <https://docs.github.com/en/copilot/reference/copilot-allowlist-reference> (retrieved 2026-12-26; uploads.github.com/copilot/chat/attachments/).
 
-[^10]: Source: <https://code.claude.com/docs/en/cloud-environments#work-with-github-issues-and-pull-requests> (retrieved 2026-12-26; both variables read as the placeholder string `proxy-injected` in the commands Claude runs, and the proxy substitutes your real credentials on outbound GitHub requests).
+[^10]: Source: <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall> (retrieved 2026-12-26; The firewall always allows access to a number of hosts that Copilot uses to interact with GitHub.).
 
-[^11]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).
+[^11]: Source: <https://code.claude.com/docs/en/cloud-environments#work-with-github-issues-and-pull-requests> (retrieved 2026-12-26; both variables read as the placeholder string `proxy-injected` in the commands Claude runs, and the proxy substitutes your real credentials on outbound GitHub requests).
+
+[^12]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).

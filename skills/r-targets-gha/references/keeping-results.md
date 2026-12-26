@@ -10,7 +10,7 @@ Take the first row that fits. The order goes by the work of setting up. It is a 
 |----|----|----|
 | The pipeline builds again quickly enough | keep nothing | no |
 | One move, or results with a paper, and the store is small enough to copy | copy the project with `_targets/` | no |
-| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache, with `noamross/r-cloud-pipelines/actions/targets-store` | no |
+| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache: `noamross/r-cloud-pipelines/actions/targets-store/restore@main` before `tar_make()`, `.../save@main` with `if: always()` after it | no |
 | Branches and worktrees on one computer | `tar_repository_cas_local()` of {targets} | no |
 | One pipeline at a time, one version of each result, an S3 or Google bucket | the cloud storage of {targets} | no |
 | Laptops, colleagues and CI reuse each other's results; several places; GitHub release files; a few large targets in the Actions cache | {tarchive} | yes |
@@ -73,7 +73,7 @@ Amazon S3 charges 0.09 USD per GB that leaves AWS[^14] (region us-east-1, after 
 ## Traps
 
 - **A store is not a backup of the inputs.** Raw files stay outside CAS, with `repository = "local"`, and need their own way to the other machine.
-- **Changing where results are kept rebuilds everything once**, slow and paid steps included. Decide before the long run.
+- **Changing where results are kept rebuilds everything once**, slow and paid steps included. Decide before the long run. Only a layer of {tarchive} can be added later without that.
 - **Reading a result can run code.** Use only stores and metadata of people you trust.
 
 [^1]: Source: <https://books.ropensci.org/targets/cloud-storage.html> (retrieved 2026-12-26; targets can store data and metadata on the cloud, either with Amazon Web Service (AWS) Simple Storage Service (S3) or Google Cloud Platform (GCP) Google Cloud Storage (GCS).).
