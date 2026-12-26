@@ -75,6 +75,7 @@ Each fact has one page. All others link to it. The sections are in `site/_quarto
 - An empty line after each table. The caption of a table that R writes has to come from R as well (`table_md(caption =)`, `md_table(caption =)`): a line `: caption` in the text below it stops the page.
 - Text from data goes through `verbatim()`; quotation marks in names of code through `straight()`.
 - A page that moves gets `aliases: [/old/address.html]`.
+- A page with an HTML widget (`DT::datatable()`) names its files in the header: `resources: ["<page>_files/**"]`. Without it q2 2.0.55 copies them only if they were there before the render, so on GitHub never.
 
 ## Done when
 

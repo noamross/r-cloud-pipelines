@@ -14,6 +14,8 @@ if (!nzchar(results)) {
   if (system2("git", c("archive", "--format=tar", "-o", tar, "origin/bench-results"))) stop("no branch bench-results: git fetch origin")
   utils::untar(tar, exdir = results)
 }
+# From nothing, as on a new machine: what an earlier render left would hide that something is missing
+if (!length(pages)) unlink(c("site/_site", Sys.glob(c("site/*_files", "site/*/*_files"))), recursive = TRUE)
 flags <- Sys.getenv("CI_FLAGS", normalizePath("bench/ci-results/flags.csv", mustWork = FALSE))
 quarto <- Sys.getenv("QUARTO", "q2")
 status <- system2(quarto, c("render", if (length(pages)) file.path("site", paste0(pages, ".qmd")) else "site", if (quarto == "q2") "--strict"),

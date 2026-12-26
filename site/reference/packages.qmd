@@ -1,6 +1,7 @@
 ---
 title: "Packages"
 description: "Which of 480 packages have a binary, load and run their examples in five environments, how long the others compile, and what to do about them."
+resources: ["packages_files/**"] # the files of the table; without this line q2 forgets them
 ---
 
 ```{r}
