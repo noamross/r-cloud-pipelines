@@ -43,8 +43,8 @@ So set up both, and allow the hosts.
 ```
 
 - The default timeout is `r val("rca_copilot_hook_timeout")` seconds`r fn("rca_copilot_hook_timeout")`, too short for an installation. Keep `timeoutSec`.
+- A hook that fails is logged, and the session goes on`r ffn("rca_copilot_hook_fail")`. If R is missing in a session, look there first.
 - The condition keeps the hook from running in Copilot CLI on your computer. GitHub documents `COPILOT_AGENT_PROMPT` for jobs of Copilot in the cloud, where it holds the prompt`r ffn("copilot_hook_env")`. A sandbox that you open with `copilot --cloud` starts without a prompt, so the hook may do nothing there (not tried). So keep the line "If `rig` is missing, run `bash setup.sh` first" in `AGENTS.md`.
-- **Package template:** its `setup.sh` asks `api.r-hub.io` on every run, also when R is installed. Without the R hosts, the hook of a session on Actions ends with `Failed to resolve R version`, although R from the setup steps works (tried in a container without a network, 2026-12-26). Copilot logs the failure and goes on`r ffn("rca_copilot_hook_fail")`. The pipeline template does not have this problem.
 
 ## Allow the hosts
 

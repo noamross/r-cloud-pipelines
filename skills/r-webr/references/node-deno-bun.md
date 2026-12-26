@@ -44,7 +44,7 @@ deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-u
 
 ### Put your function in
 
-1.  Delete `R/slope.R` and write your own file. All files in `R/` are loaded in the order of their names, so an old `answer()` in a later file silently replaces yours, and `npm test` still passes with the old answers.
+1.  Delete `R/slope.R` and write your own file. All files in `R/` are loaded, in the order of their names, and exactly one of them defines `answer()`: with two, the build stops.
 2.  Write `package::function()` or `library(package)`. The build finds packages in that form. A package that is named only in a string goes into `WASM_PACKAGES="a b" npm run build`.
 3.  Change `handler.mjs` (which parameters are allowed), `example.R` (one call that reaches every package and branch) and the expected answers in `test.mjs`.
 

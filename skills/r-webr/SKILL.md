@@ -24,6 +24,7 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 | The same in a Cloudflare Worker | the template, a few packages, the paid plan | `references/edge-workers.md` |
 | Supabase or another edge platform | read what fits before writing code | `references/edge-workers.md` |
 | Is a package there | | `references/packages-by-platform.md` |
+| Another platform; limits and prices | | `references/choosing-where-to-run.md` |
 
 **Do not use webR** for a plumber or Shiny server, Quarto reports, parallel work, much memory or long runs. Use a container (skill `r-containers`, if installed) or GitHub's runners (`r-targets-gha` for a {targets} pipeline, `r-fast-gha` for scripts). If R is installed on the server already, call it instead.
 
@@ -46,9 +47,9 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 | `randomPort` or `startDaemonizedServer` not exported | no listening ports | `node-deno-bun.md` |
 | `ERR_WORKER_PATH` | the package V8, or h3jsr, which uses it, ends the Node process | `packages-by-platform.md` |
 | `No prebuilt JavaScript for:` or `No prebuilt wrapper for signature:` | `example.R` did not reach that code | `edge-workers.md` |
-| A new function is ignored | a later file in `R/` has the same function | `node-deno-bun.md` |
+| `Exactly one file in R/ must define answer()` | the example `R/slope.R` is still there, or no file defines `answer()` | `node-deno-bun.md` |
 | Node uses very much memory | V8 flags are missing | `node-deno-bun.md` |
-| Other errors by their text | | `known-failures.md`, if this skill has it |
+| Other errors by their text | | `known-failures.md` |
 
 ## Guardrails
 
@@ -63,7 +64,6 @@ Then ask, in one batch: where it must run, how large a request and result are, h
 - `r-fast-gha`: R and packages on GitHub's runners.
 - `r-targets-gha`: a `{targets}` pipeline in GitHub Actions.
 - `targets-performance`: a pipeline that is slow.
-- `choosing-where-to-run.md`, if this skill has it: limits and prices of all platforms.
 
 ## Subagents
 

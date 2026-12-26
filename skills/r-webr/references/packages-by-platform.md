@@ -40,7 +40,7 @@ A slim image has no compiler, no Java and no OpenGL: add them when you build the
 
 ## conda-forge
 
-Use it where the other hosts are blocked (`setting-up-r.md`).
+Use it where the other hosts are blocked (how: skill `r-cloud-agents`).
 
 - **Not there:** adbcdrivermanager, archdata, btw, CoordinateCleaner, crew.aws.batch, elevatr, EpiEstim, EpiNow2, fiery, geos, geotargets, incidence2, keras3, mapgl, mapsf, mcptools, Microsoft365R, mizu, mori, osrm, outbreaker2, plumber2, ragnar, sfnetworks, shinylive, shinytest2, tidyterra, watcher.
 - **Older than on CRAN:** arrow, bookdown, colorspace, curl, Deriv, glmmTMB, glmnet, goodpractice, gstat, gtsummary, highcharter, Hmisc, jpeg, lava, lavaan, leafgl, litedown, markdown, Matrix, mgcv, mvtnorm, nlme, openssl, openxlsx2, paws, paws.storage, pbapply, purrr, qs2, quanteda, QuickJSR, RcppParallel, RCurl, reticulate, roxygen2, RPostgres, rstan, rstantools, s2, selectr, Seurat, sf, shiny, shinystan, sp, spatstat, spdep, StanHeaders, survival, terra, tidycensus, tidygraph, tidymodels, tinytable, tinytex, tm, units, vapour, vegan, vetiver, xfun, zoo. Examples that use newer functions fail.

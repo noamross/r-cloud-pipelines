@@ -18,7 +18,7 @@ checked <- function(command, code, extension) {
 }
 stopifnot("actionlint is missing" = nzchar(Sys.which("actionlint")))
 workflows <- unlist(lapply(pages, blocks, "yaml"), recursive = FALSE)
-scripts <- unlist(lapply(pages, blocks, "sh"), recursive = FALSE)
+scripts <- unlist(c(lapply(pages, blocks, "sh"), lapply(pages, blocks, "bash")), recursive = FALSE)
 for (code in workflows) checked("actionlint", code, ".yml")
 for (code in scripts) checked(c("bash", "-n"), code, ".sh")
 

@@ -16,12 +16,8 @@ pages <- sub("\\.qmd$", "", list.files("references", "\\.qmd$"))
 unknown <- setdiff(asked, pages)
 if (length(unknown)) stop("no such page: ", toString(unknown), call. = FALSE)
 skills <- lapply(stats::setNames(nm = pages), \(page) rmarkdown::yaml_front_matter(source_of(page))$skills)
-# Not written yet. Delete this line and its two uses when all are there.
-planned <- c("targets-cloud-cas", "r-fast-gha", "r-targets-gha", "r-cloud-agents", "r-containers", "r-webr")
 for (page in pages) {
   missing <- skills[[page]][!file.exists(file.path("skills", skills[[page]], "SKILL.md"))]
-  skills[[page]] <- setdiff(skills[[page]], intersect(missing, planned))
-  missing <- setdiff(missing, planned)
   if (!length(skills[[page]])) stop(source_of(page), " does not name its skills in the header", call. = FALSE)
   if (length(missing)) stop(source_of(page), " names a skill that does not exist: ", toString(missing), call. = FALSE)
 }
@@ -49,6 +45,7 @@ one_line_paragraphs <- function(file) {
 stale <- character()
 for (page in if (length(asked)) asked else pages) {
   text <- one_line_paragraphs(file.path("references/_output", paste0(page, ".md")))
+  if (any(raw <- grepl("`r ", text, fixed = TRUE))) stop(source_of(page), ": inline code was not run:\n", text[raw][1], call. = FALSE)
   for (copy in file.path("skills", skills[[page]], "references", paste0(page, ".md"))) {
     if (file.exists(copy) && identical(readLines(copy, encoding = "UTF-8"), text)) next
     stale <- c(stale, copy)

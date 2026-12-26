@@ -9,7 +9,7 @@
 | Symptom | Cause | Repair | Seen |
 |----|----|----|----|
 | `st_area()` says 0, or shapes come back empty after `sf::st_transform()` | conda-forge's PROJ looks for grid files on the network, and the host is blocked | `sf::sf_proj_network(FALSE)`, or `PROJ_NETWORK = "OFF"` under `[activation.env]` in `pixi.toml`. A plain environment variable does not help: conda's environment sets it again | conda-forge, agents' default network, imitated |
-| `terra::writeRaster()` never returns | GDAL waits for threads, which WebAssembly does not have | `writeRaster(..., gdal = "NUM_THREADS=1")` | webR in Node |
+| `terra::writeRaster()` never returns | GDAL waits for threads, which WebAssembly does not have | Always `writeRaster(..., gdal = "NUM_THREADS=1")`: a tiny raster may be written without it, a larger one is not | webR in Node |
 | A server in a container stops answering, also to quick requests. The container stays up and no message is written | Too little memory, but no process was killed: the system drops R's files from memory and reads them again without end. `docker stats` shows memory at the limit and `BLOCK I/O` that grows by gigabytes (237 GB in less than a minute[^1]) | Raise the memory limit. An exit code never comes, so check the server with a request that has a time limit | Docker here |
 | A container ends with exit code 137 or 255 and R wrote nothing | The memory limit: the system killed R | Raise the memory limit. `docker inspect -f '{{.State.OOMKilled}}' <name>` says `true` | Docker here |
 | A background task of a Cloud Run service stalls after the response was sent | With request-based billing, the default, the service has processors only while it handles requests | `--no-cpu-throttling`, or do the work in the request or in a job | Cloud Run's documentation, not tried |
@@ -24,6 +24,8 @@
 | `there is no package called` in a container, though `rproj.lock` has the package | `.Renviron` or `.rvenvlib/` is not in the image, or renv's `.Rprofile` is and hides the library | Copy the first two; name `.Rprofile` in `.dockerignore` or set `RENV_CONFIG_AUTOLOADER_ENABLED=FALSE` | Docker here: the `.Rprofile` ran. The rest is from the documentation of rig and renv |
 | `callr subprocess failed: could not start R, exited with non-zero status, has crashed or was killed` | `{targets}` or a report needs a second R process, and the memory limit has no room for it | Raise the memory limit | Docker here, a pipeline with a Quarto report |
 | `exited with code <signal 11>`, from `rig` while an image is built for `linux/amd64` on an Apple computer | rig's R for x86-64 crashes under Rosetta | Build on an x86-64 machine: a GitHub runner or the platform's build service. `skill r-containers` | Docker here |
+| `Unable to locate an installed version of R` from `quarto render` | rig keeps the R of a project in `.rvenv/`, and Quarto looks for `R` on the `PATH` | `QUARTO_R="$PWD/.rvenv/bin/Rscript" quarto render`, or a named script for `rig run` | Docker here |
+| `'qpdf' is needed for checks on size reduction of PDFs`, a warning of `R CMD check` | The machine has no qpdf, and `inst/doc` has a PDF file | `apt-get install qpdf`. `actions/check-package` leaves out this one check | GitHub runner, Docker here |
 | `Fatal error: cannot create 'R_TempDir'` | The disk is read-only and no writable `/tmp` is mounted | Give the container a writable `/tmp`. On Lambda it is there | Docker here, `--read-only` |
 | `failed to map segment from shared object` when a package loads from `/tmp` | `docker run --tmpfs /tmp` mounts `/tmp` without the right to run programs | For a test, mount a volume instead: `--mount type=volume,dst=/tmp` | Docker here |
 | `Failed to save workbook` (openxlsx2) | Portable R expects `/usr/bin/zip`, which slim images do not have | Add the package `zip` and set `options(openxlsx2.no_utils_zip = TRUE)`, or `apt-get install zip` | Slim containers, Claude, imitated |
@@ -64,12 +66,12 @@
 | `Out of memory` from mirai, mori or Shiny's `ExtendedTask` | The same | Run the work in the one process | webR |
 | `'randomPort' is not an exported object from 'namespace:httpuv'` | webR cannot listen on a port | Use a container | webR |
 | `function is unsupported under Emscripten`, or `quarto is not on PATH` | WebAssembly cannot start programs | Use knitr or litedown for documents | webR |
-| `evaluation nested too deeply: infinite recursion` from pkgload (testthat, roxygen2, covr, pkgdown) | pkgload does not load in webR 0.6.1 | Test on a native R | webR 0.6.1 |
+| `evaluation nested too deeply: infinite recursion` from pkgload (testthat, roxygen2, covr, pkgdown, devtools) | pkgload loads at the top level, but not from inside another call | `library(pkgload)` first, on its own line, or a native R | webR 0.6.1 |
 | `resolved is not a function` (lwgeom, exactextractr) | Their WebAssembly builds do not work | Use sf, s2, stars and terra without them | webR |
 | `there is no package called` arrow, qs2, polars or XML (tmap needs XML) | No WebAssembly binary | nanoparquet; dplyr, data.table or duckdb; ggplot2 with `geom_sf()` | webR |
 | DuckDB cannot download an extension | DuckDB has none for webR's R | Do without | webR |
 | `terra` cannot read a remote file | GDAL cannot use the network | Download the file first | webR |
-| Node crashes (h3jsr) | Unknown | Do without | webR in Node |
+| `ERR_WORKER_PATH`, and Node ends (V8, h3jsr) | The package V8, which h3jsr uses, starts a worker that Node refuses | Do without; h3r for H3 cells | webR in Node |
 | `Cannot find module` for `webr-worker.js` after bundling | The bundler left out webR's worker script | Ship webR unbundled, for example as a Lambda layer[^3] | A report of a user, not tried |
 
 ## Traps

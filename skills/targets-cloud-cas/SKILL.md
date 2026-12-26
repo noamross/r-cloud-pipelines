@@ -33,7 +33,7 @@ The simplest way that is enough comes first.
 | Uploads, spot instances, workers, clean-up | | `references/cas-upkeep.md` |
 | A paper, a release, a DOI | archive of code and store | `references/cas-publishing.md` |
 
-What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.md`, if present.
+What \{tarchive\} and `crew.gha` do together: `references/tarchive-and-crew-gha.md`.
 
 ## Steps
 

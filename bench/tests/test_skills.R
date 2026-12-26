@@ -1,8 +1,6 @@
 # Rules that every skill keeps: header, sections, pages that exist, copies that are up to date.
 # Run from bench/: Rscript tests/test_skills.R   (prints "ok" or stops; without Quarto 2 the pages are not rendered again)
 setwd("..")
-# Shared pages that are not written yet. Delete this line and its use when all are there.
-planned <- paste0(c("setting-up-r", "choosing-where-to-run", "known-failures", "packages-by-platform", "keeping-results", "tarchive-and-crew-gha"), ".md")
 problems <- character()
 problem <- \(...) problems <<- c(problems, paste0(...))
 for (skill in list.files("skills")) {
@@ -25,7 +23,7 @@ for (skill in list.files("skills")) {
   for (doc in docs) {
     lines <- readLines(doc, encoding = "UTF-8")
     named <- unlist(regmatches(lines, gregexpr("`(references/)?[a-z0-9-]+\\.md`", lines)))
-    named <- setdiff(gsub("`|references/", "", named), c("news.md", "readme.md", pages, planned))
+    named <- setdiff(gsub("`|references/", "", named), c("news.md", "readme.md", pages))
     for (page in named) problem(doc, ": there is no page ", page, " in this skill")
     if (any(grepl("](../", lines, fixed = TRUE))) problem(doc, ": a link leads out of the folder of the skill")
   }

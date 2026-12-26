@@ -84,7 +84,7 @@ Limits as published on 2026-12-25. "Should work" means not tested.
 - **Do not start on Deno Deploy:** it shuts down in April 2027.[^12]
 - **R does not run on** Bunny Edge Scripting, Netlify Edge Functions, Fastly Compute, Vercel Edge Functions, Akamai EdgeWorkers, CloudFront Functions: it is too large, or needs more CPU time to start than they allow.
 
-Prices and time limits: `choosing-where-to-run.md`, if this skill has it.
+Prices and time limits: `choosing-where-to-run.md`.
 
 ## When not to use an edge worker
 

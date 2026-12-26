@@ -10,8 +10,6 @@
 mkdir -p myjob && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C myjob --strip-components=3 r-cloud-pipelines-main/templates/pipeline
 ```
 
-If the `Dockerfile` has no line `ENV LANG=C.UTF-8`, add it below `FROM`: without it R prints accents wrongly.
-
 ``` sh
 docker build -t myjob .
 docker run --rm --memory 1g myjob                  # the pipeline, `rig run make`
@@ -144,7 +142,6 @@ aws lambda create-function --function-name myfunction --region us-east-1 --packa
 - A container keeps nothing. Store results before it exits.
 - Secrets go in the platform's secret store, not into the image or `.Renviron`.
 - The pipeline's `Dockerfile` copies the whole folder except what `.dockerignore` names (`_targets/`, `.env*`, ...). Add key files and private data there before you push the image.
-- The image starts without `tini`, so `docker stop` waits ten seconds and then kills R. `docker run --init` avoids that.
 
 [^1]: Source: <https://docs.cloud.google.com/run/docs/create-jobs> (retrieved 2026-12-26; By default, each task runs for a maximum of 10 minutes.).
 

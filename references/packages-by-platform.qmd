@@ -80,7 +80,7 @@ A slim image has no compiler, no Java and no OpenGL: add them when you build the
 
 ## conda-forge
 
-Use it where the other hosts are blocked (`setting-up-r.md`).
+Use it where the other hosts are blocked (how: skill `r-cloud-agents`).
 
 - **Not there:** `r in_way("conda", "no binary")`.
 - **Older than on CRAN:** `r list_of(filter(packages, way == "conda", older)$package)`. Examples that use newer functions fail.
