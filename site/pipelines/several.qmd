@@ -1,10 +1,349 @@
 ---
 title: "Several runners for one pipeline"
 description: "When extra runners pay, how crew.gha starts them, what they cost, and what a pipeline has to change."
+# Quarto 2's own colours for diagrams cannot be read
+include-in-header:
+  text: !str "<style>pre.mermaid { --mermaid-label-fg-color: #191919; --mermaid-fg-color--lighter: #f4f5f6; --mermaid-fg-color--lightest: #c9ccd1; }</style>"
 ---
 
 ```{r}
 source("../_site.R")
+# Claims and values of the files that published() and cited() do not read
+sourced <- list.files(file.path(root, "data/sources"), "^(values|facts)_(runners|r-targets-gha)\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = "c"))) |>
+  list_rbind()
+entry <- function(key) {
+  row <- filter(sourced, .data$key == .env$key)
+  stopifnot(nrow(row) == 1)
+  row
+}
+num <- \(key) as.numeric(entry(key)$value)
+linked <- \(text, key) sprintf("[%s](%s)", text, entry(key)$source_url)
+
+clock <- \(x) sprintf("%d:%02d", round(x) %/% 60L, round(x) %% 60L)
+span <- \(x, digits = 0) str_flatten(unique(format(round(range(x), digits), nsmall = digits, trim = TRUE)), " to ")
+log_link <- \(text, id) sprintf("[%s](%s/blob/main/bench/logs/raw/runners/%s.txt)", text, repo_url, id)
+
+one <- pipeline("F-one-runner")
+fixed <- pipeline("F-fixed")
+short <- pipeline("F-demand-15")
+long <- pipeline("F-demand-120")
+plain <- pipeline("F-mirai")
+slim <- pipeline("F-slim")
+x64 <- pipeline("F-x64")
+unchanged <- pipeline("F-unchanged-2")
+lost <- pipeline("F-lose-worker")
+lost_mirai <- pipeline("F-mirai-lost")
+cancelled <- pipeline("F-cancelled")
+resumed <- pipeline("F-resumed")
+too_early <- pipeline("F-crash-2")
+after_limit <- pipeline("F-after-limit")
+times <- \(run) sprintf("%.1f", one$took / run$took)
+
+# A small pipeline with one and with three crew workers on one runner
+small <- result("workflows")
+small_ratio <- small |>
+  summarise(ratio = seconds[workers == 3] / seconds[workers == 1], .by = c(where, renderer))
+
+arm <- filter(arrivals, pipeline %in% c(short$pipeline, long$pipeline, plain$pipeline))
+late <- filter(arrivals, started_at - asked_at > 25)
+
+cpu <- result("cpu") |> filter(run_id == "51848426708", processes == 4, cpus_allowed == 4)
+threads <- \(name) value(cpu, "tasks_per_minute", label == name, threads == "1") / value(cpu, "tasks_per_minute", label == name, threads == "all")
+
+idle <- result("idle_model") |>
+  mutate(extra = runner_minutes - min(runner_minutes), .by = narrow) |>
+  summarise(worst = max(extra), .by = idle)
+
+placement <- result("runner_placement")
+neighbours <- inner_join(placement, placement, by = join_by(label, x$job_id < y$job_id), relationship = "many-to-many") |>
+  mutate(matrix = run_id.x == run_id.y & sub(" \\(.*", "", job.x) == sub(" \\(.*", "", job.y), near = region.x == region.y)
+
+collecting <- \(run) {
+  part <- filter(pipeline_tasks, pipeline == run$pipeline)
+  min(filter(part, group == "narrow")$start) - max(filter(part, group == "wide")$end)
+}
+checks_local <- result("local_checks")
+silence <- result("silence")
+main_end <- value(pipeline_jobs, "completed_at", pipeline == cancelled$pipeline, job == "main")
+last_end <- max(filter(pipeline_jobs, pipeline == cancelled$pipeline)$completed_at)
+most_at_once <- pipeline_tasks |>
+  mutate(others = map_int(start, \(t) sum(start <= t & end > t)), .by = pipeline) |>
+  pull(others) |>
+  max()
+
+live_times <- num("crewgha_live_one_runner_s") / num("crewgha_live_on_demand_s")
+stopifnot(
+  live_times > 2,
+  abs(num("crewgha_10mb_store_s") / num("crewgha_10mb_tunnel_s") - 1) < 0.1,
+  long$took < one$took, short$took < one$took, fixed$took < long$took,
+  long$billed_minutes > one$billed_minutes,
+  short$took > long$took, short$billed_minutes == long$billed_minutes,
+  slim$took > long$took,
+  median(small_ratio$ratio) >= 1,
+  threads("ubuntu-latest") > 2, threads("ubuntu-24.04-arm") > 1,
+  unchanged$jobs == 1,
+  collecting(pipeline("F-10MB-tunnel")) < collecting(pipeline("F-10MB-cache")),
+  too_early$tasks == one$tasks, resumed$tasks < one$tasks, after_limit$tasks < one$tasks
+)
 ```
 
-This page is not written yet.
+Extra runners help when **many tasks can run at the same time and together take more than a few minutes**. In a test of [crew.gha](https://github.com/noamross/crew.gha), our R package for this, `r num("crewgha_live_tasks")` tasks of `r num("crewgha_live_task_s")` s took `r num("crewgha_live_one_runner_s")` s on one runner and `r num("crewgha_live_on_demand_s")` s with three more, `r linked(sprintf("%.1f times as fast", live_times), "crewgha_live_on_demand_s")`. They save time, not billed minutes. They do not help with one long target, a chain of targets or a short pipeline.
+
+## Set it up
+
+crew.gha starts runners while tasks wait and lets them go when there is nothing left. It is young and not on CRAN. On your own computer the same code uses local workers.
+
+1. On your computer, write the two workflows:
+
+   ```r
+   # pak::pak("noamross/crew.gha")
+   crew.gha::use_crew_gha()
+   ```
+
+2. Set the controller:
+
+   ```r
+   # _targets.R
+   library(targets)
+   tar_option_set(
+     controller = crew.gha::crew_controller_gha(workers = 16),
+     storage = "main",
+     retrieval = "main"
+   )
+   ```
+
+3. Add crew.gha to what the runners install, for example in `DESCRIPTION`:
+
+   ```dcf
+   Imports: crew.gha, targets
+   Remotes: noamross/crew.gha
+   ```
+
+4. Commit both files to the default branch, because GitHub `r linked("starts a workflow by hand", "gha_dispatch_default_branch")` only if its file is there. Start "Pipeline" on the page "Actions".
+
+**If you have a workflow for the pipeline already**, do not add a second one: two of them can run at once, and the results of one are lost. Write into an empty folder with `use_crew_gha(path = "new-workflows")`, copy only `crew-worker.yml` into `.github/workflows/`, and add these lines to your own workflow:
+
+| Lines | Without them |
+|---|---|
+| `permissions:` with `actions: write` beside `contents: read` | GitHub refuses to start the extra runners |
+| `env: GH_TOKEN: ${{ github.token }}` on the step that runs `tar_make()` | no extra runners, with a warning |
+| `timeout-minutes` on that step, `if: always()` on the save | results are lost at the time limit |
+
+: What the workflow of the pipeline needs
+
+Without the first or the second, the pipeline ends well and is only slow, so read the warnings of the run. The written workflow keeps only `_targets/` and has no schedule: see [One runner](/pipelines/index.qmd) for `also` and `schedule`.
+
+## What a pipeline has to change
+
+- **Results go through the runner of the pipeline.** Set `storage = "main"` and `retrieval = "main"`, because the other runners do not share its disk. A store that all runners reach, such as one of [tarchive](/results/stores.qmd), is the other way.
+- **Targets that write or read files need `deployment = "main"`**, also reports. A file written on another runner is lost, and `tar_make()` stops after about a minute with "does not exist or has incorrect hash". It does not happen on your computer. Targets that only name a file of the repository need nothing.
+
+  ```r
+  tar_target(plot_file, save_plot(model), format = "file", deployment = "main")
+  tarchetypes::tar_quarto(report, "report.qmd", deployment = "main")
+  ```
+
+- **Keep large branches a list** (`iteration = "list"`). In `r log_link("two", "51848192062")` `r log_link("early tests", "51848881088")`, one step merged up to 500 MB of results into one vector, and GitHub shut the runner down, probably for lack of memory.
+- **Lock the packages**, so that all runners have the same versions.
+- **Environment variables and secrets of the pipeline step are not on the extra runners**, and neither are system tools that further steps install. Put what tasks need into `crew-worker.yml`:
+
+  ```yaml
+      - uses: noamross/crew.gha/worker@main
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+  ```
+
+- **Set `OMP_NUM_THREADS: 1`** on the step, as the written workflow does. With four R processes, model fits and matrix algebra then ran `r sprintf("%.1f", threads("ubuntu-latest"))` times as fast on `ubuntu-latest` and `r sprintf("%.1f", threads("ubuntu-24.04-arm"))` times on `ubuntu-24.04-arm`, so it changes what an extra runner is worth. Which processors are fast and what minutes cost is on [Runners and minutes](/github/runners.qmd).
+
+`workers` is the largest number at once, on all runners together. Only whole runners are added. `local` and `processes` are the workers on the first runner and on each extra one, by default one per processor.
+
+## When extra workers pay {#when}
+
+A worker needs time to start, and a runner much more. They pay when the tasks take much longer than that.
+
+- **Small pipeline: no gain.** A test pipeline that ran once in `r between(filter(small, workers == 1)$seconds)` with one worker took `r span(small_ratio$ratio, 2)` times as long with three crew workers on the same runner: no faster in `r sum(small_ratio$ratio >= 1)` of `r nrow(small_ratio)` combinations of runner and Quarto version. `r run_source(small, "workflows.csv")`
+- **Many tasks of some seconds: large gain.** A pipeline of `r one$tasks` tasks, `r clock(one$took)` min on one runner, was `r times(long)` times as fast with three more runners, in the table below.
+
+## Speed and cost
+
+These runs and the chart were made with an earlier version of the method: crew's launcher for Slurm clusters, with a script that started runners in place of Slurm's `sbatch`. crew.gha does the same work now and has [live runs of its own](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md). Use crew.gha.
+
+```{r}
+tribble(
+  ~label, ~setup, ~workers,
+  "F-one-runner", "One runner", 4,
+  "F-fixed", "Three more, fixed pool", 16,
+  "F-demand-120", "Three more on demand, stop after 120 s idle", 16,
+  "F-demand-15", "Three more on demand, stop after 15 s idle", 16,
+  "F-mirai", "Three more on demand, plain mirai script", 16,
+  "F-x64", "Three more on demand, all `ubuntu-latest`", 16,
+  "F-slim", "Twelve `ubuntu-slim` on demand", 16
+) |>
+  left_join(pipelines, by = "label") |>
+  transmute(
+    Setup = log_link(setup, pipeline), `R workers` = workers, `Pipeline (min:s)` = clock(took),
+    `Runner minutes` = sprintf("%.1f", runner_minutes), `Minutes billed` = billed_minutes, `Processor time used` = percent(used)
+  ) |>
+  table_md(
+    paste(
+      "The same", one$tasks, "tasks in seven setups: 48 of 15 s, one of 30 s, then 48 of 15 s again. One run each, on `ubuntu-24.04-arm` unless stated. Each job is billed in whole minutes; public repositories pay nothing. Processor time used is the time spent on tasks as a share of all processor time of the runners.",
+      measured(filter(pipelines, pipeline %in% c(one$pipeline, fixed$pipeline, short$pipeline, long$pipeline, plain$pipeline, x64$pipeline, slim$pipeline)), "pipeline_runs.csv")
+    ),
+    align = "lrrrrr"
+  )
+```
+
+::: {#fig-timeline}
+
+```{r}
+#| fig-width: 7
+#| fig-height: 6
+#| fig-alt: "Timeline in three panels. On one runner, four rows of tasks fill more than six minutes. With a fixed pool, sixteen rows finish in about two minutes, and most rows are empty in the middle while a single task runs. On demand, the twelve rows of the extra runners begin later than the four of the main runner."
+timeline <- c("F-one-runner" = "One runner", "F-fixed" = "Three more, fixed pool", "F-demand-120" = "Three more, on demand")
+shown <- pipelines |>
+  filter(label %in% names(timeline)) |>
+  mutate(setup = factor(timeline[label], timeline)) |>
+  select(pipeline, setup) |>
+  left_join(pipeline_mains, by = "pipeline")
+bars <- inner_join(pipeline_tasks, shown, by = "pipeline")
+lanes <- bars |>
+  distinct(setup, runner, main, pid) |>
+  arrange(setup, runner != main, runner, pid) |>
+  mutate(lane = row_number(), .by = setup)
+bands <- lanes |>
+  summarise(low = min(lane), high = max(lane), .by = c(setup, runner)) |>
+  left_join(inner_join(pipeline_jobs, shown, by = "pipeline"), by = c("setup", "runner"))
+named <- tibble(
+  setup = factor("Three more, fixed pool", timeline), x = 185, y = c(2.5, 10.5),
+  text = c("main runner", "extra runners"), colour = series[1:2]
+)
+ggplot() +
+  geom_rect(
+    aes(xmin = started_at - zero, xmax = completed_at - zero, ymin = low - 0.5, ymax = high + 0.5),
+    bands, fill = "#ececec", colour = "white", linewidth = 1
+  ) +
+  geom_rect(
+    aes(
+      xmin = start - zero, xmax = end - zero, ymin = lane - 0.36, ymax = lane + 0.36,
+      fill = if_else(runner == main, series[[1]], series[[2]])
+    ),
+    left_join(bars, lanes, by = c("setup", "runner", "main", "pid")), colour = "white", linewidth = 0.3
+  ) +
+  geom_text(aes(x, y, label = text, colour = colour), named, hjust = 0, size = 3.8, fontface = "bold") +
+  facet_wrap(vars(setup), ncol = 1, scales = "free_y", space = "free_y") +
+  scale_y_reverse(breaks = NULL, name = NULL) +
+  scale_x_continuous("Minutes since the main job started", breaks = 60 * 0:10, labels = 0:10, expand = expansion(c(0, 0.02))) +
+  scale_fill_identity() +
+  scale_colour_identity() +
+  theme(panel.grid.major.y = element_blank(), strip.text = element_text(hjust = 0))
+```
+
+When each R worker had work, in three setups. Each row is one worker, each bar one task, and a grey band shows how long a runner was paid for. `r measured(bars, "pipeline_tasks.csv")`
+
+:::
+
+- **An extra runner needs about `r seconds(median(arm$first_task - arm$asked_at))` from request to first task.** GitHub starts the job after `r span(arm$started_at - arm$asked_at)` s. The rest is R, the packages and the tunnel. With crew.gha, the first tasks of the extra runners began `r linked(sprintf("%s to %s s", num("crewgha_first_task_min_s"), num("crewgha_first_task_max_s")), "crewgha_first_task_max_s")` after the first task of the pipeline.
+- **Runners that stop too soon cost time.** With a limit of 15 s without tasks, the extra runners stopped during the single task of 30 s and had to be started again. The pipeline took `r seconds(short$took - long$took)` longer than with 120 s, for the same billed minutes.
+- **The limit is `seconds_idle`, 60 s by default.** Where minutes cost money, take 30 to 60 s: in a [simple model](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/idle_model.R) with these start times, that is never more than `r sprintf("%.1f", max(filter(idle, idle %in% 30:60)$worst))` billed minutes per runner worse than the best choice, and five minutes can be `r sprintf("%.1f", value(idle, "worst", idle == 300))` worse. In a public repository, take a long limit.
+- **Twelve `ubuntu-slim` runners were slower** than three arm runners with as many processors.
+
+## Three ways to arrange it
+
+| | One runner | Fixed pool | On demand |
+|---|---|---|---|
+| Extra runners | none | a job matrix in the same workflow | started by the pipeline while tasks wait |
+| Suits | short pipelines, few outdated targets | many tasks at once nearly all the time | work that varies, or is often up to date |
+| When nothing is outdated | cheap | all runners start for nothing | no extra runner starts |
+| When extra runners are cancelled | | the pool stays smaller | crew starts new ones, plain mirai does not |
+| Token permission | read | read | `actions: write` |
+| Logs of the workers | in the run | in the run | in separate runs |
+
+: Three setups for the same pipeline code. crew.gha does on demand; the fixed pool was only tried
+
+On demand took `r seconds(long$took - fixed$took)` to `r seconds(short$took - fixed$took)` longer than the fixed pool here. With an up-to-date store it started no extra runner, and `r log_link("the whole job", unchanged$pipeline)` took `r seconds(60 * unchanged$runner_minutes)`.
+
+A job matrix does not put runners closer together: two runners of the same matrix were in the same region in `r percent(mean(filter(neighbours, matrix)$near))` of `r sum(neighbours$matrix)` pairs, other runners with the same label in `r percent(mean(filter(neighbours, !matrix)$near))` of `r sum(!neighbours$matrix)` pairs.
+
+## How it works
+
+```mermaid
+flowchart TB
+  subgraph main [Runner of the pipeline]
+    T[tar_make with crew]
+    H[helper script]
+  end
+  subgraph more [Extra runners]
+    W[crew workers]
+  end
+  H -- starts a workflow --> W
+  W -- tunnel --> T
+  T <-- store between runs --> C[(Actions cache)]
+```
+
+1. While tasks wait, crew asks its launcher for workers. The launcher of crew.gha starts them on the first runner while there is room.
+2. For more, a script beside the pipeline opens a [tunnel](/pipelines/tunnels.qmd), once, and starts `crew-worker.yml` with the address and the commit.
+3. Each extra runner checks out that commit, installs R and the packages, and starts workers that connect through the tunnel. To them it is a local port.
+4. Results go back to the first runner, so there is nothing to merge at the end. A worker without work stops, and a runner without workers ends.
+
+## Large results
+
+All results pass through the runner of the pipeline. A store that all runners reach lets workers read and write them, but gained little or nothing at this size:
+
+- With crew.gha, a run with `r num("crewgha_live_tasks")` results of 10 MB took `r num("crewgha_10mb_tunnel_s")` s through the tunnel and `r linked(sprintf("%s s with a store", num("crewgha_10mb_store_s")), "crewgha_10mb_store_s")`, one run each.
+- In the earlier test, the target that needed all results started `r seconds(collecting(pipeline("F-10MB-tunnel")))` after the last was done with the tunnel, and `r seconds(collecting(pipeline("F-10MB-cache")))` after with the cache as the store.
+
+For larger data, give all workers the input files through the cache or an artifact, keep tables as Parquet and `r linked("read only the parts that you need", "store_duckdb_range")` with DuckDB, or [keep large targets in a store](/results/index.qmd). Using the disk of the first runner as a network disk was not tested and is not recommended.
+
+## When something breaks {#breaks}
+
+```{r}
+tribble(
+  ~`What happened`, ~`What followed`,
+  "Extra runners were cancelled", sprintf("With crew, their tasks ran again elsewhere and new runners started. All %s tasks finished in %s min", lost$tasks, clock(lost$took)),
+  "The same with a plain mirai script", sprintf("The script sent the lost tasks again, but no new runners started. The first runner finished alone, in %s min", clock(lost_mirai$took)),
+  "The whole run was cancelled", sprintf("The store was saved, and the extra runners stopped %s after the first one. The next run did only the other %s tasks", seconds(last_end - main_end), resumed$tasks),
+  "The pipeline step reached its time limit", sprintf("The store was saved, and the next run did the other %s tasks", after_limit$tasks),
+  "The next run started before the store was saved", sprintf("It found no store and did all %s tasks again. A `concurrency` group prevents this", too_early$tasks),
+  "Another test used up the upload quota of the cache", sprintf("The store of %s %s was not saved, although the step stayed green. Our `save` step now checks that the entry exists, and fails if not", log_link("two", "51848897382"), log_link("runs", "51849746323")),
+  "A worker process was killed", sprintf("Noticed after %s, on one computer", seconds(value(checks_local, "value", check == "seconds_to_notice_kill"))),
+  "A runner vanished without closing its connections", "With Cloudflare's tunnel the first runner still waited after 10 minutes. The pipeline step needs a time limit, and the next run continues from the store",
+  paste("A new address of the tunnel", log_link("never worked", "51854191834")), "The setup waited without end. crew.gha opens another tunnel after 30 s",
+  "The account already ran as many jobs as it may", sprintf("The extra runners came %s s after the request", span(late$started_at - late$asked_at))
+) |>
+  table_md(paste("Failures, most of them on purpose, in the earlier version of the method, one run or test each.", measured(filter(pipelines, label %in% c("F-lose-worker", "F-mirai-lost", "F-cancelled", "F-resumed", "F-after-limit", "F-crash-2")), "pipeline_runs.csv"), measured(silence, "silence.csv"), measured(checks_local, "local_checks.csv")))
+```
+
+crew.gha was tried too: after its extra runners were cancelled, `r linked("new ones started and all targets were built", "crewgha_lost_runners")`. A pipeline [continues from the saved store](/pipelines/index.qmd) after a cancelled run or a time limit.
+
+## Logs
+
+\{targets\} reports its progress in the log of the first runner, whichever runner does the work. The extra runners are workflow runs of their own, named "Extra runners for run" and the number of the first run. The `save` step of the store writes built and failed targets and their times on the page of the run.
+
+## Limits
+
+```{r}
+tribble(
+  ~Limit, ~Value,
+  "Jobs at once, whole account", sprintf("%s (Free), %s (Pro), %s (Team)", linked(num("gha_concurrent_jobs_free"), "gha_concurrent_jobs_free"), num("gha_concurrent_jobs_pro"), num("gha_concurrent_jobs_team")),
+  "Length of a job", sprintf("%s, %s minutes on `ubuntu-slim`", linked(paste(num("gha_job_timeout_hosted"), "hours"), "gha_job_timeout_hosted"), num("gha_job_timeout_slim")),
+  "Memory and disk of a runner", sprintf("%s and %s GB; %s and %s GB in a private repository", linked(paste(num("gha_public_x64_ram"), "GB"), "gha_public_x64_ram"), num("gha_public_x64_ssd"), num("gha_private_x64_ram"), num("gha_private_x64_ssd")),
+  "Requests at once through a Cloudflare quick tunnel", linked(num("net_cf_quick_inflight"), "net_cf_quick_inflight"),
+  "Most R workers tested together", as.character(most_at_once)
+) |>
+  table_md("Limits that matter for a pool of runners")
+```
+
+- GitHub's terms allow Actions only for work `r linked("related to the software project of the repository", "net_gh_actions_project_only")`. Large computations for their own sake are a risk.
+- Pull requests from forks get `r linked("a token that can only read", "gha_fork_token_read_only")`, so they cannot start runners.
+- In a private repository a runner has `r num("gha_private_x64_vcpu")` processors instead of `r num("gha_public_x64_vcpu")`, and every extra one is billed.
+- All results pass through the first runner, so its memory and the tunnel limit large data. Many small tasks are limited by the number of jobs: `r num("gha_concurrent_jobs_free")` jobs give at most `r num("gha_concurrent_jobs_free") * num("gha_public_x64_vcpu")` workers.
+
+## Same results, and upkeep
+
+- R and package versions are the same on every runner, and \{targets\} gives each target a seed made from its name, so the number of runners does not change results. A plain mirai script must set seeds itself. Processors differ, and arm and x64 can differ in the last digits: keep one store for each. Results of different processors were not compared.
+- The upkeep is a free tunnel service and our two young packages. crew.gha is its own launcher for crew. The store in the cache with one entry per target, in [tarchive](/results/stores.qmd), relies on a GitHub interface that is not documented for this use. The plain cache folder of [one runner](/pipelines/index.qmd) depends on none of these.
+
+## Not tested
+
+More than `r most_at_once` workers, private repositories, extra runners on macOS or Windows (they need Linux, or `cloudflared` installed before), Tailscale, and S3 storage with several runners.
