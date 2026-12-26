@@ -63,9 +63,9 @@ file_info <- function(file) {
   list(file = file, title = sub("\\.csv$", "", basename(file)), compares = "", read_as = "", reference = "", by_platform = FALSE)
 }
 # A table whose cells hold Markdown. Names of methods and tasks are often code, so their quotation marks stay straight.
-md_table <- function(d, ...) {
+md_table <- function(d, ..., caption = NULL) {
   d[] <- lapply(d, \(column) if (is.character(column)) straight(column) else column)
-  knitr::kable(d, format = "pipe", row.names = FALSE, ...)
+  if (length(caption)) table_md(d, caption, ...) else knitr::kable(d, format = "pipe", row.names = FALSE, ...)
 }
 repo_url <- "https://github.com/noamross/r-cloud-pipelines"
 # Links to the benchmark scripts' folder and to a results file as stored for one platform.

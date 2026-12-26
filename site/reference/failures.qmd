@@ -1,10 +1,74 @@
 ---
 title: "What goes wrong"
-description: "Symptoms, causes and remedies, beginning with the failures that give no error."
+description: "Error texts and silent failures of R on runners, in agents' sessions, in containers and in WebAssembly, with cause and repair."
 ---
 
 ```{r}
 source("../_site.R")
+# The tables of the page that the skills ship, so that people and agents read the same
+page <- read_lines(file.path(root, "skills/r-containers/references/known-failures.md"))
+notes <- str_match(page, "^\\[\\^(\\d+)\\]: Source: <?(https?://[^ >]+)?")
+notes <- notes[!is.na(notes[, 1]), , drop = FALSE]
+# What the skills say about each other, as links to the pages of this site
+elsewhere <- c("(skill `r-cloud-agents`)" = "([how](/agents/index.qmd))", "`skill r-containers`" = "[More on images](/containers/index.qmd)")
+failures_in <- function(section) {
+  below <- page[-seq_len(match(paste("##", section), page))]
+  rows <- below[seq_len(which(str_starts(below, "## "))[1] - 1)] |> str_subset("^\\|")
+  for (i in seq_len(nrow(notes))) {
+    source <- if (is.na(notes[i, 3])) "" else sprintf(" ([source](%s))", notes[i, 3])
+    rows <- str_replace_all(rows, fixed(sprintf("[^%s]", notes[i, 2])), source)
+  }
+  for (text in names(elsewhere)) rows <- str_replace_all(rows, fixed(text), elsewhere[[text]])
+  stopifnot(length(rows) > 2, !str_detect(rows, "\\[\\^|skill "))
+  cat(rows, "", sep = "\n")
+}
 ```
 
-This page is not written yet.
+Search this page for the error text that you see. Most failures are loud: a host is blocked, a program is missing, and the job stops with a message. Those in the first table are not. They hang, end without a word, or give a wrong result.
+
+"Seen" says where we met a failure. "Imitated" means a container with the limits and network rules of the platform, [not an account there](/methods.qmd#real-and-imitated). "Docker here" means one Apple computer in December 2026.
+
+## Failures without an error text
+
+```{r}
+#| output: asis
+failures_in("Silent: no error text")
+```
+
+The first one is the worst, because the numbers look like a result. If spatial packages come from conda-forge, check one area that you know.
+
+## Containers, and Linux without a full system
+
+```{r}
+#| output: asis
+failures_in("Containers and Linux without a full system")
+```
+
+## Claude and Copilot in the cloud
+
+```{r}
+#| output: asis
+failures_in("Claude and Copilot in the cloud")
+```
+
+## GitHub Actions
+
+```{r}
+#| output: asis
+failures_in("GitHub Actions")
+```
+
+What happens to a pipeline whose run is cancelled, reaches its time limit or loses a runner is on [Several runners](/pipelines/several.qmd#breaks).
+
+## WebAssembly
+
+```{r}
+#| output: asis
+failures_in("WebAssembly")
+```
+
+## If it is not here
+
+- [What works where](/reference/capabilities.qmd#why) gives the reason for every test that failed, by environment.
+- [Packages](/reference/packages.qmd) says which packages do not install, load or run, and what to do about it.
+- `check/check.sh` [runs your repository](/agents/index.qmd) in the imitated environments, so that you see a failure before a session or a deployment does.

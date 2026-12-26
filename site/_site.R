@@ -4,13 +4,7 @@
 library(ggplot2)
 source(Find(file.exists, file.path(c(".", "..", "../.."), "bench/cloud_data.R")))
 
-# A table with a caption below it, in a form that both versions of Quarto read
-source(file.path(root, "bench/markdown.R"))
-
-table_md <- function(data, caption, align = NULL) {
-  table <- knitr::kable(data, format = "pipe", align = align, row.names = FALSE)
-  knitr::asis_output(paste(c("", table, "", paste(":", caption), ""), collapse = "\n"))
-}
+source(file.path(root, "bench/markdown.R")) # table_md(), code(), verbatim()
 # Text that links to the page from which a claim or a value was read. R writes the whole link, because Quarto 2 does
 # not accept inline code as its target.
 cited <- \(text, key) sprintf("[%s](%s)", text, source_url(key))

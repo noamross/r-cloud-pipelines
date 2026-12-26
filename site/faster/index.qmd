@@ -1,74 +1,56 @@
 ---
 title: "Faster pipelines"
-description: "Where the choice of function, format or setting matters most, and how to read the measurements."
+description: "Where the choice of function, format or setting matters most, the guides, and how to read the measurements."
 ---
 
 ```{r}
 source("../_benchmarks.R")
 res <- read_results()
 guides <- .table("faster/guides.csv")
-n_files <- tapply(res$file, res$dir, \(f) length(unique(f)))
-n_tasks <- tapply(paste(res$file, res$task), res$dir, \(t) length(unique(t)))
+# For each task the slowest and the fastest method, by their median over the platforms
+multi <- res[!res$file %in% Filter(by_platform, unique(res$file)), ]
+stats <- do.call(rbind, lapply(split(multi, multi$file), \(d) cbind(file = d$file[1], method_stats(d))))
+gaps <- do.call(rbind, lapply(split(stats, paste(stats$file, stats$task)), function(s) {
+  s <- s[order(s$ratio, -s$wins), ]
+  data.frame(dir = sub("/.*", "", s$file[1]), task = s$task[1], fastest = s$method[1], slowest = s$method[nrow(s)], gap = s$ratio[nrow(s)])
+}))
+gaps <- gaps[gaps$fastest != gaps$slowest, ] # tasks with one method compare nothing
+gaps <- gaps[order(-gaps$gap), ]
+largest <- gaps[seq_len(min(15, nrow(gaps))), ]
 ```
 
-Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on `r length(labels)` platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. `r src`
+The way that you write a step often decides how long it takes. We timed several ways to do the same job for `r nrow(gaps)` jobs. In `r sum(gaps$gap >= 10)` of them the slowest way took at least ten times as long as the fastest, and in `r sum(gaps$gap >= 2)` at least twice as long. These pages say which way to take, and whether it gives the same result.
 
 ## Guides
 
-What to use when, with the numbers behind it and code to copy. They are written for anyone who uses R; two are about pipelines built with [\{targets\}](https://books.ropensci.org/targets/).
+Each has a recommendation, the numbers behind it, and code to copy. They are for anyone who uses R; two are about pipelines built with [\{targets\}](https://books.ropensci.org/targets/).
 
 ```{r}
 knitr::kable(data.frame(Page = sprintf("[%s](%s.qmd)", guides$title, sub("guide-", "", guides$file)), `What it covers` = guides$about, check.names = FALSE), format = "pipe")
 ```
 
-## Benchmarks
+If you work with an agent such as Claude Code, the skill `targets-performance` [does this work with you](/index.qmd#let-an-agent-do-the-work): it finds the slow steps of a pipeline and applies these guides.
 
-All results by topic, with charts for every task.
-
-```{r}
-#| output: asis
-tp <- topics[topics$dir %in% names(n_files), ]
-print(knitr::kable(data.frame(
-  Topic = sprintf("[%s](/benchmarks/%s.qmd)", tp$title, tp$dir),
-  `What it compares` = tp$about,
-  Benchmarks = as.integer(n_files[tp$dir]),
-  Tasks = as.integer(n_tasks[tp$dir]),
-  check.names = FALSE), row.names = FALSE))
-```
-
-A *task* is one job on one data shape (for example a grouped mean over a million rows). A *method* is one way to do it (for example `dplyr`, `data.table` or `collapse`). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform. The pipeline benchmarks do not record this.
-
-## How to read the results
-
-The tests run on shared virtual machines (GitHub Actions) of different speeds, so the benchmark pages compare **ratios**, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.
-
-## Largest gaps between methods
-
-The tasks where the choice of method matters most: the slowest method's median time across platforms, relative to the fastest.
+## The largest differences {#largest-gaps}
 
 ```{r}
-#| output: asis
-multi <- res[!res$file %in% Filter(by_platform, unique(res$file)), ]
-st <- do.call(rbind, lapply(split(multi, multi$file), \(d) cbind(file = d$file[1], method_stats(d))))
-gap <- do.call(rbind, lapply(split(st, paste(st$file, st$task)), function(s) {
-  s <- s[order(s$ratio, -s$wins), ]
-  data.frame(dir = sub("/.*", "", s$file[1]), Task = s$task[1], Fastest = s$method[1],
-             Slowest = s$method[nrow(s)], gap = s$ratio[nrow(s)])
-}))
-gap <- gap[order(-gap$gap), ][seq_len(min(15, nrow(gap))), ]
-print(knitr::kable(data.frame(
-  Topic = sprintf("[%s](/benchmarks/%s.qmd)", topics$title[match(gap$dir, topics$dir)], gap$dir),
-  Task = gap$Task, Fastest = gap$Fastest, Slowest = gap$Slowest, `Slowest / fastest` = fmt_x(gap$gap),
-  check.names = FALSE), row.names = FALSE, align = "lllll"))
+md_table(data.frame(
+  Topic = sprintf("[%s](/benchmarks/%s.qmd)", topics$title[match(largest$dir, topics$dir)], largest$dir),
+  Task = largest$task, Fastest = largest$fastest, Slowest = largest$slowest, `Slowest / fastest` = fmt_x(largest$gap),
+  check.names = FALSE), align = "llllr",
+  caption = sprintf("The %d tasks with the largest differences between methods. Medians over the platforms. %s", nrow(largest), src))
 ```
 
 ```{r}
 #| output: asis
-if (any(grepl(DIFF_MARK, c(gap$Fastest, gap$Slowest), fixed = TRUE))) cat(diff_note, "\n\n")
+if (any(grepl(DIFF_MARK, c(largest$fastest, largest$slowest), fixed = TRUE))) cat(diff_note, "\n\n")
 ```
 
-## Where this comes from
+## How to read the numbers {#how-to-read}
 
-The benchmark scripts are in [`bench/`](https://github.com/noamross/r-cloud-pipelines/tree/main/bench) of the repository, the stored results on its [`bench-results` branch](https://github.com/noamross/r-cloud-pipelines/tree/bench-results/latest). The same results are the evidence for [targets-performance](https://github.com/noamross/r-cloud-pipelines), a set of instructions that lets coding agents such as Claude Code find and fix slow \{targets\} pipelines; its [reference pages](https://github.com/noamross/r-cloud-pipelines/tree/main/skills/targets-performance/references) go into more detail.
+- **A task** is one job on one shape of data, for example a grouped mean over a million rows. **A method** is one way to do it, for example `dplyr`, `data.table` or `collapse`.
+- **Ratios, not seconds.** The tests ran on `r length(labels)` platforms whose speed differs: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, the release and the development version of R. So each time is divided by that of the fastest method for the same task on the same platform. 1x is the fastest, 10x took ten times as long.
+- **A method that is fastest everywhere is a safe choice.** One whose rank changes from platform to platform is not: [Do these results hold on my machine?](/faster/platforms.qmd)
+- **† marks a method whose result was not identical** to that of the reference method on at least one platform. Pipeline benchmarks do not record this.
 
-Whether every script ran on every platform, and what changed since the previous run, is on the [run status](/benchmarks/index.qmd) page.
+All results by topic, and whether the last run worked, are in the [benchmarks](/benchmarks/index.qmd). [How it was measured](/methods.qmd#benchmarks) has the rest.

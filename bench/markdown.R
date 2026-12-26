@@ -10,3 +10,8 @@ outside_code <- function(text, change) {
 verbatim <- function(text) outside_code(text, \(part) gsub("([][\\\\_*{}$<>~^`@])", "\\\\\\1", part))
 # Quotation marks stay straight, for text that holds code outside code spans: with curly ones it does not run
 straight <- function(text) outside_code(text, \(part) gsub("'", "&#39;", gsub("\"", "&quot;", part)))
+# A table with a caption, in a form that both versions of Quarto read
+table_md <- function(data, caption, align = NULL) {
+  table <- knitr::kable(data, format = "pipe", align = align, row.names = FALSE)
+  knitr::asis_output(paste(c("", table, "", paste(":", caption), ""), collapse = "\n"))
+}
