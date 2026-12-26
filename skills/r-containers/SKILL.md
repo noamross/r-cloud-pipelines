@@ -1,0 +1,84 @@
+---
+name: r-containers
+description: "Runs R code in containers that a platform starts: Google Cloud Run (services and jobs), AWS Lambda, Cloudflare Containers or any Docker host. Builds small images with rig and portable binaries, orders layers, sizes memory and processors, serves plumber, plumber2 and Shiny, runs scripts and targets pipelines as jobs, and calls R from Lambda with lambdr. Use when somebody wants to deploy R, write or fix a Dockerfile for R, or when an image is huge or slow to build, packages install again after each change, a container is killed or hangs without a message, a Shiny session drops, R crashes while building for linux/amd64 on a Mac, or Lambda cannot write files. Keywords: R, Docker, Dockerfile, container, rocker, rig, Cloud Run, Lambda, lambdr, Cloudflare Containers, plumber, Shiny, API, job, memory, deploy."
+argument-hint: "[path to the repository] [goal]"
+---
+
+## Environment
+
+- **With a shell and Docker:** everything below.
+- **Without Docker** (claude.ai, some agent sessions): write the files, give the user the commands and read what they paste back. Do not say that an image builds or runs before it did.
+
+## Find out first
+
+In the repository: `Dockerfile`, `rproj.lock`, `renv.lock` or `DESCRIPTION`, how the code is started (script, `_targets.R`, plumber file, `app.R`), packages that need system programs, files the code reads and writes, secrets it needs.
+
+Then ask in one batch, only what the repository does not say: which platform (or which they have an account for), how often it runs and for how long, how many users at once, how much data, and whether the computer that builds is an Apple one.
+
+## Choose
+
+| Situation | What to set up | Page in `references/` |
+|---|---|---|
+| Any of these | An image: `debian:trixie-slim`, rig, lock file first, code last | `container-images.md` |
+| A script or a `{targets}` pipeline | The template `pipeline`; Cloud Run jobs | `container-jobs.md` |
+| A function called for each event | Lambda with lambdr | `container-jobs.md` |
+| An API or a Shiny app | The template `app`; Cloud Run or Cloudflare Containers | `container-web-apps.md` |
+| Something fails or hangs | Search the error text | `known-failures.md` |
+
+A scheduled script in a repository on GitHub may need no container: GitHub Actions runs it (skills `r-fast-gha` and `r-targets-gha`). Which platform fits which job, with limits and prices: the page `choosing-where-to-run` of the skill `r-cloud-agents`. How packages get onto a machine: the page `setting-up-r` of `r-fast-gha`.
+
+## Steps
+
+1. Make sure there is a lock file (`rig proj init --scan`, or `rig proj renv import`). See that `rproj.toml` and `rproj.lock` exist.
+2. Copy the template and put the user's code in. See that `rig run` works on their computer, if R is there.
+3. Build the image. Change a line of code and build again: the step that installs packages must say `CACHED`.
+4. Run it with the memory and processors of the platform (`docker run --memory 1g --cpus 1`), and call it as the platform will. See the answer, or exit code 0.
+5. For the platform, give the user the deploy command from the page, and say that it was not tried on an account.
+
+## Rules that are often broken
+
+- Do not start from a `rocker` image to save installing: it is larger and takes longer to pull.
+- No Alpine: it has no binary packages for R.
+- R answers one request at a time. Plan workers, and memory for each.
+- Too little memory gives no R error.
+- Listen on `0.0.0.0` and on `PORT`.
+- On an Apple computer, x86-64 images with rig's R do not build. Cloud Run and Cloudflare need x86-64.
+- A container keeps no files. Results of a pipeline: skill `targets-cloud-cas`.
+
+## When something goes wrong
+
+| Symptom | Cause | Page |
+|---|---|---|
+| A server stops answering, no message | Memory | `known-failures.md` |
+| Exit code 137 or 255, no text | Memory | `known-failures.md` |
+| `callr subprocess failed` | Memory, in a second R process | `container-jobs.md` |
+| `exited with code <signal 11>` while building | Rosetta | `container-images.md` |
+| `cannot create 'R_TempDir'` | Read-only disk without `/tmp` | `known-failures.md` |
+| `there is no package called` in the running container | The package is not in `rproj.lock`: add it with `rig proj add` and build again | `container-web-apps.md` |
+
+## Guardrails
+
+- Ask before anything that creates or changes something on a platform (`gcloud ... deploy`, `wrangler deploy`, pushing an image), before pushing to git or starting a workflow, and before `--allow-unauthenticated`, which makes a service public.
+- All of these can cost money. Say so.
+- Secrets never go into an image, `.Renviron` or the repository. Never print them.
+- Remove only the images and containers that you made.
+- Do not claim that it works on Cloud Run, Lambda or Cloudflare: these pages were tried with Docker, not on accounts.
+
+## Other skills
+
+- `targets-cloud-cas`: keep the results of a pipeline outside the container.
+- `r-fast-gha`: R on GitHub's runners, and how packages get onto a machine.
+- `r-webr`: a small R function as WebAssembly in a JavaScript edge worker, without a container.
+- `targets-performance`: the pipeline is slow.
+
+## Subagents
+
+| Step | Tier | Effort |
+|---|---|---|
+| Find entry points, packages and files in the repository | small (haiku) | low |
+| Write the Dockerfile from a template, build and test it | mid (sonnet) | medium |
+| Review secrets and what is made public | top (opus) | medium |
+
+## Keeping this skill current
+
+Edit it in its source repository, <https://github.com/noamross/r-cloud-pipelines>. When versions change, check: the templates' Debian and rig versions against the page `container-images`; the platform limits in `data/sources/`; whether rig's x86-64 R still crashes under Rosetta; lambdr's `lambda_config()`.
