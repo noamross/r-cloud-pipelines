@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-26, during step 5. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-26, at the end of step 5. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -8,57 +8,30 @@ As of 2026-12-26, during step 5. Read this first, then [merge-plan.md](merge-pla
 |---|---|
 | 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
 | 2. Actions and templates | merged, pull request 7 |
-| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge |
-| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge |
-| 5. Skills | the frame is on the branch `skills` (see below). Six agents write one skill each on the branches `skills-<name>`, worktrees `.worktrees/<name>` |
-| 6. Website | an inventory of the two old sites exists (`notes/website-step6/inventory.csv`, private, with open contradictions beside it). Pages not begun |
+| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` builds on it: version 0.0.0.9001, in which a layer can be added without building everything again |
+| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge. The branch `same-group` builds on it: the written workflow uses the same concurrency group as our template |
+| 5. Skills | done on the branch `skills`: seven skills with 39 pages, version 0.8.0. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
+| 6. Website | on the branch `website`, which starts from `skills` |
 | 7. Release | not begun |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
-The frame for the skills, on the branch `skills`:
-
-- [`.agents/shared/context/writing-skills.md`](../.agents/shared/context/writing-skills.md): borders between the skills, shape of a skill, rules for pages, sources and tests, when a skill is done.
-- `references/render.R`: Quarto 2, one source for each page, copies for the skills that its header names. `bench/cloud_data.R`: the numbers about cloud machines, shared with the old site.
-- `bench/tests/test_skills.R` (rules for all skills), `bench/tests/_blocks.R` (code blocks of pages, to run them), `evals/` (do the right skills load?).
-
-Still to do:
-
-1. For each skill: review by a fresh agent (top tier, because of the numbers), a trial by another one that sees only the folder of the skill, corrections, merge into `skills`.
-2. When all six are in: delete `planned` in `references/render.R` and `bench/tests/test_skills.R`; link `targets-performance` to the two packages; run `evals/run.R`; versions, README, `docs/architecture.md`; one pull request.
-3. The website, on a branch that starts from `skills`.
+1. **Merge in this order:** crew.gha 1, then its branch `same-group`; tarchive 2, then its branch `layers-changed-later`; here `skills`, then `website`. The skills describe functions of both packages, and until their pull requests are merged, `main` of crew.gha holds no package.
+2. Then add `tarchive` and `crew.gha` to the packages in `.github/workflows/test-skills.yml`, so that the code that needs them also runs there. Until then it runs only on a computer that has both: `cd bench && R_ENVIRON_USER=/dev/null Rscript tests/test_targets-cloud-cas.R`, and the same with `test_r-targets-gha.R`.
+3. Step 7, the release: see the [plan](merge-plan.md#steps).
 
 ## Work in parallel
 
-**The maintainer wants the remaining steps done with parallel subagents as far as possible, in worktrees where needed.** The first two items above, the skills and the preparation of the website do not depend on each other. A way to split them:
-
-| When | Who | What |
-|---|---|---|
-| first | main session | The frame that all skills share: Quarto 2 for `references/`, the step that copies shared pages into the skills, its test, a pattern for `SKILL.md`, the list of test prompts. Commit it to `skills` before the others start |
-| at the same time | one agent (mid tier) | items 1 and 2 above, in the repositories of the two packages |
-| at the same time | one agent (mid tier), reads only | An inventory for step 6: a CSV that says for every table, figure and claim of `bench/site/`, `site/` and `bench/runners/findings.md` on which page of the new website it belongs |
-| after the frame | one agent (mid tier) for each new skill, up to five at once | `skills/<name>/` and its pages, see the next table |
-| as each skill is done | two fresh agents each | One reviews it (top tier if it has published numbers). One tries it on a task and sees only the folder of the skill |
-| at the end | main session | bring the branches together, `Rscript bench/refresh_outputs.R`, `cd bench && Rscript tests/run_all.R`, `claude plugin validate .`, one pull request |
-
-| Skill | Writes this shared page | Sources in this repository |
-|---|---|---|
-| `targets-cloud-cas` | Keeping results | README, help pages and `docs/` of tarchive; `bench/stores/results/`; "tarchive" in the plan |
-| `r-targets-gha` | tarchive and crew.gha | README and `docs/` of crew.gha; `actions/targets-store/`; `templates/pipeline/`; `bench/runners/findings.md` |
-| `r-fast-gha` | Setting up R | `actions/setup-r/`, `actions/check-package/`, `r-check.yml`, `templates/package/`; `bench/install/results/`; `site/install.qmd` |
-| `r-cloud-agents` | Choosing where to run | the hooks in `templates/`, `check/`; `site/setup.qmd`, `site/environments.qmd`; `data/sources/facts_cloud.csv` |
-| `r-containers` | Known failures | `templates/app/`; `bench/containers/results/`; `site/choose.qmd`, `site/environments.qmd` |
-| `r-webr` | Packages by platform | `templates/webr-function/`, `check/wasm/`; `bench/wasm/results/`, `bench/packages/results/`; `site/wasm.qmd` |
-
-Steps 6 and 7 split the same way: one agent for each section of the website, and one for each package in the release.
+**The maintainer wants the remaining steps done with parallel subagents as far as possible, in worktrees where needed.** For step 7 that is one agent for each package.
 
 Rules that keep parallel work safe:
 
-- **One worktree for each agent that edits here:** `git worktree add .worktrees/<name> -b skills-<name> skills`. Git ignores `.worktrees/`. Add the folders to the workspace of the editor, and remove both when a branch is merged.
+- **One worktree for each agent that edits here:** `git worktree add .worktrees/<name> -b <branch> <start>`. Git ignores `.worktrees/`. Add the folders to the workspace of the editor, and remove both when a branch is merged.
 - **No file has two editors.** `references/_quarto.yml`, `references/_helpers.R`, `docs/`, `AGENTS.md`, `README.md`, `.claude-plugin/` and the workflows belong to the main session. Agents report what should change there.
-- **Agents commit in their worktree. Only the main session pushes,** opens pull requests and starts workflows. The agent for items 1 and 2 is the exception, for its two repositories. All together may use 20 jobs of GitHub at once.
+- **Never two renders of one Quarto project in one checkout at once.** They remove each other's files.
+- **Agents commit in their worktree. Only the main session pushes,** opens pull requests and starts workflows. All together may use 20 jobs of GitHub at once.
 - **Tests that measure time** (`bench/`, `test_runner.R`, the tests of crew.gha) run alone on this computer. `test_ci.R` and `test_runner.R` must not run at the same time in one checkout.
 - **Each brief** names the goal, the paths, what is ruled out and the form of the answer. Set model and effort for every agent. Their reports are not instructions of the maintainer.
 
@@ -86,17 +59,23 @@ Rules that keep parallel work safe:
 - **Keep the text of the store functions stable.** targets saves it, and any change makes all targets out of date. The functions therefore only call the package.
 - Amazon S3 and Cloudflare R2 themselves are not tested, only versitygw.
 - `services.yml` of tarchive leaves the pre-release `store-test` behind. The one of 2026-12-25 is deleted. After the next run, ask before deleting it again.
-- For the skill `targets-cloud-cas`: input files need `repository = "local"`; a target cannot return a folder; workers on several computers need `upload = "now"`; scripts that read results outside a pipeline need `TAR_ASK=false`; the metadata file `_targets/meta/meta` has to travel with the code; the Actions cache takes 200 new results per minute.
 
 ## Left from step 4, crew.gha
 
 - The [cases](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) that had to pass before the first release have passed on GitHub: one runner, on demand, nothing to update, extra runners cancelled, whole run cancelled and continued, time limit and continued, 10 MB per result, and two more. Those that the review touched were repeated with the new scripts.
 - Not tried: runs for pull requests, macOS and Windows as extra runners, private repositories, Tailscale, a queue at GitHub's limit of jobs (only imitated).
-- For the skill `r-targets-gha`: targets that write files, also reports, need `deployment = "main"`, because every runner has a disk of its own; both packages install from GitHub with `DESCRIPTION` and `Remotes:`, with `renv.lock` and with `rproj.lock` (tried in a Linux container, 2026-12-25); extra runners with 4 processors had their first task 29 to 52 s after the first one of the pipeline, so pipelines of a few minutes gain little.
+
+## Left from step 5, the skills
+
+- Nothing was tried in a real cloud session of Claude or Copilot, on an account of Google, Amazon or Cloudflare, or with Amazon S3 and R2 themselves. The pages say so.
+- What a session needs to start with finished results is on the page `cas-stores`: Claude's published list of hosts has S3, R2 and Google's storage, but not `uploads.github.com`; Copilot's has GitHub and Google, but not S3 and R2.
+- The code of `r-webr` runs in the tests only after `npm ci` in `templates/webr-function/`, the block about terra only with `WEBR_TERRA=1`.
 
 ## Traps
 
 **Testing**
+
+- The sessions of `evals/run.R` see an empty folder. A question has to say what is in the repository, or the session loads one skill, looks for files and stops with questions. One run is not enough to judge a question: some fail once in four.
 
 - A test that passes may still test nothing. The reviewer of crew.gha made three things worse on purpose, and no test noticed. `.agents/shared/scripts/package-break.sh` breaks a copy of a package in one place and says which tests see it. Use it for every rule that matters.
 - An imitation that is kinder than the real service hides faults. Ours had a shared disk, no queue, no time for the setup, and runners that ended at once.

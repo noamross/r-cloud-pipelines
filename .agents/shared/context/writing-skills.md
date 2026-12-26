@@ -1,6 +1,6 @@
 # Writing a skill here
 
-Checked at commit 42bdbb6, 2026-12-26.
+Checked at commit bb1ce69, 2026-12-26.
 
 The reader of a skill is an agent that works for somebody else, in a repository you do not know. It is able, but it has never seen this project. Write what it would not know or would get wrong: which of several ways was measured to be best, the names of our actions, templates and packages, limits with their source, traps that we met and how they look. Leave out what every agent knows, such as what a workflow is.
 
@@ -69,7 +69,7 @@ Edit it in its source repository, <https://github.com/noamross/r-cloud-pipelines
 ```
 
 - `bench/tests/test_skills.R` checks the header (at most 1024 characters of description, "Use when", "Keywords: ... ."), the first and last section, Guardrails and Subagents, at most 250 lines, and that every page is named and exists. Sections that do not fit the topic may be left out or renamed, others added.
-- The description decides whether the skill is loaded. Name the machines and the symptoms, not only the technique. Test prompts are in `evals/prompts.csv`.
+- The description decides whether the skill is loaded. Name the machines and the symptoms, not only the technique. Test prompts are in `evals/prompts.csv`: the skills that must load, those that must not, and for questions that touch two topics also patterns that the answer has to match. Such a question says what the repository holds, because the sessions see an empty folder.
 - No measured numbers in SKILL.md. They are in the pages, where they are computed.
 - Link only inside the folder of the skill. Everything else gets a full URL.
 - Templates are copied from GitHub, hidden files included. This works on Linux, macOS and Windows:
