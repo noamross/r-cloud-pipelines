@@ -64,6 +64,7 @@ Rules that keep parallel work safe:
 
 ## What needs the maintainer
 
+- **First:** the branches of 2026-12-26 are only on the maintainer's computer, because the SSH key was locked during the night. `bash notes/night-2026-12-26/publish.sh` pushes them and opens the pull requests.
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
