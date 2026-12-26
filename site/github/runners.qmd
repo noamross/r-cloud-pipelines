@@ -5,6 +5,199 @@ description: "Processors, sizes, prices and limits of GitHub runners, and how to
 
 ```{r}
 source("../_site.R")
+price <- c(
+  "ubuntu-24.04-arm" = num("gha_price_arm64_2core"),
+  "ubuntu-latest" = num("gha_price_x64_2core"),
+  "ubuntu-slim" = num("gha_price_slim")
+)
+cpu <- result("cpu")
+# One R process per processor, two on ubuntu-slim
+full <- cpu |> filter(threads == "1", processes == pmax(2, cpus_allowed), cpus_allowed != 2)
+cost <- full |>
+  mutate(
+    private = if_else(label == "ubuntu-slim", tasks_per_minute, tasks_per_minute / 2),
+    cost = 10000 / private * price[label]
+  )
+per_task <- \(name) median(cost$cost[cost$label == name])
+usd <- \(x, digits = 2) paste0("\\$", sprintf(paste0("%.", digits, "f"), x))
+# Speed with `to` processes as a multiple of the speed with `from`, in each run
+more <- \(name, from, to) {
+  rows <- filter(cpu, threads == "1", label == name, cpus_allowed == max(cpus_allowed[label == name]))
+  at <- \(n) select(filter(rows, processes == n), run_id, tasks = tasks_per_minute)
+  both <- inner_join(at(from), at(to), join_by(run_id), suffix = c("_from", "_to"))
+  stopifnot(nrow(both) > 0)
+  both$tasks_to / both$tasks_from
+}
+times <- \(x) between(x, \(v) sprintf("%.1f", v))
+# The same test, limited to two of the four processors, as a multiple of half the full speed
+half <- cpu |>
+  filter(threads == "1", processes == 2, cpus_allowed == 2) |>
+  inner_join(select(full, run_id, label, all = tasks_per_minute), join_by(run_id, label), relationship = "one-to-one") |>
+  mutate(ratio = tasks_per_minute / (all / 2))
+half_on <- \(name) between(half$ratio[half$label == name], \(v) sprintf("%.2f", v))
+omp <- filter(cpu, run_id == "51848426708", processes == 4, cpus_allowed == 4)
+threads <- \(name, which) value(omp, "tasks_per_minute", label == name, threads == which)
+speedup <- \(name) threads(name, "1") / threads(name, "all")
+rig <- installs |> filter(recipe == "rig", set == "pipeline")
+install_on <- \(runner) median(with(filter(rig, where == runner), tools_s + r_s + packages_s))
+cpu_logs <- str_flatten_comma(sprintf("[%s](%s/blob/main/bench/logs/raw/runners/%s.txt)", unique(full$run_id), repo_url, unique(full$run_id)))
+cpu_source <- paste0(measured(full, "cpu.csv"), " Logs of the runs: ", cpu_logs, ".")
+free <- num("gha_included_usage_free") / price[["ubuntu-latest"]]
+stopifnot(
+  price["ubuntu-slim"] < price[c("ubuntu-24.04-arm", "ubuntu-latest")],
+  per_task("ubuntu-slim") > per_task("ubuntu-24.04-arm"),
+  per_task("ubuntu-24.04-arm") < per_task("ubuntu-latest"),
+  install_on("ubuntu-slim") > 2 * install_on("ubuntu-latest"),
+  half$ratio > 0.95, half$ratio[half$label == "ubuntu-24.04-arm"] < 1.1,
+  speedup("ubuntu-latest") > 1, speedup("ubuntu-24.04-arm") > 1,
+  more("ubuntu-24.04-arm", 2, 4) > more("ubuntu-latest", 2, 4),
+  more("ubuntu-slim", 1, 2) > 1
+)
 ```
 
-This page is not written yet.
+**Use `ubuntu-latest`. A public repository `r cited("pays nothing", "gha_free_public")` for standard runners.** In a private one, work that keeps processors busy is usually cheaper on `ubuntu-24.04-arm`: by an estimate, `r usd(per_task("ubuntu-24.04-arm"))` for 10,000 tasks of model fitting, against `r usd(per_task("ubuntu-latest"))` on `ubuntu-latest`. It [depends on the processor that you get](#processors).
+
+| Job | `runs-on` |
+|---|---|
+| Most things | `ubuntu-latest` |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`. x64 and arm can differ in the last digits of results |
+| One script, a label, a message | `ubuntu-slim`: one processor, no Docker |
+| The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
+
+: Which runner
+
+`ubuntu-slim` is the cheapest per minute and enough for one script, but per task it is dearer than arm: `r usd(per_task("ubuntu-slim"))` against `r usd(per_task("ubuntu-24.04-arm"))` for 10,000 tasks, by the same estimate.
+
+## Copy these limits
+
+A job without `timeout-minutes` can hang for `r published("gha_job_timeout_hosted")`. `concurrency` stops a run that a newer push replaced.
+
+```yaml
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - run: Rscript -e 'testthat::test_local()'
+```
+
+Do not cancel a run that keeps results or publishes something. Leave `paths-ignore` out if Markdown files are inputs of the job, and never put it on an event whose check is required: a skipped workflow `r cited("stays pending", "gha_skipped_required")`, and the pull request cannot be merged.
+
+## Sizes and prices
+
+```{r}
+size <- \(kind) sprintf("%s CPUs, %s GB", published(paste0("gha_", kind, "_vcpu"), num(paste0("gha_", kind, "_vcpu"))), published(paste0("gha_", kind, "_ram"), num(paste0("gha_", kind, "_ram"))))
+slim <- sprintf("%s CPU, %s GB", published("gha_slim_vcpu", num("gha_slim_vcpu")), published("gha_slim_ram", num("gha_slim_ram")))
+mac <- sprintf("%s CPUs, %s GB", published("gha_macos_arm_vcpu", num("gha_macos_arm_vcpu")), published("gha_macos_arm_ram", num("gha_macos_arm_ram")))
+per_minute <- \(key) published(key, paste0("\\$", sprintf("%.3f", num(key))))
+data.frame(
+  Runner = c("`ubuntu-latest`", "`ubuntu-24.04-arm`", "`ubuntu-slim`", "`windows-latest`", "`macos-latest`"),
+  Public = c(size("public_x64"), size("public_arm64"), slim, "as `ubuntu-latest`", mac),
+  Private = c(size("private_x64"), size("private_arm64"), "the same", "as `ubuntu-latest`", "not looked up"),
+  Price = map_chr(c("gha_price_x64_2core", "gha_price_arm64_2core", "gha_price_slim", "gha_price_windows_2core", "gha_price_macos"), per_minute)
+) |>
+  rename(`Public repository` = Public, `Private repository` = Private, `Price per minute, private` = Price) |>
+  table_md(sprintf("Standard runners, from GitHub's pages on %s.", retrieved), align = "lllr")
+```
+
+- Linux runners have `r published("gha_public_x64_ssd", paste(num("gha_public_x64_ssd"), "GB"))` of disk.
+- Each job is `r cited("rounded up to a whole minute", "gha_minute_rounding")`.
+- `r cited("Larger runners", "gha_larger_public_billed")` are billed in public repositories too.
+- The Free plan includes `r published("gha_included_usage_free", paste0("\\$", num("gha_included_usage_free")))` a month, about `r format(round(free, -2), big.mark = ",")` minutes of `ubuntu-latest`; Pro includes `r published("gha_included_usage_pro", paste0("\\$", num("gha_included_usage_pro")))` and Team `r published("gha_included_usage_team", paste0("\\$", num("gha_included_usage_team")))`.
+- A script that starts as many processes as the runner has processors must count them with `parallelly::availableCores()`, because private repositories get fewer.
+
+## What is on a runner
+
+```{r}
+machines <- result("machines") |>
+  filter(str_detect(job, "^workflows"), fact %in% c("os", "has_R", "has_quarto", "has_pandoc", "has_gcc", "has_zip", "has_node"))
+machines |>
+  select(job, fact, value) |>
+  pivot_wider(names_from = fact, values_from = value) |>
+  transmute(
+    Runner = paste0("`", str_extract(job, "(?<=\\().*(?=\\))"), "`"), System = os,
+    R = has_R, Quarto = has_quarto, Pandoc = has_pandoc, `C compiler` = has_gcc, zip = has_zip, Node = has_node
+  ) |>
+  table_md(paste("What the bare runners had.", run_source(machines, "machines.csv")), align = "llllllll")
+```
+
+- [One step](/github/index.qmd) installs R. Quarto and Pandoc need steps of their own.
+- `ubuntu-slim` is a `r cited("container without privileges", "gha_slim_container")`, so Docker does not run in it.
+- Nothing outside can connect to a server that you start on a runner. Test it from a second process in the same job. For runners that talk to each other, see [tunnels](/pipelines/tunnels.qmd).
+
+## Processors
+
+```{r}
+cost |>
+  summarise(tasks = between(tasks_per_minute, \(v) sprintf("%.0f", v)), cost = between(cost, \(v) sprintf("%.3f", v)), .by = c(label, cpu)) |>
+  arrange(match(label, names(price)), cpu) |>
+  transmute(
+    Runner = paste0("`", label, "`"),
+    Processor = str_remove_all(cpu, "\\(R\\)| [0-9]+-Core Processor"),
+    `Tasks per minute, whole runner` = tasks,
+    `USD per 10,000 tasks, private repository` = cost
+  ) |>
+  table_md(
+    paste("Model fits and matrix algebra, one R process per processor (two on `ubuntu-slim`), `OMP_NUM_THREADS=1`.", cpu_source),
+    align = "llrr"
+  )
+```
+
+The prices are **an estimate**. Only public runners were measured. A private `ubuntu-latest` or `ubuntu-24.04-arm` has half the processors, so the table assumes half the speed; `ubuntu-slim` has one processor in both. To test the assumption, the public runners were also limited to two of their processors. They then did `r half_on("ubuntu-24.04-arm")` times half the work on arm, and `r half_on("ubuntu-latest")` times on `ubuntu-latest`. So the estimate holds for arm, and x64 can be cheaper than the table says, depending on the processor.
+
+- **You cannot choose the processor.** `ubuntu-latest` did from `r min(full$tasks_per_minute[full$label == "ubuntu-latest"])` to `r max(full$tasks_per_minute[full$label == "ubuntu-latest"])` tasks per minute, depending on the model that a run got.
+- **Arm runners have real cores.** Going from two to four R processes gave `r times(more("ubuntu-24.04-arm", 2, 4))` times the speed there, but only `r times(more("ubuntu-latest", 2, 4))` times on x64, where two processors share a core. From one to four, it was `r times(more("ubuntu-24.04-arm", 1, 4))` and `r times(more("ubuntu-latest", 1, 4))` times. One R process per processor was still the best choice on both.
+- **On `ubuntu-slim`, two R processes did `r times(more("ubuntu-slim", 1, 2))` times as much as one**, although it has a single processor.
+- **Set `OMP_NUM_THREADS=1` when you start several R processes.** Without it, each of four processes also starts four threads for matrix algebra. On `ubuntu-latest` they then did `r threads("ubuntu-latest", "all")` tasks per minute instead of `r threads("ubuntu-latest", "1")`, and on arm `r threads("ubuntu-24.04-arm", "all")` instead of `r threads("ubuntu-24.04-arm", "1")` (one run each).
+
+## Installing packages takes longer on a small runner
+
+```{r}
+other <- rig |> filter(where != "ubuntu-latest")
+rig |>
+  summarise(across(c(tools_s, r_s, packages_s), median), runs = n(), .by = where) |>
+  arrange(tools_s + r_s + packages_s) |>
+  transmute(
+    Runner = c(
+      "ubuntu-latest" = "`ubuntu-latest`, 4 CPUs", "ubuntu-24.04-arm" = "`ubuntu-24.04-arm`, 4 CPUs", "ubuntu-slim" = "`ubuntu-slim`, 1 CPU",
+      "ubuntu-latest, 2 CPUs" = "`ubuntu-latest`, limited to 2 CPUs as in private repositories"
+    )[where],
+    `R and tool` = seconds(tools_s + r_s), Packages = seconds(packages_s), Runs = runs
+  ) |>
+  table_md(paste0("rig installing R and ", size_of("pipeline"), " packages. Medians. ", run_source(rig, "installs.csv")), align = "lrrr")
+```
+
+## Use fewer billed minutes
+
+None of these changes what is tested on the pull request that you merge.
+
+1. **Install faster**, with [one step](/github/index.qmd). A job that takes seconds is billed one minute.
+2. **Fewer jobs, not more.** `r local({n <- 10; s <- 20; sprintf("%d jobs of %d seconds are billed %d minutes; the same work in one job, %d minutes", n, s, n * ceiling(s / 60), ceiling(n * s / 60))})` or fewer, because R is set up once. Split only when a job would take much more than a minute and somebody waits for it. [Several runners for one pipeline](/pipelines/several.qmd) measures what they save and cost.
+3. **Stop replaced runs**, with `concurrency` as [above](#copy-these-limits).
+4. **Check on macOS and Windows only for pull requests that are ready.** See [package checks](/github/packages.qmd).
+5. **Set `timeout-minutes`** on every job.
+6. **Keep less.** Artifacts and caches have their own `r cited("included amounts", "gha_included_usage_free")`; set `retention-days` on uploads.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Jobs at once, for the whole account: Free, Pro, Team | `r published("gha_concurrent_jobs_free", num("gha_concurrent_jobs_free"))`, `r num("gha_concurrent_jobs_pro")`, `r num("gha_concurrent_jobs_team")` |
+| Of these on macOS, on each of the three | `r published("gha_concurrent_macos_jobs", num("gha_concurrent_macos_jobs"))` |
+| Time of a job | `r published("gha_job_timeout_hosted")` |
+| Time of a job on `ubuntu-slim` | `r published("gha_job_timeout_slim")` |
+
+: Limits of standard runners
+
+All repositories of an account share the jobs, so a large matrix delays everything else. `strategy: max-parallel:` limits one matrix. For scheduled runs, see [a pipeline on one runner](/pipelines/index.qmd).
