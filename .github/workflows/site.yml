@@ -8,7 +8,14 @@ on:
       - site/**
       - bench/**/results/**
       - bench/*.R
+      - bench/suite.csv
+      - bench/packages/packages.csv
+      - bench/install/pixi_template/**
+      - bench/install/script_example/**
+      - check/environments.json
+      - check/wasm/package.json
       - data/sources/**
+      - skills/r-containers/references/known-failures.md
       - templates/**
       - .github/quarto2.sh
       - .github/workflows/site.yml
@@ -38,6 +45,7 @@ jobs:
       - run: Rscript site/render.R
         env:
           CI_FLAGS: ${{ runner.temp }}/ci-results/flags.csv
+      - run: Rscript site/check_links.R
       - uses: actions/upload-artifact@v7
         with:
           name: site

@@ -198,7 +198,7 @@ tarchive::cas_purge(folder) # a dry run: lists what no target of this store uses
 
 ## What is not tested
 
-- **The S3 layer is tested with the local server [versitygw](https://github.com/versity/versitygw) only, not with Amazon S3, Cloudflare R2, Tigris or MinIO.** A [container job that kept its store in R2](/reference/environments.qmd) ran against `wrangler dev`, Cloudflare's local imitation, without tarchive and not against R2 itself.
+- **The S3 layer is tested with the local server [versitygw](https://github.com/versity/versitygw) only, not with Amazon S3, Cloudflare R2, Tigris or MinIO.** A [container job that kept its store in R2](/containers/index.qmd#cloudflare-containers) ran against `wrangler dev`, Cloudflare's local imitation, without tarchive and not against R2 itself.
 - The release and Actions cache layers were tested on GitHub. The workflow steps above were not run as written.
 - Reading a public release without a token.
 

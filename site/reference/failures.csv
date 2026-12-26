@@ -20,4 +20,4 @@ duckdb_httpfs|duckdb_spatial,webr,.,DuckDB has no extensions for webR's R,
 terra_remote_tif,webr,.,GDAL cannot use the network in WebAssembly,Download the file first
 terra_raster,webr,.,"terra writes GeoTIFF files with threads, which hangs","`writeRaster(..., gdal = ""NUM_THREADS=1"")`"
 s2_lwgeom|exactextractr,webr,.,The WebAssembly builds of lwgeom and exactextractr do not work,"Use sf, s2, stars and terra without them"
-testthat|roxygen2|covr|pkgdown,webr,.,pkgload does not load in webR 0.6.1,
+testthat|roxygen2|covr|pkgdown,webr,.,"pkgload does not load from inside another call in webR 0.6.1, and these packages call it","Put `library(pkgload)` first, on its own line"

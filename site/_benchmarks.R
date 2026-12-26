@@ -92,6 +92,19 @@ method_stats <- function(d) {
   merge(a, w)
 }
 
+# How far the slowest method of each task is behind the fastest, the largest gap first. Not for files
+# that compare platforms, nor for tasks with one method.
+method_gaps <- function(d) {
+  several <- d[!d$file %in% Filter(by_platform, unique(d$file)), ]
+  stats <- do.call(rbind, lapply(split(several, several$file), \(f) cbind(file = f$file[1], method_stats(f))))
+  gaps <- do.call(rbind, lapply(split(stats, paste(stats$file, stats$task)), function(s) {
+    s <- s[order(s$ratio, -s$wins), ]
+    data.frame(dir = sub("/.*", "", s$file[1]), task = s$task[1], fastest = s$method[1], slowest = s$method[nrow(s)], gap = s$ratio[nrow(s)])
+  }))
+  gaps <- gaps[gaps$fastest != gaps$slowest, ]
+  gaps[order(-gaps$gap), ]
+}
+
 # One row per task: which method is fastest, on how many platforms, and how far behind the rest are.
 summary_table <- function(d) {
   st <- method_stats(d)

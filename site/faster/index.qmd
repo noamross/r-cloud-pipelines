@@ -7,15 +7,7 @@ description: "Where the choice of function, format or setting matters most, the 
 source("../_benchmarks.R")
 res <- read_results()
 guides <- .table("faster/guides.csv")
-# For each task the slowest and the fastest method, by their median over the platforms
-multi <- res[!res$file %in% Filter(by_platform, unique(res$file)), ]
-stats <- do.call(rbind, lapply(split(multi, multi$file), \(d) cbind(file = d$file[1], method_stats(d))))
-gaps <- do.call(rbind, lapply(split(stats, paste(stats$file, stats$task)), function(s) {
-  s <- s[order(s$ratio, -s$wins), ]
-  data.frame(dir = sub("/.*", "", s$file[1]), task = s$task[1], fastest = s$method[1], slowest = s$method[nrow(s)], gap = s$ratio[nrow(s)])
-}))
-gaps <- gaps[gaps$fastest != gaps$slowest, ] # tasks with one method compare nothing
-gaps <- gaps[order(-gaps$gap), ]
+gaps <- method_gaps(res)
 largest <- gaps[seq_len(min(15, nrow(gaps))), ]
 ```
 

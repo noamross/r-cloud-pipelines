@@ -118,11 +118,7 @@ A second run rebuilds only what changed. In a container platform, the setup happ
 
 - Leave devtools, usethis and testthat out of `rproj.toml`. `setup.sh dev` installs them into a library of their own that every project sees.
 - Add a suggested package only when your code uses it.
-- Give a job that needs three packages [its own script with its own list](#one-script-without-a-project).
-
-## One script, without a project
-
-A script can list its packages at its top, and `rig run` installs them: see [Set up R in seconds](/github/index.qmd).
+- Give a job that needs three packages [a script that lists them itself](/github/index.qmd#one-script-without-a-project). `rig run` installs them, without a project.
 
 ## Check your repository
 
