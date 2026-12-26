@@ -31,7 +31,7 @@ times_alt <- sprintf(
 )
 ```
 
-`r length(unique(logs$script))` scripts compare ways to do the same job in R on `r length(labels)` platforms. They run once a month if R or a package has a new version. In the last full run, `r if (nrow(bad)) sprintf("%d of %d runs of a script failed or were stopped", nrow(bad), nrow(logs)) else "every script that ran passed"`.
+`r sum(n_files)` benchmarks compare ways to do the same job in R, for `r sum(n_tasks)` tasks on `r length(labels)` platforms. They run once a month if R or a package has a new version. In the last full run, `r if (nrow(bad)) sprintf("%d of %d runs of a script failed or were stopped", nrow(bad), nrow(logs)) else "every script that ran passed"`.
 
 ## Topics
 
@@ -66,7 +66,7 @@ ggplot(logs, aes(label, script, fill = result)) +
   theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "top")
 ```
 
-Each script on each platform in the last full run. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. `r src`
+Each script on each platform in the last full run. Some scripts hold several benchmarks, and some only check something and take no times. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. `r src`
 
 :::
 

@@ -32,6 +32,14 @@ Copy [`templates/pipeline/`](https://github.com/noamross/r-cloud-pipelines/tree/
 
 : The files of the template {tbl-colwidths="[38,62]"}
 
+## Get the template
+
+```bash
+mkdir -p mypipeline && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C mypipeline --strip-components=3 r-cloud-pipelines-main/templates/pipeline
+```
+
+For a new project, start from this folder. For one that exists, take the files from it that your repository does not have.
+
 ## Add it to a repository
 
 **1. List your packages.** [Install rig](https://github.com/r-lib/rig#installation) and [Quarto](https://quarto.org/docs/get-started/) on your computer. Then, in the repository, one of:

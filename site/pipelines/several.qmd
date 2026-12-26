@@ -99,12 +99,13 @@ crew.gha starts runners while tasks wait and lets them go when there is nothing 
    )
    ```
 
-3. Add crew.gha to what the runners install, for example in `DESCRIPTION`:
+3. Add crew.gha to what the runners install. With an `rproj.lock`:
 
-   ```dcf
-   Imports: crew.gha, targets
-   Remotes: noamross/crew.gha
+   ```sh
+   rig proj add noamross/crew.gha
    ```
+
+   With an `renv.lock`, install the package and run `renv::snapshot()`. Without a lock file, add `crew.gha` to `Imports:` and `noamross/crew.gha` to `Remotes:` in `DESCRIPTION`. If there is a lock file, `DESCRIPTION` is not read.
 
 4. Commit both files to the default branch, because GitHub `r cited("starts a workflow by hand", "gha_dispatch_default_branch")` only if its file is there. Start "Pipeline" on the page "Actions".
 
@@ -229,9 +230,9 @@ When each R worker had work, in three setups. Each row is one worker, each bar o
 
 :::
 
-- **An extra runner needs about `r seconds(median(arm$first_task - arm$asked_at))` from request to first task.** GitHub starts the job after `r span(arm$started_at - arm$asked_at)` s. The rest is R, the packages and the tunnel. With crew.gha, the first tasks of the extra runners began `r cited(sprintf("%s to %s s", num("crewgha_first_task_min_s"), num("crewgha_first_task_max_s")), "crewgha_first_task_max_s")` after the first task of the pipeline.
+- **Extra runners arrive about half a minute late.** With crew.gha, their first tasks began `r cited(sprintf("%s to %s s", num("crewgha_first_task_min_s"), num("crewgha_first_task_max_s")), "crewgha_first_task_max_s")` after the first task of the pipeline. In the earlier version, a runner had its first task `r seconds(median(arm$first_task - arm$asked_at))` after it was asked for (median): GitHub started the job after `r span(arm$started_at - arm$asked_at)` s, and the rest was R, the packages and the tunnel.
 - **Runners that stop too soon cost time.** With a limit of 15 s without tasks, the extra runners stopped during the single task of 30 s and had to be started again. The pipeline took `r seconds(short$took - long$took)` longer than with 120 s, for the same billed minutes.
-- **The limit is `seconds_idle`, 60 s by default.** Where minutes cost money, take 30 to 60 s: in a [simple model](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/idle_model.R) with these start times, that is never more than `r sprintf("%.1f", max(filter(idle, idle %in% 30:60)$worst))` billed minutes per runner worse than the best choice, and five minutes can be `r sprintf("%.1f", value(idle, "worst", idle == 300))` worse. In a public repository, take a long limit.
+- **The limit is `seconds_idle`, 60 s by default.** Where minutes cost money, take 30 to 60 s: in a [simple model](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/idle_model.R) with the start times of the earlier version, that is never more than `r sprintf("%.1f", max(filter(idle, idle %in% 30:60)$worst))` billed minutes per runner worse than the best choice, and five minutes can be `r sprintf("%.1f", value(idle, "worst", idle == 300))` worse. In a public repository, take a long limit.
 - **Twelve `ubuntu-slim` runners were slower** than three arm runners with as many processors.
 
 ## Three ways to arrange it
@@ -247,7 +248,7 @@ When each R worker had work, in three setups. Each row is one worker, each bar o
 
 : Three setups for the same pipeline code. crew.gha does on demand; the fixed pool was only tried
 
-On demand took `r seconds(long$took - fixed$took)` to `r seconds(short$took - fixed$took)` longer than the fixed pool here. With an up-to-date store it started no extra runner, and `r log_link("the whole job", unchanged$pipeline)` took `r seconds(60 * unchanged$runner_minutes)`.
+With crew, on demand took `r seconds(long$took - fixed$took)` to `r seconds(short$took - fixed$took)` longer than the fixed pool here. With an up-to-date store it started no extra runner, and `r log_link("the whole job", unchanged$pipeline)` took `r seconds(60 * unchanged$runner_minutes)`.
 
 A job matrix does not put runners closer together: two runners of the same matrix were in the same region in `r percent(mean(filter(neighbours, matrix)$near))` of `r sum(neighbours$matrix)` pairs, other runners with the same label in `r percent(mean(filter(neighbours, !matrix)$near))` of `r sum(!neighbours$matrix)` pairs.
 
@@ -274,9 +275,9 @@ flowchart TB
 
 ## Large results
 
-All results pass through the runner of the pipeline. A store that all runners reach lets workers read and write them, but gained little or nothing at this size:
+All results pass through the runner of the pipeline. If all runners reach a store, the workers read and write there instead. Two small comparisons did not show that this is worth the trouble at 10 MB per result:
 
-- With crew.gha, a run with `r num("crewgha_live_tasks")` results of 10 MB took `r num("crewgha_10mb_tunnel_s")` s through the tunnel and `r cited(sprintf("%s s with a store", num("crewgha_10mb_store_s")), "crewgha_10mb_store_s")`, one run each.
+- With crew.gha, a run with `r num("crewgha_live_tasks")` results of 10 MB took `r num("crewgha_10mb_tunnel_s")` s through the tunnel. With a store it took `r cited(sprintf("%s s", num("crewgha_10mb_store_s")), "crewgha_10mb_store_s")`, and in that time it also built one more target for each result, which read it. One run each.
 - In the earlier test, the target that needed all results started `r seconds(collecting(pipeline("F-10MB-tunnel")))` after the last was done with the tunnel, and `r seconds(collecting(pipeline("F-10MB-cache")))` after with the cache as the store.
 
 For larger data, give all workers the input files through the cache or an artifact, keep tables as Parquet and `r cited("read only the parts that you need", "store_duckdb_range")` with DuckDB, or [keep large targets in a store](/results/index.qmd). Using the disk of the first runner as a network disk was not tested and is not recommended.

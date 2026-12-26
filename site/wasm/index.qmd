@@ -79,6 +79,8 @@ await webR.close();
 
 ```bash
 node --liftoff-only --no-wasm-tier-up --no-wasm-dynamic-tiering run.mjs
+# deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering run.mjs
+# bun run.mjs
 ```
 
 **A bundle** holds R, the packages and your function, and starts without a network. Cloudflare Workers need one, because they do not let code `r cited("download or compile WebAssembly", "A_cf_wasm_precompiled")`. [`templates/webr-function/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/webr-function) builds one:
@@ -130,18 +132,18 @@ Keep R running between requests, as the template does. Requests to one R run one
 
 ## The flags of Node and Deno save memory, not time
 
-Without the flags, V8 compiles R a second time in the background. With them, the process needed `r less("kit")` less memory with the bundle and `r less("npm")` less with npm, and R started in about the same time. The first dplyr call took `r longer("npm")` times as long with npm and `r longer("kit")` times with the bundle. A long-running server that computes much may do better without them. Bun needs none.
+Without the flags, V8 compiles R a second time in the background. With them, the process needed `r less("kit")` less memory with the bundle and `r less("npm")` less with npm, and R with dplyr was there in about the same time. The first dplyr call took `r longer("npm")` times as long with npm and `r longer("kit")` times with the bundle. A long-running server that computes much may do better without them. Bun needs none.
 
 ```{r}
 expand_grid(runtime = flagged, way = c("kit", "npm"), name = c("", "-default")) |>
   mutate(
     Runtime = runtimes[runtime], Way = ways[way], Flags = if_else(name == "", "yes", "no"), id = paste0(runtime, name),
     Memory = megabytes(map2_dbl(id, way, \(i, w) at("rss_mb", i, w, "dplyr"))),
-    `R starts` = seconds(map2_dbl(id, way, \(i, w) at("start_s", i, w, "dplyr"))),
+    `R and dplyr there` = seconds(map2_dbl(id, way, \(i, w) at("start_s", i, w, "dplyr"))),
     `First dplyr call` = seconds(map2_dbl(id, way, \(i, w) at("first_call_s", i, w, "dplyr")))
   ) |>
-  select(Runtime, Way, Flags, Memory, `R starts`, `First dplyr call`) |>
-  table_md(paste("With and without the flags. Memory is that of the whole process.", run_source(edge, "js_runtimes.csv")), align = "lllrrr")
+  select(Runtime, Way, Flags, Memory, `R and dplyr there`, `First dplyr call`) |>
+  table_md(paste("With and without the flags. \"R and dplyr there\" includes the download of the packages for npm, which the first table counts with the first call. Memory is that of the whole process.", run_source(edge, "js_runtimes.csv")), align = "lllrrr")
 ```
 
 ## A Cloudflare Worker holds a few packages
@@ -176,7 +178,7 @@ fits |>
   arrange(!ok, total) |>
   transmute(
     Packages = label(set),
-    Fits = case_when(ok ~ "yes", bundle_mib > num("workers_size") & total > limit_mib ~ "[no]{.no}: memory and size", bundle_mib > num("workers_size") ~ "[no]{.no}: size", .default = "[no]{.no}: memory"),
+    Fits = case_when(ok & total > 0.9 * limit_mib ~ "yes, close to the limit", ok ~ "yes", bundle_mib > num("workers_size") & total > limit_mib ~ "[no]{.no}: memory and size", bundle_mib > num("workers_size") ~ "[no]{.no}: size", .default = "[no]{.no}: memory"),
     Bundle = sprintf("%.0f MiB", bundle_mib),
     `R starts` = seconds(cold_s), `First call` = seconds(first_call_s), `Later calls` = seconds(warm_s)
   ) |>
@@ -208,7 +210,6 @@ On Supabase, `r str_flatten_comma(mixed)` ran in an earlier test and not in the 
 ## Which edge platforms
 
 ```{r}
-limit_of <- \(key) map_chr(key, \(k) if (is.na(k)) "" else published(k))
 read_csv("platforms.csv", show_col_types = FALSE) |>
   transmute(
     Platform = platform, Verdict = str_replace(verdict, "^No$", "[No]{.no}"),

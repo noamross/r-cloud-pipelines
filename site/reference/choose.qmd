@@ -11,7 +11,9 @@ took <- function(variant, environment) {
   row
 }
 price <- \(key) value(published_values, "value", .data$key == .env$key)
-workers <- result("workers") |> newest("set")
+# Sets of packages that fit into a Worker
+workers <- result("workers") |> newest("set") |>
+  filter(result == "ok", (r_memory_mib + js_memory_mib) * 2^20 / 1e6 <= num("workers_memory"), bundle_mib <= num("workers_size"))
 q2 <- result("workflows") |>
   summarise(ratio = seconds[renderer == "q2"] / seconds[renderer == "quarto"], .by = c(where, workers))
 capabilities <- result("capabilities") |> newest(c("source", "label", "probe"))
@@ -37,7 +39,7 @@ table_md(grid, "Recommendations. Container platforms: Cloudflare Containers, AWS
 ```
 
 - **A script on a schedule** fits the smallest runner, `ubuntu-slim`: the example took `r seconds(sum(select(took("check-script", "github-slim"), setup_s, run_s)))`, installing R included. A minute costs `r published("gha_price_slim", paste0("\\$", price("gha_price_slim")))` against `r published("gha_price_linux_x64_2core", paste0("\\$", price("gha_price_linux_x64_2core")))` for the usual runner, and `r cited("public repositories pay nothing", "gha_free_public")`. Jobs end after `r published("gha_slim_job_timeout")`.
-- **A function on a web request** can run as WebAssembly in an edge worker. In Cloudflare's local test platform, calls after the first took `r between(workers$warm_s[workers$result == "ok"])`.
+- **A function on a web request** can run as WebAssembly in an edge worker. In Cloudflare's local test platform, calls after the first took `r between(workers$warm_s)`, with the sets of packages that fit.
 - **A pipeline with a report:** the Actions cache keeps `_targets/`, but [entries expire after days without use](/pipelines/index.qmd#the-store-can-expire). Quarto 2, a preview, ran [the same pipeline](/reference/capabilities.qmd#whole-pipelines) in `r between(q2$ratio, percent)` of the time of Quarto 1.
 - **Many slow targets** can use [several runners](/pipelines/several.qmd).
 

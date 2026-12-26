@@ -76,7 +76,7 @@ In one test of the template on a computer with Docker (arm64), with two workers 
 - At `r limit_killed` MiB the container was killed, with exit code 137.
 - At `r limit_enough` MiB every request was answered.
 
-That is for a few lines of code and a data set of R. Your data and packages come on top, once in the server and again in each worker. Try your limit with `docker run --memory` before you deploy, and check a server with a request that has a time limit.
+That is for a few lines of code and a data set of R. Your data and packages come on top, once in the server and again in each worker. Try your limit with `docker run`, with the same value for `--memory` and `--memory-swap`, before you deploy, and check a server with a request that has a time limit.
 
 ## More CPU starts the app sooner
 
@@ -117,7 +117,7 @@ ggplot(labelled, aes(instance, start_s, colour = app, group = app)) +
 :::
 
 - `basic` (`r app("vcpu", "plumber", "basic")` CPU, 1 GiB) holds an API and four workers: no app used more than `r sprintf("%.0f MiB", max(apps$peak_mib))`. It is the size to start with.
-- `lite` has room for one worker only.
+- `lite` was tried with one worker only. The apps used `r between(filter(apps, instance == "lite")$peak_mib, \(x) sprintf("%.0f MiB", x))` of its `r app("memory_mib", "plumber", "lite")` MiB. plumber2 needed `r between(filter(app_runs, instance == "lite", app == "plumber2")$start_s)` to start, and Cloudflare waits about `r num("containers_cf_port_wait")` s for an answer, so do not put it there.
 - Move to `standard-2` (1 CPU) if visitors would notice the start.
 - A platform's own time to find a machine and fetch the image comes on top. Cloudflare says `r published("cloudflare_cold_start", "often one to three seconds")`.
 

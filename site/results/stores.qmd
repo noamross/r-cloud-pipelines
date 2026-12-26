@@ -96,7 +96,21 @@ _targets/meta/meta merge=union
 
 The first time, commit the file only after a build with the new store: older metadata names results that no layer has. To check the whole setup, run `Rscript -e 'targets::tar_outdated()'` in a second, empty checkout. `character(0)` means that nothing has to be built. Scripts that read results outside a pipeline need `TAR_ASK=false`.
 
-A job that cannot commit, such as a scheduled container, can keep the metadata in the bucket with `repository_meta = "aws"` in `tar_option_set()`, `upload = "now"`, and `targets::tar_meta_download()` before `tar_make()`. Then run one job at a time, and do not commit the metadata as well.
+A job that cannot commit, such as a scheduled container, can keep the metadata in the bucket too:
+
+```r
+tar_option_set(
+  repository = tarchive::tar_cas_layered(
+    tarchive::cas_local(),
+    tarchive::cas_s3("my-bucket", prefix = "my-project"),
+    upload = "now" # results are in the bucket before the metadata names them
+  ),
+  repository_meta = "aws",
+  resources = tar_resources(aws = tar_resources_aws(bucket = "my-bucket", prefix = "my-project"))
+)
+```
+
+The job runs `targets::tar_meta_download()` before `tar_make()`. Run one job at a time, and do not commit the metadata as well. For a service other than Amazon's, `tar_resources_aws()` also needs `endpoint`, `region` and `s3_force_path_style = TRUE`.
 
 ## Uploads and the time of the pipeline
 

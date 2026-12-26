@@ -10,6 +10,10 @@ bench <- new.env()
 sys.source("_benchmarks.R", bench)
 suite <- read_csv(file.path(root, "bench/suite.csv"), show_col_types = FALSE)
 cap <- unique(suite$cap_gb[suite$ci])
+machine <- function(name) {
+  is <- jsonlite::read_json(file.path(root, "check/environments.json"))[[name]]
+  sprintf("%s %s and %s of memory", is$cpus, if (is$cpus == 1) "CPU" else "CPUs", if (is$memory_mib >= 1024) sprintf("%g GiB", is$memory_mib / 1024) else sprintf("%d MiB", is$memory_mib))
+}
 from_web <- \(data) filter(data, str_starts(source_url, "http"))
 days <- \(data, column) str_flatten(unique(format(range(as.Date(as.POSIXct(as.numeric(data[[column]]))), na.rm = TRUE))), " to ")
 spread <- installs |>
@@ -39,13 +43,13 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 | Environment | In these tests |
 |---|---|
 | GitHub Actions | Real runners |
-| Claude in the cloud | Ubuntu 24.04 with 4 CPUs and 16 GB, and those of the documented tools that matter to R: compilers, git, Node and Python, but not Java, Rust, Docker or `gh`. A proxy lets through only the hosts on Claude's published default list and signs traffic with its own certificate. The repository's SessionStart hook runs as in a session. No Claude was involved |
-| Copilot | The same with Copilot's published list. On GitHub Actions, the setup steps run before the network is restricted |
+| Claude in the cloud | Ubuntu 24.04 with `r machine("claude")`, and those of the documented tools that matter to R: compilers, git, Node and Python, but not Java, Rust, Docker or `gh`. A proxy lets through only the hosts on Claude's published default list and signs traffic with its own certificate. The repository's SessionStart hook runs as in a session. No Claude was involved |
+| Copilot | The same tools with `r machine("copilot-cloud")` and Copilot's published list. On GitHub Actions, the setup steps run before the network is restricted |
 | Cloudflare Containers | Containers with the CPU and memory of each instance size, and `wrangler dev` for the Worker in front, the container and R2 |
 | Cloudflare Workers | `wrangler dev`, which runs Cloudflare's own runtime but does not enforce its memory limit. The tests measure memory and compare it with the limit |
 | Supabase Edge Functions | Supabase's open-source runtime with its default limits |
 | AWS Lambda | A container with 2 GB of memory, a read-only disk and an ordinary user. For Node, AWS's own image |
-| Google Cloud Run | A container with 1 CPU and 512 MiB |
+| Google Cloud Run | A container with `r machine("cloud-run")`. Files went to its disk; on Cloud Run they use the memory |
 | NearlyFreeSpeech.NET | A FreeBSD virtual machine and an ordinary user |
 
 : What each environment was
@@ -61,7 +65,7 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 
 ## The machines that start empty: what the seconds mean
 
-- **Installation times** start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. (One of the checks downloads a file; a failed download alone was not held against the tool.) The test also checks that the caches were empty, and times how long the machine takes to write everything to its disk.
+- **Installation times** start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. (One of the checks downloads a file; a failed download alone was not held against the tool.) The test also checks that the caches were empty, and times how long the machine takes to write everything to its disk. The first of all runs is left out, because the way of installing changed after it.
 - **Setup and run times** of an environment come from such new machines too. In a real session of Claude or Copilot the network may be slower or faster than GitHub's.
 - **Start times of apps** run from `docker run` to the first correct answer. The platform's own time to find a machine and copy the image comes on top.
 - **Slow requests** are four at once that each take one second, handed to mirai workers that have loaded their packages. Quick requests are measured meanwhile.

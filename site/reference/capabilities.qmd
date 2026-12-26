@@ -158,7 +158,7 @@ workflows |>
   mutate(seconds = seconds(seconds)) |>
   pivot_wider(names_from = run, values_from = seconds) |>
   mutate(Runner = c("ubuntu-latest" = "ubuntu-latest (2 CPUs)", "ubuntu-24.04-arm" = "ubuntu-24.04-arm (2 CPUs)", "ubuntu-slim" = "ubuntu-slim (1 CPU)")[Runner]) |>
-  table_md(paste("Time for the first run. Every second run skipped all targets.", run_source(workflows, "workflows.csv")), align = "lrrrr")
+  table_md(paste("Time for the first run. Every second run skipped all targets. These runners had 2 CPUs, as in private repositories; in public ones they have 4.", run_source(workflows, "workflows.csv")), align = "lrrrr")
 ```
 
 Quarto 2 is a preview. It has no `quarto inspect`, which `tar_quarto()` needs, and it ignores `-P` for parameters. The [test pipeline](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/workflow/_targets.R) shows a way to call it from targets. It also needs `QUARTO_R` set to `Rscript` when R is not on the `PATH`, as in a rig project.

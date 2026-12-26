@@ -25,6 +25,8 @@ If you work with an agent such as Claude Code, the skill `targets-performance` [
 
 ## The largest differences {#largest-gaps}
 
+The names of tasks and methods are those in the scripts. The page of each topic explains them.
+
 ```{r}
 md_table(data.frame(
   Topic = sprintf("[%s](/benchmarks/%s.qmd)", topics$title[match(largest$dir, topics$dir)], largest$dir),

@@ -58,9 +58,8 @@ Claude's and Copilot's machines block the hosts of R and its packages until you 
 ### WebAssembly hosts
 
 ```{r}
-limit <- \(key) if (is.na(key)) "" else published(key)
 read_csv("../site/wasm/platforms.csv", show_col_types = FALSE) |>
-  transmute(Platform = platform, Memory = map_chr(memory, limit), `CPU or wall time` = map_chr(time, limit), Size = map_chr(size, limit), Verdict = verdict, Why = why) |>
+  transmute(Platform = platform, Memory = limit_of(memory), `CPU or wall time` = limit_of(time), Size = limit_of(size), Verdict = verdict, Why = why) |>
   tbl()
 ```
 

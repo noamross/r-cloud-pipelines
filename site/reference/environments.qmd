@@ -13,7 +13,7 @@ status_of <- \(environment) value(checks, "status", variant == "check", .data$en
 stopifnot(status_of("claude") == "fail", status_of("copilot-cloud") == "fail", status_of("alpine") == "fail")
 ```
 
-Where it ran, the template's targets pipeline and Quarto report took `r between(passed$setup_s + passed$run_s)` from a bare machine. It fails where R's hosts are blocked, on Alpine, in JavaScript runtimes, and in the smallest containers. Only GitHub's runners are real; the other machines are [imitated](/methods.qmd#real-and-imitated).
+Where it ran, the template's targets pipeline and Quarto report took `r between(passed$setup_s + passed$run_s)` from a bare machine. It fails where R's hosts are blocked, on Alpine, in JavaScript runtimes, and in the smallest containers. GitHub's runners are real, and so are Node, Deno and Alpine, which ran in containers on them. The machines of all other platforms are [imitated](/methods.qmd#real-and-imitated).
 
 ## What ran where
 
@@ -50,6 +50,7 @@ known |>
   left_join(select(grid, environment, job, text) |> pivot_wider(names_from = job, values_from = text), join_by(environment)) |>
   transmute(Environment = label, Machine = if_else(imitated(environment), "imitated", "real"), `Name in the check` = sprintf("`%s`", environment), pick(all_of(unname(jobs)))) |>
   mutate(across(everything(), \(x) coalesce(x, ""))) |>
+  mutate(`targets and Quarto` = if_else(`Name in the check` == "`copilot-r`", "[on one computer](/agents/index.qmd#allow-the-hosts)", `targets and Quarto`)) |>
   table_md(
     paste("Time from a bare machine to the finished job in the newest run, or why it fails. Empty: not tried. Imitated: a container on a GitHub runner with the limits and network rules that the platform publishes. Container platforms build their image first, so there most of this time is spent once.", run_source(grid, "environments.csv")),
     align = "lllrrrr"
