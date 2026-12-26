@@ -194,7 +194,7 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ### Later, but prepared
 
-- `{relic}` needs objects by key, outside a pipeline. `cas_exists()` and `cas_download()` are therefore exported.
+- Other packages can ask a store for objects by key, outside a pipeline: `cas_exists()` and `cas_download()` are exported.
 - A read-only layer for HTTP (Zenodo), and packing small results into one file for releases.
 - `cas_purge()` deletes by age, size, number, key and use. It is part of 0.1.
 
@@ -259,7 +259,7 @@ Used so far, in whole minutes per job (GitHub's API, 2026-12-25): 9,794 for this
 |---|---|---|
 | tarchive, crew.gha | every push | `R CMD check` on Linux with the current R |
 | | pull request that is not a draft | also macOS, Windows, and Linux with R-devel and the previous R |
-| r-cloud-pipelines | push | only the tests of what changed |
+| r-cloud-pipelines | pull request | only the tests of what changed |
 | | push to `main` that touches the site or its data | build and publish the site |
 | | monthly, if versions changed | benchmarks, without R-devel |
 | | by hand | R-devel, cloud and parallel benchmarks |
@@ -273,7 +273,7 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 | 1 | **Merge.** Import the files of `noamross/rcloud`: branch `ci-bench` at 9621d6e, and from branch `gha-parallel` at fcfcd5d its folder and its four workflows. One tree, one set of docs and sources. Save the log extracts of the parallel runs, which have none yet. Give the repository and the plugin the new name. Only then make `rcloud` private | all tests pass, the tables that are made from logs do not change, and both old sites render with the same text |
 | 2 | **Actions and templates.** `setup-r`, `targets-store`, `r-check`, the templates `package`, `app` and `webr-function` | the actions pass on three systems |
 | 3 | **tarchive 0.1,** with all four stores and all four ways to upload | checks pass, one pipeline shares a store between this computer and GitHub through a release, and the time that each way costs is measured |
-| 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the seven cases in `docs/status.md` pass with both |
+| 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the [cases of its live tests](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) pass with both |
 | 5 | **Skills.** Shared pages, six new skills, links to the packages, Quarto 2 for all pages | the test prompts load the right skills, and each skill passes a trial by an agent that sees only its folder |
 | 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
 | 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |

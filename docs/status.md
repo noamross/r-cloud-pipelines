@@ -68,7 +68,7 @@ Rules that keep parallel work safe:
 ## Left from step 5, the skills
 
 - Nothing was tried in a real cloud session of Claude or Copilot, on an account of Google, Amazon or Cloudflare, or with Amazon S3 and R2 themselves. The pages say so.
-- What a session needs to start with finished results is on the page `cas-stores`: Claude's published list of hosts has S3, R2 and Google's storage, but not `uploads.github.com`; Copilot's has GitHub and Google, but not S3 and R2.
+- What a session needs to start with finished results is on the page `cas-stores`: Claude's published list of hosts has S3, R2 and Google's storage, but not `uploads.github.com`; Copilot's has no storage service.
 - The code of `r-webr` runs in the tests only after `npm ci` in `templates/webr-function/`, the block about terra only with `WEBR_TERRA=1`.
 
 ## Left from step 6, the website
@@ -82,7 +82,6 @@ Rules that keep parallel work safe:
 **Testing**
 
 - The sessions of `evals/run.R` see an empty folder. A question has to say what is in the repository, or the session loads one skill, looks for files and stops with questions. One run is not enough to judge a question: some fail once in four.
-
 - A test that passes may still test nothing. The reviewer of crew.gha made three things worse on purpose, and no test noticed. `.agents/shared/scripts/package-break.sh` breaks a copy of a package in one place and says which tests see it. Use it for every rule that matters.
 - An imitation that is kinder than the real service hides faults. Ours had a shared disk, no queue, no time for the setup, and runners that ended at once.
 - Tests must wait for what they need, not assume that a second is enough. GitHub's runners are slower than this computer.

@@ -190,7 +190,7 @@ In a rig project, Quarto called from a shell does not find R (`Unable to locate 
 - `rig proj sync` also tries to fetch pak from `r-lib.github.io`. Where that host is blocked, the message does no harm.
 - `rproj.toml` without `rproj.lock` stops the action: run `rig proj lock` and commit the lock file.
 - Set `r-version` and you lose the pins of the lock file, silently if there is a `DESCRIPTION`.
-- A repository with `renv.lock` has an `.Rprofile` that loads renv and hides other libraries. The action turns that off (`RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`); in your own scripts set it too.
+- A repository with `renv.lock` has an `.Rprofile` that loads renv and hides other libraries. The action turns that off (`RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`). In a script of your own, set it in the same shell that runs R. For the sessions of an agent that is not enough: change the line in `.Rprofile` (skill `r-cloud-agents`).
 - Do not run `install.packages()` in a `rig proj` project. Use `rig proj add <package>` and commit both files.
 - rig writes `.Renviron` and `.rvenvlib/`, and both belong in git. GitHub's `.gitignore` for R leaves `.Renviron` out. **If `.Renviron` was there before, rig keeps its lines: move keys and passwords to `.Renviron.rig`, which git ignores, before you commit it.**
 

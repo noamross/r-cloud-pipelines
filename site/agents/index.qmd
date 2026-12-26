@@ -12,8 +12,11 @@ total <- function(variant, environment) {
   seconds(row$setup_s + row$run_s)
 }
 # The template with only the four hosts that installing from a lock file needs, on one computer
-hosts <- result("hosts")
-stopifnot(hosts$status == "pass", setequal(hosts$environment, c("claude", "copilot-cloud")), lengths(str_split(hosts$hosts_added, " ")) == 4)
+four_hosts <- result("hosts")
+stopifnot(four_hosts$status == "pass", count(four_hosts, project)$n == 2, lengths(str_split(four_hosts$hosts_added, " ")) == 4)
+hosts <- filter(four_hosts, project == "template")
+# The same with a package that rig fetches from GitHub
+with_tarchive <- filter(four_hosts, project == "template with tarchive")
 # A cell of an imitated environment
 cell <- function(variant, environment) {
   row <- row_of(variant, environment)
@@ -122,9 +125,24 @@ A Claude session starts a new Ubuntu 24.04 machine with a fresh clone, `r publis
 
 : What survives, as documented
 
-Keep the results of a pipeline [outside the machine](/results/index.qmd). A Copilot session on GitHub Actions ends after `r published("rca_copilot_session_max", paste(claude("rca_copilot_session_max"), "minutes"))`. Claude waits `r claude("rca_claude_bash_timeout_default")` minutes for a command by default and can ask for up to `r published("rca_claude_bash_timeout_max", paste(claude("rca_claude_bash_timeout_max"), "minutes"))`.
+A Copilot session on GitHub Actions ends after `r published("rca_copilot_session_max", paste(claude("rca_copilot_session_max"), "minutes"))`. Claude waits `r claude("rca_claude_bash_timeout_default")` minutes for a command by default and can ask for up to `r published("rca_claude_bash_timeout_max", paste(claude("rca_claude_bash_timeout_max"), "minutes"))`.
 
 `setup.sh` must not need a secret. Anyone who uses a Claude environment `r cited("can read its variables", "safety_network_secrets")`.
+
+### Start with finished results
+
+Without a store, every new session builds the whole pipeline again. With one [outside the machine](/results/index.qmd) it takes the finished results, if the metadata comes with the clone (`_targets/meta/meta` in git) and the session can reach the store:
+
+| Where the results are | Claude, default list | Copilot, recommended list |
+|---|---|---|
+| Amazon S3, Cloudflare R2, Google Cloud Storage | `r cited("allowed", "cas_claude_hosts")` | `r cited("add the host", "cas_copilot_hosts")` |
+| Tigris | add `t3.storage.dev` | add `t3.storage.dev` |
+| GitHub release, to read | allowed for `r cited("repositories of the session", "cas_claude_repo_scope")` | not named, but `r cited("some hosts of GitHub", "cas_copilot_github")` are always allowed |
+| GitHub release, to send | add `uploads.github.com` | add `uploads.github.com` |
+
+: Hosts of stores, from the published lists. Not tried in a real session
+
+[tarchive](/results/stores.qmd) installs with the four hosts above, because rig fetches it from GitHub with git. `r measured(with_tarchive, "hosts.csv")` The key for a bucket is a variable that the agent can read, so make one that reaches only this bucket.
 
 ## If hosts cannot be allowed: conda-forge
 

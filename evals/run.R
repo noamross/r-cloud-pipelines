@@ -9,8 +9,8 @@ pattern <- c(grep("=", args, value = TRUE, invert = TRUE), ".")[1]
 prompts <- read.csv("evals/prompts.csv", colClasses = "character")
 prompts <- prompts[grepl(pattern, prompts$name), ]
 words <- \(text) strsplit(text, " ")[[1]]
-missing <- setdiff(unlist(lapply(prompts$loads, words)), list.files("skills"))
-if (length(missing)) message("not written yet: ", toString(missing))
+missing <- setdiff(unlist(lapply(c(prompts$loads, prompts$never), words)), list.files("skills"))
+if (length(missing)) stop("prompts.csv names skills that do not exist: ", toString(missing), call. = FALSE)
 
 copy <- file.path(tempfile("evals-"), "r-cloud-pipelines") # the repository has too many files for the evaluation
 dir.create(copy, recursive = TRUE)
@@ -33,6 +33,7 @@ system2("claude", c("plugin", "eval", copy, "--ablation", "none", "--no-publish"
 if (!file.exists(json)) stop("claude plugin eval gave no result; see ", copy, call. = FALSE)
 
 result <- jsonlite::fromJSON(json, simplifyVector = FALSE)
+stopifnot("not every question was asked" = length(result$cases) == nrow(prompts))
 wrong <- 0
 for (case in result$cases) for (run in case$arms$with) {
   bad <- vapply(Filter(\(g) !g$passed, run$graders), \(g) g$name, "")

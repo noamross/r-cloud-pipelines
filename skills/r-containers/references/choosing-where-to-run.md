@@ -102,7 +102,7 @@ In a container platform, the setup is done once, when the image is built. A sing
 - **Memory, not time, ends small containers.** At the default of Cloud Run the template passed 2 of 7 runs. Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
 - **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^17].
 - **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
-- **Images for Cloud Run and Cloudflare are x86-64**[^18][^19]. An image built on an Apple Silicon Mac without `--platform` is not.
+- **Images for Cloud Run and Cloudflare are x86-64**[^18][^19]. An Apple Silicon Mac builds arm64 images, and with `--platform linux/amd64` rig's R crashes there. Build them on `ubuntu-latest` or with the build service of the platform.
 - **Deno Deploy is shutting down**[^20].
 
 [^1]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Each Copilot session that runs on GitHub Actions has a maximum execution time of 59 minutes.).

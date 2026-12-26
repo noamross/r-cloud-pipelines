@@ -33,7 +33,7 @@ tar_option_set(
 list(tar_target(x, 1:10), tar_target(total, sum(x)))
 ```
 
-Install with `Remotes: noamross/tarchive` in `DESCRIPTION`, or `rig proj add noamross/tarchive`. Targets that only name a file that you edit need `repository = "local"`, and a target cannot return a folder. A change of the layers builds everything again, so name all of them from the start.
+Install with `Remotes: noamross/tarchive` in `DESCRIPTION`, or `rig proj add noamross/tarchive`. S3 also needs the package paws.storage, releases need gh. Targets that only name a file that you edit need `repository = "local"`, and a target cannot return a folder. A change of the layers builds everything again, unless `cue = tar_cue(repository = FALSE)` is set. So name all of them from the start.
 
 The cache of GitHub Actions is visible only to actions. In a workflow, `cache-token: 'true'` on our `targets-store/restore` passes it on to later steps, which can then read and write the caches of the branch:
 

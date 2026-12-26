@@ -59,7 +59,7 @@ A file of a GitHub release is the simpler place without a DOI: under 2 GiB each[
 
 With `cas_release("owner/name")` in the definition, whoever has the code, the metadata and access to the repository gets results as they are read. For a public repository that is everybody, for every target, from the first upload on.
 
-- The layer has to be in the definition **before** the results are built. Adding it later rebuilds everything once.
+- The layer has to be in the definition **before** the results are built. Adding it later rebuilds everything once. With `cue = tar_cue(repository = FALSE)` nothing is rebuilt, but then the results that exist do not get into the new layer.
 - Run `cas_push()`, then `cas_status()`: every result must be in the release. Then commit the metadata and tag the commit.
 - The release has to stay. Do not purge it, and put no limits on it after publication.
 - A token-less reader has 60 API requests per hour[^7].

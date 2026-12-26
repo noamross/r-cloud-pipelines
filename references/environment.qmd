@@ -156,7 +156,7 @@ if (interactive()) {
 }
 ```
 
-Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
+Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). If there is a condition around `activate.R`, leave it: it lets rig or pixi take over on machines that use them. Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
 
 ## Traps
 

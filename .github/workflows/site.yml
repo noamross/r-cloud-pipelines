@@ -7,6 +7,7 @@ on:
     paths: &paths
       - site/**
       - bench/**/results/**
+      - bench/logs/raw/runners/**
       - bench/*.R
       - bench/suite.csv
       - bench/packages/packages.csv
