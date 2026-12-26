@@ -17,5 +17,5 @@ if (!nzchar(results)) {
 flags <- Sys.getenv("CI_FLAGS", normalizePath("bench/ci-results/flags.csv", mustWork = FALSE))
 quarto <- Sys.getenv("QUARTO", "q2")
 status <- system2(quarto, c("render", if (length(pages)) file.path("site", paste0(pages, ".qmd")) else "site", if (quarto == "q2") "--strict"),
-  env = c(paste0("BENCH_RESULTS=", normalizePath(results)), paste0("CI_FLAGS=", if (file.exists(flags)) flags)))
+  env = c(paste0("BENCH_RESULTS=", shQuote(normalizePath(results))), paste0("CI_FLAGS=", if (file.exists(flags)) shQuote(flags))))
 quit(status = status)
