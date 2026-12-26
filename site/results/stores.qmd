@@ -126,6 +126,8 @@ The job runs `targets::tar_meta_download()` before `tar_make()`. Run one job at 
 
 : When results are sent
 
+All but `"now"` need `cas_local()` as the first place, where results wait. Without it `"now"` is the default.
+
 **An upload that fails does not fail `tar_make()`.** What is left stays on a list in the store. In CI, and before you share metadata, run `Rscript -e 'tarchive::cas_push()'`: it stops with an error if something could not be sent. On a machine that disappears, do it before it does.
 
 | Seconds for | Actions cache | Release |

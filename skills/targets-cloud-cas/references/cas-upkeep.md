@@ -11,6 +11,8 @@
 | `"now"` | inside each target, which waits for it | workers on other computers; spot instances and other machines that can stop at any time |
 | `"manual"` | by `cas_push()` | slow or metered connections |
 
+All but `"now"` need `cas_local()` as the first layer, where results wait. Without it `"now"` is the default.
+
 Set `upload = "now"` when {crew} workers run on other computers: they read each other's results. They need the same credentials as the pipeline.
 
 ## An upload that fails does not fail the run
