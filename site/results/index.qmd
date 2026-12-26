@@ -5,6 +5,138 @@ description: "Caches, artifacts, releases, object storage and content-addressed 
 
 ```{r}
 source("../_site.R")
+# published() and cited() also read the sources that other topics collected
+all_sources <- \(kind) Sys.glob(file.path(root, "data/sources", paste0(kind, "_*.csv"))) |>
+  map(\(path) read_csv(path, col_types = cols(.default = "c"))) |>
+  bind_rows()
+published_values <- all_sources("values")
+published_facts <- all_sources("facts")
+# The number of a published value, to put its unit in words
+num <- \(key) value(published_values, "value", key == !!key)
+
+keep <- store_keep
+total <- \(way, set, when = keep$stage) filter(keep, keep == way, shape == set, stage %in% when)$total
+folder <- filter(keep, keep == "folder")
+# What the sentences below compare
+stopifnot(
+  max(folder$total) < min(total("cas", "small", c("first", "early"))),
+  max(total("cas", "large", "late")) < min(total("folder", "large", "late")),
+  min(total("cas", "large", "first")) > max(total("folder", "large", "first"))
+)
+transfer <- \(way, size) filter(store_transfers, what == way, megabytes == size)
+by_region <- transfer("get", 20) |> summarise(seconds = median(seconds), .by = region) |> arrange(seconds)
 ```
 
-This page is not written yet.
+In GitHub Actions, keep the whole `_targets/` folder of a [\{targets\}](https://books.ropensci.org/targets/) pipeline as one entry of the Actions cache: with up to `r megabytes(max(folder$folder_mb))` of results, restoring and saving it around a run took at most `r seconds(max(folder$total))` in all. On one computer, the store of \{targets\} itself is enough. When laptops, colleagues and CI should reuse each other's results, use the R package [tarchive](/results/stores.qmd).
+
+## What others can read
+
+In a public repository, results kept on GitHub are not private:
+
+- Anyone can download the files of a release.
+- Whoever can open a pull request can `r cited("read the Actions caches", "gha_cache_readers")` of the base branch.
+- Everybody with a GitHub account can `r cited("download the artifacts", "gha_artifact_readers")`.
+
+Keep confidential results in a private repository or in a bucket of your own.
+
+## Choose
+
+Take the first row that fits. The order goes by the work of setting up.
+
+| Your case | Keep the results in | Needs tarchive |
+|---|---|---|
+| The pipeline builds again quickly enough | nothing | no |
+| You move to another computer once, and the store is small enough to copy | a copy of the project with `_targets/`, the code and the input files | no |
+| It runs only in GitHub Actions, at least once a week, and others may read the results, or the repository is private | `_targets/` in the Actions cache, [as below](#copy-the-two-steps) | no |
+| Branches and worktrees on one computer | [the content-addressed store of \{targets\}](/faster/iteration.qmd#going-back-to-an-earlier-version) | no |
+| One pipeline at a time, one version of each result, an Amazon or Google bucket | the [cloud storage of \{targets\}](https://books.ropensci.org/targets/cloud-storage.html) | no |
+| Results with a paper or a release | [an archive of code and store](/results/stores.qmd#results-with-a-paper) | no |
+| Laptops, colleagues and CI reuse each other's results; several places at once; GitHub release files; a few large results in the Actions cache | [layers of stores](/results/stores.qmd) | yes |
+
+: Which way fits. Only the ways in GitHub Actions were timed
+
+tarchive is a young package of ours, on GitHub and not on CRAN. The store of \{targets\} on a bucket keeps earlier results `r cited("only if the bucket keeps versions", "cas_targets_cloud_versioning")`.
+
+## Copy the two steps
+
+In a workflow, put these around the step that runs the pipeline. [A pipeline on one runner](/pipelines/index.qmd) shows the whole workflow.
+
+```yaml
+concurrency: # two runs at once would lose the results of one
+  group: targets-${{ github.ref }}
+```
+
+```yaml
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - run: Rscript -e 'targets::tar_make()'
+        timeout-minutes: 300 # less than the job has, so that there is time to save
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+        if: always()
+```
+
+R and the packages need no cache of their own: [they are ready in seconds](/github/index.qmd).
+
+## What each way costs in seconds
+
+::: {#fig-keep}
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4.4
+#| fig-alt: "Dot chart of seconds to restore, run and save a store. The folder in the cache and the folder as an artifact stay within seconds. One cache entry per target takes minutes for 500 small results, and for large results it is slower than the folder on the first run and faster when only the last step changed."
+ways <- c(cas = "One cache entry per target", artifact = "Folder as artifact", folder = "Folder in the cache")
+sets <- c(small = "Many small results", large = "Large results")
+stages <- c(first = "First run", late = "Last step changed")
+shown <- keep |>
+  filter(keep %in% names(ways), shape %in% names(sets), stage %in% names(stages)) |>
+  mutate(
+    way = factor(ways[keep], ways),
+    set = factor(sets[shape], sets),
+    when = factor(stages[stage], stages)
+  )
+ggplot(shown, aes(total, way, colour = keep == "folder")) +
+  geom_point(size = 2.2) +
+  geom_text(
+    aes(label = label), summarise(shown, total = max(total), label = between(total), .by = c(keep, way, set, when)),
+    hjust = -0.2, size = 3.2
+  ) +
+  facet_grid(set ~ when) +
+  scale_x_log10(expand = expansion(mult = c(0.08, 0.5))) +
+  scale_colour_manual(values = c(`TRUE` = series[[1]], `FALSE` = ink[["secondary"]]), guide = "none") +
+  labs(x = "Seconds, logarithmic scale", y = NULL) +
+  theme(panel.spacing = unit(1.2, "lines"))
+```
+
+Time to restore the store, run a pipeline whose targets take almost no time, and save the store, on `ubuntu-latest`. Small: 500 results of 10 kB and one of 25 MB. Large: 20 results of 25 MB. Each dot is one run. The entries per target were made with test functions, before tarchive existed. `r measured(keep, "keep.csv")`
+
+:::
+
+[All sets of results and all four cases](/results/stores.qmd#when-one-entry-per-target-pays) are in one table.
+
+- **Keep the folder as one entry.** It needs no package and no token.
+- **One entry per target pays only for large results of which few change**: `r between(total("cas", "large", "late"))` against `r between(total("folder", "large", "late"))` when the last step changed, but `r between(total("cas", "large", "first"))` against `r between(total("folder", "large", "first"))` on the first run.
+- **With many small results it is slow**: `r between(total("cas", "small", c("first", "early")))`, against at most `r seconds(max(folder$total))` for the folder.
+- **It is slower far from GitHub's storage.** Each result is read by itself. One of 20 MB came down in `r seconds(first(by_region$seconds))` in the region `r first(by_region$region)` and in `r seconds(last(by_region$seconds))` in `r last(by_region$region)` (medians). `r measured(transfer("get", 20), "store.csv")`
+
+## Large data during a run
+
+[On several runners](/pipelines/several.qmd), results have to reach the next target. For large data:
+
+- **Input files that all workers read:** save them once as a cache entry or artifact and restore them on each runner.
+- **Tables:** keep them as Parquet and let DuckDB read `r cited("only the parts it needs", "store_duckdb_range")` over HTTP.
+- **Large results that change rarely:** one cache entry per result. An entry of 200 MB took `r between(transfer("put", 200)$seconds)` to upload and `r between(transfer("get", 200)$seconds)` to download, over `r n_distinct(transfer("put", 200)$region)` regions. `r measured(transfer("put", 200), "store.csv")`
+- **A bucket** (Amazon S3, Cloudflare R2 and the like) adds results that stay, more space and access from a laptop, [through tarchive](/results/stores.qmd) or the cloud storage of \{targets\}. No bucket was timed.
+- **The main runner's disk as a network disk:** not tested, and not advised. Every file operation would wait for the tunnel, and all workers would depend on it.
+
+## Limits and prices
+
+| Place | Size and number | How long | Price |
+|---|---|---|---|
+| Actions cache | `r published("gha_cache_size_default")` by default; `r published("gha_cache_uploads_per_minute", paste(num("gha_cache_uploads_per_minute"), "new entries per minute"))` | removed after `r published("gha_cache_unused_eviction")` without use | `r published("gha_cache_included", paste(num("gha_cache_included"), "GB per repository included"))` |
+| Actions artifacts | `r published("gha_artifacts_per_job_max")` | `r published("gha_artifact_retention_default")` by default | private repositories on the Free plan: `r published("gha_artifact_storage_included_free", paste(num("gha_artifact_storage_included_free"), "MB included"))` |
+| GitHub release files | `r published("store_release_file_limit")`, `r published("store_release_assets_max", paste(num("store_release_assets_max"), "files per release"))` | until you delete them | `r cited("no limit on total size or traffic", "store_release_no_bandwidth_limit")` |
+| Cloudflare R2 | first `r published("store_r2_free_storage", paste(num("store_r2_free_storage"), "GB per month"))` free | until you delete them | `r published("store_r2_storage_price")`, for new subscriptions from 2027 `r published("store_r2_storage_price_2027")`; `r cited("data out free", "store_r2_egress_free")` |
+| Tigris | first `r published("store_tigris_free_storage")` free | until you delete them | `r published("store_tigris_storage_price")`; `r cited("data out free", "store_tigris_zero_egress")` |
+| Amazon S3 | | until you delete them | storage not collected here; data out `r published("store_aws_internet_egress_price", paste(num("store_aws_internet_egress_price"), "USD per GB"))` (us-east-1) after `r published("store_aws_free_egress")`, also to GitHub's runners and to laptops |
+
+: As the services published it, retrieved `r str_flatten(unique(format(range(as.Date(filter(published_values, str_detect(key, "^(gha_|store_)"))$retrieved)), "%Y-%m-%d")), " to ")`. Each entry links to its page

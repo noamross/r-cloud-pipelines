@@ -66,7 +66,7 @@ reran("a comment is added to the file of the functions")
 
 ## Going back to an earlier version
 
-The default store keeps one version of each result. When you undo a change or switch to another git branch, the steps that differ run again, although you computed the same results before. A store that names files by their content (content-addressed storage, CAS) keeps all versions:
+The default store keeps one version of each result. When you undo a change or switch to another git branch, the steps that differ run again, although you computed the same results before. A store that names files by their content (content-addressed storage, CAS) keeps all versions. The one of \{targets\} is enough for branches and worktrees on one computer:
 
 ```r
 # _targets.R
@@ -96,8 +96,10 @@ Before you switch a project to CAS:
 - **Do not put raw input files in it.** Give every `format = "file"` target that points to a raw file `repository = "local"`, as above, before the first build with CAS. Otherwise \{targets\} keeps its own copy and no longer looks at your file. If you edit the file, nothing reruns, and the next step that reads it puts the old version back over your edit. If you later remove the target from the pipeline and from the metadata (`tar_prune()`), `tar_repository_cas_local_gc()` deletes the only copy, because it deletes every file that the current metadata does not name`r cite("targets_cas_gc_deletes")`.
 - **The switch reruns the whole pipeline once**, slow downloads included, also those that you protected as described [below](#downloads-that-run-only-when-you-ask). To keep a download, give its target `repository = "local"` before you change the option.
 - The folder grows with every version. `tar_repository_cas_local_gc()` keeps only what the current checkout uses. Other branches and checkouts that share the folder then rebuild what they had there.
-- Add the CAS folder to `.gitignore`. Only the metadata file belongs in git.
+- Add the CAS folder to `.gitignore`. Of the store, only the metadata file belongs in git, with [these lines](/results/stores.qmd#metadata).
 - Merging two branches gives a conflict in `_targets/meta/meta`. Either version is safe to keep: \{targets\} checks each step again and reruns those that do not match.
+
+When results have to leave this computer, for a colleague, a runner or a paper, see [which way of keeping results fits](/results/index.qmd).
 
 ### With one big parquet file
 
