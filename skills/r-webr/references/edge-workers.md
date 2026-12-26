@@ -45,8 +45,11 @@ Source: measurements `wasm/workers.csv`, GitHub Actions, 2026-12-25. Cloudflare'
 
 - R's memory grows in large steps, so a few more objects can add much, and small differences in the table say nothing about the packages.
 - Data counts too: the request, the result and what R keeps between requests.
+- Your own function: the build prints `r_memory_mib`, R's memory after one run of `example.R`. Add what JavaScript needs, 31 to 100 MiB in the table above. The sum must stay under 122 MiB, which is the limit. Both can grow with use.
 - Size of your own bundle: the build prints `bundle_mib`, and `npx wrangler deploy --dry-run` the upload.
-- The template does not report its memory. In the source repository, `check/wasm/worker.mjs` answers `GET /memory` with R's part, and `check/wasm/heap.mjs` reads the JavaScript part from `wrangler dev`.
+- The template does not report the memory of a running Worker. In the source repository, `check/wasm/worker.mjs` answers `GET /memory` with R's part, and `check/wasm/heap.mjs` reads the JavaScript part from `wrangler dev`.
+
+One try with a model: `mgcv::gam` on 200 rows.[^7] After the start, R had 95.8 MiB and JavaScript 35.3 MiB.[^8] After 500 requests, they had 115 and 29.2 MiB.[^9] Both sums are over the limit. Fitting the model before the build saved no memory.
 
 ### What the template does about memory
 
@@ -62,12 +65,12 @@ Source: measurements `wasm/workers.csv`, GitHub Actions, 2026-12-25. Cloudflare'
 - Check each parameter against a list or a length.
 - Give R request text as data in a file, never as code.
 - No `await` between writing that file and the R call: requests share the file.
-- Start R at the first request, not in the global scope, which has 1 s.[^7]
-- Workers have no threads.[^8]
+- Start R at the first request, not in the global scope, which has 1 s.[^10]
+- Workers have no threads.[^11]
 
 ## Supabase Edge Functions
 
-Not in the template. A hosted function has 256 MB of memory[^9], 2 s of CPU time[^10] and 20 MB of code[^11]. R alone is a bundle of 23 MiB before compression, and Supabase's page does not say which size counts. If it does not fit, the function has to load R from storage first. Neither was tried.
+Not in the template. A hosted function has 256 MB of memory[^12], 2 s of CPU time[^13] and 20 MB of code[^14]. R alone is a bundle of 23 MiB before compression, and Supabase's page does not say which size counts. If it does not fit, the function has to load R from storage first. Neither was tried.
 
 In the local runtime with the memory and CPU limits, these ran: nanoparquet, R alone, data.table, mirai (only loaded), jsonlite. These exceeded the limits: dplyr, sf, readr with tidyr, ggplot2, httr2, terra, stars, s2, targets, duckdb, shiny (only loaded), plumber, leaflet. s2 ran in an earlier test, so it is at the limit. Source: measurements `wasm/js_runtimes.csv`, GitHub Actions, 2026-12-25. The code is in [`check/wasm/supabase/`](https://github.com/noamross/r-cloud-pipelines/tree/main/check/wasm/supabase).
 
@@ -81,7 +84,7 @@ In the local runtime with the memory and CPU limits, these ran: nanoparquet, R a
 
 Limits as published on 2026-12-25. "Should work" means not tested.
 
-- **Do not start on Deno Deploy:** it shuts down in April 2027.[^12]
+- **Do not start on Deno Deploy:** it shuts down in April 2027.[^15]
 - **R does not run on** Bunny Edge Scripting, Netlify Edge Functions, Fastly Compute, Vercel Edge Functions, Akamai EdgeWorkers, CloudFront Functions: it is too large, or needs more CPU time to start than they allow.
 
 Prices and time limits: `choosing-where-to-run.md`.
@@ -109,14 +112,20 @@ A plot-heavy or spatial package set, a model that needs more memory than above, 
 
 [^6]: Source: <https://developers.cloudflare.com/workers/platform/limits/#memory> (retrieved 2026-12-26; the Workers runtime lets in-flight requests complete and creates a new isolate for subsequent requests).
 
-[^7]: Source: <https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time> (retrieved 2026-12-25; A Worker must parse and execute its global scope (top-level code outside of handlers) within 1 second.).
+[^7]: Source: one computer, macOS, wrangler dev (retrieved 2026-12-26; one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac).
 
-[^8]: Source: <https://developers.cloudflare.com/workers/runtime-apis/webassembly/> (retrieved 2026-12-25; Threading is not possible in Workers. Each Worker runs in a single thread).
+[^8]: Source: one computer, macOS, wrangler dev (retrieved 2026-12-26; one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac).
 
-[^9]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum memory \| 256MB).
+[^9]: Source: one computer, macOS, wrangler dev (retrieved 2026-12-26; one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac).
 
-[^10]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum CPU time \| 2s ... The amount of actual time spent on the CPU per worker.).
+[^10]: Source: <https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time> (retrieved 2026-12-25; A Worker must parse and execute its global scope (top-level code outside of handlers) within 1 second.).
 
-[^11]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum function size \| 20MB bundled locally with the CLI, or 5MB bundled server-side).
+[^11]: Source: <https://developers.cloudflare.com/workers/runtime-apis/webassembly/> (retrieved 2026-12-25; Threading is not possible in Workers. Each Worker runs in a single thread).
 
-[^12]: Source: <https://docs.deno.com/deploy/> (retrieved 2026-12-25; Deno Deploy will be sunset in April 2027).
+[^12]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum memory \| 256MB).
+
+[^13]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum CPU time \| 2s ... The amount of actual time spent on the CPU per worker.).
+
+[^14]: Source: <https://supabase.com/docs/guides/functions/limits> (retrieved 2026-12-25; Maximum function size \| 20MB bundled locally with the CLI, or 5MB bundled server-side).
+
+[^15]: Source: <https://docs.deno.com/deploy/> (retrieved 2026-12-25; Deno Deploy will be sunset in April 2027).

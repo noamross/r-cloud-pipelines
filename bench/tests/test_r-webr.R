@@ -43,6 +43,8 @@ if (online) {
   invisible(utils::capture.output(eval(parse(text = install), new.env()), type = "message"))
   options(repos)
   if (nzchar(Sys.which("curl")) && .Platform$OS.type != "windows") {
+    ask <- \(mark) run("sh", c("-c", shQuote(paste(block("packages-by-platform", mark, "sh"), collapse = "\n"))))
+    stopifnot(identical(ask("Package: h3r"), "Package: h3r"), any(grepl(",webr,sf,", ask("packages.csv"), fixed = TRUE)))
     curl <- block("packages-by-platform", "api.anaconda.org", "sh")
     stopifnot(run("sh", c("-c", shQuote(paste(curl, collapse = "\n")))) == "200")
   } else skip("conda-forge query")
@@ -71,7 +73,17 @@ if (online && nzchar(node) && length(modules) && file.symlink(modules[[1]], "nod
     file.copy(setdiff(list.files(template, full.names = TRUE), modules), ".", recursive = TRUE)
     unlink("R/slope.R")
     writeLines(answer_code, "R/answer.R")
+    # A file in data/ is read under /repo/data/, by the build and by the page's server code
+    dir.create("data")
+    writeLines("x\n1", "data/one.csv")
+    writeLines('stopifnot(read.csv("/repo/data/one.csv")$x == 1)', "R/data.R")
     stopifnot(any(grepl('"n":124,"mass_g":5076', run("bash", "build.sh"), fixed = TRUE)))
+    writeLines(block("node-deno-bun", "export async function callR", "javascript"), "call.mjs")
+    writeLines(c('import { callR } from "./call.mjs";', 'console.error = () => {};',
+      'for (const s of ["Gentoo", null, "Gentoo"]) {', '  const { status, body } = await callR(s && { species: s, label: "x" });',
+      '  console.log(status, body.trim());', '}'), "ask.mjs")
+    got <- run(node, "ask.mjs")
+    stopifnot(grepl('^200 .*"n":124', got[[1]]), got[[2]] == "500 R failed", identical(got[[3]], got[[1]]))
   } else skip("template build")
 } else skip("JavaScript blocks")
 

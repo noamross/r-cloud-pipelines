@@ -7,10 +7,11 @@
 | File | What |
 |---|---|
 | `R/` | the function |
+| `data/` | optional files that the function reads, as `/repo/data/...`; all go into the bundle |
 | `example.R` | one call of it, run by the build |
 | `handler.mjs` | parameter checks, R start, answer |
 | `worker.mjs`, `server.mjs` | Cloudflare Worker; Node and Deno |
-| `build.sh` | copies `R/` and `example.R` and runs `webr/build.mjs` on the copy |
+| `build.sh` | copies `R/`, `example.R` and `data/` and runs `webr/build.mjs` on the copy |
 | `webr/` | build and host code. Do not edit; `webr/generated/` is output |
 
 ## Change it

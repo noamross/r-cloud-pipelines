@@ -36,7 +36,7 @@ cd webr-function && npm ci && npm test   # builds, then asks Node and wrangler d
 # npm start                              # Node, port 8000 or $PORT
 ```
 
-The template needs bash, Node 22.19.0 or later (for wrangler) and access to `repo.r-wasm.org`. Deno serves the same build:
+`npm ci` warns about install scripts that it did not run; this is harmless. The template needs bash, Node 22.19.0 or later (for wrangler) and access to `repo.r-wasm.org`. Deno serves the same build:
 
 ``` sh
 deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering server.mjs
@@ -62,7 +62,47 @@ answer <- function(file) {
 
 A missing package stops the build with `there is no package called 'x'`.
 
+**Data.** The build copies `R/`, `example.R` and a folder `data/`, if there is one, and nothing else. In Node, Deno and the Worker, R reads such a file by its full path, `read.csv("/repo/data/harvest.csv")`. All of `data/` goes into the bundle, so keep only what the function reads there.
+
 Never put text from a request into code that `R.eval()` runs. Keep R's error text out of answers.
+
+### In a server that exists already
+
+Copy the template into a folder of its own in the repository, here `rfun/`, so that its `R/` and `data/` do not mix with yours. Keep `webr/`, `build.sh`, `R/`, `example.R` and `.gitignore`; put your data into `rfun/data/`. In the repository, run `npm install webr@0.6.1`, and `bash rfun/build.sh` before the server starts and after each change to `R/` or `data/`. Then add `rfun/call.mjs`:
+
+``` javascript
+import fs from "node:fs";
+import { saveMemory, startR } from "./webr/kit.mjs";
+
+saveMemory();
+const generated = new URL("webr/generated/", import.meta.url);
+const run = (R, code) => {
+  const out = R.eval(code);
+  if (out.startsWith("ERROR:")) throw new Error(out);
+  return out;
+};
+let ready;
+const start = async () => {
+  const R = await startR((name) => fs.promises.readFile(new URL(name, generated)));
+  run(R, 'invisible(lapply(list.files("/repo/R", full.names = TRUE), source))');
+  return R;
+};
+
+export async function callR(input) {
+  try {
+    const R = await (ready ??= start());
+    // Request values go in a file, never into code. No await until R has read it.
+    R.Module.FS.writeFile("/tmp/request.json", JSON.stringify(input));
+    return { status: 200, body: run(R, 'cat(answer("/tmp/request.json"))') };
+  } catch (error) {
+    ready = undefined; // the next call starts a new R
+    console.error(error);
+    return { status: 500, body: "R failed\n" };
+  }
+}
+```
+
+In your route, check the input first, as `handler.mjs` of the template does, then send `status` and `body` of `await callR(input)`. In Express: `const { status, body } = await callR(input); res.status(status).type(status === 200 ? "json" : "text").send(body);`.
 
 ## A script with the npm package
 

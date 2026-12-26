@@ -1,2 +1,8 @@
 "key","value","unit","source_url","retrieved","quote_or_location","notes"
 "workers_paid_min","5","USD per month","https://developers.cloudflare.com/workers/platform/pricing/","2026-12-26","minimum charge of $5 USD per month for an account","Workers Paid plan; use above the included amount costs more"
+"webr_gam_rows","200","rows","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
+"webr_gam_requests","500","requests","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
+"webr_gam_r_start","95.8","MiB","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
+"webr_gam_js_start","35.3","MiB","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
+"webr_gam_r_later","115","MiB","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
+"webr_gam_js_later","29.2","MiB","one computer, macOS, wrangler dev","2026-12-26","one try: mgcv::gam fitted on a CSV file of 200 rows in the template's Worker, wrangler dev, Mac","memory of R and of JavaScript; one try"
