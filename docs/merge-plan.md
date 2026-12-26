@@ -1,6 +1,6 @@
 # Plan: r-cloud-pipelines
 
-Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-25, after the merge of steps 2 and 3 and the review of crew.gha.
+Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-26, at the end of step 5.
 
 ## What we end up with
 
@@ -67,7 +67,7 @@ The private, uncommitted notes stay where they are: `notes/` in this checkout an
 
 > Keep, share or publish the results of R {targets} pipelines outside one computer, with content-addressed storage (CAS) and the tarchive package. Use when targets runs on an ephemeral machine (container, Docker, Cloud Run, Lambda, Cloudflare, GitHub Actions runner, Claude or Copilot cloud session, dev container, spot instance) and rebuilds everything each time or loses _targets; when laptops, colleagues and CI should reuse each other's results; when results go with a paper or release. Chooses and sets up a store: S3 or compatible (AWS, Cloudflare R2, Tigris), GitHub release files, Actions cache, a local folder, or layers of them. Covers credentials, uploads after the run, metadata in git, clean-up. Keywords: targets, tar_make, _targets folder, tar_repository_cas, tar_meta, repository, stateless, persist, restore, remote cache, shared cache, bucket, object storage, S3, R2, artifacts, reproducibility.
 
-Each skill gets test prompts with the skills that they must load, alone and together. For example, "My targets pipeline runs in a container on Cloud Run and builds everything again each time" must load `targets-cloud-cas` and `r-containers`.
+Each skill gets test prompts with the skills that they must load, alone and together. For example, "My targets pipeline runs in a container on Cloud Run and builds everything again each time" must load `targets-cloud-cas` and `r-containers`. `evals/run.R` asks them. For questions that touch two topics it also checks the answer.
 
 **Shared pages.** Six pages serve several skills. Each has one source in `references/`. The render step writes a copy into every skill that lists it, and a test fails when a copy is out of date. Copies are needed because the [Agent Skills specification](https://agentskills.io/specification) wants paths inside the skill's folder, and an [installed plugin](https://code.claude.com/docs/en/plugins/loading.md) loses files outside its own.
 
@@ -247,7 +247,7 @@ Then one website replaces both, organised by the topics of the skills. It merges
 - **The way back stays open.** Quarto 1 renders the corrected sources too. We allow both versions in `quarto-required` until Quarto 2 is released, because its release notes still say "not ready for production use".
 - **We use a fixed version,** because a new one comes every few days, and `q2 render --strict`, because q2 leaves out pages that it cannot read.
 - **To check by eye:** the theme looks different, and quotation marks in code inside tables become curly.
-- **The pages of the skills** are shipped as Markdown. There, q2 drops the title and breaks the lines differently, so their text has to be compared with that of Quarto 1. This was not part of the trial.
+- **The pages of the skills** are shipped as Markdown. `references/render.R` renders them with q2 and sends them through Pandoc once more. The 16 old pages came out the same as with Quarto 1.
 
 ## GitHub Actions minutes
 

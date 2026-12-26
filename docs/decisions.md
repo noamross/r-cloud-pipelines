@@ -148,6 +148,11 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-26 | Whether the right skills load is tested with `claude plugin eval`, from one table of questions. The sessions see a copy of the plugin and nothing else, and nothing is published. | proposed | `evals/` |
 | 2026-12-26 | The loaders of the measurements about cloud machines are shared by the old site, the findings and the reference pages. Pages that use them may use dplyr and its relatives; `references/_helpers.R` stays with base R. | proposed | `bench/cloud_data.R` |
 | 2026-12-26 | `run_all.R` runs the tests at the same time, except those that start `run_suite.R`. | proposed | `bench/tests/run_all.R` |
+| 2026-12-26 | `targets-cloud-cas` tells the agent to load the skill of the machine as well (`r-containers`, `r-cloud-agents`, `r-targets-gha`). `r-targets-gha` does not send it to `r-fast-gha`, because it has its own copy of the setup page. Questions that touch two topics also name patterns that the answer has to match. | proposed | `skills/targets-cloud-cas/SKILL.md`, `evals/prompts.csv` |
+| 2026-12-26 | The skills name four hosts to allow for R in the sessions of agents. The template passed with only these in the imitations of Claude and Copilot. The longer list in `check/domains-r.txt` stays for the measurements that used it. | proposed | `bench/environments/hosts.sh`, its `results/hosts.csv` |
+| 2026-12-26 | What a task costs on GitHub's runners is computed only from runs that were limited to two processors, because the prices are for such runners. | proposed | `task_cost` in `bench/cloud_data.R` |
+| 2026-12-26 | Pages say what was tried only in an imitation, only on one computer or not at all, beside the advice and not only on a page about methods. | proposed | `.agents/shared/context/writing-skills.md` |
+| 2026-12-26 | Pull requests that change the skills or anything their pages are made from start `test-skills.yml`. It leaves out the code that needs tarchive or crew.gha until both are merged. | proposed | `.github/workflows/test-skills.yml` |
 
 ## Open questions
 

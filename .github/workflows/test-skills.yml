@@ -12,6 +12,8 @@ on:
       - 'templates/**'
       - 'bench/install/pixi_template/**'
       - 'site/**.csv'
+      - 'check/domains-*.txt'
+      - 'check/environments.json'
       - 'actions/**'
       - '.github/quarto2.sh'
       - '.github/workflows/test-skills.yml'

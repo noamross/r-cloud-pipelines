@@ -47,7 +47,7 @@ Results of a pipeline therefore do not carry over. Keep them outside the machine
 
 - Claude waits 2 minutes for a command by default and can ask for up to 10 minutes[^20]. A long `tar_make()` runs in the background.
 - `setup.sh` must not need a secret. Environment variables can be read by anyone who uses the environment[^21].
-- The GitHub proxy refuses GraphQL[^22], and others have reported that source archives of repositories answer with 403[^23]. So a package from GitHub may fail to install.
+- The GitHub proxy refuses GraphQL[^22], and API requests and source archives for repositories that are not attached to the session[^23]. Tools that download a package from GitHub as an archive get a 403. rig uses git instead, which worked in the imitation.
 
 ## Without the hosts
 
@@ -115,4 +115,4 @@ Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25
 
 [^22]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-25; the proxy rejects requests to GitHub's GraphQL endpoint with a 403).
 
-[^23]: Source: <https://github.com/Morrison-Lab/ai-config/blob/8830e2dd0585b2afda01a90cbd2a4b8deb4b46e3/memories/cloud-session-toolchain-recipes.md> (retrieved 2026-12-25; GitHub tarball URLs (codeload, API tarball, archive) return 403).
+[^23]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-26; An API request for another repository gets a 403 whose message starts with `GitHub access to` and contains `is not enabled for this session`.).

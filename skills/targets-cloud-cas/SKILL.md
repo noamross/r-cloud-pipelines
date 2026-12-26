@@ -9,6 +9,8 @@ argument-hint: "[path to targets project] [goal, e.g. 'share with two colleagues
 - **With a shell and R**: everything below. Buckets, releases and runners still need the user's accounts and credentials.
 - **claude.ai or no R**: give the user the files and commands, and interpret what they paste (`tar_outdated()`, `tarchive::cas_status()`, the run's log). Do not invent outputs.
 
+**The machine has a skill of its own. Load it too, before you answer,** if it is installed: `r-containers` for Cloud Run, Lambda, Cloudflare or another container, `r-cloud-agents` for cloud sessions of Claude or Copilot, `r-targets-gha` for GitHub Actions. This skill covers only the results.
+
 ## Find out first
 
 In the repository: `_targets.R` (`repository =`, `format = "file"`, `tar_option_set`, controller), `.gitignore` (is `_targets/` ignored?), whether `_targets/meta/meta` is committed, workflows and Dockerfiles, the lock file, and the size of `_targets/objects`. Do not run the pipeline to find out.
@@ -29,7 +31,8 @@ The simplest way that is enough comes first.
 | Only GitHub Actions, at least once a week | `_targets/` in the Actions cache, no new package | `references/keeping-results.md` |
 | One bucket, one pipeline at a time | the cloud storage of \{targets\} | `references/keeping-results.md` |
 | Several people or machines; release files; large targets in the Actions cache | a store of \{tarchive\} | `references/cas-stores.md` |
-| Jobs that cannot commit to git | metadata in the bucket | `references/cas-stores.md` |
+| Jobs that cannot commit to git, such as a container on Cloud Run | the metadata in the bucket too: `repository_meta`, and `tar_meta_download()` before `tar_make()` | `references/cas-stores.md` |
+| Cloud sessions of Claude or Copilot start without results | a store whose host the session may reach, with credentials and metadata | `references/cas-stores.md` |
 | Uploads, spot instances, workers, clean-up | | `references/cas-upkeep.md` |
 | A paper, a release, a DOI | archive of code and store | `references/cas-publishing.md` |
 

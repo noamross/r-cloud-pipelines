@@ -79,7 +79,7 @@ list(tar_target(n, 1:4), tar_target(square, n^2, pattern = map(n)))
 ```
 
 - Keep `targets-store`: it carries the metadata from run to run. **Give `cas_local()` a folder outside `_targets/`.** Without one it uses `_targets/cas`, and `targets-store` saves all results a second time, again in every run that builds something. That fills the cache. With a folder outside, each runner fetches only the results that it needs.
-- Do not expect speed at first. With 48 results of 10 MB it took 107 s with the common store and 112 s without, in one run each.[^1]
+- Do not expect speed at first. With 48 results of 10 MB it took 107 s with the common store and 112 s without, in one run each. The run with the store also had 48 more targets, which read the results.[^1]
 - GitHub takes 200 new cache entries per minute and repository.[^2] A pipeline with thousands of targets waits.
 
 ## Not tested
