@@ -1,0 +1,2 @@
+"key","claim","source_url","retrieved","quote_or_location"
+"workers_over_memory","A Worker over the memory limit is replaced by a new one for the next requests, so R has to start again","https://developers.cloudflare.com/workers/platform/limits/#memory","2026-12-26","the Workers runtime lets in-flight requests complete and creates a new isolate for subsequent requests"

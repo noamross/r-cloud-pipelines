@@ -1,0 +1,2 @@
+"key","value","unit","source_url","retrieved","quote_or_location","notes"
+"workers_paid_min","5","USD per month","https://developers.cloudflare.com/workers/platform/pricing/","2026-12-26","minimum charge of $5 USD per month for an account","Workers Paid plan; use above the included amount costs more"

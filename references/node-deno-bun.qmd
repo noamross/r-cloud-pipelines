@@ -1,0 +1,194 @@
+---
+skills: [r-webr]
+---
+
+```{r}
+#| include: false
+source("_helpers.R")
+source("../bench/cloud_data.R")
+edge <- result("js_runtimes") |> newest(c("name", "way", "set", "memory"))
+at <- \(column, name, way, set, memory = "1g") value(edge, column, .data$name == .env$name, .data$way == .env$way, .data$set == .env$set, .data$memory == .env$memory)
+major <- \(r) unique(na.omit(str_extract(edge$version[edge$name == r], "^\\d+")))
+runtimes <- c(node = paste("Node", major("node")), deno = paste("Deno", major("deno")), bun = paste("Bun", major("bun")))
+flagged <- c("node", "deno")
+# With the flags: less memory in every case, about the same start, a slower first call with npm
+flag_ratio <- \(column, w) map_dbl(flagged, \(r) at(column, r, w, "dplyr") / at(column, paste0(r, "-default"), w, "dplyr"))
+stopifnot(
+  c(flag_ratio("rss_mb", "kit"), flag_ratio("rss_mb", "npm")) < 0.8,
+  abs(c(flag_ratio("start_s", "kit"), flag_ratio("start_s", "npm")) - 1) < 0.2,
+  flag_ratio("first_call_s", "npm") > 1.3, flag_ratio("first_call_s", "kit") >= 0.95, flag_ratio("first_call_s", "kit") < 1.3
+)
+less <- \(w) between(1 - flag_ratio("rss_mb", w), percent)
+longer <- \(w) str_flatten(unique(x(range(flag_ratio("first_call_s", w)))), " to ")
+# The number of CPUs of the containers is set in the script that measured
+cpus <- str_extract(read_file(file.path(root, "bench/wasm/edge/runtimes.sh")), "--cpus (\\d+)", group = 1)
+# wrangler asks for the newest Node of all packages of the template
+node_needed <- jsonlite::read_json(file.path(root, "templates/webr-function/package-lock.json"))$packages[["node_modules/wrangler"]]$engines$node |> str_remove(">=")
+# What has network access from R
+net <- edge |> filter(set == "httr2", name %in% names(runtimes)) |> mutate(ok = result == "ok")
+stopifnot(setequal(with(filter(net, ok), paste(name, way)), c("node npm", "deno npm")))
+webr_version <- jsonlite::read_json(file.path(root, "templates/webr-function/package.json"))$dependencies$webr
+```
+
+# R in Node, Deno and Bun
+
+**When this matters.** A program in JavaScript needs a small piece of R, and you do not want a container or an installation of R. [webR](https://docs.r-wasm.org/webr/latest/) is R compiled to WebAssembly. For Cloudflare and Supabase see `edge-workers.md`.
+
+## What cannot work
+
+R is alone inside the JavaScript process. No setting changes this:
+
+| Not there | So | Instead |
+|---|---|---|
+| Other processes (`system()`, `callr`, `processx`) | no `tar_make()` with its default, no crew or mirai workers, no `future` sessions | `tar_make(callr_function = NULL)`; loops in one R |
+| Threads | a package that starts them hangs or crashes | ask for one thread |
+| Listening ports | no plumber or Shiny server | a handler in JavaScript that calls an R function |
+| Network from R, mostly | in the bundle R has none; with the npm package httr2 worked in Node and Deno, not in Bun | download in JavaScript, give R a file |
+| Quarto, pandoc, TeX | they are separate programs | knitr, litedown |
+
+For any of these, use a container or a runner: with the skill `r-containers` or `r-targets-gha` if installed. Which packages are missing: `packages-by-platform.md`.
+
+## Two ways
+
+| Way | R and packages | Use it for |
+|---|---|---|
+| Bundle (the template) | built once, with your function; starts without network | a service: the same code runs in a Cloudflare Worker |
+| `webr` package from npm | R in a second thread; packages downloaded when the script asks | a script or a job; trying a package |
+
+## The template
+
+Copy it into an empty folder (hidden files included), then build and test:
+
+```sh
+mkdir -p webr-function && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C webr-function --strip-components=3 r-cloud-pipelines-main/templates/webr-function
+```
+
+```sh
+cd webr-function && npm ci && npm test   # builds, then asks Node and wrangler dev for answers
+# npm start                              # Node, port 8000 or $PORT
+```
+
+The template needs bash, Node `r node_needed` or later (for wrangler) and access to `repo.r-wasm.org`. Deno serves the same build:
+
+```sh
+deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering server.mjs
+```
+
+### Put your function in
+
+1. Delete `R/slope.R` and write your own file. All files in `R/` are loaded in the order of their names, so an old `answer()` in a later file silently replaces yours, and `npm test` still passes with the old answers.
+2. Write `package::function()` or `library(package)`. The build finds packages in that form. A package that is named only in a string goes into `WASM_PACKAGES="a b" npm run build`.
+3. Change `handler.mjs` (which parameters are allowed), `example.R` (one call that reaches every package and branch) and the expected answers in `test.mjs`.
+
+For example, with data.table in place of the model:
+
+```r
+# The request is read from a file, so request text is never part of R code.
+answer <- function(file) {
+  request <- jsonlite::read_json(file)
+  d <- data.table::as.data.table(datasets::penguins)
+  one <- d[species == request$species, .(n = .N, mass_g = round(mean(body_mass, na.rm = TRUE)))]
+  jsonlite::toJSON(c(list(species = request$species), as.list(one), list(label = request$label)), auto_unbox = TRUE)
+}
+```
+
+A missing package stops the build with `there is no package called 'x'`.
+
+Never put text from a request into code that `R.eval()` runs. Keep R's error text out of answers.
+
+## A script with the npm package
+
+`r code(paste0("npm install webr@", webr_version))`, then `run.mjs`:
+
+```javascript
+import { WebR } from "webr";
+
+const webR = new WebR({ interactive: false });
+await webR.init();
+await webR.installPackages(["data.table"], { quiet: true });
+console.log(await webR.evalRString(`
+  d <- data.table::as.data.table(mtcars)
+  paste(d[, round(mean(mpg), 1), by = cyl][order(cyl)]$V1, collapse = " ")
+`));
+await webR.close();
+```
+
+```sh
+node --liftoff-only --no-wasm-tier-up --no-wasm-dynamic-tiering run.mjs
+# deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering run.mjs
+# bun run run.mjs
+```
+
+## Code that needs a change
+
+\{targets\} starts a second R by default. There is none:
+
+```r
+targets::tar_make(callr_function = NULL)
+```
+
+terra and GDAL wait for threads that never start, and `writeRaster()` does not return. Always set this option. Do not test without it: a tiny raster may be written all the same.
+
+```r
+terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
+```
+
+Files: R sees a file system of its own, in memory. JavaScript writes into it with `webR.FS.writeFile()` (npm package) or `R.Module.FS.writeFile()` (bundle).
+
+## V8 flags save memory, not time
+
+Without the flags, V8 compiles R a second time in the background. With the flags, the process took `r less("kit")` less memory with the bundle and `r less("npm")` less with the npm package. R started in about the same time. The first dplyr call took `r longer("npm")` as long with the npm package, and `r longer("kit")` with the bundle. Bun has another engine and does not need the flags.
+
+```{r}
+#| echo: false
+expand_grid(runtime = flagged, way = c("kit", "npm"), name = c("", "-default")) |>
+  mutate(
+    Runtime = runtimes[runtime], Way = c(npm = "npm", kit = "bundle")[way], Flags = if_else(name == "", "yes", "no"),
+    id = paste0(runtime, name),
+    Memory = megabytes(pmap_dbl(list(id, way), \(i, w) at("rss_mb", i, w, "dplyr"))),
+    `R starts` = seconds(pmap_dbl(list(id, way), \(i, w) at("start_s", i, w, "dplyr"))),
+    `First dplyr call` = seconds(pmap_dbl(list(id, way), \(i, w) at("first_call_s", i, w, "dplyr")))
+  ) |>
+  select(Runtime, Way, Flags, Memory, `R starts`, `First dplyr call`) |>
+  tbl()
+```
+
+`r measured(edge, "js_runtimes.csv")` Containers with `r cpus` CPUs and 1 GB. Memory is that of the whole process.
+
+In a long-running server that computes much, measure without the flags too, if the machine has the memory. `saveMemory()` in `webr/kit.mjs` sets them from inside Node, before R starts. `npm start` passes them on the command line.
+
+## Time and memory
+
+```{r}
+#| echo: false
+lambda <- \(column) at(column, "lambda", "kit", "dplyr", "1769m")
+expand_grid(runtime = names(runtimes), way = c("kit", "npm")) |>
+  mutate(
+    Runtime = runtimes[runtime], Way = c(npm = "npm", kit = "bundle")[way],
+    start = map2_dbl(runtime, way, \(r, w) at("start_s", r, w, "base")),
+    first = map2_dbl(runtime, way, \(r, w) at("start_s", r, w, "dplyr") + at("first_call_s", r, w, "dplyr")) - start,
+    later = map2_dbl(runtime, way, \(r, w) at("warm_ms", r, w, "dplyr")) / 1000,
+    memory = map2_dbl(runtime, way, \(r, w) at("rss_mb", r, w, "dplyr"))
+  ) |>
+  select(Runtime, Way, start, first, later, memory) |>
+  bind_rows(tibble(
+    Runtime = sprintf("AWS Lambda, %s CPU", val("lambda_vcpu_reference")), Way = "bundle", start = lambda("start_s"), first = lambda("first_call_s"),
+    later = lambda("warm_ms") / 1000, memory = lambda("rss_mb")
+  )) |>
+  transmute(Runtime, Way, `R starts` = seconds(start), `dplyr, first call` = seconds(first), `Later calls` = seconds(later), Memory = megabytes(memory)) |>
+  tbl()
+```
+
+`r measured(edge, "js_runtimes.csv")` Containers with `r cpus` CPUs and 1 GB, Node and Deno with the flags. For npm the first call includes the download of the packages. Lambda was tried in AWS's image for Node with the memory that gives one CPU`r fn("lambda_vcpu_reference")`, not on an AWS account.
+
+Start R once and keep it: the template's handler holds it for later requests and starts a new one after a failure. Requests to one R run one after another. For more at once, run more processes.
+
+Deno itself has an end date: its makers stop its development after another year.`r ffn("deno_runtime_ends")` Take Node or Bun for something new.
+
+## Traps
+
+- V8 and h3jsr, which uses it, end the Node process: `ERR_WORKER_PATH`. h3r loaded and returned a cell index in one call.
+- A package can load and still fail at a call. Call what you need, in webR, before you build on it.
+- The build takes the newest package versions from `repo.r-wasm.org`. `rproj.lock` and `renv.lock` play no part.
+- `webr/.cache/` keeps the downloads. Delete it to update.
+- Bun was tried with the npm way and the server of the template, not with `npm test`.
