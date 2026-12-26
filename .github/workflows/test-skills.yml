@@ -10,6 +10,8 @@ on:
       - 'bench/**/results/**'
       - 'bench/tests/**'
       - 'templates/**'
+      - 'bench/install/pixi_template/**'
+      - 'site/**.csv'
       - 'actions/**'
       - '.github/quarto2.sh'
       - '.github/workflows/test-skills.yml'
