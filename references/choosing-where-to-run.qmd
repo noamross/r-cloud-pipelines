@@ -13,6 +13,7 @@ took <- function(variant, environment) {
   row
 }
 p <- \(key, text = NULL) published(key, text)
+n <- \(key) format(val(key), scientific = FALSE, big.mark = ",")
 cloud_run <- filter(result("environments"), variant == "check", environment == "cloud-run")
 # The templates and the script that were timed run in every place that this page recommends for them
 stopifnot(all(c("github", "claude-r", "copilot-actions") %in% filter(checks, variant == "check", status == "pass")$environment))
@@ -74,8 +75,14 @@ R in WebAssembly has no processes, ports or threads. What runs where is in `pack
 | `ubuntu-slim`, private repositories | `r p("gha_price_slim")` |
 | Copilot cloud sandbox | `r format(val("rca_sandbox_price_vcpu"), scientific = FALSE)` USD per vCPU-second and `r format(val("rca_sandbox_price_memory"), scientific = FALSE)` per GiB-second`r fn("rca_sandbox_price_vcpu")` |
 | AWS Lambda | `r p("lambda_price_compute")`, and `r p("lambda_price_requests")` requests |
+| Cloud Run service, request-based billing (the default) | `r n("containers_run_req_cpu")` USD per vCPU-second and `r n("containers_run_req_memory")` per GiB-second while it handles requests`r fn("containers_run_req_cpu")`, and `r n("containers_run_req_requests")` per million requests |
+| Cloud Run service with instance-based billing, and jobs | `r n("containers_run_inst_cpu")` USD per vCPU-second and `r n("containers_run_inst_memory")` per GiB-second for the whole life of the instance`r fn("containers_run_inst_cpu")` |
 | Cloudflare Containers | `r p("cloudflare_price_vcpu")`, `r p("cloudflare_price_memory")`, on the paid Workers plan |
 | Fly Machines, smallest | `r p("fly_smallest_price")` |
+
+Cloud Run is free each month, per billing account and counted at the prices of us-central1, up to `r n("containers_run_req_free_cpu")` vCPU-seconds, `r n("containers_run_req_free_memory")` GiB-seconds and `r n("containers_run_req_free_requests")` requests with request-based billing`r fn("containers_run_req_free_cpu")`, and up to `r n("containers_run_inst_free_cpu")` vCPU-seconds and `r n("containers_run_inst_free_memory")` GiB-seconds with instance-based billing and jobs`r fn("containers_run_inst_free_cpu")`. A job counts at least `r n("containers_run_job_minimum")` minute`r fn("containers_run_job_minimum")`.
+
+Beside it: Cloud Scheduler has `r n("containers_scheduler_free")` jobs free, then `r n("containers_scheduler_price")` USD per job per 31 days`r fn("containers_scheduler_free")`. Artifact Registry has `r n("containers_registry_free")` GiB free, then `r n("containers_registry_price")` USD per GiB-hour, and old images add up`r fn("containers_registry_price")`. A bucket has `r n("containers_bucket_free")` GB-months free in some US regions, us-central1 among them`r fn("containers_bucket_free")`.
 
 "Free" is from GitHub's billing page`r ffn("gha_free_public")`. Copilot and Actions compute draw on the same allowance of the account`r ffn("rca_copilot_allowance")`. Claude cloud sessions need a paid plan`r ffn("rca_claude_plans")` and count toward its usage limits; the machine has no price of its own`r ffn("rca_claude_no_charge")`.
 
