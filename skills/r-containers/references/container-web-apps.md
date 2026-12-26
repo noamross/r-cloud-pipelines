@@ -10,6 +10,53 @@
 mkdir -p myapp && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C myapp --strip-components=3 r-cloud-pipelines-main/templates/app
 ```
 
+## An app that exists
+
+For a plain Shiny app (`app.R`, `R/`, `data/`), take `setup.sh`, `Dockerfile` and `.dockerignore` from the template (copy it into an empty folder first). Make `rproj.toml` in the app's folder:
+
+``` sh
+rig proj init --scan
+```
+
+It writes no lock file. Add the platforms to `rproj.toml`: without them, a lock made on an Apple computer had nothing for arm64 Linux, and the build stopped with `g++: not found`.
+
+``` toml
+[tool.rig]
+platforms = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-w64-mingw32"]
+```
+
+``` sh
+rig proj lock
+```
+
+Try the app before you build:
+
+``` sh
+rig run -e 'shiny::runApp()'
+```
+
+In the `Dockerfile`, keep the lines up to `WORKDIR /app` of the last stage and replace the rest. Name your own code and data folders:
+
+``` dockerfile
+COPY .Renviron app.R ./
+COPY .rvenvlib .rvenvlib
+COPY R R
+COPY data data
+USER nobody
+EXPOSE 8080
+ENTRYPOINT ["tini", "--", ".rvenv/bin/Rscript"]
+CMD ["-e", "shiny::runApp(host = '0.0.0.0', port = as.integer(Sys.getenv('PORT', '8080')))"]
+```
+
+In `.dockerignore`, replace `!serve.R` and `!api.R` with `!data` and whatever else you copy. Then build, and run it with the platform's limits:
+
+``` sh
+docker build -t myapp .
+docker run --rm -p 8080:8080 --memory 512m --cpus 1 myapp
+```
+
+For data that a job refreshes, see the page `container-jobs`.
+
 ## Put your own function in
 
 Here the slope of the example becomes a model summary with one more package, broom. In `myapp`, with [rig](https://github.com/r-lib/rig#installation) installed:
@@ -61,7 +108,7 @@ One R process answers one request at a time. Every other request waits. Two ways
 
 ## Memory
 
-Set 1 GiB and keep 2 workers. Too little memory does not give an R error: the server stops answering, or the container is killed (see `known-failures`).
+With the two workers of the template, set 1 GiB. A plain Shiny app without workers (bslib, DT, ggplot2) used 214 MiB at a limit of 512 MiB and one processor[^2]: one try, so try yours with its data. Too little memory does not give an R error: the server stops answering, or the container is killed (see `known-failures`).
 
 | App      | Workers | Memory used, at most |
 |:---------|--------:|:---------------------|
@@ -80,7 +127,7 @@ docker run --rm -p 8080:8080 -e SERVE=api --memory 1g --memory-swap 1g $(docker 
 
 ## The port
 
-Listen on `0.0.0.0` and on the port in `PORT`. `serve.R` of the template does: `as.integer(Sys.getenv("PORT", "8080"))`. Cloud Run sets `PORT`[^2]. The Cloudflare Worker of the template expects 8080.
+Listen on `0.0.0.0` and on the port in `PORT`. `serve.R` of the template does: `as.integer(Sys.getenv("PORT", "8080"))`. Cloud Run sets `PORT`[^3]. The Cloudflare Worker of the template expects 8080.
 
 ## Start time and processors
 
@@ -101,14 +148,14 @@ gcloud run deploy myapp --source . --region us-central1 --memory 1Gi --max-insta
 # public, for everybody: add --allow-unauthenticated
 ```
 
-- `--source .` builds the `Dockerfile` on Google's x86-64 machines. It first uploads the folder, without what `.gcloudignore` names, or `.gitignore` if there is none[^3]. `.dockerignore` does not limit the upload, so see that secrets and private data are in one of the two, and that `.Renviron` and `.rvenvlib/`, which the image needs, are not.
-- A Shiny session is a WebSocket, which ends at the request timeout[^4], so raise `--timeout`. Session affinity is only best effort[^5]: with more than one instance a session can lose its R. `--max-instances 1` avoids that. An open page counts as an active request and is billed all the time[^6].
-- Processors are available only while a request is handled[^7]. Work that goes on after the response needs `--no-cpu-throttling`, which is billed for the whole life of the instance.
-- Files written use the instance's memory[^8].
+- `--source .` builds the `Dockerfile` on Google's x86-64 machines. It first uploads the folder, without what `.gcloudignore` names, or `.gitignore` if there is none[^4]. `.dockerignore` does not limit the upload, so see that secrets and private data are in one of the two, and that `.Renviron` and `.rvenvlib/`, which the image needs, are not.
+- A Shiny session is a WebSocket, which ends at the request timeout[^5], so raise `--timeout`. Session affinity is only best effort[^6]: with more than one instance a session can lose its R. `--max-instances 1` avoids that. An open page counts as an active request and is billed all the time[^7].
+- Processors are available only while a request is handled[^8]. Work that goes on after the response needs `--no-cpu-throttling`, which is billed for the whole life of the instance.
+- Files written use the instance's memory[^9].
 
 ## Cloudflare Containers (not tried on an account)
 
-`cloudflare/` holds the Worker in front of the container. `instance_type` is `basic` (1 GiB) and `max_instances` is 1; set `SERVE` in `wrangler.jsonc`. It needs Docker and a paid Workers plan. **The deployed address is public**[^9]: put Cloudflare Access in front of it if not everybody may use it.
+`cloudflare/` holds the Worker in front of the container. `instance_type` is `basic` (1 GiB) and `max_instances` is 1; set `SERVE` in `wrangler.jsonc`. It needs Docker and a paid Workers plan. **The deployed address is public**[^10]: put Cloudflare Access in front of it if not everybody may use it.
 
 ``` sh
 cd cloudflare && npm ci && npx wrangler deploy
@@ -117,8 +164,8 @@ cd cloudflare && npm ci && npx wrangler deploy
 - The image is `linux/amd64`, so on an Apple computer this cannot build it (see the page `container-images`).
 - The container stops after the time in `sleepAfter` without requests, and starts with a [new disk](https://developers.cloudflare.com/containers/faq/).
 - An open Shiny page keeps the container running, and costing, until it is closed.
-- R has about 20 seconds to answer on its port[^10]. If your packages load for longer, choose a larger `instance_type`: more processor shortens the start.
-- There is no swap[^11].
+- R has about 20 seconds to answer on its port[^11]. If your packages load for longer, choose a larger `instance_type`: more processor shortens the start.
+- There is no swap[^12].
 - The template's apps have run in `wrangler dev`, Cloudflare's local platform, WebSocket included.
 
 ## Lambda
@@ -133,22 +180,24 @@ Lambda calls a function for each event and does not run a web server. For R ther
 
 [^1]: Source: <https://docs.cloud.google.com/run/docs/about-concurrency> (retrieved 2026-12-26; By default, Cloud Run instances deployed using Google Cloud CLI or Terraform have a maximum concurrency that is 80 times the number of vCPUs.).
 
-[^2]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-26; Cloud Run injects the PORT environment variable into the ingress container.).
+[^2]: Source: one computer, Docker, a trial app (retrieved 2026-12-26; 214 MiB at a limit of 512 MiB).
 
-[^3]: Source: <https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy> (retrieved 2026-12-26; If a .gcloudignore file is absent and a .gitignore file is present in the local source directory, gcloud will use a generated Git-compatible .gcloudignore file that respects your .gitignored files.).
+[^3]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-26; Cloud Run injects the PORT environment variable into the ingress container.).
 
-[^4]: Source: <https://docs.cloud.google.com/run/docs/triggering/websockets> (retrieved 2026-12-26; They are subject to request timeouts (currently up to 60 minutes and defaults to 5 minutes)).
+[^4]: Source: <https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy> (retrieved 2026-12-26; If a .gcloudignore file is absent and a .gitignore file is present in the local source directory, gcloud will use a generated Git-compatible .gcloudignore file that respects your .gitignored files.).
 
-[^5]: Source: <https://docs.cloud.google.com/run/docs/configuring/session-affinity> (retrieved 2026-12-26; Due to the autoscaling behavior of Cloud Run, session affinity is best effort affinity.).
+[^5]: Source: <https://docs.cloud.google.com/run/docs/triggering/websockets> (retrieved 2026-12-26; They are subject to request timeouts (currently up to 60 minutes and defaults to 5 minutes)).
 
-[^6]: Source: <https://docs.cloud.google.com/run/docs/triggering/websockets> (retrieved 2026-12-26; A Cloud Run instance that has any open WebSocket connection is considered active, so CPU is allocated and the service is billed as instance-based billing.).
+[^6]: Source: <https://docs.cloud.google.com/run/docs/configuring/session-affinity> (retrieved 2026-12-26; Due to the autoscaling behavior of Cloud Run, session affinity is best effort affinity.).
 
-[^7]: Source: <https://docs.cloud.google.com/run/docs/configuring/billing-settings> (retrieved 2026-12-26; request-based billing, CPU is only allocated during request processing.).
+[^7]: Source: <https://docs.cloud.google.com/run/docs/triggering/websockets> (retrieved 2026-12-26; A Cloud Run instance that has any open WebSocket connection is considered active, so CPU is allocated and the service is billed as instance-based billing.).
 
-[^8]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-26; It is an in-memory file system, so writing to it uses the instance's memory.).
+[^8]: Source: <https://docs.cloud.google.com/run/docs/configuring/billing-settings> (retrieved 2026-12-26; request-based billing, CPU is only allocated during request processing.).
 
-[^9]: Source: <https://developers.cloudflare.com/workers/configuration/routing/workers-dev/> (retrieved 2026-12-26; When enabled, your workers.dev URL is available publicly.).
+[^9]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-26; It is an in-memory file system, so writing to it uses the instance's memory.).
 
-[^10]: Source: <https://github.com/cloudflare/containers/blob/main/src/lib/container.ts> (retrieved 2026-12-26; const TIMEOUT_TO_GET_PORTS_MS = 20_000;).
+[^10]: Source: <https://developers.cloudflare.com/workers/configuration/routing/workers-dev/> (retrieved 2026-12-26; When enabled, your workers.dev URL is available publicly.).
 
-[^11]: Source: <https://developers.cloudflare.com/containers/faq/> (retrieved 2026-12-26; Containers do not use swap memory.).
+[^11]: Source: <https://github.com/cloudflare/containers/blob/main/src/lib/container.ts> (retrieved 2026-12-26; const TIMEOUT_TO_GET_PORTS_MS = 20_000;).
+
+[^12]: Source: <https://developers.cloudflare.com/containers/faq/> (retrieved 2026-12-26; Containers do not use swap memory.).

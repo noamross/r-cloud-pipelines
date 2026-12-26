@@ -61,10 +61,16 @@ R in WebAssembly has no processes, ports or threads. What runs where is in `pack
 | `ubuntu-slim`, private repositories | [0.002 USD/min](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
 | Copilot cloud sandbox | 0.000024 USD per vCPU-second and 0.000003 per GiB-second[^4] |
 | AWS Lambda | [0.0000166667 USD/GB-s](https://aws.amazon.com/lambda/pricing/), and [0.20 USD/1M](https://aws.amazon.com/lambda/pricing/) requests |
+| Cloud Run service, request-based billing (the default) | 0.000024 USD per vCPU-second and 0.0000025 per GiB-second while it handles requests[^5], and 0.4 per million requests |
+| Cloud Run service with instance-based billing, and jobs | 0.000018 USD per vCPU-second and 0.000002 per GiB-second for the whole life of the instance[^6] |
 | Cloudflare Containers | [0.000020 USD/vCPU-second](https://developers.cloudflare.com/containers/platform/pricing/), [0.0000025 USD/GiB-second](https://developers.cloudflare.com/containers/platform/pricing/), on the paid Workers plan |
 | Fly Machines, smallest | [2.19 USD/month](https://fly.io/docs/about/pricing/) |
 
-"Free" is from GitHub's billing page[^5]. Copilot and Actions compute draw on the same allowance of the account[^6]. Claude cloud sessions need a paid plan[^7] and count toward its usage limits; the machine has no price of its own[^8].
+Cloud Run is free each month, per billing account and counted at the prices of us-central1, up to 180,000 vCPU-seconds, 360,000 GiB-seconds and 2,000,000 requests with request-based billing[^7], and up to 240,000 vCPU-seconds and 450,000 GiB-seconds with instance-based billing and jobs[^8]. A job counts at least 1 minute[^9].
+
+Beside it: Cloud Scheduler has 3 jobs free, then 0.1 USD per job per 31 days[^10]. Artifact Registry has 0.5 GiB free, then 0.000136986 USD per GiB-hour, and old images add up[^11]. A bucket has 5 GB-months free in some US regions, us-central1 among them[^12].
+
+"Free" is from GitHub's billing page[^13]. Copilot and Actions compute draw on the same allowance of the account[^14]. Claude cloud sessions need a paid plan[^15] and count toward its usage limits; the machine has no price of its own[^16].
 
 ## What the same pipeline took
 
@@ -94,10 +100,10 @@ In a container platform, the setup is done once, when the image is built. A sing
 ## Traps
 
 - **Memory, not time, ends small containers.** At the default of Cloud Run the template passed 2 of 7 runs. Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
-- **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^9].
+- **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^17].
 - **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
-- **Images for Cloud Run and Cloudflare are x86-64**[^10][^11]. An image built on an Apple Silicon Mac without `--platform` is not.
-- **Deno Deploy is shutting down**[^12].
+- **Images for Cloud Run and Cloudflare are x86-64**[^18][^19]. An image built on an Apple Silicon Mac without `--platform` is not.
+- **Deno Deploy is shutting down**[^20].
 
 [^1]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; Each Copilot session that runs on GitHub Actions has a maximum execution time of 59 minutes.).
 
@@ -107,18 +113,34 @@ In a container platform, the setup is done once, when the image is built. A sing
 
 [^4]: Source: <https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes> (retrieved 2026-12-26; vCPU second \| \$0.000024).
 
-[^5]: Source: <https://docs.github.com/en/billing/concepts/product-billing/github-actions> (retrieved 2026-12-25; Standard GitHub-hosted runners in public repositories.).
+[^5]: Source: <https://cloud.google.com/run/pricing> (retrieved 2026-12-26; CPU (per vCPU-second) \| Active time \| \$0.000024).
 
-[^6]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; cloud and GitHub Actions compute draw on the same monthly GitHub account allowance, separate from AI credits).
+[^6]: Source: <https://cloud.google.com/run/pricing> (retrieved 2026-12-26; CPU (per vCPU-second) \| \$0.000018).
 
-[^7]: Source: <https://code.claude.com/docs/en/cloud-environments> (retrieved 2026-12-26; which are available on Pro, Max, Ultra, and Team plans).
+[^7]: Source: <https://cloud.google.com/run/pricing> (retrieved 2026-12-26; CPU - First 180,000 vCPU-seconds free per month).
 
-[^8]: Source: <https://code.claude.com/docs/en/web-quickstart> (retrieved 2026-12-26; there's no separate charge for the cloud VM).
+[^8]: Source: <https://cloud.google.com/run/pricing> (retrieved 2026-12-26; CPU - First 240,000 vCPU-seconds free per month).
 
-[^9]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs> (retrieved 2026-12-25; defining a default Linux user with least-privileged permissions).
+[^9]: Source: <https://cloud.google.com/run/pricing> (retrieved 2026-12-26; Cloud Run jobs are billed at the Instance-based billing rate, for the entire lifetime of any instance started, with a minimum of 1 minute.).
 
-[^10]: Source: <https://developers.cloudflare.com/containers/concepts/architecture/> (retrieved 2026-12-25; Containers should be built for the linux/amd64 architecture).
+[^10]: Source: <https://cloud.google.com/scheduler/pricing> (retrieved 2026-12-26; Each Google billing account gets 3 jobs per month free.).
 
-[^11]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-25; Cloud Run specifically supports the Linux x86_64 ABI format.).
+[^11]: Source: <https://cloud.google.com/artifact-registry/pricing> (retrieved 2026-12-26; 0.5 gibibyte month and above \$0.000136986 / 1 gibibyte hour).
 
-[^12]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; We will provide migration support for paying customers moving to Cloudflare Workers).
+[^12]: Source: <https://cloud.google.com/storage/pricing> (retrieved 2026-12-26; Cloud Storage Always Free quotas apply to usage in US-WEST1, US-CENTRAL1, and US-EAST1 regions.).
+
+[^13]: Source: <https://docs.github.com/en/billing/concepts/product-billing/github-actions> (retrieved 2026-12-25; Standard GitHub-hosted runners in public repositories.).
+
+[^14]: Source: <https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent> (retrieved 2026-12-26; cloud and GitHub Actions compute draw on the same monthly GitHub account allowance, separate from AI credits).
+
+[^15]: Source: <https://code.claude.com/docs/en/cloud-environments> (retrieved 2026-12-26; which are available on Pro, Max, Ultra, and Team plans).
+
+[^16]: Source: <https://code.claude.com/docs/en/web-quickstart> (retrieved 2026-12-26; there's no separate charge for the cloud VM).
+
+[^17]: Source: <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs> (retrieved 2026-12-25; defining a default Linux user with least-privileged permissions).
+
+[^18]: Source: <https://developers.cloudflare.com/containers/concepts/architecture/> (retrieved 2026-12-25; Containers should be built for the linux/amd64 architecture).
+
+[^19]: Source: <https://docs.cloud.google.com/run/docs/container-contract> (retrieved 2026-12-25; Cloud Run specifically supports the Linux x86_64 ABI format.).
+
+[^20]: Source: <https://deno.com/blog/cloudflare> (retrieved 2026-12-25; We will provide migration support for paying customers moving to Cloudflare Workers).

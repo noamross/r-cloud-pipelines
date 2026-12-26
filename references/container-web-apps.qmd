@@ -26,6 +26,53 @@ stopifnot(
 mkdir -p myapp && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C myapp --strip-components=3 r-cloud-pipelines-main/templates/app
 ```
 
+## An app that exists
+
+For a plain Shiny app (`app.R`, `R/`, `data/`), take `setup.sh`, `Dockerfile` and `.dockerignore` from the template (copy it into an empty folder first). Make `rproj.toml` in the app's folder:
+
+```sh
+rig proj init --scan
+```
+
+It writes no lock file. Add the platforms to `rproj.toml`: without them, a lock made on an Apple computer had nothing for arm64 Linux, and the build stopped with `g++: not found`.
+
+```toml
+[tool.rig]
+platforms = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-w64-mingw32"]
+```
+
+```sh
+rig proj lock
+```
+
+Try the app before you build:
+
+```sh
+rig run -e 'shiny::runApp()'
+```
+
+In the `Dockerfile`, keep the lines up to `WORKDIR /app` of the last stage and replace the rest. Name your own code and data folders:
+
+```dockerfile
+COPY .Renviron app.R ./
+COPY .rvenvlib .rvenvlib
+COPY R R
+COPY data data
+USER nobody
+EXPOSE 8080
+ENTRYPOINT ["tini", "--", ".rvenv/bin/Rscript"]
+CMD ["-e", "shiny::runApp(host = '0.0.0.0', port = as.integer(Sys.getenv('PORT', '8080')))"]
+```
+
+In `.dockerignore`, replace `!serve.R` and `!api.R` with `!data` and whatever else you copy. Then build, and run it with the platform's limits:
+
+```sh
+docker build -t myapp .
+docker run --rm -p 8080:8080 --memory 512m --cpus 1 myapp
+```
+
+For data that a job refreshes, see the page `container-jobs`.
+
 ## Put your own function in
 
 Here the slope of the example becomes a model summary with one more package, broom. In `myapp`, with [rig](https://github.com/r-lib/rig#installation) installed:
@@ -77,7 +124,7 @@ One R process answers one request at a time. Every other request waits. Two ways
 
 ## Memory
 
-Set 1 GiB and keep 2 workers. Too little memory does not give an R error: the server stops answering, or the container is killed (see `known-failures`).
+With the two workers of the template, set 1 GiB. A plain Shiny app without workers (bslib, DT, ggplot2) used `r val("containers_shiny_plain_mem")` MiB at a limit of `r val("containers_shiny_plain_limit")` MiB and one processor`r fn("containers_shiny_plain_mem")`: one try, so try yours with its data. Too little memory does not give an R error: the server stops answering, or the container is killed (see `known-failures`).
 
 ```{r}
 apps |>

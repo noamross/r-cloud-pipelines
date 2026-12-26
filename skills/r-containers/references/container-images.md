@@ -37,7 +37,7 @@ RUN bash setup.sh && rm -rf "$HOME/.cache" setup.sh
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tini \
   && rm -rf /var/lib/apt/lists/*
-ENV HOME=/opt/r LANG=C.UTF-8
+ENV HOME=/opt/r LANG=C.UTF-8 R_USER_CACHE_DIR=/tmp/r-cache
 COPY --from=build /opt/r/.local/share/rig /opt/r/.local/share/rig
 COPY --from=build /app /app
 WORKDIR /app
@@ -50,6 +50,7 @@ ENTRYPOINT ["tini", "--", ".rvenv/bin/Rscript", "serve.R"]
 ```
 
 - Copy `.Renviron` and `.rvenvlib/` with the code, as here: rig writes them so that R finds the project's packages.
+- `nobody` cannot write to the home folder. Without `R_USER_CACHE_DIR`, bslib warns `cannot create dir '/opt/r/.cache'` and compiles its styles into a temporary folder.
 - R as the first process ignores SIGTERM, so `tini` goes first and `docker stop` ends the container at once.
 - `.dockerignore` of the template lets in only the files named (`**`, then `!R`, `!api.R`, ...). A new file needs a line there and a `COPY`, or the build or the server misses it.
 
@@ -88,6 +89,8 @@ A package without a binary compiles, which can take longer than all the others t
 | Lambda | `linux/amd64` or `linux/arm64`, one per image[^1]; choose the same in the function |
 
 On an x86-64 computer, on a GitHub runner (`ubuntu-latest`) and for arm64 on an Apple computer, plain `docker build` is enough.
+
+**On an Apple computer you test an arm64 build.** The x86-64 image that Google or a runner builds stays untested until it is deployed.
 
 **On an Apple computer you cannot build the x86-64 image.** `docker build --platform linux/amd64` runs rig's R under Rosetta, where it crashes with `exited with code <signal 11>`. Build where the processor is x86-64:
 
