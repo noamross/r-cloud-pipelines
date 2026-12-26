@@ -5,6 +5,140 @@ description: "One step installs R and the locked packages. What it takes, compar
 
 ```{r}
 source("../_site.R")
+way <- \(set, way) value(prebuilt, "seconds", .data$set == .env$set, .data$way == .env$way)
+middle <- summarise(tools, median = median(total_s), longest = max(total_s), runs = n(), .by = c(recipe, label))
+total <- \(recipe) value(middle, "median", .data$recipe == .env$recipe)
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+script <- took("check-script", "github")
+stopifnot(
+  total("rig") == min(middle$median),
+  nrow(middle) == 9, # "eight other ways" in the description
+  script$run_s < script$setup_s
+)
 ```
 
-This page is not written yet.
+**Add one step to your job.** On `ubuntu-latest`, the commands that it runs installed R and the `r size_of("pipeline")` packages of a typical targets pipeline in `r seconds(total("rig"))` (median of `r value(middle, "runs", recipe == "rig")` runs), with no cache. With `r-lib/actions`, the usual way, a later run with a full cache took `r seconds(total("r-lib-actions-full"))`.
+
+## Copy this step
+
+```yaml
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - run: Rscript -e 'sessionInfo()'
+```
+
+The step installs [rig](https://github.com/r-lib/rig), then R and binary packages. It takes the first of these files that it finds:
+
+| In your repository | You get |
+|---|---|
+| `rproj.lock` | the version of R and of the packages in the file |
+| `renv.lock` | the same |
+| `DESCRIPTION` | the current R and the packages that it lists, `Suggests` too |
+| none of them | the current R, and what you name in `packages` |
+
+: What the step installs
+
+| Input | Meaning |
+|---|---|
+| `working-directory` | folder with the lock file or `DESCRIPTION` |
+| `r-version` | `release`, `devel`, `oldrel` or a number such as `4.5`. **If it is set, lock files are ignored** and the packages come from `DESCRIPTION` |
+| `packages` | more packages, from CRAN, Bioconductor or GitHub (`owner/repository`), not pinned by the lock file |
+
+: The inputs of the step
+
+- It works on Linux with glibc, macOS and Windows, and on `ubuntu-slim`. It stops on Alpine. In a job with `container:`, the image needs `bash`, `curl` and `jq`.
+- It installs neither Quarto nor Pandoc. For a `.qmd` add `quarto-dev/quarto-actions/setup@v2`, for R Markdown `r-lib/actions/setup-pandoc@v2`.
+- It has no cache step, because [a cache saves a few seconds at most](/github/install.qmd#install-or-prebuild).
+- It is new and has no version tag yet. To pin it, put a commit SHA in place of `main`.
+
+[Set up a repository](/reference/setup.qmd) shows the lock file and the other files around it. To check a package, use [the workflow for package checks](/github/packages.qmd).
+
+## rig was the fastest of the install tools tried
+
+```{r}
+tools_caption <- paste(
+  "Seconds from a bare `ubuntu-latest` runner to R and the", size_of("pipeline"),
+  "packages. Bars are medians, dots single runs.", run_source(tools, "installs.csv")
+)
+bars <- mutate(middle, label = reorder(label, -median))
+tools_alt <- sprintf(
+  "Bar chart of the time to install R and the packages, by tool: %s.",
+  str_flatten_comma(with(arrange(middle, median), sprintf("%s %.0f s", label, median)))
+)
+```
+
+::: {#fig-tools}
+
+```{r}
+#| fig-alt: !expr tools_alt
+#| fig-width: 7.5
+#| fig-height: 4.2
+ggplot(bars, aes(median, label)) +
+  geom_col(fill = series[[1]], width = 0.55) +
+  geom_point(aes(total_s), mutate(tools, label = factor(label, levels(bars$label))), shape = 21, fill = "white", colour = ink[["primary"]], size = 1.6) +
+  geom_text(aes(longest, label = sprintf("%.0f s", median)), hjust = 0, nudge_x = 3, colour = ink[["primary"]], size = 3.5) +
+  scale_x_continuous("Seconds", expand = expansion(c(0, 0.12))) +
+  labs(y = NULL) +
+  theme(panel.grid.major.y = element_blank(), plot.title.position = "plot")
+```
+
+`r tools_caption`
+
+:::
+
+The step does what "rig" did here. The times are those of the tools' commands, not of the action as a whole. [Install or prebuild](/github/install.qmd) has the download and disk sizes, and compares this with caches and images.
+
+## Larger package sets take seconds too
+
+```{r}
+sizes <- prebuilt |>
+  filter(way == "install_packages") |>
+  left_join(set_sizes, join_by(set)) |>
+  arrange(packages)
+stopifnot(sizes$seconds < 60)
+sizes |>
+  transmute(
+    `What is in the set` = str_replace(description, "^the six of Tidy with the packages they suggest", "The six of the row above, with what they suggest") |> str_replace("^the same", "The same"),
+    Packages = packages,
+    `Installed in` = seconds(seconds),
+    Download = megabytes(transfer_mb),
+    Disk = megabytes(disk_mb)
+  ) |>
+  table_md(paste("Installing each set of packages with rig on a GitHub runner, without R itself. One run each.", run_source(sizes, "prebuilt.csv")), align = "lrrrr")
+```
+
+## One script, without a project
+
+A single script can list its packages at its top. `rig run` installs R and the packages the first time and reuses them after that.
+
+```{r}
+#| output: asis
+show_file("bench/install/script_example/answer.R", "r")
+show_file("bench/install/script_example/R/slope.R", "r")
+```
+
+On Linux:
+
+```bash
+curl -fsSL "https://github.com/r-lib/rig/releases/download/v0.12.1/rig-linux-$(uname -m)-0.12.1.tar.gz" | sudo tar xz -C /usr/local bin/rig
+rig config set mode=user
+rig run answer.R
+```
+
+On a bare GitHub runner the first run took `r seconds(script$setup_s)`, installation of rig, R and the package included, and the second `r seconds(script$run_s)`. `rig proj lock --script answer.R` writes a lock file next to the script. `r run_source(filter(checks, variant == "check-script", environment == "github"), "environments.csv")`
+
+## If you use r-lib/actions
+
+One step replaces `r-lib/actions/setup-r`, `setup-r-dependencies` and `setup-renv`. Keep them if setup is a small part of your job, if packages have to compile and `r cited("need system libraries", "rlib_sysreqs")`, or if you rely on `r cited("Config/Needs fields", "rlib_needs")`. For a package check, see [the changes](/github/packages.qmd#coming-from-r-libactions).
