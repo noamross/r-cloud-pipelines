@@ -39,7 +39,7 @@ jobs:
       - uses: ./actions/setup-r
         with:
           working-directory: bench
-          packages: rmarkdown jsonlite yaml readr tidyr broom
+          packages: rmarkdown jsonlite yaml readr tidyr broom httpuv paws.storage noamross/tarchive noamross/crew.gha
       - run: .github/quarto2.sh
       - name: actionlint
         run: |
@@ -51,6 +51,6 @@ jobs:
           curl -fsSL --retry 3 -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_$arch.tar.gz"
           echo "$sum  actionlint.tar.gz" | sha256sum -c -
           tar xzf actionlint.tar.gz -C ~/.local/bin actionlint
-      # tarchive and crew.gha are not installed, so the tests leave out the pipelines that need them
+      # Left out here: S3, which needs versitygw, and what needs the packages for JavaScript
       - working-directory: bench
         run: Rscript tests/run_all.R 'skills|references|cloud_data|scripts|r-|targets-'
