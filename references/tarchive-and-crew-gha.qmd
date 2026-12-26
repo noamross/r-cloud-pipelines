@@ -91,7 +91,7 @@ list(tar_target(n, 1:4), tar_target(square, n^2, pattern = map(n)))
 ```
 
 - Keep `targets-store`: it carries the metadata from run to run. **Give `cas_local()` a folder outside `_targets/`.** Without one it uses `_targets/cas`, and `targets-store` saves all results a second time, again in every run that builds something. That fills the cache. With a folder outside, each runner fetches only the results that it needs.
-- Do not expect speed at first. With `r val("crewgha_live_tasks")` results of 10 MB it took `r val("crewgha_10mb_store_s")` s with the common store and `r val("crewgha_10mb_tunnel_s")` s without, in one run each.`r fn("crewgha_10mb_store_s")`
+- Do not expect speed at first. With `r val("crewgha_live_tasks")` results of 10 MB it took `r val("crewgha_10mb_store_s")` s with the common store and `r val("crewgha_10mb_tunnel_s")` s without, in one run each. The run with the store also had `r val("crewgha_10mb_store_more")` more targets, which read the results.`r fn("crewgha_10mb_store_s")`
 - GitHub takes `r val("gha_cache_uploads_per_minute")` new cache entries per minute and repository.`r fn("gha_cache_uploads_per_minute")` A pipeline with thousands of targets waits.
 
 ## Not tested

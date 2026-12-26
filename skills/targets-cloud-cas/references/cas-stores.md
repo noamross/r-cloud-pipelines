@@ -96,8 +96,6 @@ Credentials come from where Amazon's tools look: `AWS_ACCESS_KEY_ID` and `AWS_SE
 
 Tested with the S3 server versitygw only. **Amazon S3, Cloudflare R2, Tigris and MinIO themselves are not tested.**
 
-In a cloud session of an agent, the host of the bucket must be allowed by the session's network rules.
-
 ## GitHub release files
 
 ``` r
@@ -108,6 +106,29 @@ tarchive::cas_release("owner/name") # tag targets-cas, made by the first upload
 - Reading a public repository needs no token; without one, GitHub allows 60 API requests per hour[^3]. Storing needs `GITHUB_PAT` or `GITHUB_TOKEN` that may write contents.
 - At most 1000 files per release, each under 2 GiB[^4]: few or large results. `max_n =` keeps it below the limit.
 - A repository with immutable releases does not allow files to change after publication[^5], so this layer is not expected to work there (not tried).
+
+## In a cloud session of Claude or Copilot
+
+A session starts from a clone of the repository, without results. To take them from the store it needs:
+
+- **The metadata.** It comes with the clone if `_targets/meta/meta` is committed. If it is in the bucket, run `targets::tar_meta_download()` first.
+- **A way to the store.** Its host has to be on the agent's list, see the table. Add a missing one where the hosts of R are added (skill `r-cloud-agents`).
+- **Credentials**, set by the user as environment variables of the environment (Claude) or as agent secrets (Copilot). The agent can read them, and so can everybody who uses the environment[^6]. Use a key that reaches only this bucket.
+- **tarchive.** rig gets it from GitHub with git, which worked in the imitations of both agents. Claude refuses the archives of other repositories that other tools download[^7].
+
+| Store | Host | Claude, default list | Copilot, recommended list |
+|:---|:---|:---|:---|
+| Amazon S3 | `my-bucket.s3.us-east-1.amazonaws.com` | allowed | add it |
+| Cloudflare R2 | `<account id>.r2.cloudflarestorage.com` | allowed | add it |
+| Google Cloud Storage | `storage.googleapis.com` | allowed | allowed |
+| Tigris | `t3.storage.dev` | add it | add it |
+| GitHub release, to read | `api.github.com` | allowed | allowed |
+| GitHub release, to send | `uploads.github.com` | add it | allowed |
+
+Published lists of both[^8][^9]. None of this was tried in a real session.
+
+- Claude's proxy answers GitHub's API only for the repositories of the session. So name the session's own repository in `cas_release()`. {gh} warns there about the format of the token `proxy-injected`: that is a placeholder, for which the proxy puts in the real one[^10].
+- To let only CI send results, set `upload = Sys.getenv("STORE_UPLOAD", "manual")` in `tar_cas_layered()`, and the variable `STORE_UPLOAD: after` in the workflow. Sessions and laptops then read from the store and keep what they build to themselves. Do not test for `CI` instead: Copilot's sessions on Actions have it too.
 
 ## GitHub Actions
 
@@ -146,7 +167,7 @@ jobs:
 ```
 
 - For `cas_release()`, give both R steps `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}`.
-- **Whoever can open a pull request can read the caches of the base branch**[^6]. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
+- **Whoever can open a pull request can read the caches of the base branch**[^11]. In a public repository that is everybody. It counts for the cache layer, and for `restore` and `save`, which keep all of `_targets/`. Do not use them there for confidential results.
 - Pull requests from forks get no secrets: exclude them from the `cas_push()` step, or it fails.
 - The restore and save steps keep the metadata and the list of what still has to be sent. To share the metadata with other computers, use one of the two ways above.
 
@@ -188,4 +209,14 @@ With metadata in the bucket, run `targets::tar_meta_download()` first. Listing e
 
 [^5]: Source: <https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases> (retrieved 2026-12-26; Immutable releases are releases where the assets and associated Git tag cannot be changed after publication.).
 
-[^6]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).
+[^6]: Source: <https://code.claude.com/docs/en/cloud-environments#set-environment-variables> (retrieved 2026-12-25; Anyone who uses the environment can read the values.).
+
+[^7]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-26; An API request for another repository gets a 403 whose message starts with `GitHub access to` and contains `is not enabled for this session`.).
+
+[^8]: Source: <https://code.claude.com/docs/en/cloud-environments#access-levels> (retrieved 2026-12-25; A new environment starts at \*\*Limited\*\* with \*\*Allow package managers\*\* checked).
+
+[^9]: Source: <https://docs.github.com/en/copilot/reference/copilot-allowlist-reference> (retrieved 2026-12-25; Common operating system package repositories (for example, Debian, Ubuntu, Red Hat).).
+
+[^10]: Source: <https://code.claude.com/docs/en/cloud-environments#work-with-github-issues-and-pull-requests> (retrieved 2026-12-26; both variables read as the placeholder string `proxy-injected` in the commands Claude runs, and the proxy substitutes your real credentials on outbound GitHub requests).
+
+[^11]: Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching> (retrieved 2026-12-26; Anyone who can open a pull request against your repository can read the contents of caches in the base branch.).

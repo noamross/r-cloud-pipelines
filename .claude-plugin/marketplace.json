@@ -1,13 +1,13 @@
 {
   "name": "r-cloud-pipelines",
   "owner": { "name": "Noam Ross" },
-  "metadata": { "description": "Agent skills for R {targets} pipelines." },
+  "metadata": { "description": "Agent skills for R code and {targets} pipelines, on your own computer and in the cloud." },
   "plugins": [
     {
       "name": "r-cloud-pipelines",
       "source": "./",
-      "version": "0.7.0",
-      "description": "Speed up R {targets} pipelines."
+      "version": "0.8.0",
+      "description": "Seven skills: faster {targets} pipelines, shared results, R in GitHub Actions, in agents' cloud sessions, in containers, and as WebAssembly."
     }
   ],
   "renames": { "targets-performance": "r-cloud-pipelines" }

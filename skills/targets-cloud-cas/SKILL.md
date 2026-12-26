@@ -29,7 +29,8 @@ The simplest way that is enough comes first.
 | Only GitHub Actions, at least once a week | `_targets/` in the Actions cache, no new package | `references/keeping-results.md` |
 | One bucket, one pipeline at a time | the cloud storage of \{targets\} | `references/keeping-results.md` |
 | Several people or machines; release files; large targets in the Actions cache | a store of \{tarchive\} | `references/cas-stores.md` |
-| Jobs that cannot commit to git | metadata in the bucket | `references/cas-stores.md` |
+| Jobs that cannot commit to git, such as a container on Cloud Run | the metadata in the bucket too: `repository_meta`, and `tar_meta_download()` before `tar_make()` | `references/cas-stores.md` |
+| Cloud sessions of Claude or Copilot start without results | two things: R and the packages in the session (load the skill `r-cloud-agents`, if it is installed), and a store whose host the session may reach, with credentials and metadata | `references/cas-stores.md` |
 | Uploads, spot instances, workers, clean-up | | `references/cas-upkeep.md` |
 | A paper, a release, a DOI | archive of code and store | `references/cas-publishing.md` |
 

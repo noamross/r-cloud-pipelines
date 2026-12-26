@@ -1,5 +1,6 @@
 # Do the right skills load? Gives each question in prompts.csv to a new session of Claude Code and looks which skills
-# it calls. `loads` must be called, `never` must not be, others may.
+# it calls. `loads` must be called, `never` must not be, others may. The answer must match each pattern in `answer`:
+# for questions that touch two skills, because each skill should be enough on its own.
 # From the root of the repository: Rscript evals/run.R [pattern on the names] [runs=1] [model=sonnet] [at_once=4]
 # The sessions use your own account. They see a copy of this plugin and nothing else of yours, and may only call skills.
 args <- commandArgs(trailingOnly = TRUE)
@@ -16,12 +17,14 @@ dir.create(copy, recursive = TRUE)
 stopifnot(file.copy(c(".claude-plugin", "skills"), copy, recursive = TRUE))
 grader <- \(skill, min, max) list(name = paste(if (min) "loads" else "leaves", skill), type = "tool_used", tool = "Skill",
   input_match = sprintf('"skill"\\s*:\\s*"(?:[\\w-]+:)?%s"', skill), min = min, max = max)
+says <- \(pattern) list(name = paste("says", pattern), type = "regex", pattern = pattern, flags = "i", match = "contains", target = "last_message")
 for (i in seq_len(nrow(prompts))) {
   p <- prompts[i, ]
   dir.create(folder <- file.path(copy, "evals", p$name), recursive = TRUE)
   yaml::write_yaml(list(schema_version = "1.1", name = p$name,
-    execution = list(prompt = p$prompt, max_turns = 8L, timeout_seconds = 240L, allowed_tools = list("Skill")),
-    graders = c(lapply(words(p$loads), grader, min = 1L, max = 20L), lapply(words(p$never), grader, min = 0L, max = 0L))),
+    execution = list(prompt = p$prompt, max_turns = if (nzchar(p$answer)) 20L else 8L, timeout_seconds = 240L,
+      allowed_tools = list("Skill", "Read", "Glob", "Grep")),
+    graders = c(lapply(words(p$loads), grader, min = 1L, max = 20L), lapply(words(p$never), grader, min = 0L, max = 0L), lapply(words(p$answer), says))),
     file.path(folder, "case.yaml"))
 }
 json <- file.path(copy, "results.json")

@@ -62,7 +62,7 @@ Results of a pipeline therefore do not carry over. Keep them outside the machine
 
 - Claude waits `r val("rca_claude_bash_timeout_default")` minutes for a command by default and can ask for up to `r val("rca_claude_bash_timeout_max")` minutes`r fn("rca_claude_bash_timeout_default")`. A long `tar_make()` runs in the background.
 - `setup.sh` must not need a secret. Environment variables can be read by anyone who uses the environment`r ffn("safety_network_secrets")`.
-- The GitHub proxy refuses GraphQL`r ffn("claude_github_graphql")`, and others have reported that source archives of repositories answer with 403`r ffn("B_github_403")`. So a package from GitHub may fail to install.
+- The GitHub proxy refuses GraphQL`r ffn("claude_github_graphql")`, and API requests and source archives for repositories that are not attached to the session`r ffn("cas_claude_repo_scope")`. Tools that download a package from GitHub as an archive get a 403. rig uses git instead, which worked in the imitation.
 
 ## Without the hosts
 
