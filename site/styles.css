@@ -2,6 +2,14 @@
   --rule: #d9dce0;
   --muted: #5f6368;
   --no: #b3261e;
+
+  /* The background of a box that scrolls sideways. A shadow at an edge says that there is more: two white covers move
+     with the content and hide the shadows at its ends. */
+  --edges:
+    linear-gradient(to right, white 50%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, white 50%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.8rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.8rem 100% no-repeat scroll;
 }
 
 main {
@@ -24,20 +32,15 @@ main {
   .no { color: var(--no); font-weight: 600; }
 }
 
-/* A table that does not fit scrolls by itself (the script in _quarto.yml puts it into this box). A shadow at an edge
-   says that there is more: two white covers move with the content and hide the shadows at its ends. */
+/* A table that does not fit scrolls by itself. The script in _quarto.yml puts it into this box. */
 main .table-responsive {
   container-type: inline-size;
-  background:
-    linear-gradient(to right, white 50%, transparent) left / 2.5rem 100% no-repeat local,
-    linear-gradient(to left, white 50%, transparent) right / 2.5rem 100% no-repeat local,
-    linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.8rem 100% no-repeat scroll,
-    linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.8rem 100% no-repeat scroll;
+  background: var(--edges);
 
   caption { max-width: 100cqw; }
 }
 
-main .datatables { overflow-x: auto; }
+main .datatables { overflow-x: auto; background: var(--edges); }
 
 /* Long messages and settings may break anywhere, so that the repair stays in sight */
 @media (min-width: 992px) {
@@ -48,10 +51,12 @@ main .datatables { overflow-x: auto; }
   main table :is(td, th) { min-width: 5rem; overflow-wrap: normal; word-break: normal; }
 }
 
-/* The labels of a chart cannot be read when it is as narrow as a phone */
+/* The labels of a chart cannot be read when it is as narrow as a phone. The PNG charts have smaller ones.
+   multiply: the shadow shows through the white of the picture */
 @media (max-width: 767px) {
-  main :is(figure, figure *):has(> img) { overflow-x: auto; }
-  main figure .img-fluid { max-width: none; width: 42rem; }
+  main :is(figure, figure *):has(> img) { overflow-x: auto; background: var(--edges); }
+  main figure .img-fluid { max-width: none; width: 30rem; mix-blend-mode: multiply; }
+  main figure .img-fluid[src$=".png"] { width: 42rem; }
 }
 
 /* The same column widths in each table of tests, so that the eye can follow a column */
