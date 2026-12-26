@@ -154,9 +154,13 @@ cases <- list(
   "tar_snapshot.R sees a changed value" = case(\() compare_after(\() { writeLines("a", file.path(troubled, "parts", "a.txt")); qs2::qs_save(2, file.path(snapshot, "fine.qs2")) }), c("fine: DIFFERS", "folder: IDENTICAL"), fails = TRUE),
   "tar_snapshot.R sees a changed plot" = case(\() compare_after(\() { p <- qs2::qs_read(file.path(snapshot, "plot.qs2")); p$data$mpg[1] <- 0; qs2::qs_save(p, file.path(snapshot, "plot.qs2")) }), "plot: DIFFERS", fails = TRUE),
   "tar_snapshot.R without a folder" = case(\() call(plain, "tar_snapshot.R", "save", "store=_targets"), "usage", fails = TRUE),
-  "tar_dag.R with failed targets and branches of branches" = case(\() expect(call(troubled, "tar_dag.R", "workers=2"), \(out)
-    # second[i] waits for first[i] only: 0.9 s, not 1.6 s
-    as.numeric(sub(".*in parallel: critical path ([0-9.]+) s.*", "\\1", out)) < 1.3), c("no previous build time (counted as 0 s): added", "had failed")),
+  "tar_dag.R with failed targets and branches of branches" = case(\() expect(call(troubled, "tar_dag.R", "workers=2"), \(out) {
+    # second[i] waits for first[i] only: the longest pair, not the longest `first` and then the longest `second`
+    built <- targets::tar_meta(store = file.path(troubled, "_targets"), fields = c("name", "type", "seconds", "children"))
+    took <- \(pattern) built$seconds[match(built$children[[match(pattern, built$name)]], built$name)]
+    longest <- max(built$seconds[built$type %in% "stem"], took("first") + took("second"), na.rm = TRUE)
+    abs(as.numeric(sub(".*in parallel: critical path ([0-9.]+) s.*", "\\1", out)) - longest) < 0.1
+  }), c("no previous build time (counted as 0 s): added", "had failed")),
   "tar_profile.R with failed targets" = case(\() expect(call(troubled, "tar_profile.R", "measure=none"), \(out)
     # each branch of `first` is read by one branch of `second` and by all three of `whole`
     all(grepl(" 2 +4 ", grep("^ *first_[0-9a-f]+ .* 0[.]", strsplit(out, "\n")[[1]], value = TRUE)[1]))), "cannot be read from the time stamps"),
