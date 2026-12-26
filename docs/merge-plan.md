@@ -93,7 +93,7 @@ Yes, as a small launcher plugin with a narrow purpose.
 | When runners vanish, crew starts new ones and repeats their tasks | The free Cloudflare tunnel comes without any guarantee |
 | crew 1.3.3 asks a plugin for one method, `launch_workers(call, n)` | crew changed its launcher interface several times in 2025 |
 
-Sources: `bench/runners/results/pipeline_*.csv` and `bench/runners/findings.md`, 2026-12-25; the source of crew 1.3.3.
+Sources: `bench/runners/results/pipeline_*.csv` and `bench/runners/findings.md` at commit a4d9ae0, 2026-12-25; the source of crew 1.3.3.
 
 The package is written (pull request 1 of its repository) and works on GitHub: 48 tasks of 20 s took 98 s with three extra runners that came on demand, and 242 s on one runner (runs 51888495982 and 51888829668 of `noamross/crew.gha`, 2026-12-25). Its own `docs/` describe it. This section keeps the reasons.
 
@@ -221,7 +221,7 @@ Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-
 
 ## Website
 
-One website, organised by the topics of the skills, in place of the two old ones (`bench/site/` and the `site/` from `rcloud`) and of the report `bench/runners/findings.md`. It says everything only once. It was written after the packages and the skills, because it describes their functions (maintainer, 2026-12-25). An inventory of the old pages has a row for each table, figure and claim, 351 in all, and a second list says where each one is now. Only the plan at the end of the report was left out.
+One website, organised by the topics of the skills, in place of the two old ones (`bench/site/` and the `site/` from `rcloud`) and of the report `bench/runners/findings.md`. It says everything only once. It was written after the packages and the skills, because it describes their functions (maintainer, 2026-12-25). An inventory of the old pages has a row for each table, figure and claim, 351 in all, and a second list says where each one is now. Both are in the maintainer's private notes. Only the plan at the end of the report was left out.
 
 The last column names the old files as they were at commit a4d9ae0. [website.md](../.agents/shared/context/website.md) says what each page answers.
 

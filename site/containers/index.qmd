@@ -95,9 +95,9 @@ platform_runs |>
 | AWS Lambda | `r published("lambda_timeout_max")` | `r published("lambda_memory_max")` | `r published("lambda_image_max")` | Only `/tmp` is writable |
 | Google Cloud Run | `r published("cloudrun_job_task_timeout_max")` for jobs, `r published("cloudrun_service_request_timeout_max")` for requests | `r published("cloudrun_cpu_max")`, `r published("cloudrun_memory_max")` | no limit | A size does not `r cited("change the start time", "cloudrun_image_streaming")` |
 | Cloudflare Containers | `r published("cloudflare_max_runtime")` | `r published("cloudflare_custom_max")` | the instance's disk | A new disk after each pause |
-| Fly Machines | | | `r published("fly_image_max")` | Starts in `r published("fly_start_time")` once the image is there |
-| Modal | `r published("modal_sandbox_lifetime_max")` for sandboxes | | | Can start from a memory snapshot |
-| Vercel Sandbox | `r published("vercel_sandbox_session_max")` | `r published("vercel_sandbox_resources_max", "32 CPUs, 64 GB")` | | Takes your own image |
+| Fly Machines | not collected | not collected | `r published("fly_image_max")` | Starts in `r published("fly_start_time")` once the image is there |
+| Modal | `r published("modal_sandbox_lifetime_max")` for sandboxes | not collected | not collected | Can start from a memory snapshot |
+| Vercel Sandbox | `r published("vercel_sandbox_session_max")` | `r published("vercel_sandbox_resources_max", "32 CPUs, 64 GB")` | not collected | Takes your own image |
 
 : Container platforms, as published on `r retrieved`. Fly, Modal and Vercel were not tried at all.
 

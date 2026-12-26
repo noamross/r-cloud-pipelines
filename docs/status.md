@@ -74,7 +74,7 @@ Rules that keep parallel work safe:
 ## Left from step 6, the website
 
 - Quotations from other websites were compared with `data/sources/`, not with the live pages.
-- The figures and tables were looked at on a wide and a narrow screen, in one browser on one computer.
+- `.agents/shared/scripts/site-layout.R` finds nothing too wide at five widths. Pictures of all pages were taken at 1280 and 390 pixels, but of the long pages only parts were looked at. All of this in Chrome on one computer.
 - `bench/runners/findings.md` stays as a short pointer, because the README and the decisions of crew.gha link to it.
 
 ## Traps

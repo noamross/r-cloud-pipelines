@@ -131,11 +131,11 @@ A Copilot session on GitHub Actions ends after `r published("rca_copilot_session
 
 ### Start with finished results
 
-Without a store, every new session builds the whole pipeline again. With one [outside the machine](/results/index.qmd) it takes the finished results, if the metadata comes with the clone (`_targets/meta/meta` in git) and the session can reach the store:
+Without a store, every new session builds the whole pipeline again. With one [outside the machine](/results/index.qmd) it takes the finished results, if it has the metadata and can reach the store. The metadata comes with the clone (`_targets/meta/meta` in git), or `targets::tar_meta_download()` fetches it from the bucket.
 
 | Where the results are | Claude, default list | Copilot, recommended list |
 |---|---|---|
-| Amazon S3, Cloudflare R2, Google Cloud Storage | `r cited("allowed", "cas_claude_hosts")` | `r cited("add the host", "cas_copilot_hosts")` |
+| Amazon S3 (`*.amazonaws.com`), Cloudflare R2 (`*.r2.cloudflarestorage.com`), Google Cloud Storage (`storage.googleapis.com`) | `r cited("allowed", "cas_claude_hosts")` | `r cited("add the host", "cas_copilot_hosts")` |
 | Tigris | add `t3.storage.dev` | add `t3.storage.dev` |
 | GitHub release, to read | allowed for `r cited("repositories of the session", "cas_claude_repo_scope")` | not named, but `r cited("some hosts of GitHub", "cas_copilot_github")` are always allowed |
 | GitHub release, to send | add `uploads.github.com` | add `uploads.github.com` |

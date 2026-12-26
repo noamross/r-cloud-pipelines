@@ -45,7 +45,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 |---|---|
 | `site/benchmarks/` | branch `bench-results`, through `site/_benchmarks.R` and `bench/platform_results.R`; one page per topic, all from `_topic.qmd`; descriptions of topics and results files in `topics.csv` and `files.csv`; changes since the run before from `flags.csv` of `bench/ci_results.R` (`CI_FLAGS`) |
 | `site/faster/` | the same, through `site/_guide.R`; where the branch has no rows, the committed `bench/<topic>/results/*.csv`, labelled as one machine; order and descriptions in `guides.csv`, replacements in `swaps.csv` |
-| all other pages | `site/_site.R` and `bench/cloud_data.R`: `bench/<topic>/results/` of cloud machines, runners and stores, `data/sources/`, files of `templates/`, `actions/` and `check/` |
+| all other pages | `site/_site.R` and `bench/cloud_data.R`: `bench/<topic>/results/` of cloud machines, runners and stores, `data/sources/`, `bench/suite.csv`, `bench/packages/packages.csv`, `skills/r-containers/references/known-failures.md`. Code to copy is shown from `templates/`, `bench/install/pixi_template/` and `bench/install/script_example/`; hosts, limits and versions come from `check/environments.json` and `check/wasm/package.json` |
 | `*.csv` in `site/reference/`, `site/wasm/` | by hand: judgment and explanations that the pages show beside the numbers |
 
 ## Cloud machines
