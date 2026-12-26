@@ -1,10 +1,182 @@
 ---
 title: "APIs and Shiny apps in containers"
-description: "Plumber and Shiny in small containers: how fast they start, and how many requests they answer at once."
+description: "Plumber and Shiny in small containers: how fast they start, how much memory they need and how they answer slow requests."
 ---
 
 ```{r}
 source("../_site.R")
+app <- \(column, app, instance) value(apps, column, .data$app == .env$app, .data$instance == .env$instance)
+sizes <- distinct(apps, instance, vcpu, memory_mib) |> arrange(vcpu)
+app_names <- c(plumber = "plumber", plumber2 = "plumber2", shiny = "Shiny")
+first <- \(a) value(first_round, "four_tasks_s", app == a, instance == "basic")
+machines <- result("machines")
+image_mb <- \(f) max(parse_number(filter(machines, str_starts(job, "cloudflare-container"), fact == f)$value))
+dev <- result("container_dev") |> filter(what == "app")
+# What the measurement by hand of too little memory says, beside its value
+note <- value(published_values, "notes", key == "containers_thrash_read")
+limit_hung <- str_extract(note, "--memory (\\d+)m", group = 1)
+limit_killed <- str_extract(note, "at (\\d+) MiB the container was killed", group = 1)
+limit_enough <- str_extract(note, "at (\\d+) MiB all answered", group = 1)
+price <- \(key) num(key)
+hour <- 3600 * (app("vcpu", "plumber", "basic") * price("cloudflare_price_vcpu") +
+  app("memory_mib", "plumber", "basic") / 1024 * price("cloudflare_price_memory") + 4 * price("cloudflare_price_disk"))
+stopifnot(
+  !is.na(c(limit_hung, limit_killed, limit_enough)),
+  apps$peak_mib < 1024,
+  map_lgl(split(arrange(apps, vcpu)$start_s, arrange(apps, vcpu)$app), \(x) all(diff(x) < 0)),
+  filter(apps, app == "plumber") |> arrange(vcpu) |> pull(start_s) < filter(apps, app == "plumber2") |> arrange(vcpu) |> pull(start_s),
+  first("plumber2") > app("four_tasks_s", "plumber2", "basic"),
+  app("workers", "plumber", "lite") == 1,
+  all(str_starts(dev$result, "200"))
+)
 ```
 
-This page is not written yet.
+**Give an app 1 GiB of memory or more, keep two workers for slow requests, and use plumber unless you need plumber2.** In a container with a quarter of a CPU, plumber answered `r seconds(app("start_s", "plumber", "basic"))` after the container started, plumber2 after `r seconds(app("start_s", "plumber2", "basic"))` and Shiny after `r seconds(app("start_s", "shiny", "basic"))`.
+
+The times come from containers on a GitHub runner with the CPU and memory of Cloudflare's instance sizes. Nothing ran on an account of Cloudflare or Google. Images, jobs and Lambda are on [their own page](/containers/index.qmd).
+
+## Start from the template
+
+[`templates/app/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/app) has a plumber API, a Shiny app and one image for both. `SERVE=api` or `SERVE=app` chooses.
+
+```bash
+mkdir -p myapp && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C myapp --strip-components=3 r-cloud-pipelines-main/templates/app
+cd myapp
+docker build -t myapp .
+docker run --rm -p 8080:8080 -e SERVE=api --memory 1g --memory-swap 1g myapp
+```
+
+R answers one request at a time, so the template starts [mirai](https://mirai.r-lib.org) workers:
+
+```{r}
+#| output: asis
+show_file("templates/app/serve.R", "r")
+```
+
+A slow route hands its work to a worker and returns. A worker knows only what is passed to it:
+
+```{r}
+#| output: asis
+lines <- read_lines(file.path(root, "templates/app/api.R"))
+show_file("templates/app/api.R", "r", which(str_detect(lines, "^# Sys.sleep"))[[1]]:length(lines))
+```
+
+In plumber2 the same is `@async`, and in Shiny `ExtendedTask`, as in the template's [`app.R`](https://github.com/noamross/r-cloud-pipelines/blob/main/templates/app/app.R). A request that runs R code in the server process still blocks every other one. For your own function and packages, see the [instructions for agents](https://github.com/noamross/r-cloud-pipelines/blob/main/references/container-web-apps.qmd).
+
+```{r}
+#| output: asis
+show_file("templates/app/Dockerfile", "dockerfile")
+```
+
+## Too little memory gives no error
+
+In one test of the template on a computer with Docker (arm64), with two workers and four slow requests at once:
+
+- At `r limit_hung` MiB **no request was answered**, not even the quick ones, and no message was written. The container stayed up and had read `r sprintf("%.0f GB", num("containers_thrash_read"))` from disk after about 40 s: the system kept dropping R's files from memory and reading them again.
+- At `r limit_killed` MiB the container was killed, with exit code 137.
+- At `r limit_enough` MiB every request was answered.
+
+That is for a few lines of code and a data set of R. Your data and packages come on top, once in the server and again in each worker. Try your limit with `docker run --memory` before you deploy, and check a server with a request that has a time limit.
+
+## More CPU starts the app sooner
+
+```{r}
+labelled <- app_runs |>
+  mutate(instance = factor(instance, sizes$instance), app = factor(app_names[app], c("plumber2", "Shiny", "plumber")))
+medians <- summarise(labelled, start_s = median(start_s), .by = c(app, instance))
+starts_on <- \(size) between(filter(apps, instance == size)$start_s)
+start_alt <- sprintf(
+  "Start time by instance size for plumber2, Shiny and plumber, one dot per run. All three fall with every larger size, from %s on lite to %s on standard-3. plumber is lowest.",
+  starts_on("lite"), starts_on("standard-3")
+)
+start_caption <- paste(
+  "Seconds from starting a container to the first answer of the app, by the Cloudflare size it imitates. Dots are runs, lines join medians.",
+  run_source(app_runs, "containers.csv")
+)
+```
+
+::: {#fig-start}
+
+```{r}
+#| fig-alt: !expr start_alt
+#| fig-width: 7.5
+#| fig-height: 4
+ggplot(labelled, aes(instance, start_s, colour = app, group = app)) +
+  geom_line(data = medians, linewidth = 0.8) +
+  geom_point(size = 2, alpha = 0.7) +
+  geom_text(data = filter(medians, instance == "lite"), aes(label = app), hjust = 1, nudge_x = -0.12, size = 3.8) +
+  scale_colour_manual(values = series, guide = "none") +
+  scale_x_discrete(labels = sprintf("%s\n%s CPU", sizes$instance, c("1/16", "1/4", "1/2", "1", "2")), expand = expansion(add = c(0.9, 0.3))) +
+  scale_y_continuous("Seconds", limits = c(0, NA), expand = expansion(c(0, 0.05))) +
+  labs(x = NULL) +
+  theme(panel.grid.major.x = element_blank())
+```
+
+`r start_caption`
+
+:::
+
+- `basic` (`r app("vcpu", "plumber", "basic")` CPU, 1 GiB) holds an API and four workers: no app used more than `r sprintf("%.0f MiB", max(apps$peak_mib))`. It is the size to start with.
+- `lite` has room for one worker only.
+- Move to `standard-2` (1 CPU) if visitors would notice the start.
+- A platform's own time to find a machine and fetch the image comes on top. Cloudflare says `r published("cloudflare_cold_start", "often one to three seconds")`.
+
+## Slow requests leave quick ones alone
+
+Four requests at once that each take one second, handed to workers that had loaded their packages, finished in `r seconds(app("four_tasks_s", "plumber2", "basic"))` with plumber2 on `basic`, and a quick request was answered in `r seconds(app("latency_ms", "plumber2", "basic") / 1000)` meanwhile. With plumber2, the first four after a start took `r seconds(first("plumber2"))`, because each worker first had to load its packages. With plumber they took `r seconds(first("plumber"))`. For Shiny the four tasks came from four sessions.
+
+```{r}
+apps |>
+  left_join(select(first_round, app, instance, first_s = four_tasks_s), join_by(app, instance)) |>
+  mutate(instance = factor(instance, sizes$instance), name = app_names[app]) |>
+  arrange(name, instance) |>
+  transmute(
+    App = name, Size = instance, CPUs = as.character(vcpu),
+    Memory = if_else(memory_mib < 1024, sprintf("%.0f MiB", memory_mib), sprintf("%g GiB", memory_mib / 1024)),
+    Workers = workers, Starts = seconds(start_s), `Four slow requests` = seconds(four_tasks_s),
+    `Quick request meanwhile` = sprintf("%.0f ms", latency_ms), `First four after a start` = seconds(first_s),
+    `Memory used` = sprintf("%.0f MiB", peak_mib), Runs = runs
+  ) |>
+  table_md(paste("Small test apps under load, by imitated instance size. Medians. \"First four after a start\" is from one run with an earlier version of the test.", run_source(app_runs, "containers.csv")), align = "llrrrrrrrrr")
+```
+
+The [test apps](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/apps) are a few lines each. Their image holds R, both plumber packages, Shiny, targets and mirai: a `r megabytes(image_mb("image_gzip_mb"))` download and `r megabytes(image_mb("image_disk_mb"))` on disk.
+
+## Deploy
+
+The platform has to route to `0.0.0.0` on the port in `PORT`, which the template reads. A platform that stops idle containers costs only while the app works, and then the first request waits for the whole start.
+
+### Cloud Run
+
+```bash
+gcloud run deploy myapp --source . --region us-central1 --memory 1Gi --max-instances 1 --set-env-vars SERVE=api
+# Shiny: --set-env-vars SERVE=app --session-affinity --timeout 3600
+# public, for everybody: add --allow-unauthenticated
+```
+
+- `--source .` `r cited("uploads the folder", "containers_run_upload")`: keep secrets and private data out with `.gcloudignore` or `.gitignore`.
+- A Shiny session is one long connection, which `r cited("ends at the request timeout", "containers_run_websocket")`. Session affinity is `r cited("best effort", "containers_run_affinity")`, so one instance is the safe choice. An open page `r cited("is billed all the time", "containers_run_websocket_cost")`.
+- Work that goes on after a response `r cited("gets no CPU", "containers_run_cpu")` unless you set `--no-cpu-throttling`.
+
+### Cloudflare Containers
+
+```bash
+cd cloudflare && npm ci && npx wrangler deploy   # needs Docker, on x86-64, and a paid Workers plan
+```
+
+- **The address is public** `r cited("unless you protect it", "containers_cf_public")`, with Cloudflare Access for example.
+- A container `r cited("stops when it is idle", "cloudflare_sleep_disk")`, and its disk is new at each start. An open Shiny page keeps it running.
+- It has about `r published("containers_cf_port_wait")` to answer on its port. There is `r cited("no swap", "containers_cf_oom")`.
+- An hour of `basic` with a busy CPU costs about `r sprintf("\\$%.3f", hour)` at the `r cited("published prices", "cloudflare_price_vcpu")`, on top of the plan.
+
+All three test apps also ran in `wrangler dev`, Cloudflare's local platform, Shiny's WebSocket through the Worker included. The first answer through the Worker took `r between(dev$seconds)` in `r n_distinct(dev$run_id)` runs. The [example](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/cloudflare) has the Worker.
+
+```{r}
+#| results: asis
+cat(run_source(dev, "container_dev.csv"))
+```
+
+## When you need no server
+
+- **One small function:** call R from an [edge worker](/wasm/index.qmd).
+- **A Shiny app without server code or secrets** can run in the visitor's browser with [shinylive](https://posit-dev.github.io/r-shinylive/). This was not tested.
