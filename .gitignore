@@ -29,5 +29,3 @@ bench/wasm/worker_loader/assets/
 # Quarto
 .quarto/
 _site/
-site/figures/
-bench/site/figures/

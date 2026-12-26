@@ -1,0 +1,10 @@
+---
+title: "Which way of keeping results fits which case"
+description: "Caches, artifacts, releases, object storage and content-addressed stores compared: times, limits, prices."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

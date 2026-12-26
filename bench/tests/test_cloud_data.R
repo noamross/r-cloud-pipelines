@@ -18,7 +18,7 @@ for (folder in names(loads)) {
   }
 }
 
-helpers <- new.env(); sys.source("references/_helpers.R", helpers)
+helpers <- new.env(); sys.source("references/_helpers.R", helpers, chdir = TRUE)
 cloud <- new.env(); suppressPackageStartupMessages(sys.source("bench/cloud_data.R", cloud))
 taken <- intersect(ls(helpers, all.names = TRUE), ls(cloud, all.names = TRUE))
 if (length(taken)) stop("names of _helpers.R that cloud_data.R defines too: ", toString(taken))

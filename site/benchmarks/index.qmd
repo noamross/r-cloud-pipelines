@@ -1,0 +1,104 @@
+---
+title: "All benchmarks, and whether they worked"
+description: "What each topic compares, whether every script ran on every platform, and what changed since the run before."
+aliases: [/status.html]
+---
+
+```{r}
+source("../_benchmarks.R")
+logs <- do.call(rbind, lapply(labels, \(l) read_runlog(file.path(br, "latest", l), l)))
+logs$result <- status_name(logs$status, logs$killed)
+status_height <- max(4, 0.22 * length(unique(logs$script)) + 1.5)
+cap_status <- paste("Exit status of each benchmark script in the latest full run per platform. Skipped = machine below the script's min_cores / min_ram_gb, or unix-only on Windows.", src)
+cap_hist <- paste0("Sum of script wall times (minutes) per platform and run, full and partial runs. Source: bench-results branch, runs/ and index.csv; latest run ", max(index$date), ".")
+```
+
+Whether each benchmark script ran on each platform in the latest weekly run, how long the suite took, and what changed since the run before. `r src`
+
+Scripts: [`bench/`](https://github.com/noamross/r-cloud-pipelines/tree/main/bench); suite manifest: [`bench/suite.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/suite.csv); workflow: [`benchmarks.yml`](https://github.com/noamross/r-cloud-pipelines/blob/main/.github/workflows/benchmarks.yml); run logs: [`bench-results` branch](https://github.com/noamross/r-cloud-pipelines/tree/bench-results/latest).
+
+## Latest status per script and platform
+
+::: {#fig-status}
+
+```{r}
+#| fig-height: !expr status_height
+#| fig-width: 10
+cols <- c("ok" = "#0aac23", "skipped" = "#d0d0d0", "killed: memory" = "#fbb315",
+          "killed: timeout" = "#f18a59", "failed" = "#dc3c3d")
+ggplot(logs, aes(label, script, fill = result)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = cols, drop = FALSE) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "top")
+```
+
+`r cap_status`
+
+:::
+
+```{r}
+#| output: asis
+bad <- logs[!logs$result %in% c("ok", "skipped"), c("label", "script", "result", "peak_mb", "cap_mb")]
+if (nrow(bad)) {
+  cat("Failed or killed (logs: `latest/<label>/ci/logs/` on the bench-results branch):\n\n")
+  print(knitr::kable(bad, row.names = FALSE))
+} else {
+  cat("Every script that ran passed.\n")
+}
+```
+
+## Suite time per run
+
+::: {#fig-hist}
+
+```{r}
+#| fig-height: 4
+#| fig-width: 10
+hist <- do.call(rbind, lapply(seq_len(nrow(index)), function(i) {
+  d <- read_runlog(file.path(br, "runs", index$run[i], index$label[i]), index$label[i])
+  if (is.null(d)) return(NULL)
+  data.frame(run = index$run[i], date = as.Date(index$date[i]), label = index$label[i],
+             scope = index$scope[i], minutes = sum(d$seconds, na.rm = TRUE) / 60)
+}))
+ggplot(hist, aes(date, minutes, colour = label, shape = scope)) +
+  geom_point(size = 2.5) +
+  geom_line(data = hist[hist$scope == "full", ]) +
+  labs(x = "Run date", y = "Suite minutes", colour = NULL, shape = NULL) +
+  theme_minimal()
+```
+
+`r cap_hist`
+
+:::
+
+## Changes since the previous run
+
+```{r}
+#| output: asis
+ff <- Sys.getenv("CI_FLAGS")
+if (nzchar(ff) && file.exists(ff)) {
+  flags <- utils::read.csv(ff, stringsAsFactors = FALSE)
+  shared <- flags[flags$shared & flags$kind != "failed", ]
+  cat(sprintf("Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. %s changes appeared on more than half of the platforms. Another %s appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.\n\n", format(nrow(shared), big.mark = ","), format(sum(!flags$shared), big.mark = ",")))
+  if (nrow(shared)) {
+    cat("`a: x0.50` means that method a took half the time it took before; `a -> b (x1.50)` that b is now the fastest method and a takes 1.5 times as long; `all methods: x2.00` that the whole topic took twice the time. \"No time any more\" means that a method in the named results file ran before and did not run, or did not finish, this time.\n\n")
+    shared$platforms <- paste(shared$platforms, "of", shared$of)
+    print(knitr::kable(shared[c("topic", "task", "detail", "platforms")], col.names = c("Topic", "Task", "Change", "Platforms"), row.names = FALSE))
+  }
+} else {
+  cat("Flags not available for this build.\n")
+}
+```
+
+## Package versions tested
+
+```{r}
+#| output: asis
+vf <- file.path(br, "latest", "versions.csv")
+if (file.exists(vf)) {
+  v <- utils::read.csv(vf, stringsAsFactors = FALSE)
+  print(knitr::kable(v, row.names = FALSE))
+}
+```

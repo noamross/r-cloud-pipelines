@@ -1,0 +1,10 @@
+---
+title: "Check a package"
+description: "Check an R package on Linux, macOS and Windows with one reusable workflow."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

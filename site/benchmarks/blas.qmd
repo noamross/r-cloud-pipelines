@@ -1,0 +1,11 @@
+---
+title: "Linear algebra (BLAS)"
+description: "Matrix operations under the BLAS library of each platform."
+aliases: [/blas.html]
+---
+
+```{r}
+topic_dir <- "blas"
+```
+
+{{< include _topic.qmd >}}

@@ -1,9 +1,10 @@
 ---
-title: "Methods"
+title: "How it was measured"
+description: "What ran on real machines, what was imitated, terms, versions, and what was not tested."
 ---
 
 ```{r}
-source("_data.R")
+source("_site.R")
 ```
 
 ## Real and imitated
@@ -36,32 +37,28 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 
 ## Terms {#terms}
 
-Runner
-: A virtual machine that GitHub starts for one job and then deletes.
+::: {.definition-list}
 
-Image, container
-: An image is a packed file system with everything a program needs. A container is a running copy of it. A registry stores images, and a machine pulls them from there.
+* Runner
+  * A virtual machine that GitHub starts for one job and then deletes.
+* Image, container
+  * An image is a packed file system with everything a program needs. A container is a running copy of it. A registry stores images, and a machine pulls them from there.
+* glibc, musl
+  * The basic C library of a Linux system. Compiled packages work only with the one they were built for. Ubuntu and Debian have glibc, Alpine has musl.
+* Hook
+  * A command that an agent's machine runs by itself, for example when a session starts.
+* Edge worker
+  * A function that a platform runs in many places close to its visitors, inside a JavaScript runtime and without a machine of its own.
+* webR
+  * R compiled to WebAssembly, a format that browsers and JavaScript runtimes can run.
+* rig, pixi, renv, rv, pak
+  * Tools that install R packages. rig and pixi install R too.
+* mirai, crew, mori, mizu
+  * Packages for parallel work: mirai runs code in other R processes, crew lets targets use such workers, mori shares objects between them without copies, and mizu passes tasks and data through shared memory.
+* air, jarl, panache
+  * Command-line programs that format R code, check R code, and format Quarto documents.
 
-glibc, musl
-: The basic C library of a Linux system. Compiled packages work only with the one they were built for. Ubuntu and Debian have glibc, Alpine has musl.
-
-Hook
-: A command that an agent's machine runs by itself, for example when a session starts.
-
-Edge worker
-: A function that a platform runs in many places close to its visitors, inside a JavaScript runtime and without a machine of its own.
-
-webR
-: R compiled to WebAssembly, a format that browsers and JavaScript runtimes can run.
-
-rig, pixi, renv, rv, pak
-: Tools that install R packages. rig and pixi install R too.
-
-mirai, crew, mori, mizu
-: Packages for parallel work: mirai runs code in other R processes, crew lets targets use such workers, mori shares objects between them without copies, and mizu passes tasks and data through shared memory.
-
-air, jarl, panache
-: Command-line programs that format R code, check R code, and format Quarto documents.
+:::
 
 ## Versions
 

@@ -115,7 +115,7 @@ jobs:
 | `skills/`, `references/` | the skill, and the Quarto sources of its reference pages |
 | `templates/`, `actions/`, `check/` | setups to copy, actions, and the imitated environments |
 | `bench/` | all benchmarks and measurements, by topic, with their results |
-| `bench/site/`, `site/` | the sources of the website, and of one about cloud machines that is not published yet |
+| `site/` | the sources of the website |
 | `data/sources/` | facts and published values, with URL, date and quotation |
 | `docs/` | decisions, architecture, plan, status |
 

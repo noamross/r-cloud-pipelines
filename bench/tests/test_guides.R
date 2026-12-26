@@ -1,8 +1,8 @@
-# Runs every R example of the site's guides (```r blocks of site/guide-*.qmd) on small data.
+# Runs every R example of the site's guides (```r blocks of site/faster/*.qmd) on small data.
 # Run from bench/: Rscript tests/test_guides.R   (prints "ok" or stops; blocks whose packages are missing are skipped)
 source("_common.R")
 Sys.setenv(TAR_ASK = "false")
-pages <- Sys.glob("site/guide-*.qmd")
+pages <- setdiff(Sys.glob("../site/faster/*.qmd"), "../site/faster/index.qmd")
 blocks <- function(f) {
   l <- readLines(f); open <- grep("^\\s*```r\\s*$", l); if (!length(open)) return(list())
   lapply(open, \(i) { end <- i + which(grepl("^\\s*```\\s*$", l[(i + 1):length(l)]))[1]; pad <- sub("\\S.*", "", l[i]); sub(paste0("^", pad), "", l[(i + 1):(end - 1)]) })
@@ -37,7 +37,7 @@ after <- list(models.1 = quote(stopifnot(nrow(d) == 2)), models.2 = quote(stopif
   files.1 = quote(stopifnot(identical(names(d2), c("g", "x")))), files.2 = quote(stopifnot(identical(dates, as.Date(x)))), swaps.1 = quote(stopifnot(isTRUE(all.equal(c(old), new)))), swaps.2 = quote(stopifnot(running_total(c(1, -3, 2)) == c(1, 0, 2))))
 done <- character()
 for (f in pages) {
-  page <- sub("site/guide-(.*)\\.qmd", "\\1", f); b <- blocks(f); env <- new.env(parent = globalenv()); suppressPackageStartupMessages(library(targets))
+  page <- sub("\\.qmd$", "", basename(f)); b <- blocks(f); env <- new.env(parent = globalenv()); suppressPackageStartupMessages(library(targets))
   for (i in seq_along(b)) {
     id <- paste(page, i, sep = "."); code <- b[[i]]; done <- c(done, id)
     pk <- unique(sub("::.*", "", unlist(regmatches(code, gregexpr("[A-Za-z][A-Za-z0-9.]+::", code))))); pk <- setdiff(pk[!vapply(pk, requireNamespace, NA, quietly = TRUE)], "std")

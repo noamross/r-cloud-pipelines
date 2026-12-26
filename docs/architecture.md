@@ -1,9 +1,9 @@
 # Architecture
 
-Three kinds of measurement feed the skill and the two websites. Each has its own way from the machine to a table:
+Three kinds of measurement feed the skills and the website. Each has its own way from the machine to a table:
 
 ```
-benchmarks.yml       -> artifacts -> branch bench-results -> bench/site/, references/
+benchmarks.yml       -> artifacts -> branch bench-results -> site/, references/
 bench-cloud.yml      -> logs -> bench/logs/save_runs.sh    -> bench/logs/raw/         -> bench/logs/collect.R           -> bench/<topic>/results/ -> site/
 bench-runners-*.yml,
 bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/runners/ -> bench/runners/probe_results.R  -> bench/{runners,stores}/results/ -> bench/runners/findings.md
@@ -16,7 +16,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/<topic>/results/*.csv` | `bench/<topic>/*.R` via `bench/run_suite.R` or `run_capped.R` | synthetic data, package versions in rows |
 | `bench/*/results/*_linux.csv` | `bench/docker/*.R`, `*.sh` via `bench/docker/run.sh`; `c5_mori_linux.csv` by `bench/targets_mech/c5_mori.R` with `C5_OUT` set | Linux container (`bench/docker/Dockerfile`) |
 | `bench/docker/results/b7_duckdb_spill.csv` | transcribed by hand from the `bench/docker/b7_mem_duckdb.R` run log | Linux container, `--memory=2g` |
-| `skills/targets-performance/references/<name>.md` | `quarto render references` (`references/<name>.qmd`, `_helpers.R`); `benchmarks.md` also with `bench/platform_results.R`; `benchmarks-full.md` holds every local row of the pipeline topics (`pipeline_files()` in `_helpers.R`), for searching | `bench/*/results/*.csv`, `data/sources/values_*.csv`, `facts_*.csv`, `skills/targets-performance/tested-versions.csv`, `format-throughput.csv`, `bench/ci-results/`, `bench/site/files.csv` (which files compare platforms, not methods) |
+| `skills/targets-performance/references/<name>.md` | `quarto render references` (`references/<name>.qmd`, `_helpers.R`); `benchmarks.md` also with `bench/platform_results.R`; `benchmarks-full.md` holds every local row of the pipeline topics (`pipeline_files()` in `_helpers.R`), for searching | `bench/*/results/*.csv`, `data/sources/values_*.csv`, `facts_*.csv`, `skills/targets-performance/tested-versions.csv`, `format-throughput.csv`, `bench/ci-results/`, `site/benchmarks/files.csv` (which files compare platforms, not methods) |
 | `data/sources/facts_*.csv`, `values_*.csv` | research agents; `facts_G.csv` holds the facts first cited by the site guides and the references of 2026-12-22; `values_case.csv` transcribed from unpublished case notes | web sources, local help pages, unpublished case notes |
 | `skills/targets-performance/tested-versions.csv` | `bench/write_tested_versions.R` | installed bench library |
 | `skills/targets-performance/format-throughput.csv` | `bench/storage/write_throughput.R` | `bench/storage/results/storage.csv` |
@@ -26,11 +26,19 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | NEWS report `news-since-<date>.md` (bench scratch dir, not in repo) | `bench/news_since.R` | `skills/targets-performance/tested-versions.csv`; r-source `doc/NEWS.Rd`, CRAN GitHub mirror `NEWS.md`, `gh release list` |
 | `bench/ci-results/<label>/`, `bench/ci-results/flags.csv` | `bench/ci_results.R` | `bench-results` branch (`latest/`, previous run via `index.csv`) |
 | `bench/blas/results/blas.csv`, `blas_diffs.csv` (`blas_<variant>.rds` gitignored) | `bench/blas/blas.R`, once per BLAS variant | R's linked BLAS |
-| `gh-pages` branch (results site); `bench/site/_site/`, `bench/site/figures/` locally (gitignored) | `quarto render bench/site` (`index.qmd` overview, one page per topic from `_topic.qmd`, `status.qmd`, `_data.R`, which reads through `bench/platform_results.R`; topic and results-file descriptions in `topics.csv` and `files.csv`; a new topic directory needs a `topics.csv` row, a stub page and a navbar entry in `_quarto.yml`); `site` job in `.github/workflows/benchmarks.yml` pushes it; served by GitHub Pages under the name of the repository | `bench-results` branch checkout (`BENCH_RESULTS`), `flags.csv` from `bench/ci_results.R` (`CI_FLAGS`) |
-| guides on the site (`bench/site/guide-*.qmd`; order and descriptions in `guides.csv`; replacement tables from `swaps.csv`) | `quarto render bench/site` (locally `bench/render_site.R`, which reads the last fetched copy of the branch: run `git fetch origin` first), helpers in `_guide.R` | the same checkout; where it has no rows yet, the committed `bench/<topic>/results/*.csv`, labelled as one machine; citations from `data/sources/facts_*.csv` |
+| `gh-pages` branch, served by GitHub Pages; `site/_site/` here (ignored by git) | `site.yml`; here `Rscript site/render.R`, which reads the last fetched copy of the branch `bench-results` | see "The website" |
 | optional packages in the benchmark library | `bench/install_extra.R` | `bench/extra_packages.csv` (written by hand; also read by `write_tested_versions.R out=` and `tests/test_run_suite.R`) |
 | `bench/blind_test/results.csv` | by hand after each blind test | the agent's answer to `prompt.md`, scored against `problems.csv` |
 | blind-test project (a temporary folder) | `bench/blind_test/make_project.R` | `bench/blind_test/project/`, synthetic data |
+
+## The website
+
+| Pages | Made from |
+|---|---|
+| `site/benchmarks/` | branch `bench-results`, through `site/_benchmarks.R` and `bench/platform_results.R`; one page per topic, all from `_topic.qmd`; descriptions of topics and results files in `topics.csv` and `files.csv`; changes since the run before from `flags.csv` of `bench/ci_results.R` (`CI_FLAGS`) |
+| `site/faster/` | the same, through `site/_guide.R`; where the branch has no rows, the committed `bench/<topic>/results/*.csv`, labelled as one machine; order and descriptions in `guides.csv`, replacements in `swaps.csv` |
+| all other pages | `site/_site.R` and `bench/cloud_data.R`: `bench/<topic>/results/` of cloud machines, runners and stores, `data/sources/`, files of `templates/`, `actions/` and `check/` |
+| `*.csv` in `site/reference/`, `site/wasm/` | by hand: judgment and explanations that the pages show beside the numbers |
 
 ## Cloud machines
 
@@ -49,8 +57,6 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `check/wasm/package-lock.json` | `npm install` in `check/wasm` | `package.json` beside it |
 | `bench/install/pixi_*/pixi.lock` | `pixi lock` | `pixi.toml` beside it |
 | `check/domains-*.txt` | by hand | the agents' published allowlists |
-| `site/*.csv` | by hand | judgment and explanations that the pages show beside the numbers |
-| `site/_site/` (ignored by git) | `quarto render site` | `site/*.qmd`, `site/_data.R`, the results above, `data/sources/*_cloud.csv`, files of `templates/pipeline/` and `check/` |
 
 ## Several runners, and keeping results
 
@@ -75,11 +81,12 @@ Known gaps in these data:
 
 ## Workflows
 
-Nothing starts on a push. The two tests start on pull requests that change what they test.
+Only `site.yml` starts on a push, to `main`. It and the two tests start on pull requests that change what they read or test.
 
 | Workflow | Starts | What |
 |---|---|---|
-| `benchmarks.yml` | monthly, or by hand | benchmarks of pipelines if versions changed, then the website from `bench/site/` |
+| `benchmarks.yml` | monthly, or by hand | benchmarks of pipelines if versions changed, then `site.yml` |
+| `site.yml` | pull requests and pushes to `main` that change what the pages read; called by `benchmarks.yml` | renders the website; on `main` it publishes it |
 | `bench-cloud.yml` | by hand | measurements of cloud machines, by group |
 | `bench-runners-pipeline.yml` | by hand | one pipeline on several runners; starts `bench-runners-worker.yml` for each extra runner |
 | `bench-runners-probe.yml` | by hand | processors, tunnels, start-up |

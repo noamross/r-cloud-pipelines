@@ -1,0 +1,10 @@
+---
+title: "APIs and Shiny apps in containers"
+description: "Plumber and Shiny in small containers: how fast they start, and how many requests they answer at once."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

@@ -1,0 +1,10 @@
+---
+title: "R in the cloud sessions of Claude and Copilot"
+description: "Which hosts to allow, how a hook installs R in each session, what lasts, and what to tell the agent."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

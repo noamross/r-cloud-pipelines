@@ -1,6 +1,7 @@
 /_site/
 /.quarto/
-/*_files/
+*_files/
+/benchmarks/figures/
 
 # rig rvenv start
 /.rvenv/

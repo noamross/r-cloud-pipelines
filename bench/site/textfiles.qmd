@@ -1,9 +1,0 @@
----
-title: "Text files"
----
-
-```{r}
-topic_dir <- "textfiles"
-```
-
-{{< include _topic.qmd >}}

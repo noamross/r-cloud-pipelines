@@ -19,7 +19,7 @@ The plugin ships one skill so far, `targets-performance`. Six more and one websi
 | What was found about several runners, keeping results and tunnels | `bench/runners/findings.md` |
 | Try a repository in imitated cloud environments | header of `check/check.sh` |
 | Change an action or a template | the comments at its top, and its test in `.github/workflows/test-actions.yml` |
-| The websites | `bench/site/`, `site/`: leave their content alone until step 6 of the plan |
+| The website | `.agents/shared/context/website.md`; `site/_quarto.yml` for its sections |
 | Check a claim's source | `data/sources/` |
 
 ## Layout
@@ -37,7 +37,7 @@ The plugin ships one skill so far, `targets-performance`. Six more and one websi
 | `actions/` | actions for other repositories: `setup-r`, `targets-store/restore` and `save`, `check-package`. `.github/workflows/r-check.yml` is built from them |
 | `check/` | imitated cloud environments; `check/wasm/` runs R in JavaScript runtimes |
 | `bench/<topic>/` | scripts of one topic, with their results in `results/` |
-| `bench/site/`, `site/` | the published website of the pipeline benchmarks, and the unpublished one about cloud machines |
+| `site/` | the website, one folder per section |
 | `data/sources/` | facts and values from the web, with their URLs |
 | `docs/` | decisions, architecture, plan, status |
 | `notes/` (ignored by git) | the maintainer's private notes |
@@ -51,7 +51,7 @@ Topics in `bench/`:
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
 
-Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `unused_facts.R`, `refresh_outputs.R`, `render_site.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
+Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `unused_facts.R`, `refresh_outputs.R`, `cloud_data.R` (loads the measurements of cloud machines), `markdown.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
 
 ## How to run
 
@@ -87,8 +87,7 @@ bash bench/logs/save_runs.sh -r <run id>         # runs of bench-runners-*.yml a
 cd bench/runners && Rscript probe_results.R      # tables of the probes
 cd bench/runners && quarto render findings.qmd   # findings.md and figures/
 
-Rscript bench/render_site.R                      # published site, from the fetched bench-results branch
-quarto render site                               # the site about cloud machines
+git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 and the results of the branch bench-results
 ```
 
 ## Conventions
@@ -98,7 +97,7 @@ quarto render site                               # the site about cloud machines
 - Benchmarks: ratios over absolutes; check `identical()` on every rewrite; record machine, cores, R and package versions, date. One at a time, always under a memory cap. Keep any single object ≤ 400 MB. Scratch stores and big files go in `BENCH_SCRATCH` (default: a temp dir), never the repo.
 - Reference pages render with the default R on PATH; `references/_helpers.R` uses base R only.
 - Never `tar_make()` in a real project. Remote benchmarks: public no-key endpoints only; no writes anywhere.
-- After editing a workflow: `actionlint`. `benchmarks.yml` runs monthly and publishes the website. Two start on pull requests, if these change what they test: `test-actions.yml` (`actions/`, `templates/`, `check/wasm/*.mjs`) and `test-check.yml` (`check/`). All others start by hand.
+- After editing a workflow: `actionlint`. `benchmarks.yml` runs monthly and then calls `site.yml`. `site.yml` renders the website for pull requests and publishes it from `main`, if they change what it reads. Two more start on pull requests, if these change what they test: `test-actions.yml` (`actions/`, `templates/`, `check/wasm/*.mjs`) and `test-check.yml` (`check/`). All others start by hand.
 - `templates/webr-function/webr/` holds copies of files in `check/wasm/`. Change both. A test compares them.
 - Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.

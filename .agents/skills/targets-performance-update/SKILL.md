@@ -112,7 +112,7 @@ Rerun the timings behind a headline claim (anything `SKILL.md` or a guide states
 ```sh
 # from the repo root, with an R library that has knitr and rmarkdown
 Rscript bench/refresh_outputs.R    # keep_versions=TRUE when no benchmark was rerun with the installed library
-Rscript bench/render_site.R        # the results site, from the fetched bench-results branch, into bench/site/_site/
+Rscript site/render.R              # the website, with the fetched bench-results branch, into site/_site/
 ```
 
 `refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render references`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error means that a result row changed name or count, or that a new result contradicts a sentence (`stopifnot()` in the page's first chunk): fix the `.qmd`, not the rendered `.md`. Give a new sentence that compares two results such a check.
@@ -121,7 +121,7 @@ Read the reference diffs (`git diff skills/targets-performance/references`) and 
 
 The site is for people who use R but not this skill. A finding that helps them goes into a guide as well:
 
-- `bench/site/swaps.csv` holds replacements of one function by another; `bench/site/guide-*.qmd` hold strategies; `guides.csv` lists the guides. The numbers come from the results files through `_guide.R`, so read the rendered pages after new results: a sentence such as "twice as fast" must follow from a computed value or be reworded.
+- `site/faster/swaps.csv` holds replacements of one function by another; the pages in `site/faster/` hold strategies; `guides.csv` lists them. The numbers come from the results files through `_guide.R`, so read the rendered pages after new results: a sentence such as "twice as fast" must follow from a computed value or be reworded.
 - Readers copy the code. Show the code that was timed, and run it on awkward input before you publish it: missing values, columns in another order, duplicated columns, few groups. For a statistical shortcut compare everything that a reader uses next, not only the coefficients: standard errors, AIC and BIC, predictions, the smoothness of a curve. Where the fast version differs from the usual one, the page says so.
 - Swap tables, there and in the skill, hold only replacements that most pipelines could use. A special case (one model type, one file type) goes into the page about that subject.
 - `tests/test_site.R` checks menus, topics and file descriptions, `tests/test_guides.R` runs the code examples; `tests/test_references.R` does the same for the references.
@@ -166,7 +166,7 @@ Run benchmark subagents one after another, never in parallel.
 When the benchmark layout changes (new topic, renamed script, new results file), update these in the same change; the tests in brackets notice most omissions:
 
 - `bench/suite.csv`, the topic shards and package list in `.github/workflows/benchmarks.yml`, `bench/extra_packages.csv` (`test_run_suite.R`)
-- `bench/site/topics.csv` and `files.csv`, the topic's page and its menu entry (`test_site.R`)
+- `site/benchmarks/topics.csv` and `files.csv`, the topic's page and its menu entry (`test_site.R`)
 - the topic map in `bench/ci_results.R`, `bench/refresh_outputs.R`, `docs/architecture.md` and this skill
 
 Edit this skill in its source repository, not an installed copy.

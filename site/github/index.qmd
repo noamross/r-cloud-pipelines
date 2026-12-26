@@ -1,0 +1,10 @@
+---
+title: "R on a GitHub runner in seconds"
+description: "One step installs R and the locked packages. What it takes, compared with eight other ways."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

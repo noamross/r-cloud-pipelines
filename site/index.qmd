@@ -1,9 +1,10 @@
 ---
-title: "Running R in short-lived cloud machines"
+title: "Fast R pipelines, on your computer and in the cloud"
+description: "Where to start, the main results, how far to trust them, and the skills that let Claude or Copilot do the work."
 ---
 
 ```{r}
-source("_data.R")
+source("_site.R")
 template <- filter(checks, variant == "check")
 ready <- function(environment) {
   row <- filter(template, .data$environment == .env$environment)
@@ -22,27 +23,27 @@ flushed <- filter(install_facts, runner == "ubuntu-latest")
 on_disk <- \(tool) median(tools$total_s[tools$recipe == tool]) + median(flushed$flush_s[flushed$recipe == tool])
 ```
 
-GitHub's runners, the cloud machines of Claude and Copilot, and container platforms start empty, run for minutes and disappear. This site reports how to get R and many packages into them quickly, what works once they are there, and where to run which kind of job. All timings were measured `r measured`, on GitHub's runners. The machines of the other platforms were imitated there, with their published limits and network rules. [Methods](methods.qmd) has the details, and explains the [terms](methods.qmd#terms).
+GitHub's runners, the cloud machines of Claude and Copilot, and container platforms start empty, run for minutes and disappear. This site reports how to get R and many packages into them quickly, what works once they are there, and where to run which kind of job. All timings were measured `r measured`, on GitHub's runners. The machines of the other platforms were imitated there, with their published limits and network rules. [Methods](/methods.qmd) has the details, and explains the [terms](/methods.qmd#terms).
 
 ## In short
 
-**Use one lock file and portable binaries.** [rig](https://github.com/r-lib/rig) installs R and the packages in `rproj.lock` without root and without system libraries. The same few files work on your computer, on GitHub Actions, in Claude's and Copilot's cloud machines and in a container. From a bare machine to a finished targets pipeline with a Quarto report, they took `r ready("github")` on a GitHub runner and `r ready("claude-r")` in an imitation of Claude's machine. The risk: rig's projects and lock files are [new since September 2026](`r source_url("rig_projects_since")`). [Set up a repository](setup.qmd)
+**Use one lock file and portable binaries.** [rig](https://github.com/r-lib/rig) installs R and the packages in `rproj.lock` without root and without system libraries. The same few files work on your computer, on GitHub Actions, in Claude's and Copilot's cloud machines and in a container. From a bare machine to a finished targets pipeline with a Quarto report, they took `r ready("github")` on a GitHub runner and `r ready("claude-r")` in an imitation of Claude's machine. The risk: rig's projects and lock files are `r cited("new since September 2026", "rig_projects_since")`. [Set up a repository](/reference/setup.qmd)
 
-**Install at the start of each job instead of prebuilding.** The `r size_of("pipeline")` packages of a typical pipeline install in `r between(rig_pipeline$packages_s)` on a GitHub runner. Pulling the `rocker/tidyverse` image takes `r seconds(image_pull("rocker/tidyverse:4.6.2"))`. Build an image when the platform runs nothing else, when packages have to be compiled, or when the network blocks the package hosts. [Installing and prebuilding](install.qmd)
+**Install at the start of each job instead of prebuilding.** The `r size_of("pipeline")` packages of a typical pipeline install in `r between(rig_pipeline$packages_s)` on a GitHub runner. Pulling the `rocker/tidyverse` image takes `r seconds(image_pull("rocker/tidyverse:4.6.2"))`. Build an image when the platform runs nothing else, when packages have to be compiled, or when the network blocks the package hosts. [Installing and prebuilding](/github/install.qmd)
 
-**Give agents four more hosts.** The default network rules of Claude and Copilot block the hosts that R packages come from. Both let you add hosts. If you cannot, conda-forge works with the default rules, with fewer packages and some older versions. [Hosts to allow](setup.qmd#allow-the-hosts)
+**Give agents four more hosts.** The default network rules of Claude and Copilot block the hosts that R packages come from. Both let you add hosts. If you cannot, conda-forge works with the default rules, with fewer packages and some older versions. [Hosts to allow](/reference/setup.qmd#allow-the-hosts)
 
-**Use WebAssembly for small functions.** R runs inside Node, Deno, Bun, Cloudflare Workers and Supabase's edge runtime. It starts in about a second there, but cannot start other processes, listen on a port or, in most of them, use the network. [R in JavaScript runtimes](wasm.qmd)
+**Use WebAssembly for small functions.** R runs inside Node, Deno, Bun, Cloudflare Workers and Supabase's edge runtime. It starts in about a second there, but cannot start other processes, listen on a port or, in most of them, use the network. [R in JavaScript runtimes](/wasm/index.qmd)
 
 **Do not use Alpine images if you need packages.** `rhub/r-minimal` is a `r megabytes(value(pulls, "compressed_mb", image == "rhub/r-minimal:4.6"))` download, but Alpine has no binary packages for R. Installing `r size_of("small")` packages there takes `r seconds(in_public("r_minimal"))`, most of it compiling, against `r seconds(value(prebuilt, "seconds", set == "small", way == "install_packages"))` from portable binaries.
 
 ## Where to run what
 
 ```{r}
-grid <- read_csv("scenarios.csv", show_col_types = FALSE) |>
+grid <- read_csv("reference/scenarios.csv", show_col_types = FALSE) |>
   mutate(across(-job, \(x) str_replace(x, "^(Yes|No|Only)\\b", "**\\1**")))
 names(grid) <- c("Job", "GitHub Actions", "Claude or Copilot in the cloud", "Container platforms", "JavaScript runtimes (webR)")
-table_md(grid, "Recommendations. Container platforms: Cloudflare Containers, AWS Lambda, Google Cloud Run. The reasons and the numbers are in [Choose where to run](choose.qmd).")
+table_md(grid, "Recommendations. Container platforms: Cloudflare Containers, AWS Lambda, Google Cloud Run. The reasons and the numbers are in [Choose where to run](/reference/choose.qmd).")
 ```
 
 ## How long R takes to install
@@ -60,9 +61,9 @@ tools_alt <- sprintf(
 )
 ```
 
+::: {#fig-tools}
+
 ```{r}
-#| label: fig-tools
-#| fig-cap: !expr tools_caption
 #| fig-alt: !expr tools_alt
 #| fig-width: 7.5
 #| fig-height: 4.2
@@ -75,13 +76,17 @@ ggplot(middle, aes(median, label)) +
   theme(panel.grid.major.y = element_blank())
 ```
 
-Every run started on a new machine, and all but the one marked "cache" without a cache. The first seven tools except pixi took the same portable binaries from Posit Package Manager, so the difference is the tool, not the packages. r-lib/actions, the usual way on GitHub, takes Posit's binaries for Ubuntu and has to add the system libraries they need, also when its cache is full. The fastest tools finish while part of the files is still being written to disk. Until all of it was there, rig took `r seconds(on_disk("rig"))` and `install.packages()` `r seconds(on_disk("snapshot"))`. [More on this](install.qmd#which-tool)
+`r tools_caption`
+
+:::
+
+Every run started on a new machine, and all but the one marked "cache" without a cache. The first seven tools except pixi took the same portable binaries from Posit Package Manager, so the difference is the tool, not the packages. r-lib/actions, the usual way on GitHub, takes Posit's binaries for Ubuntu and has to add the system libraries they need, also when its cache is full. The fastest tools finish while part of the files is still being written to disk. Until all of it was there, rig took `r seconds(on_disk("rig"))` and `install.packages()` `r seconds(on_disk("snapshot"))`. [More on this](/github/install.qmd#which-tool)
 
 ## Options compared
 
 ```{r}
-options <- read_csv("options.csv", show_col_types = FALSE)
-table_md(options, "What each way of getting R offers and costs. The measurements are in [Installing and prebuilding](install.qmd) and [R in JavaScript runtimes](wasm.qmd).")
+options <- read_csv("reference/options.csv", show_col_types = FALSE)
+table_md(options, "What each way of getting R offers and costs. The measurements are in [Installing and prebuilding](/github/install.qmd) and [R in JavaScript runtimes](/wasm/index.qmd).")
 ```
 
 ## What goes wrong
@@ -93,7 +98,7 @@ Most failures were loud: a blocked host or a missing compiler stops the job. The
 - **Portable packages that miss something.** `openxlsx2` needs a `zip` program, or the zip package and `options(openxlsx2.no_utils_zip = TRUE)`. `rgl` needs `RGL_USE_NULL=TRUE` where OpenGL is missing, `rJava` needs Java, `gdalcubes` needs `PROJ_DATA` set to `system.file("proj", package = "sf")`, and `magick` cannot draw text.
 - **Hangs in WebAssembly.** `terra::writeRaster()` never returns in webR, because GDAL waits for threads. Add `gdal = "NUM_THREADS=1"`.
 
-[What works where](capabilities.qmd) and [Packages](packages.qmd) have the rest.
+[What works where](/reference/capabilities.qmd) and [Packages](/reference/packages.qmd) have the rest.
 
 ## How far to trust this
 

@@ -1,0 +1,11 @@
+---
+title: "Text files"
+description: "Reading and writing CSV files, whole or in part, and turning text into dates."
+aliases: [/textfiles.html]
+---
+
+```{r}
+topic_dir <- "textfiles"
+```
+
+{{< include _topic.qmd >}}

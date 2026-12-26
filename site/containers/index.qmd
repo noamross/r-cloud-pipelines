@@ -1,0 +1,10 @@
+---
+title: "Images and jobs in containers"
+description: "When an R job needs an image, how to build a small one, and what Cloud Run, Lambda and Cloudflare allow."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.

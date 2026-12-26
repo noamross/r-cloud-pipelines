@@ -1,0 +1,10 @@
+---
+title: "One runner that keeps its results"
+description: "A targets pipeline in GitHub Actions that builds only what changed, on a schedule or by hand."
+---
+
+```{r}
+source("../_site.R")
+```
+
+This page is not written yet.
