@@ -42,7 +42,7 @@ Rules that keep parallel work safe:
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **Accounts:** [issue 16](https://github.com/noamross/r-cloud-pipelines/issues/16). Keys and OAuth clients must not be pasted into a chat.
-- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`, `check-without-qpdf`, `release-0.9`, `review-0.9`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`, `release-0.1`, `open-questions`. In crew.gha: `first-version`, `same-group`, `release-0.1`.
+- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`, `check-without-qpdf`, `release-0.9`, `review-0.9`, `after-release`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`, `release-0.1`, `open-questions`. In crew.gha: `first-version`, `same-group`, `release-0.1`.
 
 ## Left from step 2
 
