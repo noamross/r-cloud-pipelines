@@ -15,7 +15,7 @@ if ! command -v "${R_QPDF:-qpdf}" >/dev/null; then
   echo "qpdf is not installed: the size of PDF files in inst/doc is not checked"
   export R_QPDF=test
 fi
-if ! command -v "${R_GSCMD:-gs}" >/dev/null && ! command -v gswin64c >/dev/null; then
+if ! command -v "${R_GSCMD:-${GSC:-gs}}" >/dev/null && ! command -v gswin64c >/dev/null && ! command -v gswin32c >/dev/null; then
   echo "Ghostscript is not installed: the size of figures in PDF files in inst/doc is not checked"
   export R_GSCMD=test
 fi

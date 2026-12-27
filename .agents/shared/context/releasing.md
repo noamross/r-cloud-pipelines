@@ -1,6 +1,6 @@
 # Releases
 
-Checked at commit c696a12, 2026-12-27. **Every merge, tag, release and push to the registry of r-universe needs the maintainer's yes, each time.**
+Checked at commit e0ab512, 2026-12-27. **Every merge, tag, release and push to the registry of r-universe needs the maintainer's yes, each time.**
 
 **All versions stay below 1.0,** here and in both packages, until the maintainer decides otherwise. Everything is still beta.
 
@@ -25,13 +25,13 @@ A release that breaks something raises the second number, for example from 0.9.3
 ## This repository
 
 1. On a branch: raise the version in both files of `.claude-plugin/`. Tests, `claude plugin validate .`, and `evals/` if a description changed.
-2. After the merge, on `main`:
+2. After the merge, write the notes to `notes/v0.9.0.md`, which git ignores. Then:
 
    ```sh
-   git switch main && git pull
-   git tag -a v0.9.0 -m "r-cloud-pipelines 0.9.0"
-   git push origin v0.9.0
-   gh release create v0.9.0 --title "r-cloud-pipelines 0.9.0" --notes-file <file>
+   git switch main && git pull &&
+   git tag -a v0.9.0 -m "r-cloud-pipelines 0.9.0" &&
+   git push origin v0.9.0 &&
+   gh release create v0.9.0 --title "r-cloud-pipelines 0.9.0" --notes-file notes/v0.9.0.md
    ```
 
 3. Move `v0` to the release. The first time: `git tag v0 'v0.9.0^{}' && git push origin v0`. Later: `git tag -f v0 'v0.10.0^{}' && git push -f origin v0`, a forced push of a tag.
@@ -42,9 +42,9 @@ A release that breaks something raises the second number, for example from 0.9.3
 2. After the merge, on `main`:
 
    ```sh
-   git switch main && git pull
-   git tag -a v0.1.0 -m "tarchive 0.1.0"
-   git push origin v0.1.0
+   git switch main && git pull &&
+   git tag -a v0.1.0 -m "tarchive 0.1.0" &&
+   git push origin v0.1.0 &&
    gh release create v0.1.0 --title "tarchive 0.1.0" --notes-file NEWS.md
    ```
 
