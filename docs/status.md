@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-27. Steps 1 to 6 are merged; [pull request 2 of crew.gha](https://github.com/noamross/crew.gha/pull/2) is the last one that belongs to them. Step 7, the release, has begun. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-27. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -8,28 +8,25 @@ As of 2026-12-27. Steps 1 to 6 are merged; [pull request 2 of crew.gha](https://
 |---|---|
 | 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
 | 2. Actions and templates | merged, pull request 7 |
-| 3. tarchive | merged in [its repository](https://github.com/noamross/tarchive). The branch `release-0.1` is version 0.1.0: `NEWS.md`, and README and help corrected after a new user had followed them on a clean machine |
-| 4. crew.gha | merged in [its repository](https://github.com/noamross/crew.gha). The branch `release-0.1` is version 0.1.0. An extra runner now runs the script of the installed package, so both sides always have the same version. That step has not run on GitHub yet |
+| 3. tarchive | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/tarchive) |
+| 4. crew.gha | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/crew.gha). An extra runner runs the script of the installed package, so both sides always have the same version |
 | 5. Skills | merged: seven skills with 39 pages. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
-| 7. Release | begun: version 0.9.0 uses the actions at `v0`, and the packages have their branches. All versions stay below 1.0. What is out: the releases [here](https://github.com/noamross/r-cloud-pipelines/releases), of [tarchive](https://github.com/noamross/tarchive/releases) and of [crew.gha](https://github.com/noamross/crew.gha/releases). The entry at r-universe is still to be made |
+| 7. Release | released on 2026-12-27: this repository as 0.9.0 with the tag `v0`, and both packages, which are also registered at r-universe. All versions stay below 1.0. Left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15) |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
-1. **Release, in this order.** The commands are in [releasing.md](../.agents/shared/context/releasing.md).
-   1. Here: tag `v0.9.0` and `v0`. Until `v0` exists, code copied from the website or a skill does not run.
-   2. tarchive: merge `release-0.1`, tag, release.
-   3. crew.gha: open the pull request of `release-0.1` now, because GitHub cannot start its checks without the tag `v0`. Run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`) in the folder where `release-0.1` is checked out, because the script tests the branch of its folder. Then merge, tag, release.
-   4. r-universe: add both packages to `packages.json`.
-2. **Install from scratch, with the published parts:** both packages from r-universe on a clean machine, the plugin in a new profile of Claude Code, and `use_crew_gha()` with `targets-store` in a new repository. Only this tries the released packages, and `crew-worker.yml` as `use_crew_gha()` writes it.
-3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores.
-4. The [open questions](decisions.md#open-questions).
+1. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done.
+2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
+3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
+4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
+5. The [open questions](decisions.md#open-questions).
 
 ## Work in parallel
 
-**The maintainer wants the remaining steps done with parallel subagents as far as possible, in worktrees where needed.** For step 7 that is one agent for each package.
+**The maintainer wants the remaining steps done with parallel subagents as far as possible, in worktrees where needed.**
 
 Rules that keep parallel work safe:
 
@@ -42,13 +39,10 @@ Rules that keep parallel work safe:
 
 ## What needs the maintainer
 
-- **First:** the release, see "Next".
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
-- **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
-- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`. In crew.gha: `first-version`.
-- **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts; try tarchive with Amazon S3 and Cloudflare R2.
-- **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
+- **Accounts:** [issue 16](https://github.com/noamross/r-cloud-pipelines/issues/16). Keys and OAuth clients must not be pasted into a chat.
+- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`, `check-without-qpdf`, `release-0.9`, `review-0.9`, `after-release`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`, `release-0.1`, `open-questions`. In crew.gha: `first-version`, `same-group`, `release-0.1`.
 
 ## Left from step 2
 
