@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript -e 'sessionInfo()'
 ```
 

@@ -4,10 +4,10 @@
 #   concurrency: # two runs at once would lose the results of one
 #     group: targets-${{ github.ref }}
 #
-#   - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v1
+#   - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
 #   - run: Rscript -e 'targets::tar_make()'
 #     timeout-minutes: 300 # less than the job's own limit, so that there is time to save
-#   - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v1
+#   - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
 #     if: always()
 name: Restore a targets store
 description: Restores the _targets folder that an earlier run saved

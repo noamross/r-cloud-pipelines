@@ -79,7 +79,7 @@ Edit it in its source repository, <https://github.com/noamross/r-cloud-pipelines
   ```
 
   In a repository with files of its own, copy into an empty folder first and bring the files over one by one.
-- Actions are used as `noamross/r-cloud-pipelines/actions/<name>@v1`. The tag moves to each release that breaks nothing. What is new on `main` is not there yet, so a page must not describe it before the release.
+- Actions are used as `noamross/r-cloud-pipelines/actions/<name>@v0`. The tag moves to each release. What is new on `main` is not there yet, so a page must not describe it before the release.
 
 ## Pages in `references/`
 

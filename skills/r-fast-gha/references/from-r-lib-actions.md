@@ -17,7 +17,7 @@
 - It works, and setup is a small part of the job.
 - Packages compile and need system libraries: `setup-r-dependencies` installs them on some Linux distributions[^1]. `actions/setup-r` does not (portable binaries need none).
 - You rely on `Config/Needs` fields[^2], or on inputs of `check-r-package` such as `args` and `build_args`.
-- The organization allows only actions that many use. `actions/setup-r` is new. Its tag `v1` moves to newer releases. To pin it, put a commit SHA in place of `v1`.
+- The organization allows only actions that many use. `actions/setup-r` is new and still beta. Its tag `v0` moves to newer releases, which may change something. To pin it, put a commit SHA in place of `v0`.
 
 ## What stays the same
 
@@ -27,7 +27,7 @@ Triggers, `runs-on`, the matrix, `actions/checkout`, your own steps, `setup-pand
 
 | Before | After |
 |----|----|
-| `r-lib/actions/setup-r` and `setup-r-dependencies` | one step, `noamross/r-cloud-pipelines/actions/setup-r@v1` |
+| `r-lib/actions/setup-r` and `setup-r-dependencies` | one step, `noamross/r-cloud-pipelines/actions/setup-r@v0` |
 | `r-lib/actions/setup-renv` | the same step; R is then the version of the lock file |
 | `r-version: oldrel-1` | `r-version: oldrel` |
 | `extra-packages: any::covr, local::.` | `packages: covr`; if a later step needs your package installed, `run: R CMD INSTALL .` |
@@ -48,10 +48,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-pandoc@v2
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
         with:
           r-version: release
-      - uses: noamross/r-cloud-pipelines/actions/check-package@v1
+      - uses: noamross/r-cloud-pipelines/actions/check-package@v0
 ```
 
 ## Steps

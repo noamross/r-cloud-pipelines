@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@v1
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript script.R
 ```
 
@@ -90,7 +90,7 @@ More error texts: `references/known-failures.md`. Whether a package works on a s
 - Ask before you push, open pull requests, start workflows or change what runs on a schedule. A push can start paid jobs.
 - Ask before larger runners, macOS or Windows jobs in a private repository: they cost more.
 - Secrets go into GitHub's secrets by the user. Do not print them, and do not put them in workflow files. A project's `.Renviron` can hold keys: read `references/setting-up-r.md` ("Traps") before you commit it.
-- The actions are used from the branch `main`, which can change. Tell the user. In a job with secrets or write permission, put a commit SHA in place of `main`.
+- The actions are still beta: their tag `v0` moves to newer releases, which may change something. Tell the user. In a job with secrets or write permission, put a commit SHA in place of `v0`.
 - Do not delete caches, artifacts or workflows without a yes.
 - Do not remove a check or a system to make a run faster without saying so.
 - Do not promise the measured times for the user's repository.
@@ -115,4 +115,4 @@ More error texts: `references/known-failures.md`. Whether a package works on a s
 
 ## Keeping this skill current
 
-Edit it in its source repository, <https://github.com/noamross/r-cloud-pipelines>. When versions change, check: rig's version and commands (`actions/setup-r/setup.sh`), the inputs of the two actions and of `r-check.yml`, GitHub's runner labels, sizes and prices, the limit of jobs at once, and whether the tag `v1` exists.
+Edit it in its source repository, <https://github.com/noamross/r-cloud-pipelines>. When versions change, check: rig's version and commands (`actions/setup-r/setup.sh`), the inputs of the two actions and of `r-check.yml`, GitHub's runner labels, sizes and prices, the limit of jobs at once, and the release that the tag `v0` names.

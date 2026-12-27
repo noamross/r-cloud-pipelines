@@ -1,18 +1,26 @@
 # Releases
 
-Checked at commit 7bfaa13, 2026-12-26. **Every merge, tag, release and push to the registry of r-universe needs the maintainer's yes, each time.**
+Checked at commit c696a12, 2026-12-27. **Every merge, tag, release and push to the registry of r-universe needs the maintainer's yes, each time.**
+
+**All versions stay below 1.0,** here and in both packages, until the maintainer decides otherwise. Everything is still beta.
 
 ## What others get
 
 | What | From | New for them when |
 |---|---|---|
-| Actions, reusable workflows | the tag `v1` of this repository | the tag moves |
+| Actions, reusable workflows | the tag `v0` of this repository | the tag moves |
 | Plugin with the skills | `main` of this repository | the version in `.claude-plugin/` is higher |
 | Templates and website | `main` | at once |
 | tarchive, crew.gha with `pak` or `rig` | `main` of their repositories | at once |
 | tarchive, crew.gha from [r-universe](https://noamross.r-universe.dev) | their newest GitHub release | within some hours |
 
-Skills, templates and website show code with `@v1`. So a change to an action that they describe has to be released soon after its merge.
+Skills, templates and website show code with `@v0`. So a change to an action that they describe has to be released soon after its merge.
+
+## Numbers
+
+A release that breaks something raises the second number, for example from 0.9.3 to 0.10.0. Every other release raises the third. It breaks something if an input disappears or changes its meaning, or if a file that somebody copied from a template stops working. Its notes then say first what to change.
+
+`v0` always names the newest release, so such a change reaches everybody who uses `v0`. Avoid it where you can. Whoever needs an action that never changes names the full tag, `v0.9.0`.
 
 ## This repository
 
@@ -21,14 +29,12 @@ Skills, templates and website show code with `@v1`. So a change to an action tha
 
    ```sh
    git switch main && git pull
-   git tag -a v1.0.0 -m "r-cloud-pipelines 1.0.0"
-   git push origin v1.0.0
-   gh release create v1.0.0 --title "r-cloud-pipelines 1.0.0" --notes-file <file>
+   git tag -a v0.9.0 -m "r-cloud-pipelines 0.9.0"
+   git push origin v0.9.0
+   gh release create v0.9.0 --title "r-cloud-pipelines 0.9.0" --notes-file <file>
    ```
 
-3. `v1` names the newest release that breaks nothing for those who use it. The first time: `git tag v1 'v1.0.0^{}' && git push origin v1`. Later: `git tag -f v1 'v1.1.0^{}' && git push -f origin v1`, a forced push of a tag.
-
-It breaks something if an input disappears or changes its meaning, or if a file that somebody copied from a template stops working. Then the tag is `v2`, and `v1` stays where it is.
+3. Move `v0` to the release. The first time: `git tag v0 'v0.9.0^{}' && git push origin v0`. Later: `git tag -f v0 'v0.10.0^{}' && git push -f origin v0`, a forced push of a tag.
 
 ## The packages
 
@@ -54,4 +60,4 @@ It breaks something if an input disappears or changes its meaning, or if a file 
 
 4. The next change on `main` raises the version to `0.1.0.9000`.
 
-**Order:** crew.gha writes workflows that use `v1` of this repository, and its own checks use it. A change to an action that they need is released here first. Open the pull request of crew.gha after the tag that it names exists: GitHub cannot start its checks before.
+**Order:** crew.gha writes workflows that use `v0` of this repository, and its own checks use it. A change to an action that they need is released here first. Open the pull request of crew.gha after the tag that it names exists: GitHub cannot start its checks before.

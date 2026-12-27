@@ -114,7 +114,7 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-25 | tarchive 0.1 has four stores (local, S3, Actions cache, releases) in layers and four ways to upload, one of them at the end of `tar_make()` by itself. S3 uses paws.storage as a suggested package. The maintainer is author, and the README credits the proposal and its three authors | agreed | maintainer |
 | 2026-12-25 | S3 is tested against a local versitygw server, here and in CI. AWS and Cloudflare R2 themselves are not tested | agreed | maintainer |
 | 2026-12-25 | crew.gha 0.1 is a launcher plugin for crew with one R6 class, the Cloudflare tunnel and Tailscale. It replaces the stand-in for `sbatch` | agreed | maintainer |
-| 2026-12-25 | No third R package: setups are files to copy from `templates/`. Reusable workflows and actions live here and get the tag `v1`. Both packages have the MIT licence. New commits carry GitHub's noreply address | agreed | maintainer |
+| 2026-12-25 | No third R package: setups are files to copy from `templates/`. Reusable workflows and actions live here and get the tag `v1`. Both packages have the MIT licence. New commits carry GitHub's noreply address | agreed; the tag is `v0`, see 2026-12-27 | maintainer |
 | 2026-12-25 | Quarto 2 wherever Quarto is used: the pages of the skills change with the skills (step 5), the website when it is rebuilt (step 6). It gets `llms-txt: true` | agreed | maintainer |
 | 2026-12-25 | Package checks: Linux with the current R on every push; macOS, Windows, R-devel and the previous R on pull requests that are not drafts. R-devel leaves the monthly benchmarks and is started by hand | agreed | maintainer |
 | 2026-12-25 | Website: one site, organised by the topics of the skills, that merges the content of both old ones and of `bench/runners/findings.md`. Its content is not touched before the packages are built and the skills are revised, because it has to describe their functions. Until then `bench/site/` is published as before, and `site/`, from `rcloud`, is not published | agreed | maintainer |
@@ -159,9 +159,11 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-26 | The website shows the table of failures from the page that the skills ship, so that people and agents read the same. | proposed | `site/reference/failures.qmd` |
 | 2026-12-26 | A sentence on a page that compares measurements is computed, or a `stopifnot()` holds it. If a new benchmark contradicts it, the page does not render and the published website stays as it was. | proposed | `.agents/shared/context/website.md` |
 | 2026-12-26 | Links are checked by a small script of our own, because Quarto 2 checks only whether a page exists. Links to other websites are not opened. | proposed | `site/check_links.R` |
-| 2026-12-26 | The tag `v1` moves to each release that breaks nothing, and `v1.0.0` and its successors stay. Code to copy names `v1`. Plugin, actions and templates have one version. | proposed | `.agents/shared/context/releasing.md` |
 | 2026-12-26 | r-universe builds the packages from their newest GitHub release, not from `main`. | proposed; the plan names only r-universe | `.agents/shared/context/releasing.md` |
 | 2026-12-26 | An extra runner runs `worker.sh` of the installed crew.gha instead of an action at `@main`. The runner of the pipeline and the extra ones then have the same version, and nobody has to pin it. | proposed | crew.gha, `inst/workflows/crew-worker.yml` |
+| 2026-12-27 | All releases stay below 1.0, because everything is still beta. This repository starts with 0.9.0, tarchive and crew.gha with 0.1.0. | agreed | maintainer |
+| 2026-12-27 | The tag `v0` moves to each release, also to one that breaks something. The full tags, `v0.9.0` and its successors, never move. Code to copy names `v0`. Plugin, actions and templates have one version. | proposed | `.agents/shared/context/releasing.md` |
+| 2026-12-27 | Every pull request has the base `main`. One that builds on another is opened after that one is merged. | proposed; pull request 9 had been merged into the branch of 8 | `AGENTS.md` |
 
 ## Open questions
 

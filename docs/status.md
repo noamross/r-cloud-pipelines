@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-26, before the release (step 7). When this text is on `main`, all pull requests of steps 3 to 6 are merged. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-27, before the release (step 7). The pull requests of steps 1 to 6 are merged. Only [2 of crew.gha](https://github.com/noamross/crew.gha/pull/2) was still open when this was written. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -12,16 +12,16 @@ As of 2026-12-26, before the release (step 7). When this text is on `main`, all 
 | 4. crew.gha | merged in [its repository](https://github.com/noamross/crew.gha). The branch `release-0.1` is version 0.1.0. An extra runner now runs the script of the installed package, so both sides always have the same version. That step has not run on GitHub yet |
 | 5. Skills | merged: seven skills with 39 pages. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
-| 7. Release | prepared: this version, 1.0.0, uses the actions at `v1`, and the packages have their branches. The tags, the releases and the entry at r-universe are still to be made |
+| 7. Release | prepared: this version, 0.9.0, uses the actions at `v0`, and the packages have their branches. All versions stay below 1.0. The tags, the releases and the entry at r-universe are still to be made |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
 1. **Release, in this order.** The commands are in [releasing.md](../.agents/shared/context/releasing.md).
-   1. Here: tag `v1.0.0` and `v1`. Until `v1` exists, code copied from the website or a skill does not run.
+   1. Here: tag `v0.9.0` and `v0`. Until `v0` exists, code copied from the website or a skill does not run.
    2. tarchive: merge `release-0.1`, tag, release.
-   3. crew.gha: open the pull request of `release-0.1` now, because GitHub cannot start its checks without the tag `v1`. Run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`) in the folder where `release-0.1` is checked out, because the script tests the branch of its folder. Then merge, tag, release.
+   3. crew.gha: open the pull request of `release-0.1` now, because GitHub cannot start its checks without the tag `v0`. Run the live tests "on demand", "extra runners vanish" and "cancelled, then continued" (its `AGENTS.md`) in the folder where `release-0.1` is checked out, because the script tests the branch of its folder. Then merge, tag, release.
    4. r-universe: add both packages to `packages.json`.
 2. **Install from scratch, with the published parts:** both packages from r-universe on a clean machine, the plugin in a new profile of Claude Code, and `use_crew_gha()` with `targets-store` in a new repository. Only this tries the released packages, and `crew-worker.yml` as `use_crew_gha()` writes it.
 3. The [open questions](decisions.md#open-questions).
@@ -45,7 +45,7 @@ Rules that keep parallel work safe:
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
-- **To delete, if wanted:** the merged branches `merge-rcloud` and `actions-templates` here, and `first-version` in tarchive.
+- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`. In crew.gha: `first-version`.
 - **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts; try tarchive with Amazon S3 and Cloudflare R2.
 - **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
 
