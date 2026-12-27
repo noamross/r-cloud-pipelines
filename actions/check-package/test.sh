@@ -44,7 +44,7 @@ try() {
   try failing error 1 '1 ERROR' &
   try unbuildable error 1 '' &
   try good wrong 1 OK &
-  R_QPDF=missing try pdf note 0 OK &
+  R_QPDF=missing R_GSCMD=missing try pdf note 0 OK &
   wait
 } | tee "$work/results"
 ! grep -q FAIL "$work/results"
