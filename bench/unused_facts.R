@@ -4,7 +4,7 @@
 # Prints counts per file; with since= also lists the unused rows retrieved on or after that date.
 
 since <- sub("^since=", "", grep("^since=", commandArgs(trailingOnly = TRUE), value = TRUE))
-pages <- unlist(lapply(c("../references", "site", "../site", "runners"), list.files, pattern = "\\.(qmd|R|csv)$", full.names = TRUE))
+pages <- unlist(lapply(c("../references", "../site", "runners"), list.files, pattern = "\\.(qmd|R|csv)$", full.names = TRUE, recursive = TRUE))
 words <- unique(unlist(strsplit(unlist(lapply(pages, readLines, warn = FALSE)), "[^A-Za-z0-9_.-]+")))
 rows <- lapply(Sys.glob("../data/sources/*_*.csv"), function(file) {
   d <- utils::read.csv(file, colClasses = "character")

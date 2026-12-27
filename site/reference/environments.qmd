@@ -1,0 +1,111 @@
+---
+title: "Environments"
+description: "Limits, network rules and measured times of runners, agent sessions, container platforms and web hosts."
+---
+
+```{r}
+source("../_site.R")
+known <- jsonlite::read_json(file.path(root, "check/environments.json")) |>
+  imap(\(x, name) tibble(environment = name, label = x$label)) |>
+  list_rbind()
+passed <- filter(checks, variant == "check", status == "pass")
+status_of <- \(environment) value(checks, "status", variant == "check", .data$environment == .env$environment)
+stopifnot(status_of("claude") == "fail", status_of("copilot-cloud") == "fail", status_of("alpine") == "fail")
+```
+
+Where it ran, the template's targets pipeline and Quarto report took `r between(passed$setup_s + passed$run_s)` from a bare machine. It fails where R's hosts are blocked, on Alpine, in JavaScript runtimes, and in the smallest containers. GitHub's runners are real, and so are Node, Deno and Alpine, which ran in containers on them. The machines of all other platforms are [imitated](/methods.qmd#real-and-imitated).
+
+## What ran where
+
+```{r}
+jobs <- c(
+  "check-script" = "One script", "check" = "targets and Quarto",
+  "check-dev" = "Developer tools", "check-pixi" = "targets and Quarto, from conda-forge"
+)
+reason <- function(environment, denied, note) {
+  case_when(
+    !is.na(denied) ~ "hosts blocked",
+    str_detect(coalesce(note, ""), "memory|resource limits") ~ "out of memory or CPU time",
+    environment == "lambda" ~ "only /tmp is writable",
+    environment == "alpine" ~ "no packages for musl",
+    str_starts(environment, "webr|cloudflare-worker|supabase") ~ "cannot start R processes",
+    .default = "see log"
+  )
+}
+# Where memory is just enough, some runs pass and others do not.
+history <- result("environments") |>
+  summarise(passed = sum(status == "pass"), runs = n(), short = any(str_detect(coalesce(note, ""), "memory")), .by = c(variant, environment))
+grid <- checks |>
+  filter(variant %in% names(jobs)) |>
+  left_join(history, join_by(variant, environment)) |>
+  mutate(
+    job = jobs[variant],
+    text = case_when(
+      short & passed > 0 ~ sprintf("[%d of %d runs]{.no}: too little memory", passed, runs),
+      status == "pass" ~ seconds(setup_s + run_s),
+      .default = sprintf("[no]{.no}: %s", reason(environment, denied, note))
+    )
+  )
+known |>
+  left_join(select(grid, environment, job, text) |> pivot_wider(names_from = job, values_from = text), join_by(environment)) |>
+  transmute(Environment = label, Machine = if_else(imitated(environment), "imitated", "real"), `Name in the check` = sprintf("`%s`", environment), pick(all_of(unname(jobs)))) |>
+  mutate(across(everything(), \(x) coalesce(x, ""))) |>
+  mutate(`targets and Quarto` = if_else(`Name in the check` == "`copilot-r`", "[on one computer](/agents/index.qmd#allow-the-hosts)", `targets and Quarto`)) |>
+  table_md(
+    paste("Time from a bare machine to the finished job in the newest run, or why it fails. Empty: not tried. Imitated: a container on a GitHub runner with the limits and network rules that the platform publishes. Container platforms build their image first, so there most of this time is spent once.", run_source(grid, "environments.csv")),
+    align = "lllrrrr"
+  )
+```
+
+The jobs are small on purpose: a [script with one package](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/install/script_example), and the [template](/reference/setup.qmd). Use the names in the [workflow that checks your own repository](/reference/setup.qmd#check-your-repository).
+
+## Limits and network rules
+
+```{r}
+defs <- jsonlite::read_json(file.path(root, "check/environments.json"))
+limits <- defs |>
+  imap(\(x, name) tibble(
+    name = name, label = x$label, cpus = x$cpus %||% NA, memory = x$memory_mib %||% NA, disk = x$disk_mb %||% NA,
+    lists = str_flatten(unlist(x$domains), " "), setup_open = identical(x$setup_network, "open"), wasm = is.null(x$image) && is.null(x$runner)
+  )) |>
+  list_rbind() |>
+  filter(!is.na(cpus))
+limits |>
+  transmute(
+    Environment = label,
+    CPUs = as.character(cpus),
+    Memory = if_else(memory < 1024, sprintf("%.0f MiB", memory), sprintf("%g GiB", memory / 1024)),
+    Disk = if_else(is.na(disk), "not set", megabytes(disk)),
+    Network = case_when(
+      setup_open ~ "open for the setup steps, then Copilot's default list",
+      str_detect(lists, "claude") & str_detect(lists, "domains-r") ~ "Claude's default list and R's hosts",
+      str_detect(lists, "claude") ~ "Claude's default list",
+      str_detect(lists, "copilot") & str_detect(lists, "domains-r") ~ "Copilot's default list and R's hosts",
+      str_detect(lists, "copilot") ~ "Copilot's default list",
+      .default = "open"
+    )
+  ) |>
+  table_md("The limits and network rules of the imitated machines, as set in [`check/environments.json`](https://github.com/noamross/r-cloud-pipelines/blob/main/check/environments.json). The host lists are beside it.", align = "lrrrl")
+```
+
+What the platforms themselves publish is on the page of each: [GitHub's runners](/github/runners.qmd), [Claude and Copilot](/agents/index.qmd), [container platforms](/containers/index.qmd), [web apps in containers](/containers/apps.qmd) and [JavaScript runtimes](/wasm/index.qmd).
+
+## NearlyFreeSpeech.NET runs FreeBSD {#nearlyfreespeech}
+
+Portable Linux binaries do not load into R on this web host. Three other ways to get packages worked without root in a test, so it suits a small script that serves or prepares a website, not a pipeline. The host's newest stable software collection has `r cited("R 4.6.1", "nfsn_r_2026q4")` and `r cited("Node 24", "nfsn_node_2026q4")`. New production sites start with an older one, which has `r cited("R 4.5.2", "nfsn_r_2026q1")`, until you change it. The tests ran in a FreeBSD virtual machine on GitHub Actions, as an ordinary user, not on the service.
+
+```{r}
+freebsd <- result("freebsd")
+fact <- \(name) value(freebsd, "result", test == name)
+tibble::tribble(
+  ~`How to get packages`, ~Result,
+  "Portable Linux binaries in FreeBSD's R", "[No]{.no}: they need Linux's C library",
+  "FreeBSD's own packages, unpacked into your folder without root", sprintf("Works, in %s", str_extract(fact("freebsd_pkgs_without_root"), "[0-9]+s$")),
+  "Compiling dplyr, readr, httr2 and jsonlite", sprintf("Works, in %s, with at most 5 minutes of CPU time for each package", str_extract(fact("compile_from_source_cpu300"), "[0-9]+s")),
+  "webR in Node", sprintf("Works, in %s with downloads. It needs 2 GB of memory", str_extract(fact("webr_on_node"), "[0-9]+s$")),
+  "rig in FreeBSD's Linux emulation", "Works, but turning on the emulation needs root"
+) |>
+  table_md(run_source(freebsd, "freebsd.csv"))
+```
+
+FreeBSD has `r filter(result("coverage"), set == "matrix", source == "freebsd_pkg")$n_binary` of this site's `r filter(result("coverage"), set == "matrix", source == "freebsd_pkg")$n` packages. Because the host limits commands to `r cited("two to five minutes of CPU time", "nfsn_cpu_limit")`, compile a few packages at a time. It does not `r cited("publish its memory limit", "nfsn_mem_ulimit")`.

@@ -11,7 +11,6 @@ on:
       - 'bench/ci-results/**'
       - 'bench/logs/raw/runners/**'
       - 'bench/wasm/edge/runtimes.sh'
-      - 'bench/site/files.csv'
       - 'bench/rproj.*'
       - 'bench/tests/**'
       - 'templates/**'

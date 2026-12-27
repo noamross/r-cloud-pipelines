@@ -81,14 +81,7 @@ num <- function(v, d = 0) formatC(v, format = "f", digits = d, big.mark = ",")
 sci <- function(n) sub("e\\+0*", "e", format(n, scientific = TRUE))
 pct <- function(v, d = 0) paste0(formatC(100 * v, format = "f", digits = d), "%")
 
-# A code span whose content is computed: Quarto 2 cannot read inline R inside a code span
-code <- function(text) paste0("`", text, "`")
-# Text that is to be shown as it stands, such as a quotation: markup outside code spans gets a backslash
-verbatim <- function(text) {
-  spans <- gregexpr("`[^`]+`", text)
-  regmatches(text, spans, invert = TRUE) <- lapply(regmatches(text, spans, invert = TRUE), \(part) gsub("([][\\\\_*{}$<>~^`@])", "\\\\\\1", part))
-  text
-}
+source(file.path(repo, "bench/markdown.R")) # code(), verbatim()
 
 # Published values from research (data/sources/values_*.csv) ----
 values <- function() {

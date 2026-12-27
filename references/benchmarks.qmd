@@ -81,7 +81,7 @@ if (!length(ci_labels)) {
 ```
 
 ```{r}
-d <- platform_results(ci_dir, ci_labels); info <- utils::read.csv(file.path(repo, "bench", "site", "files.csv"), stringsAsFactors = FALSE)
+d <- platform_results(ci_dir, ci_labels); info <- utils::read.csv(file.path(repo, "site", "benchmarks", "files.csv"), stringsAsFactors = FALSE)
 agree <- platform_agreement(d, skip = info$file[as.logical(info$by_platform) %in% TRUE]); worst <- agree$worst; ex <- platform_exceptions(agree); pr <- platform_pairs(agree)
 kept <- \(lo, hi) pct(mean(pr$same[pr$med >= lo & pr$med < hi]))
 ```

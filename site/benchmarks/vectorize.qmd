@@ -1,0 +1,11 @@
+---
+title: "Vectorization"
+description: "Loops over rows and lists against vectorized code, and shortcuts for text."
+aliases: [/vectorize.html]
+---
+
+```{r}
+topic_dir <- "vectorize"
+```
+
+{{< include _topic.qmd >}}

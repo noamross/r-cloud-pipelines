@@ -2,16 +2,16 @@
 
 R [{targets}](https://docs.ropensci.org/targets/) pipelines that run fast, on your own computer and on machines that start empty and disappear after minutes: GitHub runners, the cloud machines of Claude and Copilot, containers, and JavaScript runtimes.
 
+**[The website](https://noamross.github.io/r-cloud-pipelines/) shows what was measured and what follows from it.** This repository holds the tools:
+
 | You want to | Use |
 |---|---|
-| speed up a slow pipeline | the agent skill [`targets-performance`](#the-skills), or its [guides](https://noamross.github.io/r-cloud-pipelines/), which need no agent |
+| speed up a slow pipeline | the agent skill [`targets-performance`](#the-skills), or the [guides](https://noamross.github.io/r-cloud-pipelines/faster/index.html), which need no agent |
 | run a pipeline, an app or an R function on GitHub, in an agent's cloud session, in a container or as WebAssembly | the [agent skill](#the-skills) for that place, or a [template](#templates) to copy |
 | set up R on GitHub's runners, check a package, or keep a pipeline's results between runs | the [actions and workflows](#in-github-actions) |
 | see whether your repository works in those places | the reusable workflow [`r-env-check.yml`](#try-a-repository-in-other-environments) |
 | share the results of a pipeline between computers, colleagues and automatic runs | the R package [tarchive](https://github.com/noamross/tarchive) |
-| spread one pipeline over several GitHub runners | the R package [crew.gha](https://github.com/noamross/crew.gha), which rests on these [findings](bench/runners/findings.md) |
-
-The advice rests on the measurements and the cited sources in this repository.
+| spread one pipeline over several GitHub runners | the R package [crew.gha](https://github.com/noamross/crew.gha). First read [when that pays](https://noamross.github.io/r-cloud-pipelines/pipelines/several.html) |
 
 ## Install
 
@@ -127,7 +127,7 @@ jobs:
 | `skills/`, `references/` | the skills, and the Quarto sources of their reference pages |
 | `templates/`, `actions/`, `check/` | setups to copy, actions, and the imitated environments |
 | `bench/` | all benchmarks and measurements, by topic, with their results |
-| `bench/site/`, `site/` | the sources of the website, and of one about cloud machines that is not published yet |
+| `site/` | the sources of the website |
 | `data/sources/` | facts and published values, with URL, date and quotation |
 | `docs/` | decisions, architecture, plan, status |
 

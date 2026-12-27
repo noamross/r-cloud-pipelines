@@ -18,7 +18,7 @@ for (folder in names(loads)) {
   }
 }
 
-helpers <- new.env(); sys.source("references/_helpers.R", helpers)
+helpers <- new.env(); sys.source("references/_helpers.R", helpers, chdir = TRUE)
 cloud <- new.env(); suppressPackageStartupMessages(sys.source("bench/cloud_data.R", cloud))
 taken <- intersect(ls(helpers, all.names = TRUE), ls(cloud, all.names = TRUE))
 if (length(taken)) stop("names of _helpers.R that cloud_data.R defines too: ", toString(taken))
@@ -34,4 +34,6 @@ wall <- subset(read("runners/results/pipeline_runs.csv"), label == "F-fixed")
 stopifnot(all.equal(cloud$pipeline("F-fixed")$took, wall$end - wall$start))
 first <- utils::read.csv("data/sources/values_cloud.csv")[1, ]
 stopifnot(grepl(first$source_url, cloud$published(first$key), fixed = TRUE), grepl(first$value, cloud$published(first$key, first$value), fixed = TRUE))
+# A key names one row in all files of a kind: pages stop at a key that occurs twice, but only when they use it
+for (kind in list(cloud$published_values, cloud$published_facts)) stopifnot("a key occurs twice" = !anyDuplicated(kind$key))
 cat("ok\n")

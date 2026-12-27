@@ -1,0 +1,11 @@
+---
+title: "Query order"
+description: "The same query with its steps in another order, on several back ends."
+aliases: [/remote.html]
+---
+
+```{r}
+topic_dir <- "remote"
+```
+
+{{< include _topic.qmd >}}

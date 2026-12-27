@@ -1,0 +1,209 @@
+---
+title: "Packages"
+description: "Which of 480 packages have a binary, load and run their examples in five environments, how long the others compile, and what to do about them."
+resources: ["packages_files/**"] # the files of the table; without this line q2 forgets them
+---
+
+```{r}
+source("../_site.R")
+packages <- result("packages")
+chosen <- read_csv(file.path(root, "bench/packages/packages.csv"), show_col_types = FALSE)
+notes <- read_csv("package_notes.csv", show_col_types = FALSE) |> separate_longer_delim(packages, "|")
+compiled <- result("compiled")
+coverage <- result("coverage")
+ways <- c(
+  github = "Portable binaries, GitHub x86-64", arm = "Portable binaries, GitHub arm64", slim = "Portable binaries, slim container",
+  conda = "conda-forge", webr = "webR in Node"
+)
+native <- filter(packages, way != "webr")
+webr <- filter(packages, way == "webr")
+list_of <- \(x) str_flatten_comma(x[order(str_to_lower(x))])
+n <- nrow(chosen)
+count_of <- \(way, ...) sum(packages$way == way & packages$status %in% c(...))
+works <- \(way) count_of(way, "runs", "loads, no examples")
+```
+
+**Most packages just work.** Of the `r n` packages tried, `r works("github")` worked from portable binaries on a GitHub runner, `r works("conda")` from conda-forge, and `r works("webr")` in webR, which runs R as WebAssembly. Search the [table of all packages](#all-packages) for yours.
+
+"Worked" means that a package installed, loaded and ran up to eight examples from its help pages. The list has the 300 most downloaded packages of CRAN and those that matter for the topics on this site.
+
+```{r}
+status_names <- c(
+  "runs" = "All examples run", "loads, no examples" = "Loads, has no examples to run", "runs in part" = "Some examples fail",
+  "loads, examples fail" = "All examples fail", "does not load" = "Does not load", "no binary" = "No binary", "no result" = "Crashed"
+)
+packages |>
+  count(way, status) |>
+  complete(way, status = names(status_names), fill = list(n = 0)) |>
+  mutate(way = factor(ways[way], ways), status = factor(status_names[status], status_names)) |>
+  arrange(way, status) |>
+  pivot_wider(names_from = status, values_from = n) |>
+  rename(Environment = way) |>
+  table_md(paste(sprintf("Packages out of %d.", n), run_source(packages, "packages.csv")), align = "lrrrrrrr")
+```
+
+An example counts if it passes in at least one environment. The others need a key, a screen or a package that none of them has. The slim container is `debian:trixie-slim` with R and the packages, without a compiler.
+
+## Packages without a binary
+
+```{r}
+source_names <- c(
+  "p3m_manylinux_2_28-x86_64" = "Portable Linux binaries, x86-64",
+  "p3m_manylinux_2_28-aarch64" = "Portable Linux binaries, arm64",
+  "p3m_noble-x86_64" = "Posit's binaries for Ubuntu 24.04",
+  "r2u_noble" = "r2u, for Ubuntu 24.04",
+  "webr_wasm" = "webR's repository (WebAssembly)",
+  "conda_forge" = "conda-forge, R 4.5 or older",
+  "conda_forge_r46" = "conda-forge, R 4.6",
+  "ubuntu_noble_apt" = "Ubuntu 24.04's own packages",
+  "freebsd_pkg" = "FreeBSD's own packages"
+)
+stopifnot(setequal(names(source_names), coverage$source))
+n_of <- \(set) unique(coverage$n[coverage$set == set])
+binaries <- \(source, set) value(coverage, "n_binary", .data$source == .env$source, .data$set == .env$set)
+coverage |>
+  select(source, set, n_binary) |>
+  pivot_wider(names_from = set, values_from = n_binary) |>
+  arrange(desc(cran_sample)) |>
+  transmute(Source = source_names[source], matrix, cran_sample) |>
+  rename_with(\(x) c("Source", sprintf("Of the %d packages on this site", n_of("matrix")), sprintf("Of %d random CRAN packages", n_of("cran_sample")))) |>
+  table_md(
+    sprintf("Packages that need no compiling. As of %s, from the repositories' indexes; [`coverage.csv`](%s/blob/main/bench/install/results/coverage.csv).", max(coverage$as_of), repo_url),
+    align = "lrr"
+  )
+not_that_day <- filter(result("availability"), set == "matrix", source == "p3m_manylinux_2_28-x86_64", !binary)$package |> setdiff(compiled$package)
+stopifnot(nrow(filter(packages, way == "github", package %in% not_that_day, status == "no binary")) == 0)
+```
+
+The index of the portable binaries changes from day to day. It had none of `r str_flatten(sort(not_that_day), " and ")` that day. rig looks further back, and installed the binaries of an earlier date.
+
+rig compiles what has no binary at all, if the machine has a compiler. These `r n_distinct(compiled$package)` of the site's packages have no portable binary for Linux:
+
+```{r}
+why <- c(
+  rjags = "Needs the JAGS library first",
+  text2vec = "Its dependency rsparse has a portable binary that does not load"
+)
+stopifnot(
+  setequal(compiled$package, filter(packages, way == "github", status == "no binary")$package),
+  setequal(names(why), filter(compiled, result != "ok")$package)
+)
+compiled |>
+  arrange(result != "ok", desc(seconds)) |>
+  transmute(
+    Package = package, Result = if_else(result == "ok", "works", "[fails]{.no}"),
+    `Compiled in` = if_else(result == "ok", seconds(seconds), ""),
+    `Ubuntu packages added` = if_else(result == "ok", as.character(system_packages), ""),
+    Note = coalesce(why[package], "")
+  ) |>
+  table_md(paste("Compiling on a GitHub runner.", run_source(compiled, "compiled.csv")), align = "llrrl")
+```
+
+If your packages are missing elsewhere, start from an [r2u image](/containers/index.qmd): it has `r binaries("r2u_noble", "cran_sample")` of the `r n_of("cran_sample")` random packages.
+
+conda-forge does not have `r list_of(filter(packages, way == "conda", status == "no binary")$package)`. `r sum(filter(packages, way == "conda")$older, na.rm = TRUE)` other packages were older there than on CRAN.
+
+## Packages that work only in part {#portable-binaries-and-conda-forge}
+
+```{r}
+problems <- native |>
+  filter(!status %in% c("runs", "loads, no examples", "no binary"))
+places <- c(github = "GitHub", arm = "GitHub", slim = "Slim container", conda = "conda-forge")
+noted <- problems |>
+  mutate(place = places[way], kind = if_else(way %in% c("github", "arm"), "rig", way)) |>
+  left_join(select(notes, kind = way, package = packages, reason, fix), join_by(kind, package)) |>
+  left_join(filter(notes, way == "rig") |> select(package = packages, rig_reason = reason, rig_fix = fix), join_by(package)) |>
+  mutate(
+    reason = case_when(
+      !is.na(reason) ~ reason, way == "slim" ~ rig_reason,
+      older ~ sprintf("Version %s, without what the newer examples use", version)
+    ),
+    fix = coalesce(fix, if_else(way == "slim", rig_fix, NA), "")
+  )
+stopifnot(!anyNA(noted$reason))
+noted |>
+  summarise(
+    Where = str_flatten_comma(unique(place)), failed = max(examples - examples_ok), of = max(examples),
+    .by = c(package, reason, fix)
+  ) |>
+  arrange(Where == "conda-forge", package) |>
+  transmute(Package = package, Where, `Examples that fail` = if_else(of == 0, "", sprintf("%d of %d", failed, of)), Why = reason, `What to do` = fix) |>
+  table_md(paste("Every package that loads or runs only in part.", run_source(native, "packages.csv")), align = "llrll")
+```
+
+## webR
+
+R in WebAssembly cannot start other processes, and some packages crash there. [R in JavaScript runtimes](/wasm/index.qmd) says what webR is good for, and [What works where](/reference/capabilities.qmd#why) what to use in place of what fails.
+
+```{r}
+# The first error of each package, put into words
+kind_of <- function(error) {
+  case_when(
+    str_detect(error, "unsupported under Emscripten|webr_hook_system|fork|Rscript|processx|compile a package|startDaemonizedServer") ~
+      "Starts another process",
+    str_detect(error, "out of bounds|Out of memory|null function|User interrupt|not a function|no result|shared memory|nested too|process crashed") ~
+      "Crashes or stops with an internal error",
+    str_detect(error, "time limit|out of time") ~ "Takes over a minute",
+    str_detect(error, "dyn.load|load action") ~ "Compiled code does not load",
+    str_detect(error, "no package c|could not be loaded|is required|is being") ~ "A package that it needs is missing or too old",
+    str_detect(error, "open the connection|TLS|WebSocket|Cannot read file") ~ "Reads a file or the network in a way webR cannot",
+    str_detect(error, "could not find function|unused argument|not exported") ~ "Older version, without what the newer examples use",
+    .default = "Other error"
+  )
+}
+webr_problems <- webr |>
+  filter(!status %in% c("runs", "loads, no examples", "no binary")) |>
+  mutate(kind = kind_of(coalesce(error, "no result")))
+webr_problems |>
+  mutate(part = if_else(status == "runs in part", "Some examples fail", "Nothing works")) |>
+  summarise(packages = list_of(package), n = n(), .by = c(kind, part)) |>
+  pivot_wider(names_from = part, values_from = packages, id_cols = kind, values_fill = "") |>
+  left_join(count(webr_problems, kind), join_by(kind)) |>
+  arrange(kind == "Other error", desc(n)) |>
+  select(`First problem` = kind, `Nothing works`, `Some examples fail`) |>
+  table_md(paste("Packages that do not run fully in webR 0.6.1 on Node, by their first error.", run_source(webr, "packages.csv")))
+```
+
+webR's repository has no binary of `r list_of(filter(webr, status == "no binary")$package)`.
+
+## All packages
+
+```{r}
+short <- c(
+  "runs" = "runs", "loads, no examples" = "loads", "loads, examples fail" = "examples fail",
+  "does not load" = "does not load", "no binary" = "no binary", "no result" = "crashed"
+)
+topic_names <- c(
+  bayesian = "Bayesian", data_engines = "data", developer_tools = "developer tools", documents = "documents", geospatial = "geospatial",
+  life_science = "life science", modelling = "modelling", other_languages = "other languages", pipelines_parallel = "pipelines, parallel",
+  plots = "plots", text_graphs = "text, graphs", web_apps = "web apps", web_cloud_ai = "web, cloud, AI"
+)
+wide <- packages |>
+  mutate(text = if_else(status == "runs in part", sprintf("%d of %d run", examples_ok, examples), short[status])) |>
+  select(package, way, text) |>
+  pivot_wider(names_from = way, values_from = text)
+first_problem <- bind_rows(
+  transmute(webr_problems, package, note = str_c("webR: ", str_to_lower(kind))),
+  noted |> distinct(package, place, reason) |> transmute(package, note = str_c(place, ": ", reason))
+) |>
+  summarise(note = str_flatten(unique(note), ". "), .by = package)
+table <- chosen |>
+  select(package, groups, rank) |>
+  left_join(wide, join_by(package)) |>
+  left_join(first_problem, join_by(package)) |>
+  arrange(str_to_lower(package)) |>
+  transmute(
+    Package = package,
+    Topic = map_chr(str_split(coalesce(groups, ""), " "), \(x) str_flatten_comma(topic_names[x[x != ""]])),
+    `GitHub x86-64` = github, `GitHub arm64` = arm, `Slim container` = slim, `conda-forge` = conda, webR = webr,
+    Notes = coalesce(note, "")
+  )
+stopifnot(nrow(table) == n)
+DT::datatable(
+  table,
+  rownames = FALSE, filter = "none", style = "bootstrap5", class = "table table-sm",
+  options = list(pageLength = 25, lengthMenu = c(25, 100, n), autoWidth = FALSE)
+)
+```
+
+"runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.

@@ -1,0 +1,11 @@
+---
+title: "Model fitting"
+description: "Linear, logistic and penalized models by size and shape of the data."
+aliases: [/models.html]
+---
+
+```{r}
+topic_dir <- "models"
+```
+
+{{< include _topic.qmd >}}

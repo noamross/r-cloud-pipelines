@@ -1,40 +1,98 @@
+# The website. Rscript site/render.R renders it with Quarto 2 (q2) and gives it the benchmark results.
+# llms-txt writes a Markdown copy of each page and an index, llms.txt, whose headings are the sections of the sidebar
+# and whose lines are the `description:` of each page.
 project:
   type: website
   output-dir: _site
+quarto-required: ">=1.4" # Quarto 1 can still read these pages
+diagnostics:
+  Q-5-54: off
 website:
-  title: "R in short-lived cloud machines"
-  description: "How to get R and many packages into GitHub runners, agent sandboxes, containers and JavaScript runtimes quickly, and what works there."
+  title: r-cloud-pipelines
+  description: "R pipelines that run fast, on your own computer and on machines that start empty: GitHub runners, the cloud sessions of Claude and Copilot, containers and WebAssembly."
+  site-url: https://noamross.github.io/r-cloud-pipelines/
+  repo-url: https://github.com/noamross/r-cloud-pipelines
+  repo-subdir: site
+  repo-actions: [source, issue]
+  llms-txt: true
+  search: true
   navbar:
-    left:
-      - href: index.qmd
-        text: Findings
-      - href: setup.qmd
-        text: Set up a repository
-      - href: choose.qmd
-        text: Choose where to run
-      - text: Reference
-        menu:
-          - href: install.qmd
-            text: Installing and prebuilding
-          - href: environments.qmd
-            text: Environments
-          - href: capabilities.qmd
-            text: What works where
-          - href: packages.qmd
-            text: Packages
-          - href: wasm.qmd
-            text: R in JavaScript runtimes
-      - href: methods.qmd
-        text: Methods
     right:
       - href: https://github.com/noamross/r-cloud-pipelines
         text: GitHub
+  sidebar:
+    style: docked
+    collapse-level: 1
+    contents:
+      - href: index.qmd
+        text: Start
+      - section: Faster pipelines
+        contents:
+          - {href: faster/index.qmd, text: Overview}
+          - {href: faster/swaps.qmd, text: Common replacements}
+          - {href: faster/models.qmd, text: Fitting models}
+          - {href: faster/files.qmd, text: "Reading, writing and storing data"}
+          - {href: faster/shared-data.qmd, text: "One big table, many steps"}
+          - {href: faster/iteration.qmd, text: Changing code without rebuilding}
+          - {href: faster/repeatable.qmd, text: Results that change by themselves}
+          - {href: faster/platforms.qmd, text: Do the results hold on my machine?}
+      - section: Keep and share results
+        contents:
+          - {href: results/index.qmd, text: Which way for which case}
+          - {href: results/stores.qmd, text: Stores in layers with tarchive}
+      - section: R on GitHub Actions
+        contents:
+          - {href: github/index.qmd, text: Set up R in seconds}
+          - {href: github/install.qmd, text: Install or prebuild}
+          - {href: github/runners.qmd, text: Runners and minutes}
+          - {href: github/packages.qmd, text: Check a package}
+      - section: Pipelines on GitHub Actions
+        contents:
+          - {href: pipelines/index.qmd, text: One runner that keeps its results}
+          - {href: pipelines/several.qmd, text: Several runners with crew.gha}
+          - {href: pipelines/tunnels.qmd, text: How the runners connect}
+      - section: Other machines
+        contents:
+          - {href: agents/index.qmd, text: Claude and Copilot}
+          - {href: containers/index.qmd, text: "Containers: images and jobs"}
+          - {href: containers/apps.qmd, text: "Containers: APIs and Shiny apps"}
+          - {href: wasm/index.qmd, text: WebAssembly}
+      - section: Reference
+        contents:
+          - {href: reference/setup.qmd, text: Set up a repository}
+          - {href: reference/choose.qmd, text: Choose where to run}
+          - {href: reference/environments.qmd, text: Environments}
+          - {href: reference/capabilities.qmd, text: What works where}
+          - {href: reference/packages.qmd, text: Packages}
+          - {href: reference/failures.qmd, text: What goes wrong}
+          - {href: methods.qmd, text: How it was measured}
+      - section: Benchmarks
+        contents:
+          - {href: benchmarks/index.qmd, text: Overview and run status}
+          - {href: benchmarks/fastfns.qmd, text: Fast functions}
+          - {href: benchmarks/vectorize.qmd, text: Vectorization}
+          - {href: benchmarks/models.qmd, text: Model fitting}
+          - {href: benchmarks/textfiles.qmd, text: Text files}
+          - {href: benchmarks/storage.qmd, text: Storage formats}
+          - {href: benchmarks/targets_mech.qmd, text: Pipeline mechanics}
+          - {href: benchmarks/remote.qmd, text: Query order}
+          - {href: benchmarks/blas.qmd, text: Linear algebra (BLAS)}
 format:
   html:
-    from: markdown-smart # straight quotes, so that code copied from a table works
     toc: true
     css: styles.css
     code-overflow: wrap
+    include-after-body:
+      text: |
+        <script>
+        for (const table of document.querySelectorAll('main table')) {
+          const box = document.createElement('div');
+          box.className = 'table-responsive';
+          table.replaceWith(box);
+          box.append(table);
+          if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+        }
+        </script>
 execute:
   echo: false
   warning: false

@@ -1,0 +1,224 @@
+---
+title: "Stores in layers with tarchive"
+description: "One store for a laptop, runners and colleagues: how the layers work, what uploads cost, and how to publish results."
+---
+
+```{r}
+source("../_site.R")
+
+live <- \(what, place) published(sprintf("tarchive_live_%s_%s", what, place))
+keep <- store_keep
+burst <- \(x) filter(store_transfers, what == x)
+run_log <- \(id) sprintf("[%s](%s/blob/main/bench/logs/raw/runners/%s.txt)", id, repo_url, id)
+# What the sentences below compare
+checked <- \(name) value(result("store_checks"), "targets_were", check == name)
+stopifnot(
+  checked("repository changed to local") == "completed",
+  checked("same store in another folder") == "skipped",
+  all(burst("burst_failed")$megabytes == 0)
+)
+```
+
+[tarchive](https://github.com/noamross/tarchive) keeps each result of a [\{targets\}](https://books.ropensci.org/targets/) pipeline under a hash of its content in several places at once: a folder, an S3 bucket, a GitHub release, the cache of GitHub Actions. Another computer takes finished results from there and builds only what changed: in a test with `r published("tarchive_live_small_results")` and one of `r published("tarchive_live_large_mb")`, a machine that had only the metadata was done in `r live("other", "cache")` from the Actions cache and `r live("other", "release")` from a release.
+
+It begins where results have to leave one computer. For branches and worktrees on one computer, [the store of \{targets\} itself](/faster/iteration.qmd#going-back-to-an-earlier-version) is enough, and [another page](/results/index.qmd) compares all the ways. tarchive is a young package of ours, on GitHub and not on CRAN.
+
+## What others can read
+
+In a public repository, `cas_release()` publishes every result as soon as it is uploaded, also the results of targets that only read raw data. Whoever can open a pull request can `r cited("read the Actions caches", "gha_cache_readers")` of the base branch. A target whose result must stay private gets `repository = "local"`; keep confidential results out of both places.
+
+Reading an R object can run code: use only stores and metadata of people you trust.
+
+## The smallest definition
+
+```r
+pak::pak("noamross/tarchive")
+# for S3:       install.packages("paws.storage")
+# for releases: install.packages("gh")
+```
+
+Put both, tarchive and the package for your store, into the lock file too, or the next machine installs tarchive alone and the store stops. In a rig project, `rig proj add noamross/tarchive paws.storage` does all of it.
+
+```r
+# _targets.R
+library(targets)
+tar_option_set(
+  repository = tarchive::tar_cas_layered(
+    tarchive::cas_local(), # the folder cas/ in the store
+    tarchive::cas_s3("my-bucket", prefix = "my-project")
+  )
+)
+list(
+  tar_target(data_file, "data.csv", format = "file", repository = "local"), # a file you edit
+  tar_target(data, read.csv(data_file)),
+  tar_target(model, lm(y ~ x, data))
+)
+```
+
+`tar_make()` works as before. **Every file that you edit yourself needs `repository = "local"`.** Otherwise \{targets\} does not notice your edits, and can write the old version over them. A target cannot return a folder.
+
+## How layers are read and written
+
+| Layer | Who can use it | It needs |
+|---|---|---|
+| `cas_local()` | you, or all with access to the folder | nothing |
+| `cas_s3()` | all with credentials, Amazon S3 or a compatible service | a bucket and `paws.storage` |
+| `cas_release()` | all who can read the repository, without an account if it is public | `gh`, and a token to store |
+| `cas_actions_cache()` | runs of GitHub Actions in the repository | one setting in the workflow |
+
+: The four layers
+
+- `cas_local("~/targets-cas")` shares one folder between copies of a project.
+- A release takes at most `r published("store_release_assets_max", paste(num("store_release_assets_max"), "files"))`, each under `r published("store_release_file_limit", paste(num("store_release_file_limit"), "GiB"))`. Without a token, GitHub allows `r published("cas_gh_unauth_per_hour")`.
+- A result is read from the first layer that has it, so name the nearest first. What comes from farther away is checked against its hash, and the local folder keeps a copy.
+- Put `cas_local()` before any remote layer: results wait there until they are sent.
+- A layer that you cannot use where you are (no credentials, not in GitHub Actions) is left out with a message. So one definition serves a laptop, a colleague and CI. Credentials that are there but do not work stop the pipeline; `TARCHIVE_OFFLINE=true` works without the remote layers.
+- In the cloud sessions of Claude and Copilot, the host of a store [may have to be allowed](/agents/index.qmd#start-with-finished-results) first.
+- **Name all layers from the start.** \{targets\} compares the definition as text, so a changed layer, path, bucket or prefix builds everything again. (Changing only `repository` to `"local"` did that in a test; the same store in another folder did not.) `upload =` and the limits of a layer can change at any time.
+- To add a layer later without that, set `cue = tar_cue(repository = FALSE)` (tarchive 0.0.0.9001 or later). The results that exist are not sent to the new layer.
+- Put no secret into the definition: its text is in the metadata that you share.
+
+For S3, credentials come from where Amazon's tools look (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, `~/.aws`, the machine's role). For Cloudflare R2 add `endpoint = "https://<account id>.r2.cloudflarestorage.com"`; for Tigris `endpoint = "https://t3.storage.dev", region = "auto"`.
+
+## Metadata {#metadata}
+
+The layers hold results. The file `_targets/meta/meta` says which result belongs to which target, so it has to travel too: send the results first (`tarchive::cas_push()`), then commit and push the file. A line `_targets/` in `.gitignore` hides it, so replace that line:
+
+```sh
+# .gitignore
+_targets/*
+!_targets/meta
+_targets/meta/*
+!_targets/meta/meta
+```
+
+```sh
+# .gitattributes: no conflict when two branches both built something
+_targets/meta/meta merge=union
+```
+
+The first time, commit the file only after a build with the new store: older metadata names results that no layer has. To check the whole setup, run `Rscript -e 'targets::tar_outdated()'` in a second, empty checkout. `character(0)` means that nothing has to be built. Scripts that read results outside a pipeline need `TAR_ASK=false`.
+
+A job that cannot commit, such as a scheduled container, can keep the metadata in the bucket too:
+
+```r
+tar_option_set(
+  repository = tarchive::tar_cas_layered(
+    tarchive::cas_local(),
+    tarchive::cas_s3("my-bucket", prefix = "my-project"),
+    upload = "now" # results are in the bucket before the metadata names them
+  ),
+  repository_meta = "aws",
+  resources = tar_resources(aws = tar_resources_aws(bucket = "my-bucket", prefix = "my-project"))
+)
+```
+
+The job runs `targets::tar_meta_download()` before `tar_make()`. Run one job at a time, and do not commit the metadata as well. For a service other than Amazon's, `tar_resources_aws()` also needs `endpoint`, `region` and `s3_force_path_style = TRUE`.
+
+## Uploads and the time of the pipeline
+
+| `upload =` | Results are sent | For |
+|---|---|---|
+| `"after"` (default) | at the end of `tar_make()`, also if a target failed | most projects |
+| `"background"` | by another process while the pipeline works, the rest at the end | long runs, large results |
+| `"now"` | inside each target, which waits | workers on other computers, machines that can stop at any time |
+| `"manual"` | when you call `cas_push()` | slow or metered connections |
+
+: When results are sent
+
+All but `"now"` need `cas_local()` as the first place, where results wait. Without it `"now"` is the default.
+
+**An upload that fails does not fail `tar_make()`.** What is left stays on a list in the store. In CI, and before you share metadata, run `Rscript -e 'tarchive::cas_push()'`: it stops with an error if something could not be sent. On a machine that disappears, do it before it does.
+
+| Seconds for | Actions cache | Release |
+|---|---|---|
+| `tar_make()` with `upload = "manual"`, which sends nothing | `r live("manual_make", "cache")` | `r live("manual_make", "release")` |
+| `cas_push()` after it | `r live("manual_push", "cache")` | `r live("manual_push", "release")` |
+| `tar_make()` with `"after"` | `r live("after", "cache")` | `r live("after", "release")` |
+| `tar_make()` with `"background"` | `r live("background", "cache")` | `r live("background", "release")` |
+| `tar_make()` with `"now"` | `r live("now", "cache")` | `r live("now", "release")` |
+| Another machine: `tar_make()` with nothing to build | `r live("other", "cache")` | `r live("other", "release")` |
+
+: `r num("tarchive_live_small_results")` small results and one of `r num("tarchive_live_large_mb")` MB on GitHub's runners, lowest and highest of `r num("tarchive_live_runs")` runs, with the first version of tarchive. Each entry links to the page that lists the runs
+
+The first row is a run that sends nothing: what the other ways of `tar_make()` take beyond it is the price of uploading during the run. GitHub takes files for a release with very different speed.
+
+## In GitHub Actions
+
+With a bucket or a release, put a `cas_push()` step between the run and [the steps that keep `_targets/`](/results/index.qmd#copy-the-two-steps), which carry the metadata and the list of what still has to be sent:
+
+```yaml
+      - run: Rscript -e 'targets::tar_make()'
+        timeout-minutes: 300
+      - run: Rscript -e 'tarchive::cas_push()'
+        if: always()
+```
+
+Both R steps need the credentials in `env:`: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from secrets, or `GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}` with `permissions: contents: write` for a release. Pull requests from forks get no secrets, so exclude them from the `cas_push()` step.
+
+The layer `cas_actions_cache()` needs `cache-token: 'true'` on the `restore` step. Every later step can then read and write the caches of the branch, so leave it out with other layers. Give `cas_local()` a folder outside `_targets/`, or all results are saved twice.
+
+[On several runners](/pipelines/several.qmd) with a common layer, set `upload = "now"`, `storage = "worker"` and `retrieval = "worker"`, and give the workers the same access as the pipeline.
+
+## When one entry per target pays
+
+On one runner, mostly it does not: keep [`_targets/` as one entry](/results/index.qmd#what-each-way-costs-in-seconds).
+
+```{r}
+size <- c(large = "20 of 25 MB", mixed = "300 of 10 kB and 10 of 25 MB", small = "500 of 10 kB and 1 of 25 MB")
+ways <- c(folder = "Folder in the cache", artifact = "Folder as artifact", cas = "One entry per target", mix = "Large targets one per entry")
+keep |>
+  summarise(total = between(total), .by = c(shape, keep, stage)) |>
+  pivot_wider(id_cols = c(shape, keep), names_from = stage, values_from = total) |>
+  arrange(match(shape, names(size)), match(keep, names(ways))) |>
+  mutate(shape = size[shape], keep = ways[keep]) |>
+  select(Results = shape, `Kept as` = keep, `First run` = first, `Nothing changed` = again, `Last step changed` = late, `First step changed` = early) |>
+  table_md(paste(
+    "Time to restore the store, run a pipeline whose targets take almost no time, and save, on `ubuntu-latest`. One or two runs of each; a range covers two runs, between which the upload code changed. \"First step changed\" changes one small and one large result. The entries per target were made with test functions, before tarchive existed.",
+    measured(keep, "keep.csv")
+  ), align = "llrrrr")
+```
+
+- **The upload quota can be used up.** GitHub takes `r published("gha_cache_uploads_per_minute", paste(num("gha_cache_uploads_per_minute"), "new entries per minute"))` and repository, shared with every job that saves a cache. A burst of `r unique(burst("burst_ok")$megabytes)` entries went through in `r between(burst("burst_ok")$seconds)`, over `r nrow(burst("burst_ok"))` runs. `r measured(burst("burst_ok"), "store.csv")` In two pipeline runs, while another test had used up the quota, the store was not saved although the step stayed green (runs `r run_log("51848897382")` and `r run_log("51849746323")`). The `save` action now fails then.
+- More entries than the quota allows wait, so the first run of a pipeline with thousands of targets is slow. Keep small targets in the folder with `repository = "local"`.
+
+## Results with a paper {#results-with-a-paper}
+
+**An archive of code and store** needs no service later and no account to read:
+
+1. Run `tar_make()` and check that `tar_outdated()` is empty.
+2. Pack what git tracks, `_targets/meta/meta`, `_targets/objects/` and the current results from `_targets/cas/`. With a content-addressed store, results that are only in another layer have to be fetched first. Do not pack the whole folder: ignored files can hold secrets, and `_targets/cas` holds old results too.
+3. Read the list of files. **The archive holds the result of every target**, also of those that only read raw data.
+4. Unpack into an empty folder and run `tar_outdated()` there without credentials.
+
+Readers need the same packages, so ship the lock file, and run `TAR_ASK=false Rscript -e 'targets::tar_read(model)'`, which runs code from your metadata. Put the main results beside the archive as plain files (`.rds`, CSV) too.
+
+**For a DOI,** upload the archive to Zenodo, which `r cited("registers one", "cas_zenodo_doi")` for each record: up to `r published("cas_zenodo_record_gb")` and `r published("cas_zenodo_record_files")`, changeable for `r published("cas_zenodo_edit_days", paste(num("cas_zenodo_edit_days"), "days"))`. Its GitHub connection archives `r cited("only the source code", "cas_zenodo_no_assets")` of a release, not the store.
+
+**Readers who take results one by one:** with `cas_release("owner/name")` in the definition from the first build on, whoever has the code, the metadata and access to the repository gets results as they are read. Keep the release, and put no limits on it. Reading without a token is not tested against GitHub. A repository with `r cited("immutable releases", "cas_gh_immutable_releases")` does not allow files to be added later, so this is not expected to work there. A bucket through `cas_s3()` does not serve readers without credentials.
+
+## Upkeep
+
+Each new version of a result is one more file. Nothing is deleted unless you ask:
+
+```r
+folder <- tarchive::cas_local("~/targets-cas")
+tarchive::cas_purge(folder) # a dry run: lists what no target of this store uses
+# tarchive::cas_purge(folder, dry_run = FALSE) # deletes it
+# tarchive::cas_status() # per layer: results named, stored, waiting
+```
+
+- **A purge deletes all that the named stores do not use**, by default only the current one. In a shared folder or bucket that includes what other branches and projects use. Name their stores in `keep =`.
+- Get the newest metadata first, purge after a run without errors, and not while a pipeline runs. With `error = "null"`, the last good result of a failed target goes too.
+- Limits delete by themselves at the end of a run that built something: `cas_local(max_size = 20e9)`, `cas_s3(..., max_days = 90)`, `cas_release(..., max_n = 900)`. What the running pipeline uses or still has to send stays, but other projects' results do not count: set limits generously in a shared place.
+- A `r cited("lifecycle rule", "cas_s3_lifecycle")` of a bucket also deletes files that are in use. They are built again.
+- The Actions cache deletes what was unused for `r published("gha_cache_unused_eviction")` and keeps `r published("gha_cache_size_default")` by default, so a weekly pipeline can lose results. A run `r cited("sees only", "gha_cache_scope")` the entries of its own branch and of the default branch. `cas_purge()` does not delete there.
+- `targets::tar_repository_cas_local_gc()`, for the folder of \{targets\} itself, looks at one checkout only and deletes without a dry run.
+
+## What is not tested
+
+- **The S3 layer is tested with the local server [versitygw](https://github.com/versity/versitygw) only, not with Amazon S3, Cloudflare R2, Tigris or MinIO.** A [container job that kept its store in R2](/containers/index.qmd#cloudflare-containers) ran against `wrangler dev`, Cloudflare's local imitation, without tarchive and not against R2 itself.
+- The release and Actions cache layers were tested on GitHub. The workflow steps above were not run as written.
+- Reading a public release without a token.
+
+The package may still change. Its [README](https://github.com/noamross/tarchive) has the current arguments.

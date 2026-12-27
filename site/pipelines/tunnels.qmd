@@ -1,0 +1,95 @@
+---
+title: "How the runners connect"
+description: "Which tunnels work between GitHub runners, how fast they are, and what their address gives away."
+---
+
+```{r}
+source("../_site.R")
+span <- \(x) str_flatten(unique(format(round(range(x)), trim = TRUE)), " to ")
+
+# Speed of each pair of runners in each direction. Under 3 MB/s, or no result within 40 s, means that
+# the traffic went through a shared server of the tunnel.
+network <- result("network")
+silence <- result("silence")
+speeds <- network |>
+  filter(metric %in% c("from_worker_mb_s", "to_worker_mb_s")) |>
+  mutate(value = as.numeric(value)) |>
+  summarise(speed = median(value, na.rm = TRUE), .by = c(run_id, pair, method, metric)) |>
+  mutate(slow = is.na(speed) | speed < 3)
+speed <- \(way, direction) median(filter(speeds, method == way, metric == direction)$speed, na.rm = TRUE)
+slow <- \(way) sum(filter(speeds, method == way, metric == "to_worker_mb_s")$slow)
+pairs_of <- \(way) nrow(filter(speeds, method == way, metric == "to_worker_mb_s"))
+trips <- \(way) as.numeric(filter(network, method == way, metric == "task_ms_median")$value)
+hold <- \(way, kind) filter(silence, method == way, probe == kind)
+reached <- filter(network, metric == "reachable")
+checks_local <- result("local_checks")
+stopifnot(
+  !any(reached$value == "yes"),
+  slow("cf_tcp") == 0, slow("tailcat") > 0, slow("iroh") / pairs_of("iroh") > slow("tailcat") / pairs_of("tailcat"),
+  median(trips("tailcat")) < median(trips("cf_tcp")),
+  value(checks_local, "value", check == "stranger_joins") == 1,
+  value(checks_local, "value", check == "stranger_gets_tasks") == 1
+)
+```
+
+GitHub runners cannot reach each other by address, so extra runners need a tunnel. [crew.gha](/pipelines/several.qmd) opens a free quick tunnel of Cloudflare, which needs no account. It was the only one of three with a usable speed between all pairs of runners (`r pairs_of("cf_tcp")` pairs, `r sprintf("%.0f MB/s", speed("cf_tcp", "to_worker_mb_s"))` in the median). **The address of the tunnel works like a password, and the tunnel is not for confidential data.**
+
+```r
+crew.gha::crew_controller_gha(workers = 16) # connect = "cloudflare" is the default
+# A private network instead. It needs an account and two secrets, and has not been tested on GitHub:
+# crew.gha::use_crew_gha(connect = "tailscale")
+# crew.gha::crew_controller_gha(workers = 16, connect = "tailscale")
+```
+
+## What the tunnels did
+
+In `r nrow(reached)` attempts through private and public addresses, `r if (!any(reached$value == "yes")) "none"` reached another runner. Three tunnels work without an account:
+
+- **Cloudflare quick tunnel:** all traffic goes through Cloudflare's network.
+- **[tailcat](https://github.com/tailscale/tailcat)**, a small program by Tailscale, and **iroh**, used through its program [dumbpipe](https://github.com/n0-computer/dumbpipe): both try to open a direct path between the runners, and fall back to a shared server.
+
+```{r}
+tibble(way = c("cf_tcp", "tailcat", "iroh"), name = c("Cloudflare", "tailcat", "iroh")) |>
+  rowwise() |>
+  transmute(
+    Tunnel = name,
+    `MB/s to a worker` = sprintf("%.0f", speed(way, "to_worker_mb_s")),
+    `MB/s back` = sprintf("%.0f", speed(way, "from_worker_mb_s")),
+    `Pairs without usable speed` = paste(slow(way), "of", pairs_of(way)),
+    `Round trip, ms (range)` = sprintf("%.0f (%s)", median(trips(way)), span(trips(way))),
+    `Ten minutes without traffic` = if (all(hold(way, "hold")$outcome == "finished")) "survives" else "breaks",
+    `Runner vanishes` = if (all(hold(way, "loss")$outcome == "error 19")) {
+      paste("noticed after", span(hold(way, "loss")$seconds - 30), "s")
+    } else {
+      "not noticed in 10 minutes"
+    }
+  ) |>
+  ungroup() |>
+  table_md(
+    paste(
+      "Median over pairs of runners, for pieces of 20 MB. Without usable speed means under 3 MB/s, or not finished in 40 s.",
+      str_replace(measured(network, "network.csv"), "`runners/network.csv`", "`runners/network.csv` and `runners/silence.csv`")
+    ),
+    align = "lrrrrll"
+  )
+```
+
+- **Cloudflare is the best of the three.** tailcat had shorter round trips, and `r sprintf("%.0f MB/s", median(filter(speeds, method == "tailcat", metric == "to_worker_mb_s", !slow)$speed))` in the pairs where it got a direct path, but some pairs did not get one. iroh failed to move data in `r slow("iroh")` of `r pairs_of("iroh")` pairs.
+- **A vanished runner may not be noticed.** Give the pipeline step a time limit ([what happens then](/pipelines/several.qmd#breaks)).
+- **None of them promises anything.** Cloudflare offers its quick tunnels `r cited("for testing and development", "net_cf_quick_testing")`. The shared servers of `r cited("iroh", "net_iroh_public_limits")` and `r cited("tailcat", "net_tailcat_relays")` limit how much they pass on.
+- **Too many new tunnels are refused.** After about 15 tunnels in 15 minutes from one computer, Cloudflare answered with status 429. This was seen by hand and there is no log of it.
+
+## What the address gives away
+
+- **Traffic is encrypted from one R process to the other.** crew.gha turns this on. Cloudflare carries the data but cannot read it.
+- **Encryption does not keep strangers out.** In a [test on one computer](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/local_checks.R) with mirai, which crew uses, someone who knew only the address fetched the certificate from the pool itself, joined, and was given a task. `r measured(checks_local, "local_checks.csv")`
+- **So whoever gets the address while the pipeline runs** can be given tasks, sees their data and code, and can send back an R object that runs code on the first runner when it is read.
+- **The address is random and is not printed.** crew.gha passes it to the extra runners as an input of their workflow and masks it in their logs. It was in none of the logs of its `r cited("test runs", "crewgha_live_tasks")`.
+- **Do not send** confidential data through it, and no secret as part of the code of a target or of a value. For such data use a network with accounts, such as Tailscale.
+
+A fixed pool of runners, tried in an earlier version, passed the address to the other jobs in an artifact, which anybody can download, and without encryption. Do not do that in a public repository. crew.gha does not use a fixed pool.
+
+## Not tested
+
+- [Tailscale](https://tailscale.com/) between runners. Its free plan includes `r cited(paste(format(num("net_ts_free_ephemeral_min"), big.mark = ","), "minutes a month"), "net_ts_free_ephemeral_min")` for short-lived machines.
+- ngrok, whose free plan ends at `r cited(paste(num("net_ngrok_free_transfer"), "GB a month"), "net_ngrok_free_transfer")` and asks for `r cited("a payment card", "net_ngrok_tcp_card")`.

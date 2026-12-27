@@ -1,6 +1,6 @@
 ---
 name: targets-performance-update
-description: "Refresh the targets-performance skill and its results site from their source repository: pull the cross-platform CI benchmark results, scan R, package and system-library NEWS and the web for performance changes since the tested versions, test the shipped scripts against the installed packages, rerun on the current machine only what CI flags or cannot run, regenerate tested versions, format throughput, reference pages and site guides, re-verify the cited sources, try the skill on a pipeline with planted problems, bump the plugin and marketplace versions and validate. Works on any OS. Use when check_versions.R reports newer or older packages, after a major package release (targets, crew, qs2, duckdb, data.table, collapse), when CI flags changes, or when a reference looks stale. Keywords: targets-performance, benchmarks, CI, GitHub Actions, bench-results, NEWS, rerun, tested-versions, format-throughput, blind test, quarto render, references, guides, sources, plugin version, claude plugin validate."
+description: "Refresh the targets-performance skill and the results on the website from their source repository: pull the cross-platform CI benchmark results, scan R, package and system-library NEWS and the web for performance changes since the tested versions, test the shipped scripts against the installed packages, rerun on the current machine only what CI flags or cannot run, regenerate tested versions, format throughput, reference pages and site guides, re-verify the cited sources, try the skill on a pipeline with planted problems, bump the plugin and marketplace versions and validate. Works on any OS. Use when check_versions.R reports newer or older packages, after a major package release (targets, crew, qs2, duckdb, data.table, collapse), when CI flags changes, or when a reference looks stale. Keywords: targets-performance, benchmarks, CI, GitHub Actions, bench-results, NEWS, rerun, tested-versions, format-throughput, blind test, quarto render, references, guides, sources, plugin version, claude plugin validate."
 argument-hint: "[topics to rerun locally, e.g. 'storage targets_mech' or 'none'] [--dispatch-ci]"
 ---
 
@@ -35,7 +35,7 @@ Rscript ci_vs_local.R    # where the local winner, which the references quote, l
 - A number from a task that `ci_vs_local.R` lists must not stand as general advice. Name the platforms it holds on, or recommend the method that is close to the best on all of them. In a reference, `ci_range()` prints the range of a ratio over the platforms for a table, `ci_span()` and `ci_count()` give it for a sentence, and `ci_ratio()` returns it per platform; `swap_tbl()` adds the range by itself.
 - A check in a page that compares timings (`stopifnot()`) uses the median over the platforms and leaves room for noise: single times vary by a quarter or more from run to run, and a check that stops in a guide stops the publication of the whole site.
 
-If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks.yml -f force=true`; it takes hours, uses CI minutes, and publishes the results site at the end).
+If the stored run is older than the latest package releases, ask the user before dispatching a fresh run (`gh workflow run benchmarks.yml -f force=true`; it takes hours, uses CI minutes, and at the end publishes the website as it is on `main`).
 
 Starting and repairing runs:
 
@@ -112,7 +112,7 @@ Rerun the timings behind a headline claim (anything `SKILL.md` or a guide states
 ```sh
 # from the repo root, with an R library that has knitr and rmarkdown
 Rscript bench/refresh_outputs.R    # keep_versions=TRUE when no benchmark was rerun with the installed library
-Rscript bench/render_site.R        # the results site, from the fetched bench-results branch, into bench/site/_site/
+Rscript site/render.R              # the website, with the fetched bench-results branch, into site/_site/
 ```
 
 `refresh_outputs.R` writes `tested-versions.csv` and `format-throughput.csv`, renders every reference (`quarto render references`), checks the source CSVs for malformed rows and greps `skills/` for patterns in the local `.private-names` file if present. A render error means that a result row changed name or count, or that a new result contradicts a sentence (`stopifnot()` in the page's first chunk): fix the `.qmd`, not the rendered `.md`. Give a new sentence that compares two results such a check.
@@ -121,7 +121,7 @@ Read the reference diffs (`git diff skills/targets-performance/references`) and 
 
 The site is for people who use R but not this skill. A finding that helps them goes into a guide as well:
 
-- `bench/site/swaps.csv` holds replacements of one function by another; `bench/site/guide-*.qmd` hold strategies; `guides.csv` lists the guides. The numbers come from the results files through `_guide.R`, so read the rendered pages after new results: a sentence such as "twice as fast" must follow from a computed value or be reworded.
+- `site/faster/swaps.csv` holds replacements of one function by another; the pages in `site/faster/` hold strategies; `guides.csv` lists them. The numbers come from the results files through `_guide.R`, so read the rendered pages after new results: a sentence such as "twice as fast" must follow from a computed value or be reworded.
 - Readers copy the code. Show the code that was timed, and run it on awkward input before you publish it: missing values, columns in another order, duplicated columns, few groups. For a statistical shortcut compare everything that a reader uses next, not only the coefficients: standard errors, AIC and BIC, predictions, the smoothness of a curve. Where the fast version differs from the usual one, the page says so.
 - Swap tables, there and in the skill, hold only replacements that most pipelines could use. A special case (one model type, one file type) goes into the page about that subject.
 - `tests/test_site.R` checks menus, topics and file descriptions, `tests/test_guides.R` runs the code examples; `tests/test_references.R` does the same for the references.
@@ -166,7 +166,7 @@ Run benchmark subagents one after another, never in parallel.
 When the benchmark layout changes (new topic, renamed script, new results file), update these in the same change; the tests in brackets notice most omissions:
 
 - `bench/suite.csv`, the topic shards and package list in `.github/workflows/benchmarks.yml`, `bench/extra_packages.csv` (`test_run_suite.R`)
-- `bench/site/topics.csv` and `files.csv`, the topic's page and its menu entry (`test_site.R`)
+- `site/benchmarks/topics.csv` and `files.csv`, the topic's page and its menu entry (`test_site.R`)
 - the topic map in `bench/ci_results.R`, `bench/refresh_outputs.R`, `docs/architecture.md` and this skill
 
 Edit this skill in its source repository, not an installed copy.
