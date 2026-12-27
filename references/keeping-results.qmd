@@ -30,7 +30,7 @@ Take the first row that fits. The order goes by the work of setting up. It is a 
 |---|---|---|
 | The pipeline builds again quickly enough | keep nothing | no |
 | One move, or results with a paper, and the store is small enough to copy | copy the project with `_targets/` | no |
-| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache: `noamross/r-cloud-pipelines/actions/targets-store/restore@main` before `tar_make()`, `.../save@main` with `if: always()` after it | no |
+| It runs only in GitHub Actions, at least once a week, and the results are not confidential or the repository is private | `_targets/` in the Actions cache: `noamross/r-cloud-pipelines/actions/targets-store/restore@v0` before `tar_make()`, `.../save@v0` with `if: always()` after it | no |
 | Branches and worktrees on one computer | `tar_repository_cas_local()` of \{targets\} | no |
 | One pipeline at a time, one version of each result, an S3 or Google bucket | the cloud storage of \{targets\} | no |
 | Laptops, colleagues and CI reuse each other's results; several places; GitHub release files; a few large targets in the Actions cache | \{tarchive\} | yes |

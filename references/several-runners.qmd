@@ -112,10 +112,9 @@ It does not happen on your computer, where all workers share one disk. Look for 
 
 ## What differs on an extra runner
 
-- **Environment variables and secrets of the step that runs the pipeline are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well, and only that:
+- **Environment variables and secrets of the step that runs the pipeline are not on the extra runners.** The same holds for further steps that install system tools. Put what tasks need into `crew-worker.yml` as well, and only that, for example variables under its last step:
 
 ```yaml
-      - uses: noamross/crew.gha/worker@main
         env:
           API_KEY: ${{ secrets.API_KEY }}
 ```

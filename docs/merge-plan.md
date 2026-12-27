@@ -209,13 +209,13 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ## Reusable workflows and templates
 
-Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v1`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag `v1` comes with step 7. Until then they are used as `@main`.
+Other repositories use them as `noamross/r-cloud-pipelines/actions/setup-r@v0`. GitHub downloads the whole repository for that; the archive would be about 3 MB. The tag moves to each release ([how](../.agents/shared/context/releasing.md)).
 
 - **`actions/setup-r`:** rig, R and packages from `rproj.lock`, `renv.lock` or `DESCRIPTION`. With `r-version` always from `DESCRIPTION`.
 - **`actions/targets-store`:** restores and saves `_targets/`, and other files that `also` names. It skips the save when nothing changed, and fails if the entry is not there afterwards or a saved store cannot be downloaded. On the page of the run it says what was built, what failed and what took longest.
 - **`r-check.yml`:** `R CMD check`, quick or full. `actions/check-package` is the check alone.
 - **`r-env-check.yml`:** exists.
-- **The work of an extra runner** is an action in the repository of crew.gha, `noamross/crew.gha/worker`. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
+- **The work of an extra runner** is a script of the installed crew.gha, `worker.sh`, so that both sides have one version. GitHub prints the inputs of a reusable workflow, and the address of the tunnel must stay out of the log.
 
 Templates: `pipeline`, `package`, `app` (API or Shiny in a container) and `webr-function`.
 
@@ -276,7 +276,7 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 | 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the [cases of its live tests](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) pass with both |
 | 5 | **Skills.** Shared pages, six new skills, links to the packages, Quarto 2 for all pages | the test prompts load the right skills, and each skill passes a trial by an agent that sees only its folder |
 | 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
-| 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |
+| 7 | **Release.** r-universe, plugin 0.9, tag `v0` | installed from scratch on a clean machine |
 
 Each step ends with a pull request that the maintainer merges. It is a draft while work on it goes on, and becomes ready for review as soon as it can be merged: reviewed, checks pass, final text (maintainer). In tarchive and crew.gha that step also starts the checks on macOS, Windows, R-devel and the previous R, which then have to pass too. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
 

@@ -64,7 +64,7 @@ if (have("crew.gha")) {
     )
     lint(pipeline)
     lint(worker)
-    at <- grep("noamross/crew.gha/worker@", worker)
+    at <- max(grep("^      - ", worker)) # the last step starts the workers
     lint(append(worker, step(block("tarchive-and-crew-gha", "core.setSecret", "yaml")), at - 1))
     at <- grep("targets-store/restore@", pipeline)
     token <- block("tarchive-and-crew-gha", "cache-token: 'true'", "yaml")
@@ -78,7 +78,7 @@ if (have("crew.gha")) {
     utils::capture.output(eval(parse(text = block("several-runners", "path = \"new-workflows\""))), type = "message")
     stopifnot(readLines(".github/workflows/pipeline.yml") == "mine")
     worker <- readLines("new-workflows/.github/workflows/crew-worker.yml")
-    lint(worker[-grep("noamross/crew.gha/worker@", worker)], step(block("several-runners", "API_KEY", "yaml")))
+    lint(worker, step(paste0("  ", block("several-runners", "API_KEY", "yaml"))))
   })
   # Quoted messages
   stopifnot(any(grepl("Workers on other runners cannot use the files of this one.", deparse(crew.gha:::check_storage), fixed = TRUE)))

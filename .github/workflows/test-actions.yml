@@ -139,7 +139,8 @@ jobs:
     with:
       working-directory: templates/package
       extent: full
-      before: test -f DESCRIPTION
+      # A PDF file, because R looks at its size with programs that runners do not have
+      before: test -f DESCRIPTION && mkdir -p inst/doc && Rscript -e 'pdf("inst/doc/plot.pdf"); plot(1)'
       error-on: note
 
   check-notices-faults:

@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   environments:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@v0
     with:
       environments: github claude claude-r copilot-actions copilot-r
       required: github claude-r copilot-actions copilot-r

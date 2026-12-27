@@ -61,9 +61,11 @@ Copy a folder with its hidden files. In the first three, `setup.sh` installs R a
 
 ## In GitHub Actions
 
+The actions and workflows are still beta. The tag `v0` moves to each new release, and a release may change something that you use. The notes of the release then say so. To stay with one release, name it in full, for example `@v0.9.0`.
+
 ```yaml
 # R, and the packages from rproj.lock, renv.lock or DESCRIPTION. Linux, macOS and Windows.
-- uses: noamross/r-cloud-pipelines/actions/setup-r@main
+- uses: noamross/r-cloud-pipelines/actions/setup-r@v0
   with:
     packages: covr      # more packages, if you need them
     # r-version: devel  # or release, oldrel, 4.5. Takes the packages from DESCRIPTION, not a lock file
@@ -75,14 +77,14 @@ concurrency: # in the workflow or the job: two runs at once would lose the resul
   group: targets-${{ github.ref }}
 
 # and in the steps of the job
-- uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+- uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
   # with:
   #   path: analysis/_targets  # needed if the pipeline is in a subfolder
   #   also: analysis/output    # files written outside the store, one per line
   # Give save the same path and also.
 - run: Rscript -e 'targets::tar_make()'
   timeout-minutes: 300 # less than the job has, so that there is time to save
-- uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+- uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
   if: always()
 ```
 
@@ -98,7 +100,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 jobs:
   check:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0
 ```
 
 `actions/check-package` is the check alone, for workflows of your own. The comments at the top of each file describe all settings.
@@ -112,7 +114,7 @@ This workflow runs your setup and your pipeline in the environments that you nam
 on: workflow_dispatch
 jobs:
   environments:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@v0
     with:
       environments: github claude-r copilot-r lambda   # all names: check/environments.json
       required: github claude-r                        # the workflow fails if one of these does

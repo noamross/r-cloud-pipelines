@@ -8,7 +8,7 @@
 #       types: [opened, synchronize, reopened, ready_for_review]
 #   jobs:
 #     check:
-#       uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+#       uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0
 #
 # A draft pull request from a branch of the same repository runs nothing, because the push checks
 # Linux, so keep both triggers, or set `extent: full`. A draft from a fork runs Linux.

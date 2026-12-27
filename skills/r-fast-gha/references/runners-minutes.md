@@ -79,7 +79,7 @@ In this order. None changes what is tested on the pull request that you merge.
         timeout-minutes: 15
         steps:
           - uses: actions/checkout@v6
-          - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+          - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
           - run: Rscript -e 'testthat::test_local()'
     ```
 
@@ -111,7 +111,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript weekly.R
 ```
 

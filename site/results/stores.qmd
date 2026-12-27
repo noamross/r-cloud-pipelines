@@ -75,7 +75,7 @@ list(
 - A layer that you cannot use where you are (no credentials, not in GitHub Actions) is left out with a message. So one definition serves a laptop, a colleague and CI. Credentials that are there but do not work stop the pipeline; `TARCHIVE_OFFLINE=true` works without the remote layers.
 - In the cloud sessions of Claude and Copilot, the host of a store [may have to be allowed](/agents/index.qmd#start-with-finished-results) first.
 - **Name all layers from the start.** \{targets\} compares the definition as text, so a changed layer, path, bucket or prefix builds everything again. (Changing only `repository` to `"local"` did that in a test; the same store in another folder did not.) `upload =` and the limits of a layer can change at any time.
-- To add a layer later without that, set `cue = tar_cue(repository = FALSE)` (tarchive 0.0.0.9001 or later). The results that exist are not sent to the new layer.
+- To add a layer later without that, set `cue = tar_cue(repository = FALSE)` (tarchive 0.1.0 or later). The results that exist are not sent to the new layer.
 - Put no secret into the definition: its text is in the metadata that you share.
 
 For S3, credentials come from where Amazon's tools look (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, `~/.aws`, the machine's role). For Cloudflare R2 add `endpoint = "https://<account id>.r2.cloudflarestorage.com"`; for Tigris `endpoint = "https://t3.storage.dev", region = "auto"`.

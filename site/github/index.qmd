@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript -e 'sessionInfo()'
 ```
 
@@ -61,7 +61,7 @@ The step installs [rig](https://github.com/r-lib/rig), then R and binary package
 - It works on Linux with glibc, macOS and Windows, and on `ubuntu-slim`. It stops on Alpine. In a job with `container:`, the image needs `bash`, `curl` and `jq`.
 - It installs neither Quarto nor Pandoc. For a `.qmd` add `quarto-dev/quarto-actions/setup@v2`, for R Markdown `r-lib/actions/setup-pandoc@v2`.
 - It has no cache step, because [a cache saves a few seconds at most](/github/install.qmd#install-or-prebuild).
-- It is new and has no version tag yet. To pin it, put a commit SHA in place of `main`.
+- It is new and still beta. The tag `v0` moves to newer releases, which may change something. To pin it, put a commit SHA in place of `v0`.
 
 [Set up a repository](/reference/setup.qmd) shows the lock file and the other files around it. To check a package, use [the workflow for package checks](/github/packages.qmd).
 
