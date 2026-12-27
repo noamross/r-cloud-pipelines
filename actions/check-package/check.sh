@@ -8,11 +8,16 @@ export _R_CHECK_CRAN_INCOMING_=${_R_CHECK_CRAN_INCOMING_:-false}
 export _R_CHECK_FORCE_SUGGESTS_=${_R_CHECK_FORCE_SUGGESTS_:-false}
 export _R_CHECK_SYSTEM_CLOCK_=${_R_CHECK_SYSTEM_CLOCK_:-false}
 export _R_CHECK_TESTS_NLINES_=${_R_CHECK_TESTS_NLINES_:-0} # show the whole output of failed tests
+# R complains if it cannot check the size of PDF files in inst/doc, before 4.6 even if there are none. The
+# program `test` stands in for what is missing: it makes no smaller file, so R has nothing to say. R also asks
+# qpdf for its version and stops at an answer that it cannot read. `test --version` prints nothing.
 if ! command -v "${R_QPDF:-qpdf}" >/dev/null; then
-  # R would warn that it cannot check the size of PDF files, before 4.6 even if there are none. The
-  # program `true` stands in for qpdf: it makes no smaller file, so R has nothing to say.
   echo "qpdf is not installed: the size of PDF files in inst/doc is not checked"
-  export R_QPDF=true
+  export R_QPDF=test
+fi
+if ! command -v "${R_GSCMD:-gs}" >/dev/null && ! command -v gswin64c >/dev/null; then
+  echo "Ghostscript is not installed: the size of figures in PDF files in inst/doc is not checked"
+  export R_GSCMD=test
 fi
 
 package=$(cd "$DIR" && pwd)
