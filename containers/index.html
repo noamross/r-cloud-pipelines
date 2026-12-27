@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="When an R job needs an image, how to build a small one, and what Cloud Run, Lambda and Cloudflare allow.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/containers/index.html">
+<title>Images and jobs in containers – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">Containers: images and jobs</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#a-job-in-an-image" class="nav-link active" data-scroll-target="#a-job-in-an-image">
+A job in an image
+</a>
+</li>
+<li>
+<a href="#give-a-job-1-gib-or-more" class="nav-link" data-scroll-target="#give-a-job-1-gib-or-more">
+Give a job 1 GiB or more
+</a>
+</li>
+<li>
+<a href="#what-the-platforms-allow" class="nav-link" data-scroll-target="#what-the-platforms-allow">
+What the platforms allow
+</a>
+<ul>
+<li>
+<a href="#cloud-run-jobs" class="nav-link" data-scroll-target="#cloud-run-jobs">
+Cloud Run jobs
+</a>
+</li>
+<li>
+<a href="#aws-lambda" class="nav-link" data-scroll-target="#aws-lambda">
+AWS Lambda
+</a>
+</li>
+<li>
+<a href="#cloudflare-containers" class="nav-link" data-scroll-target="#cloudflare-containers">
+Cloudflare Containers
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#when-to-build-an-image" class="nav-link" data-scroll-target="#when-to-build-an-image">
+When to build an image
+</a>
+<ul>
+<li>
+<a href="#pulling-a-large-image-takes-longer-than-installing" class="nav-link" data-scroll-target="#pulling-a-large-image-takes-longer-than-installing">
+Pulling a large image takes longer than installing
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#what-makes-an-image-large" class="nav-link" data-scroll-target="#what-makes-an-image-large">
+What makes an image large
+</a>
+</li>
+<li>
+<a href="#do-not-use-alpine-if-you-need-packages" class="nav-link" data-scroll-target="#do-not-use-alpine-if-you-need-packages">
+Do not use Alpine if you need packages
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/containers/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">Containers: images and jobs</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Images and jobs in containers</h1>
+</div>
+<div>
+<div class="description">
+When an R job needs an image, how to build a small one, and what Cloud Run, Lambda and Cloudflare allow.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Build an image when the platform runs images, as Cloud Run, Cloudflare and Lambda do. Start it from <code>debian:trixie-slim</code>, let <a href="https://github.com/r-lib/rig">rig</a> install R and your packages, and <strong>give the job 1 GiB of memory or more</strong>. Do not start from a large R image to save time: pulling <code>rocker/r-ver</code>, which has R and no packages, took 8.3 s on a GitHub runner, and installing R with 146 packages took 6.2 s.</p>
+<p>Nothing here ran on an account of Cloudflare, Google or AWS. Platform limits come from their documentation, and “imitated” means a container on a GitHub runner with those limits. APIs and Shiny apps have <a href="apps.html">their own page</a>.</p>
+<section id="a-job-in-an-image" class="section level2">
+<h2 class="anchored" data-anchor-id="a-job-in-an-image">A job in an image</h2>
+<p><a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline"><code>templates/pipeline/</code></a> is a small <a href="https://books.ropensci.org/targets/">{targets}</a> pipeline that ends in a Quarto report. <a href="../reference/setup.html"><code>setup.sh</code></a> installs R, the packages of the lock file and Quarto. <a href="../reference/setup.html#get-the-template">Get a copy</a> and build it:</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/pipeline/Dockerfile</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode dockerfile" data-filename="templates/pipeline/Dockerfile"><code class="sourceCode dockerfile"><span class="hl-keyword">FROM</span> debian<span class="hl-operator">:</span>trixie-slim
+<span class="hl-keyword">RUN</span> apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl ca-certificates tini &amp;&amp; rm -rf /var/lib/apt/lists/*
+<span class="hl-keyword">ENV</span> <span class="hl-property">LANG</span>=C.UTF-8
+<span class="hl-keyword">WORKDIR</span> /app
+<span class="hl-keyword">COPY</span> setup.sh rproj.toml rproj.lock ./
+<span class="hl-keyword">RUN</span> bash setup.sh &amp;&amp; chmod 755 /root
+<span class="hl-keyword">COPY</span> . .
+<span class="hl-keyword">ENTRYPOINT</span> [<span class="hl-string">&quot;tini&quot;</span>, <span class="hl-string">&quot;--&quot;</span>]
+<span class="hl-keyword">CMD</span> [<span class="hl-string">&quot;rig&quot;</span>, <span class="hl-string">&quot;run&quot;</span>, <span class="hl-string">&quot;make&quot;</span>]</code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">docker</span> build <span class="hl-constant">-t</span> myjob .
+<span class="hl-function">docker</span> run <span class="hl-constant">--rm</span> <span class="hl-constant">--memory</span> 1g <span class="hl-constant">--memory-swap</span> 1g myjob                  <span class="hl-comment"># the whole pipeline</span>
+<span class="hl-function">docker</span> run <span class="hl-constant">--rm</span> <span class="hl-constant">--memory</span> 1g <span class="hl-constant">--memory-swap</span> 1g myjob rig run script.R <span class="hl-comment"># or one script of the project</span>
+<span class="hl-function">docker</span> run <span class="hl-constant">--rm</span> <span class="hl-constant">--memory</span> 2g <span class="hl-constant">--memory-swap</span> 2g <span class="hl-constant">--cpus</span> 2 <span class="hl-constant">-e</span> NPROC=2 myjob  <span class="hl-comment"># with two workers</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><code>--memory-swap</code> keeps Docker from giving the container <a href="https://docs.docker.com/engine/containers/resource_constraints/">as much swap again</a>, which would hide that the memory is too small.</p>
+<p>The lock file is copied and installed before the code, so a change of code does not install the packages again. R does not see a container’s processor limit by itself, so <code>NPROC</code> says how many workers to start.</p>
+<p>The container is gone when the job ends, and so are its files. <a href="../results/index.html">Keep the results elsewhere</a>.</p>
+</section>
+<section id="give-a-job-1-gib-or-more" class="section level2">
+<h2 class="anchored" data-anchor-id="give-a-job-1-gib-or-more">Give a job 1 GiB or more</h2>
+<p>Cloud Run’s default is 512 MiB. In its imitation the template’s pipeline passed 2 of 7 runs and ran out of memory in the others. With 1 GiB it passed all 7. <code>{targets}</code> runs the pipeline in a second R process, Quarto starts more, and each worker is one more. The message then says <code>callr subprocess failed: could not start R</code>, or there is only exit code 137 or 255 with no text.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+The template in containers with the limits of three platforms, over all runs, with the template as it was then. A process can use more memory where there is more. On Lambda the script fails because <code>rig run script.R</code> has to write outside <code>/tmp</code>. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51832560560.txt">51832560560</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51834478676.txt">51834478676</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845083124.txt">51845083124</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846871070.txt">51846871070</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51847408886.txt">51847408886</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51848541337.txt">51848541337</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51853032752.txt">51853032752</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/environments.csv"><code>environments.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Job
+</th>
+<th style="text-align: left;">Imitated platform
+</th>
+<th style="text-align: right;">Passed
+</th>
+<th style="text-align: right;">Peak memory, median
+</th>
+<th style="text-align: right;">Highest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pipeline with a Quarto report
+</td>
+<td style="text-align: left;">Cloud Run, 512 MiB
+</td>
+<td style="text-align: right;">2 of 7
+</td>
+<td style="text-align: right;">512 MiB
+</td>
+<td style="text-align: right;">512 MiB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pipeline with a Quarto report
+</td>
+<td style="text-align: left;">Cloudflare <code>basic</code>, 1 GiB
+</td>
+<td style="text-align: right;">7 of 7
+</td>
+<td style="text-align: right;">507 MiB
+</td>
+<td style="text-align: right;">518 MiB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pipeline with a Quarto report
+</td>
+<td style="text-align: left;">Lambda, 2 GB, only <code>/tmp</code> writable
+</td>
+<td style="text-align: right;">7 of 7
+</td>
+<td style="text-align: right;">731 MiB
+</td>
+<td style="text-align: right;">1161 MiB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One script
+</td>
+<td style="text-align: left;">Cloud Run, 512 MiB
+</td>
+<td style="text-align: right;">3 of 3
+</td>
+<td style="text-align: right;">71 MiB
+</td>
+<td style="text-align: right;">71 MiB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One script
+</td>
+<td style="text-align: left;">Cloudflare <code>basic</code>, 1 GiB
+</td>
+<td style="text-align: right;">3 of 3
+</td>
+<td style="text-align: right;">71 MiB
+</td>
+<td style="text-align: right;">71 MiB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One script
+</td>
+<td style="text-align: left;">Lambda, 2 GB, only <code>/tmp</code> writable
+</td>
+<td style="text-align: right;">0 of 3
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Add the size of the files.</strong> In the imitation of Cloud Run they went to a disk. On the real one they <a href="https://docs.cloud.google.com/run/docs/container-contract">use the job’s memory</a>, so add the size of <code>_targets/</code>.</p>
+</section>
+<section id="what-the-platforms-allow" class="section level2">
+<h2 class="anchored" data-anchor-id="what-the-platforms-allow">What the platforms allow</h2>
+<table class="caption-top table">
+<caption>
+Container platforms, as published on 2026-12-25. Fly, Modal and Vercel were not tried at all.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Platform
+</th>
+<th>Longest run
+</th>
+<th>Largest machine
+</th>
+<th>Image size
+</th>
+<th>Good to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AWS Lambda
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">30 min</a>
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">10 GB</a>
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">10 GB</a>
+</td>
+<td>Only <code>/tmp</code> is writable
+</td>
+</tr>
+<tr class="even">
+<td>Google Cloud Run
+</td>
+<td><a href="https://docs.cloud.google.com/run/quotas">168 hours</a> for jobs, <a href="https://docs.cloud.google.com/run/quotas">60 minutes</a> for requests
+</td>
+<td><a href="https://docs.cloud.google.com/run/quotas">8 vCPU</a>, <a href="https://docs.cloud.google.com/run/quotas">32 GiB</a>
+</td>
+<td>no limit
+</td>
+<td>A size does not <a href="https://docs.cloud.google.com/run/docs/tips/general">change the start time</a>
+</td>
+</tr>
+<tr class="odd">
+<td>Cloudflare Containers
+</td>
+<td><a href="https://developers.cloudflare.com/containers/faq/">none fixed</a>
+</td>
+<td><a href="https://developers.cloudflare.com/containers/platform/limits/">8 vCPU / 24 GiB / 40 GB</a>
+</td>
+<td>the instance’s disk
+</td>
+<td>A new disk after each pause
+</td>
+</tr>
+<tr class="even">
+<td>Fly Machines
+</td>
+<td>not collected
+</td>
+<td>not collected
+</td>
+<td><a href="https://fly.io/docs/getting-started/troubleshooting/#image-size-limit">8 GB</a>
+</td>
+<td>Starts in <a href="https://fly.io/docs/machines/overview/">&lt;1 second</a> once the image is there
+</td>
+</tr>
+<tr class="odd">
+<td>Modal
+</td>
+<td><a href="https://modal.com/docs/guide/sandbox-lifecycle">24 hours</a> for sandboxes
+</td>
+<td>not collected
+</td>
+<td>not collected
+</td>
+<td>Can start from a memory snapshot
+</td>
+</tr>
+<tr class="even">
+<td>Vercel Sandbox
+</td>
+<td><a href="https://vercel.com/docs/sandbox/pricing">45 min Hobby; 24 h Pro/Ent</a>
+</td>
+<td><a href="https://vercel.com/docs/sandbox/pricing">32 CPUs, 64 GB</a>
+</td>
+<td>not collected
+</td>
+<td>Takes your own image
+</td>
+</tr>
+</tbody>
+</table>
+<section id="cloud-run-jobs" class="section level3">
+<h3 class="anchored" data-anchor-id="cloud-run-jobs">Cloud Run jobs</h3>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">gcloud</span> run jobs deploy myjob <span class="hl-constant">--source</span> . <span class="hl-constant">--region</span> us-central1 <span class="hl-constant">--memory</span> 1Gi <span class="hl-constant">--task-timeout</span> 30m <span class="hl-constant">--max-retries</span> 0
+<span class="hl-function">gcloud</span> run jobs execute myjob <span class="hl-constant">--region</span> us-central1 <span class="hl-constant">--wait</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>A task may run for <a href="https://docs.cloud.google.com/run/docs/create-jobs">10 minutes unless you raise the timeout</a>, and a failed task is tried again, with <a href="https://docs.cloud.google.com/run/docs/configuring/max-retries">3 retries</a> by default, each at a cost. <code>--source .</code> <a href="https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy">uploads the folder</a>: keep secrets and private data out with <code>.gcloudignore</code> or <code>.gitignore</code>.</p>
+</section>
+<section id="aws-lambda" class="section level3">
+<h3 class="anchored" data-anchor-id="aws-lambda">AWS Lambda</h3>
+<p>Lambda does not run a script. It sends events to a program in the image, which for R is the package <a href="https://github.com/mdneuzerling/lambdr">lambdr</a>. With the function of <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates/app"><code>templates/app/</code></a>, after <code>rig proj add lambdr</code>:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># lambda.R: the fields of an event become the arguments of handler()</span>
+<span class="hl-function">source</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;R/functions.R&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">handler</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">species</span><span class="hl-punctuation-bracket">)</span> <span class="hl-function">flipper_slope</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">species</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-namespace">lambdr</span><span class="hl-operator">::</span><span class="hl-function">start_lambda</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">lambdr</span><span class="hl-operator">::</span><span class="hl-function">lambda_config</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">handler</span> <span class="hl-operator">=</span> <span class="hl-variable">handler</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<ul>
+<li>The image runs <a href="https://docs.aws.amazon.com/lambda/latest/dg/images-create.html">read-only, with only /tmp writable</a>, and <a href="https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs">as another user</a>, who must be able to read R’s folder. A pipeline has to copy the project to <code>/tmp</code> and run it there with <code>HOME=/tmp</code>.</li>
+<li>Set memory and time: the defaults, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html">128 MB</a> and <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html">3 seconds</a>, are too little for R.</li>
+<li>Build with <code>--provenance=false</code>, which <a href="https://docs.aws.amazon.com/lambda/latest/dg/nodejs-image.html">Lambda needs</a>, for one processor type.</li>
+</ul>
+<p>The <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/references/container-jobs.qmd">instructions for agents</a> have the whole <code>Dockerfile</code>, a test with a stand-in for Lambda and the commands to deploy.</p>
+</section>
+<section id="cloudflare-containers" class="section level3">
+<h3 class="anchored" data-anchor-id="cloudflare-containers">Cloudflare Containers</h3>
+<p>A job saved its <code>_targets/</code> store to R2 object storage in <code>wrangler dev</code>, Cloudflare’s local platform, which imitates R2. The first request took 3.4 to 3.5 s, and 2.1 to 2.2 s when nothing had changed (3 runs). The <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/cloudflare">example</a> has the Worker and the <code>Dockerfile</code>.</p>
+<div class="cell" data-layout-align="left">
+<p>Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51828185056.txt">51828185056</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845077900.txt">51845077900</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/container_dev.csv"><code>container_dev.csv</code></a>.</p>
+</div>
+</section>
+</section>
+<section id="when-to-build-an-image" class="section level2">
+<h2 class="anchored" data-anchor-id="when-to-build-an-image">When to build an image</h2>
+<p>On a GitHub runner you rarely need one: <a href="../github/install.html">installing at the start of each job</a> took less time than pulling <code>rocker/r-ver</code> without packages. Build one when</p>
+<ul>
+<li><strong>the platform runs images.</strong> Cloud Run and Cloudflare do, and Lambda for anything larger than <a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">250 MB</a> unpacked.</li>
+<li><strong>something has to compile.</strong> One package without a binary can take longer than all the others together.</li>
+<li><strong>you need system programs</strong> that take long to install, such as TeX or Java.</li>
+<li><strong>the network allows image registries but not R’s hosts</strong>, as the default rules of Claude and Copilot do for Docker Hub and GitHub’s registry. This route was not tried.</li>
+</ul>
+<p>Build it on GitHub Actions when the lock file changes, not in every run, and store it in GitHub’s registry. How long building takes and how large the images are: <a href="../github/install.html">Install or prebuild</a>.</p>
+<section id="pulling-a-large-image-takes-longer-than-installing" class="section level3">
+<h3 class="anchored" data-anchor-id="pulling-a-large-image-takes-longer-than-installing">Pulling a large image takes longer than installing</h3>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Public images pulled from Docker Hub on a GitHub runner, one pull each. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51834701954.txt">51834701954</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/pulls.csv"><code>pulls.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Image
+</th>
+<th style="text-align: left;">Contains
+</th>
+<th style="text-align: right;">Download
+</th>
+<th style="text-align: right;">Pulled in
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>rhub/r-minimal:4.6</code>
+</td>
+<td style="text-align: left;">R on Alpine, no compiler
+</td>
+<td style="text-align: right;">26 MB
+</td>
+<td style="text-align: right;">1.6 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>debian:trixie-slim</code>
+</td>
+<td style="text-align: left;">No R
+</td>
+<td style="text-align: right;">29 MB
+</td>
+<td style="text-align: right;">1.9 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>rocker/r2u:24.04</code>
+</td>
+<td style="text-align: left;">R, and apt set up for all of CRAN
+</td>
+<td style="text-align: right;">333 MB
+</td>
+<td style="text-align: right;">6.6 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rocker/r-ver:4.6.2</code>
+</td>
+<td style="text-align: left;">R and a compiler
+</td>
+<td style="text-align: right;">435 MB
+</td>
+<td style="text-align: right;">8.3 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>rocker/tidyverse:4.6.2</code>
+</td>
+<td style="text-align: left;">R, tidyverse, devtools, RStudio Server
+</td>
+<td style="text-align: right;">1.2 GB
+</td>
+<td style="text-align: right;">24 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rocker/geospatial:4.6.2</code>
+</td>
+<td style="text-align: left;">The same with GDAL, sf and terra
+</td>
+<td style="text-align: right;">1.7 GB
+</td>
+<td style="text-align: right;">32 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>rocker/verse:4.6.2</code>
+</td>
+<td style="text-align: left;">The same with TeX and Quarto
+</td>
+<td style="text-align: right;">1.8 GB
+</td>
+<td style="text-align: right;">32 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>As a job’s <code>container:</code>, <code>rocker/r-ver</code> took 18 s to start and <code>ghcr.io/rocker-org/tidyverse</code> 37 s. Installing the 146 packages inside a public image took 16 s with r2u and 80 s with pak in <code>rocker/r-ver</code>, on two CPUs. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51823803208.txt">51823803208</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/installs.csv"><code>installs.csv</code></a>.</p>
+<p>A <code>rocker</code> or <code>r2u</code> image is right when a package has no portable binary and compiling it needs much of a system.</p>
+</section>
+</section>
+<section id="what-makes-an-image-large" class="section level2">
+<h2 class="anchored" data-anchor-id="what-makes-an-image-large">What makes an image large</h2>
+<ul>
+<li><strong>Packages.</strong> With R, the 269 packages of a large set (tidyverse, tidymodels, devtools, targets and what they suggest) take 1.5 GB unpacked, and 514 packages 3.7 GB.</li>
+<li><strong>Quarto</strong> adds 420 MB. Leave it out of <code>setup.sh</code> where no report is rendered.</li>
+<li><strong>Build tools.</strong> A second stage, as in the <a href="apps.html">app’s Dockerfile</a>, leaves <code>curl</code>, caches and <code>setup.sh</code> behind.</li>
+</ul>
+<p>On Cloudflare the image has to fit the instance’s disk. <code>basic</code> has <a href="https://developers.cloudflare.com/containers/platform/limits/">4.0 GB</a>, too little for the 514 packages with Quarto: take <code>standard-1</code> or larger.</p>
+<p>Build for <a href="https://docs.cloud.google.com/run/docs/container-contract">x86-64</a> for Cloud Run and Cloudflare. <strong>An Apple computer cannot build that image</strong>: rig’s R crashes under Rosetta with <code>exited with code &lt;signal 11&gt;</code>. Build on a GitHub runner or with the platform’s own build service. A Lambda image can be <a href="https://docs.aws.amazon.com/lambda/latest/dg/images-create.html">arm64 or x86-64</a>.</p>
+</section>
+<section id="do-not-use-alpine-if-you-need-packages" class="section level2">
+<h2 class="anchored" data-anchor-id="do-not-use-alpine-if-you-need-packages">Do not use Alpine if you need packages</h2>
+<p>Alpine uses another C library, musl. Portable Linux binaries do not run there, and no package repository that was looked at has R packages for it, so everything compiles. The 32 packages of a small set took 3 min to install in <code>rhub/r-minimal</code> on two CPUs, against 1.3 s as binaries on a GitHub runner. The 146 packages had not finished when the job was stopped after 100 min.</p>
+<p>The result is small: a 26 MB download, plus packages that take 87 MB on disk. That is worth it for one image with few packages that many machines pull often. <code>debian:trixie-slim</code> is a 29 MB download too, and runs all portable binaries.</p>
+<p>Other base images, by the download size that their registry states:</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Compressed size of x86-64 images, not pulled. Read from the registries on 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/image_sizes.csv"><code>image_sizes.csv</code></a>.
+</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Image
+</th>
+<th style="text-align: right;">Download
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>busybox:glibc</code>
+</td>
+<td style="text-align: right;">2 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>alpine:3.22</code>
+</td>
+<td style="text-align: right;">4 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cgr.dev/chainguard/wolfi-base:latest</code>
+</td>
+<td style="text-align: right;">8 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>gcr.io/distroless/cc-debian13:latest</code>
+</td>
+<td style="text-align: right;">11 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu:24.04</code>
+</td>
+<td style="text-align: right;">30 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>node:22-alpine</code>
+</td>
+<td style="text-align: right;">62 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ghcr.io/prefix-dev/pixi:latest</code>
+</td>
+<td style="text-align: right;">66 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>node:22-slim</code>
+</td>
+<td style="text-align: right;">80 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>nixos/nix:latest</code>
+</td>
+<td style="text-align: right;">171 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rocker/r2u:26.04</code>
+</td>
+<td style="text-align: right;">362 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>posit/r-base:4.6-noble</code>
+</td>
+<td style="text-align: right;">402 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>r-base:4.6.2</code>
+</td>
+<td style="text-align: right;">405 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ghcr.io/r-lib/rig/ubuntu-24.04-release:latest</code>
+</td>
+<td style="text-align: right;">421 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ghcr.io/r-wasm/webr:v0.6.1</code>
+</td>
+<td style="text-align: right;">2.0 GB
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/containers/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

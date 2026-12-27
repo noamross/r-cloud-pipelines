@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="R as WebAssembly in Node, Deno, Bun and edge workers: what runs, how fast it starts, and what cannot work.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/wasm/index.html">
+<title>R in JavaScript runtimes – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">WebAssembly</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#run-a-script-or-build-a-function" class="nav-link active" data-scroll-target="#run-a-script-or-build-a-function">
+Run a script, or build a function
+</a>
+</li>
+<li>
+<a href="#how-fast-it-is" class="nav-link" data-scroll-target="#how-fast-it-is">
+How fast it is
+</a>
+</li>
+<li>
+<a href="#the-flags-of-node-and-deno-save-memory-not-time" class="nav-link" data-scroll-target="#the-flags-of-node-and-deno-save-memory-not-time">
+The flags of Node and Deno save memory, not time
+</a>
+</li>
+<li>
+<a href="#a-cloudflare-worker-holds-a-few-packages" class="nav-link" data-scroll-target="#a-cloudflare-worker-holds-a-few-packages">
+A Cloudflare Worker holds a few packages
+</a>
+</li>
+<li>
+<a href="#which-packages-run-where" class="nav-link" data-scroll-target="#which-packages-run-where">
+Which packages run where
+</a>
+</li>
+<li>
+<a href="#which-edge-platforms" class="nav-link" data-scroll-target="#which-edge-platforms">
+Which edge platforms
+</a>
+</li>
+<li>
+<a href="#what-to-do-differently" class="nav-link" data-scroll-target="#what-to-do-differently">
+What to do differently
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/wasm/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">WebAssembly</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">R in JavaScript runtimes</h1>
+</div>
+<div>
+<div class="description">
+R as WebAssembly in Node, Deno, Bun and edge workers: what runs, how fast it starts, and what cannot work.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>R runs inside Node, Deno, Bun and Cloudflare Workers as <a href="https://docs.r-wasm.org/webr/latest/">webR</a>, R compiled to WebAssembly. There is no container to start and no R to install, and R alone started from a bundle in 0.5 to 0.8 s in Node, Deno and Bun. Use it for one small function that answers a request: a model prediction, a plot, a table from a Parquet file.</p>
+<p>R is alone in there. It cannot start other processes, use threads or listen on a port. For <code>tar_make()</code> with workers, crew, plumber, Shiny or Quarto, use a <a href="../containers/index.html">container</a> or a runner.</p>
+<p>Nothing here ran on an account of Cloudflare, Supabase or AWS. Cloudflare’s Worker ran in <code>wrangler dev</code>, its local platform.</p>
+<section id="run-a-script-or-build-a-function" class="section level2">
+<h2 class="anchored" data-anchor-id="run-a-script-or-build-a-function">Run a script, or build a function</h2>
+<p><strong>The <code>webr</code> package from npm</strong> starts R and downloads R packages when the script asks. Use it for a script or to try a package. After <code>npm install webr</code>:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span class="hl-comment">// run.mjs</span>
+<span class="hl-keyword">import</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-constructor">WebR</span> <span class="hl-punctuation-bracket">}</span> <span class="hl-keyword">from</span> <span class="hl-string">&quot;webr&quot;</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">webR</span> <span class="hl-operator">=</span> <span class="hl-keyword">new</span> <span class="hl-constructor">WebR</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-property">interactive</span>: <span class="hl-constant-builtin">false</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-keyword">await</span> <span class="hl-variable">webR</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method">init</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-keyword">await</span> <span class="hl-variable">webR</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method">installPackages</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">[</span><span class="hl-string">&quot;data.table&quot;</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-property">quiet</span>: <span class="hl-constant-builtin">true</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable-builtin">console</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method">log</span><span class="hl-punctuation-bracket">(</span><span class="hl-keyword">await</span> <span class="hl-variable">webR</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method">evalRString</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">`
+  d &lt;- data.table::as.data.table(mtcars)
+  paste(d[, round(mean(mpg), 1), by = cyl][order(cyl)]$V1, collapse = &quot; &quot;)
+`</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-keyword">await</span> <span class="hl-variable">webR</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method">close</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">node</span> <span class="hl-constant">--liftoff-only</span> <span class="hl-constant">--no-wasm-tier-up</span> <span class="hl-constant">--no-wasm-dynamic-tiering</span> run.mjs
+<span class="hl-comment"># deno run -A --node-modules-dir=manual --v8-flags=--liftoff-only,--no-wasm-tier-up,--no-wasm-dynamic-tiering run.mjs</span>
+<span class="hl-comment"># bun run.mjs</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><strong>A bundle</strong> holds R, the packages and your function, and starts without a network. Cloudflare Workers need one, because they do not let code <a href="https://developers.cloudflare.com/workers/runtime-apis/webassembly/">download or compile WebAssembly</a>. <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates/webr-function"><code>templates/webr-function/</code></a> builds one:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">mkdir</span> <span class="hl-constant">-p</span> webr-function <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main <span class="hl-operator">|</span> <span class="hl-function">tar</span> xz <span class="hl-constant">-C</span> webr-function <span class="hl-constant">--strip-components=3</span> r-cloud-pipelines-main/templates/webr-function
+<span class="hl-function">cd</span> webr-function <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">npm</span> ci <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">npm</span> test   <span class="hl-comment"># builds, then asks Node and wrangler dev for answers</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Your R function goes into <code>R/</code>. It reads the request from a file:</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/webr-function/R/slope.R</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r" data-filename="templates/webr-function/R/slope.R"><code class="sourceCode r"><span class="hl-comment"># Gain in body mass per millimetre of flipper, for one species.</span>
+<span class="hl-comment"># `file` holds the request as JSON: {&quot;species&quot;: &quot;...&quot;, &quot;label&quot;: &quot;...&quot;}.</span>
+<span class="hl-function">answer</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">file</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">request</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">jsonlite</span><span class="hl-operator">::</span><span class="hl-function">read_json</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">file</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">one</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">datasets</span><span class="hl-operator">::</span><span class="hl-variable">penguins</span> <span class="hl-operator">|&gt;</span> <span class="hl-function">subset</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">species</span> <span class="hl-operator">==</span> <span class="hl-variable">request</span><span class="hl-operator">$</span><span class="hl-variable">species</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">fit</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">lm</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">body_mass</span> <span class="hl-operator">~</span> <span class="hl-variable">flipper_len</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">data</span> <span class="hl-operator">=</span> <span class="hl-variable">one</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-namespace">jsonlite</span><span class="hl-operator">::</span><span class="hl-function">toJSON</span><span class="hl-punctuation-bracket">(</span>
+    <span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+      <span class="hl-variable-parameter">species</span> <span class="hl-operator">=</span> <span class="hl-variable">request</span><span class="hl-operator">$</span><span class="hl-variable">species</span><span class="hl-punctuation-delimiter">,</span>
+      <span class="hl-variable-parameter">n</span> <span class="hl-operator">=</span> <span class="hl-function">nobs</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">fit</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+      <span class="hl-variable-parameter">grams_per_mm</span> <span class="hl-operator">=</span> <span class="hl-function">round</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">unname</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">coef</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">fit</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">[</span><span class="hl-number">2</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">1</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+      <span class="hl-variable-parameter">label</span> <span class="hl-operator">=</span> <span class="hl-variable">request</span><span class="hl-operator">$</span><span class="hl-variable">label</span>
+    <span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">auto_unbox</span> <span class="hl-operator">=</span> <span class="hl-boolean">TRUE</span>
+  <span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p><strong>Never put text from a request into R code.</strong> The template’s <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/templates/webr-function/handler.mjs"><code>handler.mjs</code></a> checks each parameter and writes it to the file.</p>
+</section>
+<section id="how-fast-it-is" class="section level2">
+<h2 class="anchored" data-anchor-id="how-fast-it-is">How fast it is</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Starting R and calling dplyr. For npm, the first call includes downloading the packages. Node, Deno and Bun in containers with 2 CPUs and 1 GB, Node and Deno with the flags above. Lambda in AWS’s image for Node, not on AWS. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51857555528.txt">51857555528</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/js_runtimes.csv"><code>js_runtimes.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runtime
+</th>
+<th style="text-align: left;">Way
+</th>
+<th style="text-align: right;">R starts
+</th>
+<th style="text-align: right;">dplyr, first call
+</th>
+<th style="text-align: right;">Later calls
+</th>
+<th style="text-align: right;">Memory
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">7.5 s
+</td>
+<td style="text-align: right;">15 ms
+</td>
+<td style="text-align: right;">357 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: right;">0.6 s
+</td>
+<td style="text-align: right;">2.5 s
+</td>
+<td style="text-align: right;">13 ms
+</td>
+<td style="text-align: right;">230 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: right;">1.0 s
+</td>
+<td style="text-align: right;">11 s
+</td>
+<td style="text-align: right;">21 ms
+</td>
+<td style="text-align: right;">391 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">4.0 s
+</td>
+<td style="text-align: right;">22 ms
+</td>
+<td style="text-align: right;">234 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bun 1
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: right;">0.6 s
+</td>
+<td style="text-align: right;">4.6 s
+</td>
+<td style="text-align: right;">15 ms
+</td>
+<td style="text-align: right;">478 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bun 1
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: right;">0.5 s
+</td>
+<td style="text-align: right;">1.7 s
+</td>
+<td style="text-align: right;">11 ms
+</td>
+<td style="text-align: right;">242 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AWS Lambda, 1 CPU
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: right;">1.2 s
+</td>
+<td style="text-align: right;">2.2 s
+</td>
+<td style="text-align: right;">14 ms
+</td>
+<td style="text-align: right;">236 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloudflare Worker, local
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: right;">0.9 s
+</td>
+<td style="text-align: right;">2.4 s
+</td>
+<td style="text-align: right;">18 ms
+</td>
+<td style="text-align: right;">120 MB
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Keep R running between requests, as the template does. Requests to one R run one after another.</p>
+<ul>
+<li><strong>Memory.</strong> With 256 MB the bundle called dplyr in all three runtimes, and the npm package ran out of memory.</li>
+<li><strong>Lambda</strong> gives CPU in proportion to memory. With 512 MB instead of 1769 MB, R took 4.3 s to start and the first call 7.8 s.</li>
+</ul>
+</section>
+<section id="the-flags-of-node-and-deno-save-memory-not-time" class="section level2">
+<h2 class="anchored" data-anchor-id="the-flags-of-node-and-deno-save-memory-not-time">The flags of Node and Deno save memory, not time</h2>
+<p>Without the flags, V8 compiles R a second time in the background. With them, the process needed 49% to 62% less memory with the bundle and 28% to 36% less with npm, and R with dplyr was there in about the same time. The first dplyr call took 1.5 to 1.6 times as long with npm and 1.0 to 1.2 times with the bundle. A long-running server that computes much may do better without them. Bun needs none.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+With and without the flags. “R and dplyr there” includes the download of the packages for npm, which the first table counts with the first call. Memory is that of the whole process. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51857555528.txt">51857555528</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/js_runtimes.csv"><code>js_runtimes.csv</code></a>.
+</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runtime
+</th>
+<th style="text-align: left;">Way
+</th>
+<th style="text-align: left;">Flags
+</th>
+<th style="text-align: right;">Memory
+</th>
+<th style="text-align: right;">R and dplyr there
+</th>
+<th style="text-align: right;">First dplyr call
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">230 MB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">2.2 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: right;">447 MB
+</td>
+<td style="text-align: right;">1.0 s
+</td>
+<td style="text-align: right;">2.1 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">357 MB
+</td>
+<td style="text-align: right;">6.0 s
+</td>
+<td style="text-align: right;">2.2 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Node 24
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: right;">562 MB
+</td>
+<td style="text-align: right;">6.0 s
+</td>
+<td style="text-align: right;">1.4 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">234 MB
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3.7 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">bundle
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: right;">612 MB
+</td>
+<td style="text-align: right;">1.3 s
+</td>
+<td style="text-align: right;">3.1 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">391 MB
+</td>
+<td style="text-align: right;">8.4 s
+</td>
+<td style="text-align: right;">3.6 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deno 2
+</td>
+<td style="text-align: left;">npm
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: right;">542 MB
+</td>
+<td style="text-align: right;">7.5 s
+</td>
+<td style="text-align: right;">2.3 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="a-cloudflare-worker-holds-a-few-packages" class="section level2">
+<h2 class="anchored" data-anchor-id="a-cloudflare-worker-holds-a-few-packages">A Cloudflare Worker holds a few packages</h2>
+<p>A Worker has <a href="https://developers.cloudflare.com/workers/platform/limits/#memory">128 MB</a> of memory for R and JavaScript together, and its files may have <a href="https://developers.cloudflare.com/workers/platform/limits/#worker-size">64 MiB</a>. R alone takes 102 MB of that. R’s memory grows in large steps, so small differences between sets say little about the packages. The free plan’s CPU time, <a href="https://developers.cloudflare.com/workers/platform/limits/#cpu-time">10 ms</a>, is too short to start R: a Worker with R needs the paid plan.</p>
+<div id="fig-worker" class="quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-worker-caption">
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<p><img src="index_files/figure-html/fig-worker-1.svg" alt="Stacked bars of memory by package set, split into R and JavaScript. Under the 128 MB line: jsonlite, mirai (only loaded), R alone, data.table, nanoparquet, s2, dplyr. Over it: shiny (only loaded), targets, leaflet, sf, readr, tidyr, ggplot2, duckdb, terra, plumber, stars." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-worker-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 1: Memory of R and JavaScript after one small task with each set of packages in a Worker, on Cloudflare’s local platform. The line is the limit of 128 MB. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/workers.csv"><code>workers.csv</code></a>.
+</figcaption>
+</figure>
+</div>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+The same sets: size, and time on Cloudflare’s local platform. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/workers.csv"><code>workers.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Packages
+</th>
+<th style="text-align: left;">Fits
+</th>
+<th style="text-align: right;">Bundle
+</th>
+<th style="text-align: right;">R starts
+</th>
+<th style="text-align: right;">First call
+</th>
+<th style="text-align: right;">Later calls
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">jsonlite
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">24 MiB
+</td>
+<td style="text-align: right;">0.9 s
+</td>
+<td style="text-align: right;">0.1 s
+</td>
+<td style="text-align: right;">19 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mirai (only loaded)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">24 MiB
+</td>
+<td style="text-align: right;">1.2 s
+</td>
+<td style="text-align: right;">0.3 s
+</td>
+<td style="text-align: right;">17 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R alone
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">23 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">43 ms
+</td>
+<td style="text-align: right;">14 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">data.table
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">24 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">0.6 s
+</td>
+<td style="text-align: right;">22 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: right;">26 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">0.1 s
+</td>
+<td style="text-align: right;">39 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">s2
+</td>
+<td style="text-align: left;">yes, close to the limit
+</td>
+<td style="text-align: right;">32 MiB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">1.0 s
+</td>
+<td style="text-align: right;">16 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dplyr
+</td>
+<td style="text-align: left;">yes, close to the limit
+</td>
+<td style="text-align: right;">27 MiB
+</td>
+<td style="text-align: right;">0.9 s
+</td>
+<td style="text-align: right;">2.4 s
+</td>
+<td style="text-align: right;">18 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">shiny (only loaded)
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory
+</td>
+<td style="text-align: right;">50 MiB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">2.0 s
+</td>
+<td style="text-align: right;">8 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">targets
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory
+</td>
+<td style="text-align: right;">37 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">0.1 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">leaflet
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory and size
+</td>
+<td style="text-align: right;">132 MiB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">1.2 s
+</td>
+<td style="text-align: right;">11 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sf
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory and size
+</td>
+<td style="text-align: right;">68 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">2.1 s
+</td>
+<td style="text-align: right;">10 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">readr, tidyr
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory and size
+</td>
+<td style="text-align: right;">65 MiB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">3.4 s
+</td>
+<td style="text-align: right;">23 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ggplot2
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory
+</td>
+<td style="text-align: right;">29 MiB
+</td>
+<td style="text-align: right;">1.0 s
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">0.4 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckdb
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory
+</td>
+<td style="text-align: right;">61 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">2.2 s
+</td>
+<td style="text-align: right;">64 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">terra
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory
+</td>
+<td style="text-align: right;">62 MiB
+</td>
+<td style="text-align: right;">0.7 s
+</td>
+<td style="text-align: right;">20 s
+</td>
+<td style="text-align: right;">87 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory and size
+</td>
+<td style="text-align: right;">71 MiB
+</td>
+<td style="text-align: right;">0.8 s
+</td>
+<td style="text-align: right;">2.0 s
+</td>
+<td style="text-align: right;">25 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">stars
+</td>
+<td style="text-align: left;"><span class="no">no</span>: memory and size
+</td>
+<td style="text-align: right;">72 MiB
+</td>
+<td style="text-align: right;">0.9 s
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">0.3 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The local platform does not enforce the memory limit, so a set that comes close needs a test on a real account. When many functions with different packages share one Worker, it can also <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/wasm/worker_loader">load packages at run time</a> into a new isolate. The first call then took 1.1 to 3.6 s (jsonlite, dplyr, nanoparquet).</p>
+</section>
+<section id="which-packages-run-where" class="section level2">
+<h2 class="anchored" data-anchor-id="which-packages-run-where">Which packages run where</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+One small task with each set of packages. “Node, Deno, Bun”: npm package and bundle. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51857555528.txt">51857555528</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/js_runtimes.csv"><code>js_runtimes.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Packages
+</th>
+<th>Node, Deno, Bun
+</th>
+<th>Cloudflare Worker
+</th>
+<th>Supabase
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R alone
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="even">
+<td>data.table
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="odd">
+<td>dplyr
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>duckdb
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>ggplot2
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>httr2
+</td>
+<td>npm package in Node and Deno only
+</td>
+<td><span class="no">no</span>: no network
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>jsonlite
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="even">
+<td>leaflet
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>mirai (only loaded)
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="even">
+<td>nanoparquet
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="odd">
+<td>plumber
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>readr, tidyr
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>s2
+</td>
+<td>yes
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>sf
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>shiny (only loaded)
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>stars
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="odd">
+<td>targets
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+<tr class="even">
+<td>terra
+</td>
+<td>yes
+</td>
+<td><span class="no">no</span>: too large
+</td>
+<td><span class="no">no</span>: over its limits
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>On Supabase, s2 ran in an earlier test and not in the newest, so it is at the limit. <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/edge/sets.json">Each task</a> is one line of R. Which of many more packages run their examples in webR: <a href="../reference/packages.html#webr">Packages</a>.</p>
+</section>
+<section id="which-edge-platforms" class="section level2">
+<h2 class="anchored" data-anchor-id="which-edge-platforms">Which edge platforms</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Limits of the largest or usual paid plan, as published on 2026-12-25. R alone is a bundle of 23 MiB.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Platform
+</th>
+<th>Verdict
+</th>
+<th>Memory
+</th>
+<th>CPU or run time
+</th>
+<th>Size of the code
+</th>
+<th>Why
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cloudflare Workers
+</td>
+<td>Works for small sets
+</td>
+<td><a href="https://developers.cloudflare.com/workers/platform/limits/#memory">128 MB</a>
+</td>
+<td><a href="https://developers.cloudflare.com/workers/platform/limits/#cpu-time">30 s</a>, up to <a href="https://developers.cloudflare.com/workers/platform/limits/#cpu-time">5 min</a>
+</td>
+<td><a href="https://developers.cloudflare.com/workers/platform/limits/#worker-size">64 MiB</a>
+</td>
+<td>Tested on its local platform. Needs the paid plan: the free one allows 10 ms of CPU time
+</td>
+</tr>
+<tr class="even">
+<td>Supabase Edge Functions
+</td>
+<td>Works for the smallest sets
+</td>
+<td><a href="https://supabase.com/docs/guides/functions/limits">256 MB</a>
+</td>
+<td><a href="https://supabase.com/docs/guides/functions/limits">2 s</a>
+</td>
+<td><a href="https://supabase.com/docs/guides/functions/limits">20 MB</a>
+</td>
+<td>Tested with its open-source runtime. R before compression is larger than the size limit, and Supabase does not say which size counts. If it does not fit, the function has to load R from storage
+</td>
+</tr>
+<tr class="odd">
+<td>AWS Lambda, Node
+</td>
+<td>Works
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">10 GB</a>
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">30 min</a>
+</td>
+<td><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">250 MB</a>
+</td>
+<td>Tested with AWS’s image for Node
+</td>
+</tr>
+<tr class="even">
+<td>Vercel Functions, Node
+</td>
+<td>Should work
+</td>
+<td><a href="https://vercel.com/docs/functions/limitations#memory-size-limits">4 GB</a>
+</td>
+<td><a href="https://vercel.com/docs/functions/limitations#max-duration">5 min</a>
+</td>
+<td><a href="https://vercel.com/docs/functions/limitations#bundle-size-limits">250 MB</a>
+</td>
+<td>Not tested. The same Node as elsewhere
+</td>
+</tr>
+<tr class="odd">
+<td>Netlify Functions
+</td>
+<td>Should work
+</td>
+<td><a href="https://docs.netlify.com/build/functions/configuration/">4 GB</a>
+</td>
+<td><a href="https://docs.netlify.com/build/functions/configuration/">60 s</a>
+</td>
+<td><a href="https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/legacy-runtime/troubleshooting.md">250 MB</a>
+</td>
+<td>Not tested. The same Node as elsewhere
+</td>
+</tr>
+<tr class="even">
+<td>Deno Deploy
+</td>
+<td>Do not start there
+</td>
+<td><a href="https://deno.com/deploy/pricing">768 MB</a>
+</td>
+<td>
+</td>
+<td><a href="https://docs.deno.com/deploy/pricing_and_limits/">1 GB</a>
+</td>
+<td><a href="https://deno.com/blog/cloudflare">Deno is joining Cloudflare</a>, and Deploy shuts down in April 2027
+</td>
+</tr>
+<tr class="odd">
+<td>Bunny Edge Scripting
+</td>
+<td><span class="no">No</span>
+</td>
+<td><a href="https://bunny.net/docs/scripting/limits">128 MB</a>
+</td>
+<td><a href="https://bunny.net/docs/scripting/limits">30 s</a>
+</td>
+<td><a href="https://bunny.net/docs/scripting/limits">10 MB</a>
+</td>
+<td>R alone is larger than the size limit
+</td>
+</tr>
+<tr class="even">
+<td>Netlify Edge Functions
+</td>
+<td><span class="no">No</span>
+</td>
+<td><a href="https://docs.netlify.com/build/edge-functions/limits/">512 MB</a>
+</td>
+<td><a href="https://docs.netlify.com/build/edge-functions/limits/">50 ms</a>
+</td>
+<td><a href="https://docs.netlify.com/build/edge-functions/limits/">20 MB</a>
+</td>
+<td>R needs more CPU time than that to start
+</td>
+</tr>
+<tr class="odd">
+<td>Fastly Compute
+</td>
+<td><span class="no">No</span>
+</td>
+<td><a href="https://docs.fastly.com/products/compute-resource-limits">128 MB</a>
+</td>
+<td><a href="https://docs.fastly.com/products/compute-resource-limits">50 ms</a>
+</td>
+<td><a href="https://docs.fastly.com/products/compute-resource-limits">100 MB</a>
+</td>
+<td>R needs more CPU time than that to start
+</td>
+</tr>
+<tr class="even">
+<td>Vercel Edge Functions
+</td>
+<td><span class="no">No</span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td><a href="https://vercel.com/docs/functions/runtimes/edge#code-size-limit">2 MB</a>
+</td>
+<td>R alone is larger than the size limit
+</td>
+</tr>
+<tr class="odd">
+<td>Akamai EdgeWorkers
+</td>
+<td><span class="no">No</span>
+</td>
+<td><a href="https://techdocs.akamai.com/edgeworkers/docs/resource-tier-limitations">4 MB</a>
+</td>
+<td><a href="https://techdocs.akamai.com/edgeworkers/docs/resource-tier-limitations">70 ms</a>
+</td>
+<td><a href="https://techdocs.akamai.com/edgeworkers/docs/limitations">1 MB</a>
+</td>
+<td>R alone is larger than the size limit
+</td>
+</tr>
+<tr class="even">
+<td>CloudFront Functions
+</td>
+<td><span class="no">No</span>
+</td>
+<td><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-functions">2 MB</a>
+</td>
+<td>
+</td>
+<td><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-functions">10 KB</a>
+</td>
+<td>R alone is larger than the size limit
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Deno itself has an end date: its makers <a href="https://deno.com/blog/cloudflare">stop its development after another year</a>. Take Node or Bun for something new.</p>
+</section>
+<section id="what-to-do-differently" class="section level2">
+<h2 class="anchored" data-anchor-id="what-to-do-differently">What to do differently</h2>
+<ul>
+<li><strong>Files:</strong> write Parquet with nanoparquet. arrow and qs2 have no WebAssembly build.</li>
+<li><strong>targets:</strong> run <code>tar_make(callr_function = NULL)</code>. There is no second R process.</li>
+<li><strong>Network:</strong> let JavaScript download the data and give R a file. In the bundle, R has no network.</li>
+<li><strong>terra:</strong> write GeoTIFF files with <code>gdal = &quot;NUM_THREADS=1&quot;</code>. Otherwise <code>writeRaster()</code> may never return.</li>
+<li><strong>Documents:</strong> knitr and litedown work. Quarto, pandoc and TeX are separate programs, and there are none.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/wasm/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

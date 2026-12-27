@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="CSV, parquet, qs2 and rds: speed, file size, and which column types survive.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/faster/files.html">
+<title>Reading, writing and storing data – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="files.html">Reading, writing and storing data</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="files.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#reading-a-csv-file" class="nav-link active" data-scroll-target="#reading-a-csv-file">
+Reading a CSV file
+</a>
+</li>
+<li>
+<a href="#writing-a-csv-file" class="nav-link" data-scroll-target="#writing-a-csv-file">
+Writing a CSV file
+</a>
+</li>
+<li>
+<a href="#turning-text-into-dates" class="nav-link" data-scroll-target="#turning-text-into-dates">
+Turning text into dates
+</a>
+</li>
+<li>
+<a href="#saving-r-objects" class="nav-link" data-scroll-target="#saving-r-objects">
+Saving R objects
+</a>
+</li>
+<li>
+<a href="#which-formats-keep-what" class="nav-link" data-scroll-target="#which-formats-keep-what">
+Which formats keep what
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/files.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="files.html">Reading, writing and storing data</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Reading, writing and storing data</h1>
+</div>
+<div>
+<div class="description">
+CSV, parquet, qs2 and rds: speed, file size, and which column types survive.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<section id="reading-a-csv-file" class="section level2">
+<h2 class="anchored" data-anchor-id="reading-a-csv-file">Reading a CSV file</h2>
+<p>A file of 500,000 rows and 6 columns (25 MB):</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with read.csv()
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+<th style="text-align: left;">Same result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">read.csv()
+</td>
+<td style="text-align: left;">1.6 s
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckdb: read_csv() in SQL, up to 4 threads
+</td>
+<td style="text-align: left;">330 ms
+</td>
+<td style="text-align: left;">4.3x faster
+</td>
+<td style="text-align: left;">3.6x to 5.5x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">readr::read_csv(), up to 4 threads
+</td>
+<td style="text-align: left;">230 ms
+</td>
+<td style="text-align: left;">5.9x faster
+</td>
+<td style="text-align: left;">4.4x to 7.5x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">data.table::fread(), 1 thread
+</td>
+<td style="text-align: left;">132 ms
+</td>
+<td style="text-align: left;">11x faster
+</td>
+<td style="text-align: left;">8.5x to 12x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">data.table::fread(), up to 4 threads
+</td>
+<td style="text-align: left;">107 ms
+</td>
+<td style="text-align: left;">13x faster
+</td>
+<td style="text-align: left;">12x to 19x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">arrow::read_csv_arrow(), up to 4 threads
+</td>
+<td style="text-align: left;">97 ms
+</td>
+<td style="text-align: left;">13x faster
+</td>
+<td style="text-align: left;">6.5x to 16x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy
+</td>
+<td style="text-align: left;">76 ms
+</td>
+<td style="text-align: left;">17x faster
+</td>
+<td style="text-align: left;">14x to 21x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Same result: the same number of rows, column sums, text lengths and groups.</p>
+<p>If you need only some columns, say so. With 2 of the 6 columns:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with read.csv()
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+<th style="text-align: left;">Same result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">read.csv(colClasses = &quot;NULL&quot;)
+</td>
+<td style="text-align: left;">446 ms
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckdb: read_csv() in SQL, up to 4 threads
+</td>
+<td style="text-align: left;">174 ms
+</td>
+<td style="text-align: left;">2.6x faster
+</td>
+<td style="text-align: left;">2.3x to 3.4x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">readr::read_csv(col_select = ), up to 4 threads
+</td>
+<td style="text-align: left;">72 ms
+</td>
+<td style="text-align: left;">5.5x faster
+</td>
+<td style="text-align: left;">4.2x to 6.6x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">data.table::fread(select = ), up to 4 threads
+</td>
+<td style="text-align: left;">27 ms
+</td>
+<td style="text-align: left;">16x faster
+</td>
+<td style="text-align: left;">15x to 28x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet::read_parquet() of a parquet copy
+</td>
+<td style="text-align: left;">17 ms
+</td>
+<td style="text-align: left;">31x faster
+</td>
+<td style="text-align: left;">26x to 43x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>If you read the same file more than a few times, make a parquet copy once and read that. The copy keeps the column types, so they no longer have to be guessed, and it is smaller (14 MB). It also needs only one thread to be quick: reading it took 76 ms for the whole table and 17 ms for two columns; <code>fread()</code> with up to 4 threads took 107 ms and 27 ms.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">d</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">data.table</span><span class="hl-operator">::</span><span class="hl-function">fread</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;in.csv&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-namespace">nanoparquet</span><span class="hl-operator">::</span><span class="hl-function">write_parquet</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;in.parquet&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-variable">d2</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">nanoparquet</span><span class="hl-operator">::</span><span class="hl-function">read_parquet</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;in.parquet&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">col_select</span> <span class="hl-operator">=</span> <span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;g&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;x&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</section>
+<section id="writing-a-csv-file" class="section level2">
+<h2 class="anchored" data-anchor-id="writing-a-csv-file">Writing a CSV file</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with write.csv()
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+<th style="text-align: left;">Same result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">write.csv()
+</td>
+<td style="text-align: left;">801 ms
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">data.table::fwrite(), 1 thread
+</td>
+<td style="text-align: left;">206 ms
+</td>
+<td style="text-align: left;">5.8x faster
+</td>
+<td style="text-align: left;">3.8x to 28x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">readr::write_csv(), up to 4 threads
+</td>
+<td style="text-align: left;">165 ms
+</td>
+<td style="text-align: left;">7.8x faster
+</td>
+<td style="text-align: left;">4.7x to 27x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">data.table::fwrite(), up to 4 threads
+</td>
+<td style="text-align: left;">130 ms
+</td>
+<td style="text-align: left;">13x faster
+</td>
+<td style="text-align: left;">6.1x to 73x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+</section>
+<section id="turning-text-into-dates" class="section level2">
+<h2 class="anchored" data-anchor-id="turning-text-into-dates">Turning text into dates</h2>
+<p>Long columns often hold few distinct dates. Convert each distinct value once:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">u</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">unique</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-variable">dates</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">as.Date</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">u</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">[</span><span class="hl-function">match</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">u</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">]</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with as.Date(x)
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+<th style="text-align: left;">Same result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">as.Date(x)
+</td>
+<td style="text-align: left;">1.6 s
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">as.Date(x, format = &quot;%Y-%m-%d&quot;)
+</td>
+<td style="text-align: left;">1.6 s
+</td>
+<td style="text-align: left;">1.0x faster
+</td>
+<td style="text-align: left;">0.6x to 1.1x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">readr::parse_date(x)
+</td>
+<td style="text-align: left;">96 ms
+</td>
+<td style="text-align: left;">13x faster
+</td>
+<td style="text-align: left;">2.0x to 21x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lubridate::ymd(x)
+</td>
+<td style="text-align: left;">45 ms
+</td>
+<td style="text-align: left;">28x faster
+</td>
+<td style="text-align: left;">4.4x to 41x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">as.Date(unique(x))[match(x, unique(x))]
+</td>
+<td style="text-align: left;">16 ms
+</td>
+<td style="text-align: left;">77x faster
+</td>
+<td style="text-align: left;">11x to 111x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/textfiles/results/text.csv"><code>textfiles/results/text.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>The same trick works for any slow function that is applied to a long vector with few distinct values.</p>
+</section>
+<section id="saving-r-objects" class="section level2">
+<h2 class="anchored" data-anchor-id="saving-r-objects">Saving R objects</h2>
+<p>How many times faster than <code>saveRDS()</code> and <code>readRDS()</code>:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Numbers: write
+</th>
+<th style="text-align: left;">Numbers: read
+</th>
+<th style="text-align: left;">Numbers: file
+</th>
+<th style="text-align: left;">Text: write
+</th>
+<th style="text-align: left;">Text: read
+</th>
+<th style="text-align: left;">Text: file
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>saveRDS()</code>
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">102 MB
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">29 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>saveRDS(compress = FALSE)</code>
+</td>
+<td style="text-align: left;">15x
+</td>
+<td style="text-align: left;">5.3x
+</td>
+<td style="text-align: left;">134 MB
+</td>
+<td style="text-align: left;">12x
+</td>
+<td style="text-align: left;">2.5x
+</td>
+<td style="text-align: left;">88 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>qs2::qs_save()</code>, 1 thread
+</td>
+<td style="text-align: left;">13x
+</td>
+<td style="text-align: left;">4.7x
+</td>
+<td style="text-align: left;">94 MB
+</td>
+<td style="text-align: left;">5.6x
+</td>
+<td style="text-align: left;">2.4x
+</td>
+<td style="text-align: left;">25 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>qs2::qs_save()</code>, 4 threads
+</td>
+<td style="text-align: left;">17x
+</td>
+<td style="text-align: left;">11x
+</td>
+<td style="text-align: left;">94 MB
+</td>
+<td style="text-align: left;">13x
+</td>
+<td style="text-align: left;">3.2x
+</td>
+<td style="text-align: left;">25 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>nanoparquet::write_parquet()</code>
+</td>
+<td style="text-align: left;">9.5x
+</td>
+<td style="text-align: left;">6.8x
+</td>
+<td style="text-align: left;">122 MB
+</td>
+<td style="text-align: left;">8.7x
+</td>
+<td style="text-align: left;">2.2x
+</td>
+<td style="text-align: left;">43 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>arrow::write_parquet()</code>
+</td>
+<td style="text-align: left;">7.9x
+</td>
+<td style="text-align: left;">7.4x
+</td>
+<td style="text-align: left;">131 MB
+</td>
+<td style="text-align: left;">7.0x
+</td>
+<td style="text-align: left;">2.6x
+</td>
+<td style="text-align: left;">43 MB
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/storage/results/storage.csv"><code>storage/results/storage.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Numbers: 10 columns of random numbers and integers. Text: a table with a long text column.</p>
+<ul>
+<li><code>qs2</code> stores any R object and is the simplest replacement for <code>saveRDS()</code>.</li>
+<li>Parquet stores tables only. In return, a reader can load some of the columns or rows, and other software can open the file.</li>
+<li>Without compression <code>saveRDS()</code> is much faster but makes larger files. That is fine for a local disk.</li>
+</ul>
+<p>More formats and the effect of threads are on the <a href="../benchmarks/storage.html">storage page</a>.</p>
+</section>
+<section id="which-formats-keep-what" class="section level2">
+<h2 class="anchored" data-anchor-id="which-formats-keep-what">Which formats keep what</h2>
+<p>A column of each type was written and read again. “Yes” means that the result is identical to the original.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Type
+</th>
+<th style="text-align: left;">saveRDS()
+</th>
+<th style="text-align: left;">qs2::qs_save()
+</th>
+<th style="text-align: left;">nanoparquet
+</th>
+<th style="text-align: left;">arrow (parquet)
+</th>
+<th style="text-align: left;">duckdb (parquet)
+</th>
+<th style="text-align: left;">CSV, data.table
+</th>
+<th style="text-align: left;">CSV, readr
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">whole numbers (integer)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">decimal numbers
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes, but the last digits can differ
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">text
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>empty text becomes missing</strong>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">true/false
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">factor
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ordered factor
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes factor</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">date
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes, but stored as integer, not double
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes IDate</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">date-time, UTC
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>fractions of a second lost</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">date-time, other time zone
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>same instant, time zone becomes UTC</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>same instant, time zone becomes UTC</strong>
+</td>
+<td style="text-align: left;"><strong>same instant, time zone becomes UTC</strong>
+</td>
+<td style="text-align: left;"><strong>same instant, time zone becomes UTC</strong>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duration (difftime)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes, but unit becomes secs
+</td>
+<td style="text-align: left;">yes, but unit becomes secs
+</td>
+<td style="text-align: left;">yes, but unit becomes secs
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">64-bit whole number (bit64)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes numeric</strong>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">list of vectors
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes arrow_list</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>becomes character</strong>
+</td>
+<td style="text-align: left;"><strong>becomes logical</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">column with a label attribute
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>attribute lost: label</strong>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><strong>attribute lost: label</strong>
+</td>
+<td style="text-align: left;"><strong>attribute lost: label</strong>
+</td>
+<td style="text-align: left;"><strong>attribute lost: label</strong>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/storage/results/types.csv"><code>storage/results/types.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>If a factor, a time zone or a label matters, check it after the first read, or store the table with <code>qs2</code>.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/files.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

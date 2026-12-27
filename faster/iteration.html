@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Quick small rebuilds, and results that survive when you switch between versions of the code.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/faster/iteration.html">
+<title>Changing code without rebuilding everything – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="iteration.html">Changing code without rebuilding</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="iteration.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#start-up-time-of-a-small-rebuild" class="nav-link active" data-scroll-target="#start-up-time-of-a-small-rebuild">
+Start-up time of a small rebuild
+</a>
+</li>
+<li>
+<a href="#keep-an-edit-from-spreading" class="nav-link" data-scroll-target="#keep-an-edit-from-spreading">
+Keep an edit from spreading
+</a>
+</li>
+<li>
+<a href="#going-back-to-an-earlier-version" class="nav-link" data-scroll-target="#going-back-to-an-earlier-version">
+Going back to an earlier version
+</a>
+<ul>
+<li>
+<a href="#with-one-big-parquet-file" class="nav-link" data-scroll-target="#with-one-big-parquet-file">
+With one big parquet file
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#downloads-that-run-only-when-you-ask" class="nav-link" data-scroll-target="#downloads-that-run-only-when-you-ask">
+Downloads that run only when you ask
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/iteration.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="iteration.html">Changing code without rebuilding</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Changing code without rebuilding everything</h1>
+</div>
+<div>
+<div class="description">
+Quick small rebuilds, and results that survive when you switch between versions of the code.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>This page is for pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>. A pipeline is rebuilt in full now and then, but edited many times a day. These settings and layouts make the small rebuilds quick and keep results that are still valid.</p>
+<section id="start-up-time-of-a-small-rebuild" class="section level2">
+<h2 class="anchored" data-anchor-id="start-up-time-of-a-small-rebuild">Start-up time of a small rebuild</h2>
+<p>One quick step is out of date, and about 940 are not. What <code>tar_make()</code> costs before and after the real work:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with tar_make() with a crew controller
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tar_make() with a crew controller
+</td>
+<td style="text-align: left;">3.3 s
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tar_make(use_crew = FALSE)
+</td>
+<td style="text-align: left;">1.8 s
+</td>
+<td style="text-align: left;">1.8x faster
+</td>
+<td style="text-align: left;">1.2x to 1.9x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE)
+</td>
+<td style="text-align: left;">1.6 s
+</td>
+<td style="text-align: left;">2.0x faster
+</td>
+<td style="text-align: left;">1.2x to 2.1x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tar_make(use_crew = FALSE, callr_function = NULL)
+</td>
+<td style="text-align: left;">747 ms
+</td>
+<td style="text-align: left;">4.5x faster
+</td>
+<td style="text-align: left;">1.4x to 7.0x
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<ul>
+<li>Starting parallel workers for one small step costs more than the step. While you edit, turn them off and name the target you are working on: <code>tar_make(my_plot, use_crew = FALSE)</code>.</li>
+<li><code>shortcut = TRUE</code> does not look at the targets before the one you name. It takes for granted that they are up to date<span id="fnref1"><sup><a href="#fn1" class="footnote-ref" role="doc-noteref">1</a></sup></span>, so an edit further up goes unnoticed.</li>
+<li><code>callr_function = NULL</code> also skips the fresh R session. Objects in your session can then leak into the result, and the {targets} documentation advises against it for final results<span id="fnref2"><sup><a href="#fn2" class="footnote-ref" role="doc-noteref">2</a></sup></span>. Use it for a quick look, in a session you have just restarted.</li>
+</ul>
+</section>
+<section id="keep-an-edit-from-spreading" class="section level2">
+<h2 class="anchored" data-anchor-id="keep-an-edit-from-spreading">Keep an edit from spreading</h2>
+<p>{targets} compares the value of a step, not only its code. If a step runs again and returns the same value, the steps after it are skipped:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">4 steps in a row, edit the second
+</td>
+<td style="text-align: left;">1 of 4
+</td>
+<td style="text-align: left;">1.4 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>You can use this. When a table changes often in columns that most steps do not need, put a small step in between that picks the columns they do need:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">make_table</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">big</span><span class="hl-punctuation-bracket">[</span><span class="hl-string">&quot;x&quot;</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>        <span class="hl-comment"># reruns, but its value is usually the same</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">model</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">fit_model</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_x</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span> <span class="hl-comment"># so this one is skipped</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3 steps take the whole table
+</td>
+<td style="text-align: left;">4 of 4
+</td>
+<td style="text-align: left;">849 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a small step picks the column first
+</td>
+<td style="text-align: left;">2 of 5
+</td>
+<td style="text-align: left;">822 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have <a href="repeatable.html">a page of their own</a>.</p>
+<p>Comments and layout in a function do not count as an edit. There is an exception. If a list or an R6 class holds the function, every edit of its file counts, also of a comment. For three steps that use the function:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">each function on its own
+</td>
+<td style="text-align: left;">0 of 3
+</td>
+<td style="text-align: left;">805 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">functions in a list
+</td>
+<td style="text-align: left;">3 of 3
+</td>
+<td style="text-align: left;">833 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">functions in an R6 class
+</td>
+<td style="text-align: left;">3 of 3
+</td>
+<td style="text-align: left;">920 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+</section>
+<section id="going-back-to-an-earlier-version" class="section level2">
+<h2 class="anchored" data-anchor-id="going-back-to-an-earlier-version">Going back to an earlier version</h2>
+<p>The default store keeps one version of each result. When you undo a change or switch to another git branch, the steps that differ run again, although you computed the same results before. A store that names files by their content (content-addressed storage, CAS) keeps all versions. The one of {targets} is enough for branches and worktrees on one computer:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># _targets.R</span>
+<span class="hl-function">tar_option_set</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-function">tar_repository_cas_local</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;cas&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+
+<span class="hl-comment"># in the list of targets: raw input files stay outside</span>
+<span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">raw_csv</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;data/raw.csv&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;local&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Commit <code>_targets/meta/meta</code> to git with the code. This file says which stored version belongs to which target, so each git branch then finds its own results<span id="fnref3"><sup><a href="#fn3" class="footnote-ref" role="doc-noteref">3</a></sup></span>. Both parts are needed. For four steps in a row, after switching to a version that changed the second one, and back:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">default store
+</td>
+<td style="text-align: left;">3 of 4
+</td>
+<td style="text-align: left;">2.4 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">default store + metadata in git
+</td>
+<td style="text-align: left;">3 of 4
+</td>
+<td style="text-align: left;">2.4 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CAS
+</td>
+<td style="text-align: left;">3 of 4
+</td>
+<td style="text-align: left;">2.4 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CAS + metadata in git
+</td>
+<td style="text-align: left;">0 of 4
+</td>
+<td style="text-align: left;">823 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A second checkout of the project, for example a git worktree, can share the results in the same way if both use the same absolute path for the CAS folder:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">empty store
+</td>
+<td style="text-align: left;">4 of 4
+</td>
+<td style="text-align: left;">3.0 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">copied store
+</td>
+<td style="text-align: left;">0 of 4
+</td>
+<td style="text-align: left;">825 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">shared CAS + metadata in git
+</td>
+<td style="text-align: left;">0 of 4
+</td>
+<td style="text-align: left;">841 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Before you switch a project to CAS:</p>
+<ul>
+<li>{targets} still calls this feature experimental<span id="fnref4"><sup><a href="#fn4" class="footnote-ref" role="doc-noteref">4</a></sup></span>.</li>
+<li><strong>Do not put raw input files in it.</strong> Give every <code>format = &quot;file&quot;</code> target that points to a raw file <code>repository = &quot;local&quot;</code>, as above, before the first build with CAS. Otherwise {targets} keeps its own copy and no longer looks at your file. If you edit the file, nothing reruns, and the next step that reads it puts the old version back over your edit. If you later remove the target from the pipeline and from the metadata (<code>tar_prune()</code>), <code>tar_repository_cas_local_gc()</code> deletes the only copy, because it deletes every file that the current metadata does not name<span id="fnref5"><sup><a href="#fn5" class="footnote-ref" role="doc-noteref">5</a></sup></span>.</li>
+<li><strong>The switch reruns the whole pipeline once</strong>, slow downloads included, also those that you protected as described <a href="#downloads-that-run-only-when-you-ask">below</a>. To keep a download, give its target <code>repository = &quot;local&quot;</code> before you change the option.</li>
+<li>The folder grows with every version. <code>tar_repository_cas_local_gc()</code> keeps only what the current checkout uses. Other branches and checkouts that share the folder then rebuild what they had there.</li>
+<li>Add the CAS folder to <code>.gitignore</code>. Of the store, only the metadata file belongs in git, with <a href="../results/stores.html#metadata">these lines</a>.</li>
+<li>Merging two branches gives a conflict in <code>_targets/meta/meta</code>. Either version is safe to keep: {targets} checks each step again and reruns those that do not match.</li>
+</ul>
+<p>When results have to leave this computer, for a colleague, a runner or a paper, see <a href="../results/index.html">which way of keeping results fits</a>.</p>
+<section id="with-one-big-parquet-file" class="section level3">
+<h3 class="anchored" data-anchor-id="with-one-big-parquet-file">With one big parquet file</h3>
+<p>If the pipeline shares <a href="shared-data.html">one big parquet file</a> between steps, the name of the file matters. With a fixed name, each version overwrites the other:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: left;">Steps that ran
+</th>
+<th style="text-align: left;">Time
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">file target in the CAS
+</td>
+<td style="text-align: left;">0 of 13
+</td>
+<td style="text-align: left;">866 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">local file, one fixed name
+</td>
+<td style="text-align: left;">1 of 13
+</td>
+<td style="text-align: left;">2.0 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">local file, content hash in its name
+</td>
+<td style="text-align: left;">0 of 13
+</td>
+<td style="text-align: left;">843 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>A name that contains a hash of the content keeps both versions, and the readers open the file in place instead of each fetching a copy from the CAS folder:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">write_big</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">dir</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;data&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-function">dir.create</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">dir</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">showWarnings</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">tmp</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">tempfile</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">tmpdir</span> <span class="hl-operator">=</span> <span class="hl-variable">dir</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">fileext</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;.parquet&quot;</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-namespace">nanoparquet</span><span class="hl-operator">::</span><span class="hl-function">write_parquet</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">tmp</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">path</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">file.path</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">dir</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">sprintf</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;big-%s.parquet&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">substr</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">tools</span><span class="hl-operator">::</span><span class="hl-function">md5sum</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">tmp</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">1</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">12</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-function">file.rename</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">tmp</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">path</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">path</span>
+<span class="hl-punctuation-bracket">}</span>
+
+<span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">write_big</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">make_table</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;local&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</section>
+</section>
+<section id="downloads-that-run-only-when-you-ask" class="section level2">
+<h2 class="anchored" data-anchor-id="downloads-that-run-only-when-you-ask">Downloads that run only when you ask</h2>
+<p>A step that downloads data should not run again because you renamed a variable in its function. This target ignores changes in its code and inputs and runs again only when the environment variable <code>UPDATE</code> is set:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">raw</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">download_data</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">as_of</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">cue</span> <span class="hl-operator">=</span> <span class="hl-namespace">tarchetypes</span><span class="hl-operator">::</span><span class="hl-function">tar_cue_force</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">Sys.getenv</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;UPDATE&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;1&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">command</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">depend</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>To refresh it, run <code>Sys.setenv(UPDATE = &quot;1&quot;)</code> before <code>tar_make()</code> and <code>Sys.unsetenv(&quot;UPDATE&quot;)</code> after. A new <code>as_of</code> date does not trigger a download either, so set <code>UPDATE</code> when you change the date.</p>
+</section>
+<div id="quarto-appendix" class="default">
+<section id="footnotes" class="footnotes section" role="doc-endnotes">
+<h2 class="anchored quarto-appendix-heading" data-anchor-id="footnotes">Footnotes</h2>
+<ol type="1">
+<li><div id="fn1">
+<p><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="uri">https://docs.ropensci.org/targets/reference/tar_make.html</a>, retrieved 2026-12-22: “it assumes all the dependencies are up to date, so please use with caution”<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p>
+</div>
+</li>
+<li><div id="fn2">
+<p><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="uri">https://docs.ropensci.org/targets/reference/tar_make.html</a>, retrieved 2026-12-22: “However, callr_function should not be NULL for serious reproducible work.”<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p>
+</div>
+</li>
+<li><div id="fn3">
+<p><a href="https://docs.ropensci.org/targets/reference/tar_repository_cas_local.html" class="uri">https://docs.ropensci.org/targets/reference/tar_repository_cas_local.html</a>, retrieved 2026-12-22: “If you commit the _targets/meta/meta file to version control alongside the source code, then you can revert to a previous state of your pipeline with all your targets up to date”<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p>
+</div>
+</li>
+<li><div id="fn4">
+<p><a href="https://docs.ropensci.org/targets/reference/tar_repository_cas_local.html" class="uri">https://docs.ropensci.org/targets/reference/tar_repository_cas_local.html</a>, retrieved 2026-12-22: “Local content-addressable storage (CAS) repository (an experimental feature)”<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p>
+</div>
+</li>
+<li><div id="fn5">
+<p><a href="https://docs.ropensci.org/targets/reference/tar_repository_cas_local_gc.html" class="uri">https://docs.ropensci.org/targets/reference/tar_repository_cas_local_gc.html</a>, retrieved 2026-12-22: “Deletes all the files in the local CAS which are not in tar_meta(targets_only = TRUE)$data, including all locally saved historical data of the pipeline.”<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p>
+</div>
+</li>
+</ol>
+</section>
+</div>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/iteration.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

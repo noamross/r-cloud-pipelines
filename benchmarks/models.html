@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Linear, logistic and penalized models by size and shape of the data.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/benchmarks/models.html">
+<title>Model fitting – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="models.html">Model fitting</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#logistic-regression-packages" class="nav-link active" data-scroll-target="#logistic-regression-packages">
+Logistic regression packages
+</a>
+</li>
+<li>
+<a href="#linear-regression-by-the-shape-of-the-data" class="nav-link" data-scroll-target="#linear-regression-by-the-shape-of-the-data">
+Linear regression by the shape of the data
+</a>
+</li>
+<li>
+<a href="#lasso-paths-by-the-shape-of-the-data" class="nav-link" data-scroll-target="#lasso-paths-by-the-shape-of-the-data">
+Lasso paths by the shape of the data
+</a>
+</li>
+<li>
+<a href="#many-fits-that-share-work" class="nav-link" data-scroll-target="#many-fits-that-share-work">
+Many fits that share work
+</a>
+</li>
+<li>
+<a href="#fitting-on-collapsed-rows-with-weights" class="nav-link" data-scroll-target="#fitting-on-collapsed-rows-with-weights">
+Fitting on collapsed rows with weights
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/models.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="models.html">Model fitting</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Model fitting</h1>
+</div>
+<div>
+<div class="description">
+Linear, logistic and penalized models by size and shape of the data.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="logistic-regression-packages" class="section level2">
+<h2 class="anchored" data-anchor-id="logistic-regression-packages">Logistic regression packages</h2>
+<p>Times logistic regression on 300,000 rows and 20 columns with glm() and packages that replace it.</p>
+<p>Same result means coefficients within 1e-6 of glm(). When rows repeat, fitting on collapsed rows (see the next benchmarks) saves more than any package here.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/models/results/glm.csv"><code>models/results/glm.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">logistic, 300,000 rows x 20 columns
+</td>
+<td style="text-align: left;">300,000
+</td>
+<td style="text-align: left;">fastglm::fastglm(method = 2) (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads, 1.2x
+</td>
+<td style="text-align: left;">glm(), 6.3x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/models-results-glm-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from models/results/glm.csv" class="img-fluid" /></p>
+<figcaption>
+Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="linear-regression-by-the-shape-of-the-data" class="section level2">
+<h2 class="anchored" data-anchor-id="linear-regression-by-the-shape-of-the-data">Linear regression by the shape of the data</h2>
+<p>Times functions that fit the same linear model: dense data with many rows, with more columns and nearly square; 2,000 small fits in a loop; factors with many levels (only the slopes of the two numeric predictors are compared); and model matrices in which 1% or 0.2% of the cells are filled. One thread unless the name says otherwise.</p>
+<p>A method counts as giving the same result when every coefficient is within 1e-6 of the first method’s. lm() also builds its model frame; the other dense methods start from a finished model matrix. The ranking depends on the BLAS library. glmnet(lambda = 0) is right on this data but wrong when two columns are similar; the guide shows how much accuracy each function loses then.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/models/results/linear.csv"><code>models/results/linear.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dense, 1,000,000 rows x 10 columns
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">chol() of crossprod(X), 1.0x
+</td>
+<td style="text-align: left;">lm(), 16x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dense, 30,000 rows x 200 columns
+</td>
+<td style="text-align: left;">30,000
+</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse::flm(method = &quot;chol&quot;), 1.0x
+</td>
+<td style="text-align: left;">fixest::feols.fit(), 25x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dense, 2,000 rows x 800 columns
+</td>
+<td style="text-align: left;">2,000
+</td>
+<td style="text-align: left;">Rfast::lmfit() (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2), 1.1x
+</td>
+<td style="text-align: left;">fixest::feols.fit(), 27x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns
+</td>
+<td style="text-align: left;">100
+</td>
+<td style="text-align: left;">.lm.fit() (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">chol() of crossprod(X), 1.6x
+</td>
+<td style="text-align: left;">fixest::feols.fit(), 396x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one factor with 200 levels, 100,000 rows
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">collapse::fwithin() + flm() (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f), 2.7x
+</td>
+<td style="text-align: left;">lm(), 536x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">two factors with 5,000 and 100 levels, 1,000,000 rows
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">fixest::feols(), up to 4 threads (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f1 + f2), 1.5x
+</td>
+<td style="text-align: left;">sparse.model.matrix() + Cholesky (Matrix), 6.2x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1% of cells filled, 20,000 rows x 400 columns
+</td>
+<td style="text-align: left;">20,000
+</td>
+<td style="text-align: left;">Cholesky of crossprod(X) (Matrix) (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">glmnet::glmnet(lambda = 0), 6.9x
+</td>
+<td style="text-align: left;">qr() of the sparse matrix (Matrix), 146x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.2% of cells filled, 300,000 rows x 2,000 columns
+</td>
+<td style="text-align: left;">300,000
+</td>
+<td style="text-align: left;">glmnet::glmnet(lambda = 0) (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">Cholesky of crossprod(X) (Matrix), 26x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/models-results-linear-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from models/results/linear.csv" class="img-fluid" /></p>
+<figcaption>
+Linear regression by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="lasso-paths-by-the-shape-of-the-data" class="section level2">
+<h2 class="anchored" data-anchor-id="lasso-paths-by-the-shape-of-the-data">Lasso paths by the shape of the data</h2>
+<p>Times a lasso fit at 100 penalties, the same ones for every package, on data with many rows, a square shape, many columns, and a sparse matrix.</p>
+<p>Same result means fitted values within 1% of the standard deviation of the outcome at three penalties. oem appears only where rows far outnumber columns, which is what it is made for.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/models/results/penalized.csv"><code>models/results/penalized.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">lasso path, dense, 100,000 rows x 200 columns
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">oem::oem() (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">glmnet::glmnet(), 1.5x
+</td>
+<td style="text-align: left;">ncvreg::ncvreg(penalty = &quot;lasso&quot;), 7.7x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso path, dense, 5,000 rows x 5,000 columns
+</td>
+<td style="text-align: left;">5,000
+</td>
+<td style="text-align: left;">glmnet::glmnet() (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">picasso::picasso(), 1.0x
+</td>
+<td style="text-align: left;">biglasso::biglasso(), 3.0x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">lasso path, dense, 1,000 rows x 20,000 columns
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">glmnet::glmnet() (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">picasso::picasso(), 1.2x
+</td>
+<td style="text-align: left;">biglasso::biglasso(), 2.6x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso path, 1% of cells filled, 50,000 rows x 5,000 columns
+</td>
+<td style="text-align: left;">50,000
+</td>
+<td style="text-align: left;">glmnet::glmnet() on the sparse matrix (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">adelie::grpnet() on the sparse matrix, 12x
+</td>
+<td style="text-align: left;">oem::oem() on the sparse matrix, 35x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/models-results-penalized-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from models/results/penalized.csv" class="img-fluid" /></p>
+<figcaption>
+Lasso paths by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="many-fits-that-share-work" class="section level2">
+<h2 class="anchored" data-anchor-id="many-fits-that-share-work">Many fits that share work</h2>
+<p>Times 200 linear models with the same predictors and different outcomes, and 500 refits on resampled rows, one at a time or sharing the common part.</p>
+<p>Same result means coefficients within 1e-6.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/models/results/repeated.csv"><code>models/results/repeated.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">200 outcomes, same predictors, 20,000 rows
+</td>
+<td style="text-align: left;">20,000
+</td>
+<td style="text-align: left;">one .lm.fit() with a matrix of outcomes (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">one lm() with a matrix of outcomes, 4.0x
+</td>
+<td style="text-align: left;">one lm() per outcome, 7.8x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">500 refits on resampled rows, 2,000 rows
+</td>
+<td style="text-align: left;">2,000
+</td>
+<td style="text-align: left;">row weights and crossprod(X, w * X) (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">model.matrix() once, then .lm.fit(X[i, ], y[i]), 1.6x
+</td>
+<td style="text-align: left;">lm(formula, data[i, ]), 16x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/models-results-repeated-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from models/results/repeated.csv" class="img-fluid" /></p>
+<figcaption>
+Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fitting-on-collapsed-rows-with-weights" class="section level2">
+<h2 class="anchored" data-anchor-id="fitting-on-collapsed-rows-with-weights">Fitting on collapsed rows with weights</h2>
+<p>Times models on all rows against the same models on distinct rows with a weight for each (logistic, lasso and linear), on predictors rounded to a grid, and smooth terms with mgcv. The time to collapse the rows is included.</p>
+<p>Same result means coefficients within 1e-6 where the collapse is exact, within 0.01 for predictors on a grid, and fitted probabilities within 0.005 for smooth terms.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/models"><code>bench/models/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/models/results/weights.csv"><code>models/results/weights.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/models.html">Fitting models faster</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">logistic, 500,000 rows of which 400 are distinct
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">glm(weights = n) on distinct rows (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">glm(weights = n) on distinct rows, aggregate(), 43x
+</td>
+<td style="text-align: left;">glm() on all rows, 209x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso logistic path, same data
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">glmnet::glmnet() on all rows, 705x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">linear, 1,000,000 rows, 1,000 distinct predictor rows
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">lm(weights = n) on group means (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">lm(weights = n) on group means, aggregate(), 28x
+</td>
+<td style="text-align: left;">lm() on all rows, 53x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">logistic, 2 continuous predictors, 500,000 rows
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">10 bins per predictor, glm(weights = n) † (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">50 bins per predictor, glm(weights = n), 1.1x
+</td>
+<td style="text-align: left;">glm() on all rows, 13x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities)
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">mgcv::gam(weights = n), 30 bins per predictor (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">mgcv::bam(discrete = TRUE), 3.6x
+</td>
+<td style="text-align: left;">mgcv::gam() on all rows, 64x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/models-results-weights-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from models/results/weights.csv" class="img-fluid" /></p>
+<figcaption>
+Fitting on collapsed rows with weights. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/models.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

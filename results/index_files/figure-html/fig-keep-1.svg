@@ -1,0 +1,171 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='432.00pt' height='316.80pt' viewBox='0 0 432.00 316.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA='>
+    <rect x='0.00' y='0.00' width='432.00' height='316.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+<rect x='0.00' y='-0.000000000000057' width='432.00' height='316.80' style='stroke-width: 1.16; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpMTQxLjk3fDI2Ni4wOHwyNC41M3wxNDQuNzM='>
+    <rect x='141.97' y='24.53' width='124.11' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTQxLjk3fDI2Ni4wOHwyNC41M3wxNDQuNzM=)'>
+<polyline points='141.97,122.20 266.08,122.20 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='141.97,84.63 266.08,84.63 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='141.97,47.07 266.08,47.07 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='169.02,144.73 169.02,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='215.84,144.73 215.84,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='262.65,144.73 262.65,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<circle cx='151.86' cy='47.07' r='2.73' style='stroke-width: 0.77; stroke: #257DE0; fill: #257DE0;' />
+<circle cx='155.33' cy='84.63' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='226.80' cy='122.20' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<text x='156.28' y='50.38' style='font-size: 9.10px;fill: #257DE0; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>4.3 s</text>
+<text x='159.75' y='87.95' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>5.1 s</text>
+<text x='231.97' y='125.51' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='25.83px' lengthAdjust='spacingAndGlyphs'>3 min</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMTQxLjk3fDI2Ni4wOHwxNjIuMDF8MjgyLjIy'>
+    <rect x='141.97' y='162.01' width='124.11' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTQxLjk3fDI2Ni4wOHwxNjIuMDF8MjgyLjIy)'>
+<polyline points='141.97,259.68 266.08,259.68 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='141.97,222.12 266.08,222.12 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='141.97,184.55 266.08,184.55 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='169.02,282.22 169.02,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='215.84,282.22 215.84,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='262.65,282.22 262.65,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<circle cx='165.48' cy='222.12' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='164.74' cy='184.55' r='2.73' style='stroke-width: 0.77; stroke: #257DE0; fill: #257DE0;' />
+<circle cx='208.87' cy='259.68' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='212.46' cy='259.68' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<text x='169.89' y='225.43' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>8.4 s</text>
+<text x='169.15' y='187.87' style='font-size: 9.10px;fill: #257DE0; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>8.1 s</text>
+<text x='216.30' y='263.00' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='19.19px' lengthAdjust='spacingAndGlyphs'>85 s</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMjgzLjM2fDQwNy40N3wyNC41M3wxNDQuNzM='>
+    <rect x='283.36' y='24.53' width='124.11' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMjgzLjM2fDQwNy40N3wyNC41M3wxNDQuNzM=)'>
+<polyline points='283.36,122.20 407.47,122.20 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='283.36,84.63 407.47,84.63 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='283.36,47.07 407.47,47.07 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='310.42,144.73 310.42,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='357.23,144.73 357.23,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='404.04,144.73 404.04,24.53 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<circle cx='300.37' cy='84.63' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='289.64' cy='47.07' r='2.73' style='stroke-width: 0.77; stroke: #257DE0; fill: #257DE0;' />
+<circle cx='295.49' cy='122.20' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<text x='304.78' y='87.95' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>6.1 s</text>
+<text x='294.06' y='50.38' style='font-size: 9.10px;fill: #257DE0; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>3.6 s</text>
+<text x='299.91' y='125.51' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>4.8 s</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMjgzLjM2fDQwNy40N3wxNjIuMDF8MjgyLjIy'>
+    <rect x='283.36' y='162.01' width='124.11' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMjgzLjM2fDQwNy40N3wxNjIuMDF8MjgyLjIy)'>
+<polyline points='283.36,259.68 407.47,259.68 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='283.36,222.12 407.47,222.12 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='283.36,184.55 407.47,184.55 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='310.42,282.22 310.42,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='357.23,282.22 357.23,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<polyline points='404.04,282.22 404.04,162.01 ' style='stroke-width: 0.64; stroke: #E4E4E4; stroke-linecap: butt;' />
+<circle cx='305.36' cy='184.55' r='2.73' style='stroke-width: 0.77; stroke: #257DE0; fill: #257DE0;' />
+<circle cx='289.64' cy='259.68' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='326.07' cy='222.12' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<circle cx='295.49' cy='259.68' r='2.73' style='stroke-width: 0.77; stroke: #5F6368; fill: #5F6368;' />
+<text x='309.78' y='187.87' style='font-size: 9.10px;fill: #257DE0; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>7.8 s</text>
+<text x='299.91' y='263.00' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>4.8 s</text>
+<text x='329.91' y='225.43' style='font-size: 9.10px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='19.19px' lengthAdjust='spacingAndGlyphs'>22 s</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMTQxLjk3fDI2Ni4wOHw1Ljk4fDI0LjUz'>
+    <rect x='141.97' y='5.98' width='124.11' height='18.55' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTQxLjk3fDI2Ni4wOHw1Ljk4fDI0LjUz)'>
+<text x='204.02' y='18.75' text-anchor='middle' style='font-size: 9.60px;fill: #1A1A1A; font-family: "DejaVu Sans";' textLength='39.33px' lengthAdjust='spacingAndGlyphs'>First run</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMjgzLjM2fDQwNy40N3w1Ljk4fDI0LjUz'>
+    <rect x='283.36' y='5.98' width='124.11' height='18.55' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMjgzLjM2fDQwNy40N3w1Ljk4fDI0LjUz)'>
+<text x='345.42' y='18.75' text-anchor='middle' style='font-size: 9.60px;fill: #1A1A1A; font-family: "DejaVu Sans";' textLength='88.25px' lengthAdjust='spacingAndGlyphs'>Last step changed</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNDA3LjQ3fDQyNi4wMnwyNC41M3wxNDQuNzM='>
+    <rect x='407.47' y='24.53' width='18.55' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDA3LjQ3fDQyNi4wMnwyNC41M3wxNDQuNzM=)'>
+<text transform='translate(413.25,84.63) rotate(90.00)' text-anchor='middle' style='font-size: 9.60px;fill: #1A1A1A; font-family: "DejaVu Sans";' textLength='89.72px' lengthAdjust='spacingAndGlyphs'>Many small results</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNDA3LjQ3fDQyNi4wMnwxNjIuMDF8MjgyLjIy'>
+    <rect x='407.47' y='162.01' width='18.55' height='120.21' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDA3LjQ3fDQyNi4wMnwxNjIuMDF8MjgyLjIy)'>
+<text transform='translate(413.25,222.12) rotate(90.00)' text-anchor='middle' style='font-size: 9.60px;fill: #1A1A1A; font-family: "DejaVu Sans";' textLength='62.19px' lengthAdjust='spacingAndGlyphs'>Large results</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwzMTYuODA=)'>
+<text x='169.02' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='215.84' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='18.33px' lengthAdjust='spacingAndGlyphs'>100</text>
+<text x='262.65' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='24.44px' lengthAdjust='spacingAndGlyphs'>1000</text>
+<text x='310.42' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='357.23' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='18.33px' lengthAdjust='spacingAndGlyphs'>100</text>
+<text x='404.04' y='294.59' text-anchor='middle' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='24.44px' lengthAdjust='spacingAndGlyphs'>1000</text>
+<text x='136.59' y='125.69' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='130.61px' lengthAdjust='spacingAndGlyphs'>One cache entry per target</text>
+<text x='136.59' y='88.13' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='81.17px' lengthAdjust='spacingAndGlyphs'>Folder as artifact</text>
+<text x='136.59' y='50.56' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='91.72px' lengthAdjust='spacingAndGlyphs'>Folder in the cache</text>
+<text x='136.59' y='263.18' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='130.61px' lengthAdjust='spacingAndGlyphs'>One cache entry per target</text>
+<text x='136.59' y='225.61' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='81.17px' lengthAdjust='spacingAndGlyphs'>Folder as artifact</text>
+<text x='136.59' y='188.05' text-anchor='end' style='font-size: 9.60px;fill: #191919; font-family: "DejaVu Sans";' textLength='91.72px' lengthAdjust='spacingAndGlyphs'>Folder in the cache</text>
+<text x='274.72' y='308.32' text-anchor='middle' style='font-size: 12.00px;fill: #5F6368; font-family: "DejaVu Sans";' textLength='160.64px' lengthAdjust='spacingAndGlyphs'>Seconds, logarithmic scale</text>
+</g>
+</g>
+</svg>

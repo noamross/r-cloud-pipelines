@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Compilers, databases, maps, reports, parallel code and more, tried in each environment.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/reference/capabilities.html">
+<title>What works where – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked capabilities nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="capabilities.html">What works where</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="capabilities.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#documents" class="nav-link active" data-scroll-target="#documents">
+Documents
+</a>
+</li>
+<li>
+<a href="#targets" class="nav-link" data-scroll-target="#targets">
+targets
+</a>
+</li>
+<li>
+<a href="#parallel-work" class="nav-link" data-scroll-target="#parallel-work">
+Parallel work
+</a>
+</li>
+<li>
+<a href="#web-apps" class="nav-link" data-scroll-target="#web-apps">
+Web apps
+</a>
+</li>
+<li>
+<a href="#data" class="nav-link" data-scroll-target="#data">
+Data
+</a>
+</li>
+<li>
+<a href="#geospatial" class="nav-link" data-scroll-target="#geospatial">
+Geospatial
+</a>
+</li>
+<li>
+<a href="#developing-packages" class="nav-link" data-scroll-target="#developing-packages">
+Developing packages
+</a>
+</li>
+<li>
+<a href="#network" class="nav-link" data-scroll-target="#network">
+Network
+</a>
+</li>
+<li>
+<a href="#why" class="nav-link" data-scroll-target="#why">
+Why
+</a>
+</li>
+<li>
+<a href="#whole-pipelines" class="nav-link" data-scroll-target="#whole-pipelines">
+Whole pipelines
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/capabilities.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="capabilities.html">What works where</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">What works where</h1>
+</div>
+<div>
+<div class="description">
+Compilers, databases, maps, reports, parallel code and more, tried in each environment.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>51 small tests, each in its own process, in 11 environments. The machines of Claude and Copilot and the slim containers, which stand for Cloudflare Containers and AWS Lambda, are <a href="../methods.html#real-and-imitated">imitations</a>. Environments with the same results share a column. “no” links to the reason and a way around it.</p>
+<p>On GitHub’s runners everything works. Elsewhere, most failures come from a blocked host, from packages that conda-forge does not have, or from an image without a compiler. webR in Node passes 16 of the 51.</p>
+<p>Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51857557829.txt">51857557829</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/capabilities.csv"><code>capabilities.csv</code></a>. The <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/smoke/capabilities.R">code of the tests</a> is short enough to read.</p>
+<section id="documents" class="section level2">
+<h2 class="anchored" data-anchor-id="documents">Documents</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ggplot2: save a PNG
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">knitr: run chunks and plots
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rmarkdown: render to HTML
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quarto: render to HTML
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Quarto: render to PDF with Typst
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quarto 2 preview: render to HTML
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="targets" class="section level2">
+<h2 class="anchored" data-anchor-id="targets">targets</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tar_make(), in a child process
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tar_make(callr_function = NULL)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tar_make() with crew workers
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="parallel-work" class="section level2">
+<h2 class="anchored" data-anchor-id="parallel-work">Parallel work</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">mirai: run code in worker processes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mori: share memory between processes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mizu: worker pool
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">crew: local controller
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="web-apps" class="section level2">
+<h2 class="anchored" data-anchor-id="web-apps">Web apps</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">plumber: four slow requests at once
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber2: four slow requests at once
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shiny: serve an app
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shiny: ExtendedTask with mirai
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="data" class="section level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">arrow: write and read a Parquet file
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">arrow: S3 support built in
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet: write and read a Parquet file
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckdb: run a query
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">duckdb: query a Parquet file
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckdb: install the httpfs extension
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">qs2: save and read an object
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">openxlsx2: write and read a workbook
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">openxlsx2: the same, set to use the zip package
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">polars: query a data frame
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="geospatial" class="section level2">
+<h2 class="anchored" data-anchor-id="geospatial">Geospatial</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">sf: read a shapefile and transform coordinates
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sf: write, read and query a GeoPackage
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">s2 and lwgeom: distances and valid shapes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">terra: project, write and extract from a raster
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">terra: read a raster over the network
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">some runs</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">stars: read and warp a raster
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">exactextractr: zonal statistics
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">spdep and gstat: neighbours and kriging
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tmap: draw a map to PNG
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">leaflet: save a map as HTML
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">duckdb: install the spatial extension
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The portable packages contain GDAL 3.8.5, PROJ 9.6.2, GEOS 3.14.1. conda-forge has GDAL 3.13.3, PROJ 9.9.0, GEOS 3.14.1, without Parquet. webR has GDAL 3.8.1, PROJ 9.2.0, GEOS 3.11.2, without Parquet, netCDF, HDF5. The test looked for ten common drivers: GeoPackage, GeoJSON, FlatGeobuf, Parquet, OpenFileGDB, netCDF, HDF5, COG, Zarr and PMTiles.</p>
+</section>
+<section id="developing-packages" class="section level2">
+<h2 class="anchored" data-anchor-id="developing-packages">Developing packages</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Compile C code
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">testthat: run tests
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">roxygen2: write documentation
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">devtools: load_all() with C code
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R CMD check
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">covr: test coverage
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pkgdown: build a site
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lintr
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">styler
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">air (formatter)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">jarl (linter)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">panache (Quarto formatter)
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="network" class="section level2">
+<h2 class="anchored" data-anchor-id="network">Network</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test
+</th>
+<th style="text-align: left;">GitHub’s runners
+</th>
+<th style="text-align: left;">Claude, R hosts allowed
+</th>
+<th style="text-align: left;">Copilot on GitHub Actions
+</th>
+<th style="text-align: left;">Slim containers
+</th>
+<th style="text-align: left;">GitHub, conda-forge
+</th>
+<th style="text-align: left;">Claude and Copilot, conda-forge
+</th>
+<th style="text-align: left;">webR in Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Download over HTTPS with httr2
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;"><a href="#why" class="no">no</a>
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="why" class="section level2">
+<h2 class="anchored" data-anchor-id="why">Why</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Every failure above, with its reason.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test
+</th>
+<th>Where
+</th>
+<th>Why
+</th>
+<th>What to do
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Compile C code
+</td>
+<td>Slim containers
+</td>
+<td>The slim image has no compiler
+</td>
+<td>Install build-essential in the image, if you compile there
+</td>
+</tr>
+<tr class="even">
+<td>devtools: load_all() with C code; R CMD check
+</td>
+<td>Slim containers
+</td>
+<td>The slim image has no compiler
+</td>
+<td>Develop on a machine with a compiler: GitHub, Claude and Copilot have one
+</td>
+</tr>
+<tr class="odd">
+<td>polars: query a data frame
+</td>
+<td>Slim containers
+</td>
+<td>polars is not on CRAN and has to be compiled
+</td>
+<td>Install it while building the image
+</td>
+</tr>
+<tr class="even">
+<td>polars: query a data frame
+</td>
+<td>Claude, R hosts allowed; Copilot on GitHub Actions; Claude and Copilot, conda-forge
+</td>
+<td>polars comes from community.r-multiverse.org
+</td>
+<td>Allow that host
+</td>
+</tr>
+<tr class="odd">
+<td>duckdb: install the httpfs extension; duckdb: install the spatial extension
+</td>
+<td>Claude, R hosts allowed; Copilot on GitHub Actions; Claude and Copilot, conda-forge
+</td>
+<td>DuckDB downloads extensions from extensions.duckdb.org
+</td>
+<td>Allow that host, or read files with arrow or nanoparquet
+</td>
+</tr>
+<tr class="even">
+<td>Download over HTTPS with httr2
+</td>
+<td>Copilot on GitHub Actions; Claude and Copilot, conda-forge
+</td>
+<td>The probe asks p3m.dev
+</td>
+<td>Allow the hosts that your code calls
+</td>
+</tr>
+<tr class="odd">
+<td>openxlsx2: write and read a workbook
+</td>
+<td>Claude, R hosts allowed; Slim containers
+</td>
+<td>Portable R expects /usr/bin/zip. Slim images do not have it, and Claude’s list of tools does not name it
+</td>
+<td>Add the package zip and set options(openxlsx2.no_utils_zip = TRUE) in .Rprofile, or run apt-get install zip in setup.sh
+</td>
+</tr>
+<tr class="even">
+<td>mori: share memory between processes; mizu: worker pool; plumber2: four slow requests at once
+</td>
+<td>GitHub, conda-forge; Claude and Copilot, conda-forge
+</td>
+<td>conda-forge does not have the package
+</td>
+<td>Use rig
+</td>
+</tr>
+<tr class="odd">
+<td>terra: read a raster over the network
+</td>
+<td>Claude and Copilot, conda-forge
+</td>
+<td>It failed in some runs and passed in others. This site did not find out why
+</td>
+<td>Download the file first, or try again
+</td>
+</tr>
+<tr class="even">
+<td>arrow: write and read a Parquet file; arrow: S3 support built in; qs2: save and read an object
+</td>
+<td>webR in Node
+</td>
+<td>No WebAssembly binary
+</td>
+<td>Use nanoparquet
+</td>
+</tr>
+<tr class="odd">
+<td>tmap: draw a map to PNG
+</td>
+<td>webR in Node
+</td>
+<td>No WebAssembly binary of XML, which tmap needs
+</td>
+<td>Use ggplot2 with geom_sf()
+</td>
+</tr>
+<tr class="even">
+<td>polars: query a data frame
+</td>
+<td>webR in Node
+</td>
+<td>No WebAssembly binary
+</td>
+<td>Use dplyr, data.table or duckdb
+</td>
+</tr>
+<tr class="odd">
+<td>Compile C code; devtools: load_all() with C code; R CMD check
+</td>
+<td>webR in Node
+</td>
+<td>WebAssembly cannot start programs
+</td>
+<td>
+</td>
+</tr>
+<tr class="even">
+<td>Quarto: render to HTML; Quarto: render to PDF with Typst; Quarto 2 preview: render to HTML; rmarkdown: render to HTML; air (formatter); jarl (linter); panache (Quarto formatter)
+</td>
+<td>webR in Node
+</td>
+<td>WebAssembly cannot start programs
+</td>
+<td>Use knitr or litedown for documents
+</td>
+</tr>
+<tr class="odd">
+<td>mizu: worker pool
+</td>
+<td>webR in Node
+</td>
+<td>webR has an old version without worker pools
+</td>
+<td>
+</td>
+</tr>
+<tr class="even">
+<td>tar_make(), in a child process; tar_make() with crew workers; crew: local controller; mirai: run code in worker processes; mori: share memory between processes; Shiny: ExtendedTask with mirai
+</td>
+<td>webR in Node
+</td>
+<td>WebAssembly cannot start other R processes
+</td>
+<td>Run targets with callr_function = NULL
+</td>
+</tr>
+<tr class="odd">
+<td>Shiny: serve an app; plumber: four slow requests at once; plumber2: four slow requests at once
+</td>
+<td>webR in Node
+</td>
+<td>webR cannot listen on a port
+</td>
+<td>Use a container
+</td>
+</tr>
+<tr class="even">
+<td>duckdb: install the httpfs extension; duckdb: install the spatial extension
+</td>
+<td>webR in Node
+</td>
+<td>DuckDB has no extensions for webR’s R
+</td>
+<td>
+</td>
+</tr>
+<tr class="odd">
+<td>terra: read a raster over the network
+</td>
+<td>webR in Node
+</td>
+<td>GDAL cannot use the network in WebAssembly
+</td>
+<td>Download the file first
+</td>
+</tr>
+<tr class="even">
+<td>terra: project, write and extract from a raster
+</td>
+<td>webR in Node
+</td>
+<td>terra writes GeoTIFF files with threads, which hangs
+</td>
+<td><code>writeRaster(..., gdal = &quot;NUM_THREADS=1&quot;)</code>
+</td>
+</tr>
+<tr class="odd">
+<td>s2 and lwgeom: distances and valid shapes; exactextractr: zonal statistics
+</td>
+<td>webR in Node
+</td>
+<td>The WebAssembly builds of lwgeom and exactextractr do not work
+</td>
+<td>Use sf, s2, stars and terra without them
+</td>
+</tr>
+<tr class="even">
+<td>testthat: run tests; roxygen2: write documentation; covr: test coverage; pkgdown: build a site
+</td>
+<td>webR in Node
+</td>
+<td>pkgload does not load from inside another call in webR 0.6.1, and these packages call it
+</td>
+<td>Put <code>library(pkgload)</code> first, on its own line
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="whole-pipelines" class="section level2">
+<h2 class="anchored" data-anchor-id="whole-pipelines">Whole pipelines</h2>
+<p>One pipeline puts most of this together: it downloads a file, writes Parquet with arrow and nanoparquet, queries it with DuckDB, runs branches on crew workers, uses mirai, mori and mizu inside targets, and renders four reports.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Time for the first run. Every second run skipped all targets. These runners had 2 CPUs, as in private repositories; in public ones they have 4. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51825045721.txt">51825045721</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/workflows.csv"><code>workflows.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runner
+</th>
+<th style="text-align: right;">Quarto 1, 1 process
+</th>
+<th style="text-align: right;">Quarto 1, 3 workers
+</th>
+<th style="text-align: right;">Quarto 2 preview, 1 process
+</th>
+<th style="text-align: right;">Quarto 2 preview, 3 workers
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ubuntu-slim (1 CPU)
+</td>
+<td style="text-align: right;">37 s
+</td>
+<td style="text-align: right;">43 s
+</td>
+<td style="text-align: right;">15 s
+</td>
+<td style="text-align: right;">22 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ubuntu-latest (2 CPUs)
+</td>
+<td style="text-align: right;">16 s
+</td>
+<td style="text-align: right;">17 s
+</td>
+<td style="text-align: right;">8.8 s
+</td>
+<td style="text-align: right;">9.2 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ubuntu-24.04-arm (2 CPUs)
+</td>
+<td style="text-align: right;">20 s
+</td>
+<td style="text-align: right;">17 s
+</td>
+<td style="text-align: right;">9.8 s
+</td>
+<td style="text-align: right;">9.0 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Quarto 2 is a preview. It has no <code>quarto inspect</code>, which <code>tar_quarto()</code> needs, and it ignores <code>-P</code> for parameters. The <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/workflow/_targets.R">test pipeline</a> shows a way to call it from targets. It also needs <code>QUARTO_R</code> set to <code>Rscript</code> when R is not on the <code>PATH</code>, as in a rig project.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/capabilities.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

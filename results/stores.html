@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="One store for a laptop, runners and colleagues: how the layers work, what uploads cost, and how to publish results.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/results/stores.html">
+<title>Stores in layers with tarchive – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Keep and share results</a></li><li class="breadcrumb-item"><a href="stores.html">Stores in layers with tarchive</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="stores.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#what-others-can-read" class="nav-link active" data-scroll-target="#what-others-can-read">
+What others can read
+</a>
+</li>
+<li>
+<a href="#the-smallest-definition" class="nav-link" data-scroll-target="#the-smallest-definition">
+The smallest definition
+</a>
+</li>
+<li>
+<a href="#how-layers-are-read-and-written" class="nav-link" data-scroll-target="#how-layers-are-read-and-written">
+How layers are read and written
+</a>
+</li>
+<li>
+<a href="#metadata" class="nav-link" data-scroll-target="#metadata">
+Metadata
+</a>
+</li>
+<li>
+<a href="#uploads-and-the-time-of-the-pipeline" class="nav-link" data-scroll-target="#uploads-and-the-time-of-the-pipeline">
+Uploads and the time of the pipeline
+</a>
+</li>
+<li>
+<a href="#in-github-actions" class="nav-link" data-scroll-target="#in-github-actions">
+In GitHub Actions
+</a>
+</li>
+<li>
+<a href="#when-one-entry-per-target-pays" class="nav-link" data-scroll-target="#when-one-entry-per-target-pays">
+When one entry per target pays
+</a>
+</li>
+<li>
+<a href="#results-with-a-paper" class="nav-link" data-scroll-target="#results-with-a-paper">
+Results with a paper
+</a>
+</li>
+<li>
+<a href="#upkeep" class="nav-link" data-scroll-target="#upkeep">
+Upkeep
+</a>
+</li>
+<li>
+<a href="#what-is-not-tested" class="nav-link" data-scroll-target="#what-is-not-tested">
+What is not tested
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/results/stores.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Keep and share results</a></li><li class="breadcrumb-item"><a href="stores.html">Stores in layers with tarchive</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Stores in layers with tarchive</h1>
+</div>
+<div>
+<div class="description">
+One store for a laptop, runners and colleagues: how the layers work, what uploads cost, and how to publish results.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p><a href="https://github.com/noamross/tarchive">tarchive</a> keeps each result of a <a href="https://books.ropensci.org/targets/">{targets}</a> pipeline under a hash of its content in several places at once: a folder, an S3 bucket, a GitHub release, the cache of GitHub Actions. Another computer takes finished results from there and builds only what changed: in a test with <a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">15 small results</a> and one of <a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">30 MB</a>, a machine that had only the metadata was done in <a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">0.7 to 1.9 s</a> from the Actions cache and <a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">1.7 to 3.0 s</a> from a release.</p>
+<p>It begins where results have to leave one computer. For branches and worktrees on one computer, <a href="../faster/iteration.html#going-back-to-an-earlier-version">the store of {targets} itself</a> is enough, and <a href="index.html">another page</a> compares all the ways. tarchive is a young package of ours, on GitHub and not on CRAN.</p>
+<section id="what-others-can-read" class="section level2">
+<h2 class="anchored" data-anchor-id="what-others-can-read">What others can read</h2>
+<p>In a public repository, <code>cas_release()</code> publishes every result as soon as it is uploaded, also the results of targets that only read raw data. Whoever can open a pull request can <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching">read the Actions caches</a> of the base branch. A target whose result must stay private gets <code>repository = &quot;local&quot;</code>; keep confidential results out of both places.</p>
+<p>Reading an R object can run code: use only stores and metadata of people you trust.</p>
+</section>
+<section id="the-smallest-definition" class="section level2">
+<h2 class="anchored" data-anchor-id="the-smallest-definition">The smallest definition</h2>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-namespace">pak</span><span class="hl-operator">::</span><span class="hl-function">pak</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;noamross/tarchive&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-comment"># for S3:       install.packages(&quot;paws.storage&quot;)</span>
+<span class="hl-comment"># for releases: install.packages(&quot;gh&quot;)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Put both, tarchive and the package for your store, into the lock file too, or the next machine installs tarchive alone and the store stops. In a rig project, <code>rig proj add noamross/tarchive paws.storage</code> does all of it.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># _targets.R</span>
+<span class="hl-function">library</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">targets</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">tar_option_set</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">tar_cas_layered</span><span class="hl-punctuation-bracket">(</span>
+    <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_local</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-comment"># the folder cas/ in the store</span>
+    <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_s3</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;my-bucket&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">prefix</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;my-project&quot;</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">data_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;data.csv&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;local&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-comment"># a file you edit</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">data</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">read.csv</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">data_file</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">model</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">lm</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">y</span> <span class="hl-operator">~</span> <span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">data</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><code>tar_make()</code> works as before. <strong>Every file that you edit yourself needs <code>repository = &quot;local&quot;</code>.</strong> Otherwise {targets} does not notice your edits, and can write the old version over them. A target cannot return a folder.</p>
+</section>
+<section id="how-layers-are-read-and-written" class="section level2">
+<h2 class="anchored" data-anchor-id="how-layers-are-read-and-written">How layers are read and written</h2>
+<table class="caption-top table">
+<caption>
+The four layers
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer
+</th>
+<th>Who can use it
+</th>
+<th>It needs
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cas_local()</code>
+</td>
+<td>you, or all with access to the folder
+</td>
+<td>nothing
+</td>
+</tr>
+<tr class="even">
+<td><code>cas_s3()</code>
+</td>
+<td>all with credentials, Amazon S3 or a compatible service
+</td>
+<td>a bucket and <code>paws.storage</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>cas_release()</code>
+</td>
+<td>all who can read the repository, without an account if it is public
+</td>
+<td><code>gh</code>, and a token to store
+</td>
+</tr>
+<tr class="even">
+<td><code>cas_actions_cache()</code>
+</td>
+<td>runs of GitHub Actions in the repository
+</td>
+<td>one setting in the workflow
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>cas_local(&quot;~/targets-cas&quot;)</code> shares one folder between copies of a project.</li>
+<li>A release takes at most <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas">1000 files</a>, each under <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas">2 GiB</a>. Without a token, GitHub allows <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">60 requests per hour</a>.</li>
+<li>A result is read from the first layer that has it, so name the nearest first. What comes from farther away is checked against its hash, and the local folder keeps a copy.</li>
+<li>Put <code>cas_local()</code> before any remote layer: results wait there until they are sent.</li>
+<li>A layer that you cannot use where you are (no credentials, not in GitHub Actions) is left out with a message. So one definition serves a laptop, a colleague and CI. Credentials that are there but do not work stop the pipeline; <code>TARCHIVE_OFFLINE=true</code> works without the remote layers.</li>
+<li>In the cloud sessions of Claude and Copilot, the host of a store <a href="../agents/index.html#start-with-finished-results">may have to be allowed</a> first.</li>
+<li><strong>Name all layers from the start.</strong> {targets} compares the definition as text, so a changed layer, path, bucket or prefix builds everything again. (Changing only <code>repository</code> to <code>&quot;local&quot;</code> did that in a test; the same store in another folder did not.) <code>upload =</code> and the limits of a layer can change at any time.</li>
+<li>To add a layer later without that, set <code>cue = tar_cue(repository = FALSE)</code> (tarchive 0.0.0.9001 or later). The results that exist are not sent to the new layer.</li>
+<li>Put no secret into the definition: its text is in the metadata that you share.</li>
+</ul>
+<p>For S3, credentials come from where Amazon’s tools look (<code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>, <code>~/.aws</code>, the machine’s role). For Cloudflare R2 add <code>endpoint = &quot;https://&lt;account id&gt;.r2.cloudflarestorage.com&quot;</code>; for Tigris <code>endpoint = &quot;https://t3.storage.dev&quot;, region = &quot;auto&quot;</code>.</p>
+</section>
+<section id="metadata" class="section level2">
+<h2 class="anchored" data-anchor-id="metadata">Metadata</h2>
+<p>The layers hold results. The file <code>_targets/meta/meta</code> says which result belongs to which target, so it has to travel too: send the results first (<code>tarchive::cas_push()</code>), then commit and push the file. A line <code>_targets/</code> in <code>.gitignore</code> hides it, so replace that line:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode sh"><code class="sourceCode sh"><span class="hl-comment"># .gitignore</span>
+<span class="hl-function">_targets/*</span>
+<span class="hl-function">!_targets/meta</span>
+<span class="hl-function">_targets/meta/*</span>
+<span class="hl-function">!_targets/meta/meta</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode sh"><code class="sourceCode sh"><span class="hl-comment"># .gitattributes: no conflict when two branches both built something</span>
+<span class="hl-function">_targets/meta/meta</span> merge=union</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>The first time, commit the file only after a build with the new store: older metadata names results that no layer has. To check the whole setup, run <code>Rscript -e &#39;targets::tar_outdated()&#39;</code> in a second, empty checkout. <code>character(0)</code> means that nothing has to be built. Scripts that read results outside a pipeline need <code>TAR_ASK=false</code>.</p>
+<p>A job that cannot commit, such as a scheduled container, can keep the metadata in the bucket too:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">tar_option_set</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-variable-parameter">repository</span> <span class="hl-operator">=</span> <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">tar_cas_layered</span><span class="hl-punctuation-bracket">(</span>
+    <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_local</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_s3</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;my-bucket&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">prefix</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;my-project&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">upload</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;now&quot;</span> <span class="hl-comment"># results are in the bucket before the metadata names them</span>
+  <span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">repository_meta</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;aws&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">resources</span> <span class="hl-operator">=</span> <span class="hl-function">tar_resources</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">aws</span> <span class="hl-operator">=</span> <span class="hl-function">tar_resources_aws</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">bucket</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;my-bucket&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">prefix</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;my-project&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>The job runs <code>targets::tar_meta_download()</code> before <code>tar_make()</code>. Run one job at a time, and do not commit the metadata as well. For a service other than Amazon’s, <code>tar_resources_aws()</code> also needs <code>endpoint</code>, <code>region</code> and <code>s3_force_path_style = TRUE</code>.</p>
+</section>
+<section id="uploads-and-the-time-of-the-pipeline" class="section level2">
+<h2 class="anchored" data-anchor-id="uploads-and-the-time-of-the-pipeline">Uploads and the time of the pipeline</h2>
+<table class="caption-top table">
+<caption>
+When results are sent
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>upload =</code>
+</th>
+<th>Results are sent
+</th>
+<th>For
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;after&quot;</code> (default)
+</td>
+<td>at the end of <code>tar_make()</code>, also if a target failed
+</td>
+<td>most projects
+</td>
+</tr>
+<tr class="even">
+<td><code>&quot;background&quot;</code>
+</td>
+<td>by another process while the pipeline works, the rest at the end
+</td>
+<td>long runs, large results
+</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;now&quot;</code>
+</td>
+<td>inside each target, which waits
+</td>
+<td>workers on other computers, machines that can stop at any time
+</td>
+</tr>
+<tr class="even">
+<td><code>&quot;manual&quot;</code>
+</td>
+<td>when you call <code>cas_push()</code>
+</td>
+<td>slow or metered connections
+</td>
+</tr>
+</tbody>
+</table>
+<p>All but <code>&quot;now&quot;</code> need <code>cas_local()</code> as the first place, where results wait. Without it <code>&quot;now&quot;</code> is the default.</p>
+<p><strong>An upload that fails does not fail <code>tar_make()</code>.</strong> What is left stays on a list in the store. In CI, and before you share metadata, run <code>Rscript -e &#39;tarchive::cas_push()&#39;</code>: it stops with an error if something could not be sent. On a machine that disappears, do it before it does.</p>
+<table class="caption-top table">
+<caption>
+15 small results and one of 30 MB on GitHub’s runners, lowest and highest of 4 runs, with the first version of tarchive. Each entry links to the page that lists the runs
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Seconds for
+</th>
+<th>Actions cache
+</th>
+<th>Release
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tar_make()</code> with <code>upload = &quot;manual&quot;</code>, which sends nothing
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">8.6 to 9.4 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">9.3 to 12.3 s</a>
+</td>
+</tr>
+<tr class="even">
+<td><code>cas_push()</code> after it
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">2.1 to 5.7 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">6.0 to 7.4, once 80 s</a>
+</td>
+</tr>
+<tr class="odd">
+<td><code>tar_make()</code> with <code>&quot;after&quot;</code>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">10.8 to 14.1 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">14.3 to 32.2 s</a>
+</td>
+</tr>
+<tr class="even">
+<td><code>tar_make()</code> with <code>&quot;background&quot;</code>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">9.9 to 17.1 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">20.6 to 28.5 s</a>
+</td>
+</tr>
+<tr class="odd">
+<td><code>tar_make()</code> with <code>&quot;now&quot;</code>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">12.2 to 21.0 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">22.9 to 39.9 s</a>
+</td>
+</tr>
+<tr class="even">
+<td>Another machine: <code>tar_make()</code> with nothing to build
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">0.7 to 1.9 s</a>
+</td>
+<td><a href="https://github.com/noamross/tarchive/blob/959adaeebb4e481d41aa8d5f1268f1298d8aede9/docs/architecture.md#live-tests">1.7 to 3.0 s</a>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The first row is a run that sends nothing: what the other ways of <code>tar_make()</code> take beyond it is the price of uploading during the run. GitHub takes files for a release with very different speed.</p>
+</section>
+<section id="in-github-actions" class="section level2">
+<h2 class="anchored" data-anchor-id="in-github-actions">In GitHub Actions</h2>
+<p>With a bucket or a release, put a <code>cas_push()</code> step between the run and <a href="index.html#copy-the-two-steps">the steps that keep <code>_targets/</code></a>, which carry the metadata and the list of what still has to be sent:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml">      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;targets::tar_make()&#39;</span>
+        <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">300</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;tarchive::cas_push()&#39;</span>
+        <span class="hl-property">if</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">always()</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Both R steps need the credentials in <code>env:</code>: <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> from secrets, or <code>GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}</code> with <code>permissions: contents: write</code> for a release. Pull requests from forks get no secrets, so exclude them from the <code>cas_push()</code> step.</p>
+<p>The layer <code>cas_actions_cache()</code> needs <code>cache-token: &#39;true&#39;</code> on the <code>restore</code> step. Every later step can then read and write the caches of the branch, so leave it out with other layers. Give <code>cas_local()</code> a folder outside <code>_targets/</code>, or all results are saved twice.</p>
+<p><a href="../pipelines/several.html">On several runners</a> with a common layer, set <code>upload = &quot;now&quot;</code>, <code>storage = &quot;worker&quot;</code> and <code>retrieval = &quot;worker&quot;</code>, and give the workers the same access as the pipeline.</p>
+</section>
+<section id="when-one-entry-per-target-pays" class="section level2">
+<h2 class="anchored" data-anchor-id="when-one-entry-per-target-pays">When one entry per target pays</h2>
+<p>On one runner, mostly it does not: keep <a href="index.html#what-each-way-costs-in-seconds"><code>_targets/</code> as one entry</a>.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Time to restore the store, run a pipeline whose targets take almost no time, and save, on <code>ubuntu-latest</code>. One or two runs of each; a range covers two runs, between which the upload code changed. “First step changed” changes one small and one large result. The entries per target were made with test functions, before tarchive existed. Source: measurements <code>stores/keep.csv</code>, GitHub Actions, 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Results
+</th>
+<th style="text-align: left;">Kept as
+</th>
+<th style="text-align: right;">First run
+</th>
+<th style="text-align: right;">Nothing changed
+</th>
+<th style="text-align: right;">Last step changed
+</th>
+<th style="text-align: right;">First step changed
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">20 of 25 MB
+</td>
+<td style="text-align: left;">Folder in the cache
+</td>
+<td style="text-align: right;">8.1 s
+</td>
+<td style="text-align: right;">5.7 s
+</td>
+<td style="text-align: right;">7.8 s
+</td>
+<td style="text-align: right;">8.5 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20 of 25 MB
+</td>
+<td style="text-align: left;">Folder as artifact
+</td>
+<td style="text-align: right;">8.4 s
+</td>
+<td style="text-align: right;">11 s
+</td>
+<td style="text-align: right;">22 s
+</td>
+<td style="text-align: right;">14 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">20 of 25 MB
+</td>
+<td style="text-align: left;">One entry per target
+</td>
+<td style="text-align: right;">71 to 85 s
+</td>
+<td style="text-align: right;">3.0 to 3.5 s
+</td>
+<td style="text-align: right;">3.6 to 4.8 s
+</td>
+<td style="text-align: right;">12 to 38 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">300 of 10 kB and 10 of 25 MB
+</td>
+<td style="text-align: left;">Folder in the cache
+</td>
+<td style="text-align: right;">5.7 s
+</td>
+<td style="text-align: right;">4.5 s
+</td>
+<td style="text-align: right;">8.5 s
+</td>
+<td style="text-align: right;">7.7 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">300 of 10 kB and 10 of 25 MB
+</td>
+<td style="text-align: left;">Large targets one per entry
+</td>
+<td style="text-align: right;">14 to 50 s
+</td>
+<td style="text-align: right;">4.0 to 4.2 s
+</td>
+<td style="text-align: right;">2.7 to 6.7 s
+</td>
+<td style="text-align: right;">9.3 to 24 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">500 of 10 kB and 1 of 25 MB
+</td>
+<td style="text-align: left;">Folder in the cache
+</td>
+<td style="text-align: right;">4.3 s
+</td>
+<td style="text-align: right;">3.9 s
+</td>
+<td style="text-align: right;">3.6 s
+</td>
+<td style="text-align: right;">7.6 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">500 of 10 kB and 1 of 25 MB
+</td>
+<td style="text-align: left;">Folder as artifact
+</td>
+<td style="text-align: right;">5.1 s
+</td>
+<td style="text-align: right;">5.0 s
+</td>
+<td style="text-align: right;">6.1 s
+</td>
+<td style="text-align: right;">6.5 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">500 of 10 kB and 1 of 25 MB
+</td>
+<td style="text-align: left;">One entry per target
+</td>
+<td style="text-align: right;">3 min
+</td>
+<td style="text-align: right;">5.3 s
+</td>
+<td style="text-align: right;">4.8 s
+</td>
+<td style="text-align: right;">3 min
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><strong>The upload quota can be used up.</strong> GitHub takes <a href="https://docs.github.com/en/actions/reference/limits#existing-system-limits">200 new entries per minute</a> and repository, shared with every job that saves a cache. A burst of 320 entries went through in 23 s to 2 min, over 3 runs. Source: measurements <code>stores/store.csv</code>, GitHub Actions, 2026-12-25. In two pipeline runs, while another test had used up the quota, the store was not saved although the step stayed green (runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51848897382.txt">51848897382</a> and <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51849746323.txt">51849746323</a>). The <code>save</code> action now fails then.</li>
+<li>More entries than the quota allows wait, so the first run of a pipeline with thousands of targets is slow. Keep small targets in the folder with <code>repository = &quot;local&quot;</code>.</li>
+</ul>
+</section>
+<section id="results-with-a-paper" class="section level2">
+<h2 class="anchored" data-anchor-id="results-with-a-paper">Results with a paper</h2>
+<p><strong>An archive of code and store</strong> needs no service later and no account to read:</p>
+<ol type="1">
+<li>Run <code>tar_make()</code> and check that <code>tar_outdated()</code> is empty.</li>
+<li>Pack what git tracks, <code>_targets/meta/meta</code>, <code>_targets/objects/</code> and the current results from <code>_targets/cas/</code>. With a content-addressed store, results that are only in another layer have to be fetched first. Do not pack the whole folder: ignored files can hold secrets, and <code>_targets/cas</code> holds old results too.</li>
+<li>Read the list of files. <strong>The archive holds the result of every target</strong>, also of those that only read raw data.</li>
+<li>Unpack into an empty folder and run <code>tar_outdated()</code> there without credentials.</li>
+</ol>
+<p>Readers need the same packages, so ship the lock file, and run <code>TAR_ASK=false Rscript -e &#39;targets::tar_read(model)&#39;</code>, which runs code from your metadata. Put the main results beside the archive as plain files (<code>.rds</code>, CSV) too.</p>
+<p><strong>For a DOI,</strong> upload the archive to Zenodo, which <a href="https://help.zenodo.org/docs/deposit/about-records/">registers one</a> for each record: up to <a href="https://help.zenodo.org/docs/deposit/manage-files/">50 GB per record</a> and <a href="https://help.zenodo.org/docs/deposit/manage-files/">100 files per record</a>, changeable for <a href="https://help.zenodo.org/docs/deposit/manage-files/">30 days</a>. Its GitHub connection archives <a href="https://github.com/zenodo/zenodo/issues/1235">only the source code</a> of a release, not the store.</p>
+<p><strong>Readers who take results one by one:</strong> with <code>cas_release(&quot;owner/name&quot;)</code> in the definition from the first build on, whoever has the code, the metadata and access to the repository gets results as they are read. Keep the release, and put no limits on it. Reading without a token is not tested against GitHub. A repository with <a href="https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases">immutable releases</a> does not allow files to be added later, so this is not expected to work there. A bucket through <code>cas_s3()</code> does not serve readers without credentials.</p>
+</section>
+<section id="upkeep" class="section level2">
+<h2 class="anchored" data-anchor-id="upkeep">Upkeep</h2>
+<p>Each new version of a result is one more file. Nothing is deleted unless you ask:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">folder</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_local</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;~/targets-cas&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-namespace">tarchive</span><span class="hl-operator">::</span><span class="hl-function">cas_purge</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">folder</span><span class="hl-punctuation-bracket">)</span> <span class="hl-comment"># a dry run: lists what no target of this store uses</span>
+<span class="hl-comment"># tarchive::cas_purge(folder, dry_run = FALSE) # deletes it</span>
+<span class="hl-comment"># tarchive::cas_status() # per layer: results named, stored, waiting</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<ul>
+<li><strong>A purge deletes all that the named stores do not use</strong>, by default only the current one. In a shared folder or bucket that includes what other branches and projects use. Name their stores in <code>keep =</code>.</li>
+<li>Get the newest metadata first, purge after a run without errors, and not while a pipeline runs. With <code>error = &quot;null&quot;</code>, the last good result of a failed target goes too.</li>
+<li>Limits delete by themselves at the end of a run that built something: <code>cas_local(max_size = 20e9)</code>, <code>cas_s3(..., max_days = 90)</code>, <code>cas_release(..., max_n = 900)</code>. What the running pipeline uses or still has to send stays, but other projects’ results do not count: set limits generously in a shared place.</li>
+<li>A <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html">lifecycle rule</a> of a bucket also deletes files that are in use. They are built again.</li>
+<li>The Actions cache deletes what was unused for <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#default-limits">7 days</a> and keeps <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#default-limits">10 GB per repository</a> by default, so a weekly pipeline can lose results. A run <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching">sees only</a> the entries of its own branch and of the default branch. <code>cas_purge()</code> does not delete there.</li>
+<li><code>targets::tar_repository_cas_local_gc()</code>, for the folder of {targets} itself, looks at one checkout only and deletes without a dry run.</li>
+</ul>
+</section>
+<section id="what-is-not-tested" class="section level2">
+<h2 class="anchored" data-anchor-id="what-is-not-tested">What is not tested</h2>
+<ul>
+<li><strong>The S3 layer is tested with the local server <a href="https://github.com/versity/versitygw">versitygw</a> only, not with Amazon S3, Cloudflare R2, Tigris or MinIO.</strong> A <a href="../containers/index.html#cloudflare-containers">container job that kept its store in R2</a> ran against <code>wrangler dev</code>, Cloudflare’s local imitation, without tarchive and not against R2 itself.</li>
+<li>The release and Actions cache layers were tested on GitHub. The workflow steps above were not run as written.</li>
+<li>Reading a public release without a token.</li>
+</ul>
+<p>The package may still change. Its <a href="https://github.com/noamross/tarchive">README</a> has the current arguments.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/results/stores.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

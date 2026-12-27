@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "quarto": "2.0.55",
+  "pagefind": "1.5.2",
+  "title": "r-cloud-pipelines",
+  "languages": [
+    "en"
+  ],
+  "bundle": "pagefind/",
+  "pages": 38
+}

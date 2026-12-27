@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Processors, sizes, prices and limits of GitHub runners, and how to use fewer minutes.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/github/runners.html">
+<title>Runners and minutes – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="runners.html">Runners and minutes</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="runners.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#copy-these-limits" class="nav-link active" data-scroll-target="#copy-these-limits">
+Copy these limits
+</a>
+</li>
+<li>
+<a href="#sizes-and-prices" class="nav-link" data-scroll-target="#sizes-and-prices">
+Sizes and prices
+</a>
+</li>
+<li>
+<a href="#what-is-on-a-runner" class="nav-link" data-scroll-target="#what-is-on-a-runner">
+What is on a runner
+</a>
+</li>
+<li>
+<a href="#processors" class="nav-link" data-scroll-target="#processors">
+Processors
+</a>
+</li>
+<li>
+<a href="#installing-packages-takes-longer-on-a-small-runner" class="nav-link" data-scroll-target="#installing-packages-takes-longer-on-a-small-runner">
+Installing packages takes longer on a small runner
+</a>
+</li>
+<li>
+<a href="#use-fewer-billed-minutes" class="nav-link" data-scroll-target="#use-fewer-billed-minutes">
+Use fewer billed minutes
+</a>
+</li>
+<li>
+<a href="#limits" class="nav-link" data-scroll-target="#limits">
+Limits
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/runners.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="runners.html">Runners and minutes</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Runners and minutes</h1>
+</div>
+<div>
+<div class="description">
+Processors, sizes, prices and limits of GitHub runners, and how to use fewer minutes.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p><strong>Use <code>ubuntu-latest</code>. A public repository <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">pays nothing</a> for standard runners.</strong> In a private one, work that keeps processors busy is usually a little cheaper on <code>ubuntu-24.04-arm</code>: by an estimate from 3 runs, $0.044 for 10,000 tasks of model fitting, against $0.050 on <code>ubuntu-latest</code> (medians). It <a href="#processors">depends on the processor that you get</a>.</p>
+<table class="caption-top table">
+<caption>
+Which runner
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Job
+</th>
+<th><code>runs-on</code>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Most things
+</td>
+<td><code>ubuntu-latest</code>
+</td>
+</tr>
+<tr class="even">
+<td>Private repository, work that keeps processors busy
+</td>
+<td><code>ubuntu-24.04-arm</code>. x64 and arm can differ in the last digits of results
+</td>
+</tr>
+<tr class="odd">
+<td>One script, a label, a message
+</td>
+<td><code>ubuntu-slim</code>: one processor, no Docker
+</td>
+</tr>
+<tr class="even">
+<td>The package must work there
+</td>
+<td><code>macos-latest</code>, <code>windows-latest</code>, on pull requests rather than on every push
+</td>
+</tr>
+</tbody>
+</table>
+<p><code>ubuntu-slim</code> is the cheapest per minute and enough for one script, but it is slow: 10,000 of those tasks cost $0.053 there, more than on the other two.</p>
+<section id="copy-these-limits" class="section level2">
+<h2 class="anchored" data-anchor-id="copy-these-limits">Copy these limits</h2>
+<p>A job without <code>timeout-minutes</code> can hang for <a href="https://docs.github.com/en/actions/reference/limits#existing-system-limits">6 hours</a>. <code>concurrency</code> stops a run that a newer push replaced.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">push</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">branches</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">&#39;**&#39;</span><span class="hl-punctuation-bracket">]</span>
+    <span class="hl-property">paths-ignore</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">&#39;**.md&#39;</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+<span class="hl-property">concurrency</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">group</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}</span>
+  <span class="hl-property">cancel-in-progress</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span>
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">test</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">runs-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">ubuntu-latest</span>
+    <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">15</span>
+    <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;testthat::test_local()&#39;</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Do not cancel a run that keeps results or publishes something. Leave <code>paths-ignore</code> out if Markdown files are inputs of the job, and never put it on an event whose check is required: a skipped workflow <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore">stays pending</a>, and the pull request cannot be merged.</p>
+</section>
+<section id="sizes-and-prices" class="section level2">
+<h2 class="anchored" data-anchor-id="sizes-and-prices">Sizes and prices</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Standard runners, from GitHub’s pages on 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runner
+</th>
+<th style="text-align: left;">Public repository
+</th>
+<th style="text-align: left;">Private repository
+</th>
+<th style="text-align: right;">Price per minute, private
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">4</a> CPUs, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">16</a> GB
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories">2</a> CPUs, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories">8</a> GB
+</td>
+<td style="text-align: right;"><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">$0.006</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-24.04-arm</code>
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">4</a> CPUs, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">16</a> GB
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories">2</a> CPUs, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories">8</a> GB
+</td>
+<td style="text-align: right;"><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">$0.005</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-slim</code>
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">1</a> CPU, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">5</a> GB
+</td>
+<td style="text-align: left;">the same
+</td>
+<td style="text-align: right;"><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">$0.002</a>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>windows-latest</code>
+</td>
+<td style="text-align: left;">as <code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;">as <code>ubuntu-latest</code>
+</td>
+<td style="text-align: right;"><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">$0.010</a>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>macos-latest</code>
+</td>
+<td style="text-align: left;"><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners">3</a> CPUs, <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners">7</a> GB
+</td>
+<td style="text-align: left;">the same
+</td>
+<td style="text-align: right;"><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">$0.062</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li>Linux runners have <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">14 GB</a> of disk.</li>
+<li>Each job is <a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">rounded up to a whole minute</a>.</li>
+<li><a href="https://docs.github.com/en/billing/reference/actions-runner-pricing#points-to-note-about-rates-for-runners">Larger runners</a> are billed in public repositories too.</li>
+<li>The Free plan includes <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions#included-compute-usage-and-storage">$12</a> a month, about 2,000 minutes of <code>ubuntu-latest</code>; Pro includes <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions#included-compute-usage-and-storage">$18</a> and Team <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions#included-compute-usage-and-storage">$18</a>.</li>
+<li>A script that starts as many processes as the runner has processors must count them with <code>parallelly::availableCores()</code>, because private repositories get fewer.</li>
+</ul>
+</section>
+<section id="what-is-on-a-runner" class="section level2">
+<h2 class="anchored" data-anchor-id="what-is-on-a-runner">What is on a runner</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+What the bare runners had. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51825045721.txt">51825045721</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/machines.csv"><code>machines.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runner
+</th>
+<th style="text-align: left;">System
+</th>
+<th style="text-align: left;">R
+</th>
+<th style="text-align: left;">Quarto
+</th>
+<th style="text-align: left;">Pandoc
+</th>
+<th style="text-align: left;">C compiler
+</th>
+<th style="text-align: left;">zip
+</th>
+<th style="text-align: left;">Node
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-slim</code>
+</td>
+<td style="text-align: left;">Ubuntu 24.04.5 LTS
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;">Ubuntu 26.04.1 LTS
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-24.04-arm</code>
+</td>
+<td style="text-align: left;">Ubuntu 24.04.5 LTS
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">no
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><a href="index.html">One step</a> installs R. Quarto and Pandoc need steps of their own.</li>
+<li><code>ubuntu-slim</code> is a <a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#single-cpu-runners">container without privileges</a>, so Docker does not run in it.</li>
+<li>Nothing outside can connect to a server that you start on a runner. Test it from a second process in the same job. For runners that talk to each other, see <a href="../pipelines/tunnels.html">tunnels</a>.</li>
+</ul>
+</section>
+<section id="processors" class="section level2">
+<h2 class="anchored" data-anchor-id="processors">Processors</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Model fits and matrix algebra, one R process per processor (two on <code>ubuntu-slim</code>, which has one processor in both), <code>OMP_NUM_THREADS=1</code>. Source: measurements <code>runners/cpu.csv</code>, GitHub Actions, 2026-12-25. Logs of the runs: <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51841296246.txt">51841296246</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51842242617.txt">51842242617</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51848426708.txt">51848426708</a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runner
+</th>
+<th style="text-align: left;">Processor
+</th>
+<th style="text-align: right;">Tasks per minute, public repository
+</th>
+<th style="text-align: right;">Limited to 2 processors, as private ones
+</th>
+<th style="text-align: right;">USD per 10,000 tasks, private repository
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-24.04-arm</code>
+</td>
+<td style="text-align: left;">Neoverse-N2
+</td>
+<td style="text-align: right;">2148 to 2245
+</td>
+<td style="text-align: right;">1088 to 1146
+</td>
+<td style="text-align: right;">0.044 to 0.046
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-24.04-arm</code>
+</td>
+<td style="text-align: left;">Neoverse-V3
+</td>
+<td style="text-align: right;">3457
+</td>
+<td style="text-align: right;">1798
+</td>
+<td style="text-align: right;">0.028
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;">AMD EPYC 7763
+</td>
+<td style="text-align: right;">1264
+</td>
+<td style="text-align: right;">627
+</td>
+<td style="text-align: right;">0.096
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;">AMD EPYC 9V45
+</td>
+<td style="text-align: right;">2365
+</td>
+<td style="text-align: right;">1206
+</td>
+<td style="text-align: right;">0.050
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-latest</code>
+</td>
+<td style="text-align: left;">Intel Xeon 6975P-C
+</td>
+<td style="text-align: right;">1864
+</td>
+<td style="text-align: right;">1567
+</td>
+<td style="text-align: right;">0.038
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-slim</code>
+</td>
+<td style="text-align: left;">AMD EPYC 7763
+</td>
+<td style="text-align: right;">359 to 379
+</td>
+<td style="text-align: right;">359 to 379
+</td>
+<td style="text-align: right;">0.053 to 0.056
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The prices are <strong>an estimate</strong>. Only public runners were measured, with the number of processors that private ones have. On arm the price varied from $0.028 to $0.046, on <code>ubuntu-latest</code> from $0.038 to $0.096.</p>
+<ul>
+<li><strong>You cannot choose the processor.</strong> <code>ubuntu-latest</code> did from 1264 to 2365 tasks per minute, depending on the model that a run got.</li>
+<li><strong>Arm runners have real cores.</strong> Going from two to four R processes gave 1.9 to 2.0 times the speed there, but only 1.1 to 1.2 times on x64, where two processors share a core. From one to four, it was 3.8 and 2.1 to 2.5 times. One R process per processor was still the best choice on both.</li>
+<li><strong>On <code>ubuntu-slim</code>, two R processes did 1.2 to 1.5 times as much as one</strong>, although it has a single processor.</li>
+<li><strong>Set <code>OMP_NUM_THREADS=1</code> when you start several R processes.</strong> Without it, each of four processes also starts four threads for matrix algebra. On <code>ubuntu-latest</code> they then did 233 tasks per minute instead of 2365, and on arm 1375 instead of 2245 (one run each).</li>
+</ul>
+</section>
+<section id="installing-packages-takes-longer-on-a-small-runner" class="section level2">
+<h2 class="anchored" data-anchor-id="installing-packages-takes-longer-on-a-small-runner">Installing packages takes longer on a small runner</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+rig installing R and 146 packages. Medians. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51832562882.txt">51832562882</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51834705024.txt">51834705024</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850132988.txt">51850132988</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850834860.txt">51850834860</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850991847.txt">51850991847</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/installs.csv"><code>installs.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Runner
+</th>
+<th style="text-align: right;">R and tool
+</th>
+<th style="text-align: right;">Packages
+</th>
+<th style="text-align: right;">Runs
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-24.04-arm</code>, 4 CPUs
+</td>
+<td style="text-align: right;">2.5 s
+</td>
+<td style="text-align: right;">2.7 s
+</td>
+<td style="text-align: right;">5
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-latest</code>, 4 CPUs
+</td>
+<td style="text-align: right;">3.0 s
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ubuntu-latest</code>, limited to 2 CPUs as in private repositories
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">4.2 s
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ubuntu-slim</code>, 1 CPU
+</td>
+<td style="text-align: right;">4.0 s
+</td>
+<td style="text-align: right;">22 s
+</td>
+<td style="text-align: right;">5
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="use-fewer-billed-minutes" class="section level2">
+<h2 class="anchored" data-anchor-id="use-fewer-billed-minutes">Use fewer billed minutes</h2>
+<p>None of these changes what is tested on the pull request that you merge.</p>
+<ol type="1">
+<li><strong>Install faster</strong>, with <a href="index.html">one step</a>. A job that takes seconds is billed one minute.</li>
+<li><strong>Fewer jobs, not more.</strong> 10 jobs of 20 seconds are billed 10 minutes; the same work in one job, 4 minutes or fewer, because R is set up once. Split only when a job would take much more than a minute and somebody waits for it. <a href="../pipelines/several.html">Several runners for one pipeline</a> measures what they save and cost.</li>
+<li><strong>Stop replaced runs</strong>, with <code>concurrency</code> as <a href="#copy-these-limits">above</a>.</li>
+<li><strong>Check on macOS and Windows only for pull requests that are ready.</strong> See <a href="packages.html">package checks</a>.</li>
+<li><strong>Set <code>timeout-minutes</code></strong> on every job.</li>
+<li><strong>Keep less.</strong> Artifacts and caches have their own <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions#included-compute-usage-and-storage">included amounts</a>; set <code>retention-days</code> on uploads.</li>
+</ol>
+</section>
+<section id="limits" class="section level2">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<table class="caption-top table">
+<caption>
+Limits of standard runners
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limit
+</th>
+<th>Value
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Jobs at once, for the whole account: Free, Pro, Team
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners">20</a>, 40, 60
+</td>
+</tr>
+<tr class="even">
+<td>Of these on macOS, on each of the three
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/limits">5</a>
+</td>
+</tr>
+<tr class="odd">
+<td>Time of a job
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/limits#existing-system-limits">6 hours</a>
+</td>
+</tr>
+<tr class="even">
+<td>Time of a job on <code>ubuntu-slim</code>
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#usage-limits">15 minutes</a>
+</td>
+</tr>
+</tbody>
+</table>
+<p>All repositories of an account share the jobs, so a large matrix delays everything else. <code>strategy: max-parallel:</code> limits one matrix. For scheduled runs, see <a href="../pipelines/index.html">a pipeline on one runner</a>.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/runners.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

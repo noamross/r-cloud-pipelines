@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Loops over rows and lists against vectorized code, and shortcuts for text.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/benchmarks/vectorize.html">
+<title>Vectorization – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="vectorize.html">Vectorization</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="vectorize.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#stacking-many-data-frames" class="nav-link active" data-scroll-target="#stacking-many-data-frames">
+Stacking many data frames
+</a>
+</li>
+<li>
+<a href="#group-means-by-splitting-or-grouping" class="nav-link" data-scroll-target="#group-means-by-splitting-or-grouping">
+Group means by splitting or grouping
+</a>
+</li>
+<li>
+<a href="#loops-over-elements-versus-vector-operations" class="nav-link" data-scroll-target="#loops-over-elements-versus-vector-operations">
+Loops over elements versus vector operations
+</a>
+</li>
+<li>
+<a href="#pairwise-min-flattening-and-recoding" class="nav-link" data-scroll-target="#pairwise-min-flattening-and-recoding">
+Pairwise min, flattening and recoding
+</a>
+</li>
+<li>
+<a href="#searching-and-replacing-many-terms-in-text" class="nav-link" data-scroll-target="#searching-and-replacing-many-terms-in-text">
+Searching and replacing many terms in text
+</a>
+</li>
+<li>
+<a href="#text-matching-shortcuts-on-larger-documents" class="nav-link" data-scroll-target="#text-matching-shortcuts-on-larger-documents">
+Text-matching shortcuts on larger documents
+</a>
+</li>
+<li>
+<a href="#combining-many-tables-by-key" class="nav-link" data-scroll-target="#combining-many-tables-by-key">
+Combining many tables by key
+</a>
+</li>
+<li>
+<a href="#loops-that-need-the-previous-step" class="nav-link" data-scroll-target="#loops-that-need-the-previous-step">
+Loops that need the previous step
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/vectorize.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="vectorize.html">Vectorization</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Vectorization</h1>
+</div>
+<div>
+<div class="description">
+Loops over rows and lists against vectorized code, and shortcuts for text.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="stacking-many-data-frames" class="section level2">
+<h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
+<p>Times combining a list of data frames with the same three columns into one, in several shapes: 100, 1000 or 10000 frames of 10 rows, 100 frames of 1000 rows, 10 of 1e5 rows and 5 of 1e6 rows (task names read rbind &lt;frames&gt; dfs x &lt;rows&gt; rows). Methods compare do.call(rbind), Reduce(rbind), purrr list_rbind, vctrs vec_rbind, data.table rbindlist and collapse rowbind or unlist2d; _1thread rows run on one thread.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rbind 100 dfs x 10 rows
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">collapse_rbind (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">collapse_rowbind, 1.1x
+</td>
+<td style="text-align: left;">Reduce_rbind, 159x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 1000 dfs x 10 rows
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x
+</td>
+<td style="text-align: left;">Reduce_rbind, 454x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rbind 10000 dfs x 10 rows
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">collapse_rowbind (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_rbind, 1.0x
+</td>
+<td style="text-align: left;">vec_rbind, 96x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 100 dfs x 1000 rows
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x
+</td>
+<td style="text-align: left;">Reduce_rbind, 746x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rbind 10 dfs x 100000 rows
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x
+</td>
+<td style="text-align: left;">Reduce_rbind, 79x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows
+</td>
+<td style="text-align: left;">5,000,000
+</td>
+<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_rowbind, 1.0x
+</td>
+<td style="text-align: left;">Reduce_rbind, 26x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b1_rbind-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv" class="img-fluid" /></p>
+<figcaption>
+Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="group-means-by-splitting-or-grouping" class="section level2">
+<h2 class="anchored" data-anchor-id="group-means-by-splitting-or-grouping">Group means by splitting or grouping</h2>
+<p>Times the mean of a random column by group, for 1e3, 1e5 and 1e6 rows with either 10 groups or n/10 groups (task names read group mean, &lt;rows&gt; rows, &lt;groups&gt; groups). Methods compare splitting approaches (split then lapply, split of the data frame then purrr map_dbl), tapply, rowsum, and grouped functions from collapse, data.table and dplyr; _1thread and _4threads rows fix the thread count.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">group mean, 1000 rows, 10 groups
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">collapse_fmean (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean_3threads, 1.0x
+</td>
+<td style="text-align: left;">dplyr_by, 182x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 1000 rows, 100 groups
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">collapse_fmean_1thread (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean, 1.0x
+</td>
+<td style="text-align: left;">dplyr_by, 205x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">group mean, 100000 rows, 10 groups
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">collapse_fmean_3threads (fastest on 2 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean, 1.0x
+</td>
+<td style="text-align: left;">split_df_map, 22x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 100000 rows, 10000 groups
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean, 1.0x
+</td>
+<td style="text-align: left;">dplyr_by, 106x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">group mean, 1e+06 rows, 10 groups
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean, 1.0x
+</td>
+<td style="text-align: left;">split_df_map, 18x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">collapse_fmean_GRP (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">collapse_fmean_4threads, 1.1x
+</td>
+<td style="text-align: left;">dplyr_by, 69x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b2_groups-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv" class="img-fluid" /></p>
+<figcaption>
+Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="loops-over-elements-versus-vector-operations" class="section level2">
+<h2 class="anchored" data-anchor-id="loops-over-elements-versus-vector-operations">Loops over elements versus vector operations</h2>
+<p>Times four element-wise tasks at 1e3, 1e5 and 1e6 elements: applying a small if/else function to each value of a vector, sqrt over a vector, and the row mean/sum and row variance of a matrix with 10 columns. Methods range from per-element loops (sapply, vapply, purrr map_dbl, lapply with unlist, apply over rows) to vectorised forms (ifelse, data.table fifelse, plain arithmetic, rowMeans, Rfast, collapse).</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">scalar op over vector
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">vec_fifelse (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">vec_arith, 3.7x
+</td>
+<td style="text-align: left;">sapply, 104x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sqrt over vector
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">vectorized (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">map_dbl, 19x
+</td>
+<td style="text-align: left;">lapply_unlist, 42x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">row mean/sum of 10-col matrix
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">Rfast_rowmeans (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">rowMeans, 2.7x
+</td>
+<td style="text-align: left;">apply_mean, 488x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">row var of 10-col matrix
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">Rfast_rowVars (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">vector_formula, 5.9x
+</td>
+<td style="text-align: left;">apply_var, 341x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b3_elementwise-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv" class="img-fluid" /></p>
+<figcaption>
+Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="pairwise-min-flattening-and-recoding" class="section level2">
+<h2 class="anchored" data-anchor-id="pairwise-min-flattening-and-recoding">Pairwise min, flattening and recoding</h2>
+<p>Times four tasks at 1e3, 1e5 and 1e6 elements: the pairwise minimum of two vectors (mapply, purrr map2_dbl, pmin, ifelse, fifelse, kit iif), flattening a list of single numbers (do.call(c), unlist, vctrs list_unchop, purrr list_c, sapply), and recoding a 3-level text vector (switch via sapply, case_when, fcase, a named lookup vector, match indexing). Large sizes skip the slowest methods.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">pairwise min
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">kit_iif_4threads (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">fifelse, 1.1x
+</td>
+<td style="text-align: left;">ifelse, 6.7x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pairwise min (map2 1e6 incl)
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">pmin (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">map2_dbl, 36x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">flatten list of scalars
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">unlist (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">do_call_c, 6.1x
+</td>
+<td style="text-align: left;">sapply_identity, 24x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">recode 3 levels
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">match_idx (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">lookup, 1.4x
+</td>
+<td style="text-align: left;">sapply_switch, 18x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b4_pairs-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv" class="img-fluid" /></p>
+<figcaption>
+Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="searching-and-replacing-many-terms-in-text" class="section level2">
+<h2 class="anchored" data-anchor-id="searching-and-replacing-many-terms-in-text">Searching and replacing many terms in text</h2>
+<p>Times text operations on random documents of 40 lowercase words each (1e3, 1e4 and 1e5 documents) with a list of terms: detecting whether any of 10 terms occurs, counting occurrences of 200 terms, and replacing a 200-term dictionary. Methods compare looping over terms with stringi or stringr fixed matching, one combined regex alternation, base grepl or gsub with fixed = TRUE, a per-document map, and stringi vectorised over all terms.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b5_text.csv"><code>vectorize/results/b5_text.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">replace 200-term dictionary
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">vectorize_all_FALSE (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">base_gsub_fixed_loop, 1.3x
+</td>
+<td style="text-align: left;">loop, 1.4x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">any of 10 terms in text
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">base_grepl_fixed_loop (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">stri_fixed_outer_loop, 1.1x
+</td>
+<td style="text-align: left;">alternation_regex, 8.0x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">count 200 terms (per-term totals)
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">one_collapsed_text (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">loop_count, 2.9x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b5_text-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv" class="img-fluid" /></p>
+<figcaption>
+Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="text-matching-shortcuts-on-larger-documents" class="section level2">
+<h2 class="anchored" data-anchor-id="text-matching-shortcuts-on-larger-documents">Text-matching shortcuts on larger documents</h2>
+<p>Times pre-filtering and pre-processing tricks for stringi text matching on 1e4 and 1e5 random documents of about 230 words. The G prefixes label the trick: G1 filters with a fixed-string search before running a regex (for a rare or a common literal), G2 runs the regex only in a window around a rare token, G4 lowercases once instead of matching case-insensitively per term, G5 applies a function to unique strings and maps back (at 10%, 50% and 90% duplicated strings, with stri_trans_general or an R-level function), G6 removes characters with a character class, fixed string or regex, and G9 handles non-ASCII text with a fixed table first. Each task compares the plain approach with the trick.</p>
+<p>Methods are the plain approach (for example regex_only, full_regex, regex_case_insensitive) against the trick (for example fixed_prefilter, windowed, lowercase_once); a lower time means the trick pays off.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b6_text_tricks.csv"><code>vectorize/results/b6_text_tricks.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">G1 fixed prefilter, rare literal (hit ~1%)
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">fixed_prefilter (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">regex_only, 9.3x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G1 fixed prefilter, common literal (hit ~50-90%)
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">fixed_prefilter (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">regex_only, 1.0x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G2 windowed regex anchored on rare token
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">windowed (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">full_regex, 6.7x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G4 lowercase once vs case_insensitive per term
+</td>
+<td style="text-align: left;">10,000
+</td>
+<td style="text-align: left;">lowercase_once † (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">lowercase_once_base_tolower †, 1.5x
+</td>
+<td style="text-align: left;">fixed_case_insensitive, 19x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 10% stri_trans_general
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 1.1x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 10% R-level per-string fn
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 1.1x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 50% stri_trans_general
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 1.9x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 50% R-level per-string fn
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 1.9x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G5 unique-then-match, dup rate 90% stri_trans_general
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 8.9x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G5 unique-then-match, dup rate 90% R-level per-string fn
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">unique_match (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">direct, 8.8x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G6 remove punct+digits: charclass vs regex
+</td>
+<td style="text-align: left;">50,000
+</td>
+<td style="text-align: left;">charclass (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">regex_posix, 1.9x
+</td>
+<td style="text-align: left;">regex, 1.9x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G6 remove single char &#39;,&#39;: fixed vs charclass vs regex
+</td>
+<td style="text-align: left;">50,000
+</td>
+<td style="text-align: left;">fixed (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">base_gsub, 1.5x
+</td>
+<td style="text-align: left;">regex, 3.4x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G6 collapse whitespace runs: charclass vs regex
+</td>
+<td style="text-align: left;">50,000
+</td>
+<td style="text-align: left;">charclass_merge (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">regex_trim, 1.9x
+</td>
+<td style="text-align: left;">regex, 2.6x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G9 to_ascii: fixed table first, trans only on remaining
+</td>
+<td style="text-align: left;">50,000
+</td>
+<td style="text-align: left;">fixed_then_trans_on_remaining (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">trans_general_all, 55x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b6_text_tricks-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv" class="img-fluid" /></p>
+<figcaption>
+Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b6_text_tricks-2.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv" class="img-fluid" /></p>
+<figcaption>
+Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="combining-many-tables-by-key" class="section level2">
+<h2 class="anchored" data-anchor-id="combining-many-tables-by-key">Combining many tables by key</h2>
+<p>Times building one wide table from several tables that share an id column and each hold one value column. Tasks read combine &lt;tables&gt; tables x &lt;keys&gt; keys, from 5 tables of 1000 keys to 100 tables of 10000 keys. Methods compare repeated merge or left_join with Reduce (base, dplyr, data.table, collapse::join), stacking and reshaping with dcast, and binding columns directly (cbind, unlist of columns, vctrs vec_cbind) when the keys are in the same order.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/vectorization.md">vectorization</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">combine 5 tables x 1000 keys
+</td>
+<td style="text-align: left;">5,000
+</td>
+<td style="text-align: left;">collapse_join (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">vec_cbind, 1.1x
+</td>
+<td style="text-align: left;">reduce_left_join, 43x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">combine 5 tables x 100000 keys
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">unlist_cols, 2.8x
+</td>
+<td style="text-align: left;">reduce_merge, 4,138x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">combine 20 tables x 10000 keys
+</td>
+<td style="text-align: left;">200,000
+</td>
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">vec_cbind, 1.5x
+</td>
+<td style="text-align: left;">reduce_merge, 322x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">combine 100 tables x 1000 keys
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">vec_cbind (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">cbind_cols, 1.0x
+</td>
+<td style="text-align: left;">reduce_left_join, 89x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">combine 100 tables x 10000 keys
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">cbind_cols (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">vec_cbind, 1.7x
+</td>
+<td style="text-align: left;">reduce_left_join, 175x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b7_join_cbind-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv" class="img-fluid" /></p>
+<figcaption>
+Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="loops-that-need-the-previous-step" class="section level2">
+<h2 class="anchored" data-anchor-id="loops-that-need-the-previous-step">Loops that need the previous step</h2>
+<p>Times two calculations over 1,000,000 steps in which each step needs the result of the one before: a running total that never drops below zero, and exponential smoothing.</p>
+<p>Rcpp rows appear where a compiler is available; compiling is not included. Same result means within 1e-9.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/vectorize"><code>bench/vectorize/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/swaps.html">Common replacements</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">running total that never drops below zero
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">Rcpp function (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">for loop, 70x
+</td>
+<td style="text-align: left;">Reduce(accumulate = TRUE), 465x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">exponential smoothing
+</td>
+<td style="text-align: left;">1,000,000
+</td>
+<td style="text-align: left;">Rcpp function (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">stats::filter(method = &quot;recursive&quot;), 7.6x
+</td>
+<td style="text-align: left;">for loop, 23x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/vectorize-results-b8_sequential-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from vectorize/results/b8_sequential.csv" class="img-fluid" /></p>
+<figcaption>
+Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/vectorize.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

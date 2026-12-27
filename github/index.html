@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="One step installs R and the locked packages. What it takes, compared with eight other ways.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/github/index.html">
+<title>R on a GitHub runner in seconds – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="index.html">Set up R in seconds</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#copy-this-step" class="nav-link active" data-scroll-target="#copy-this-step">
+Copy this step
+</a>
+</li>
+<li>
+<a href="#rig-was-the-fastest-of-the-install-tools-tried" class="nav-link" data-scroll-target="#rig-was-the-fastest-of-the-install-tools-tried">
+rig was the fastest of the install tools tried
+</a>
+</li>
+<li>
+<a href="#larger-package-sets-take-seconds-too" class="nav-link" data-scroll-target="#larger-package-sets-take-seconds-too">
+Larger package sets take seconds too
+</a>
+</li>
+<li>
+<a href="#one-script-without-a-project" class="nav-link" data-scroll-target="#one-script-without-a-project">
+One script, without a project
+</a>
+</li>
+<li>
+<a href="#if-you-use-r-libactions" class="nav-link" data-scroll-target="#if-you-use-r-libactions">
+If you use r-lib/actions
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="index.html">Set up R in seconds</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">R on a GitHub runner in seconds</h1>
+</div>
+<div>
+<div class="description">
+One step installs R and the locked packages. What it takes, compared with eight other ways.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p><strong>Add one step to your job.</strong> On <code>ubuntu-latest</code>, the commands that it runs installed R and the 146 packages of a typical targets pipeline in 6.2 s (median of 3 runs), with no cache. With <code>r-lib/actions</code>, the usual way, a later run with a full cache took 102 s.</p>
+<section id="copy-this-step" class="section level2">
+<h2 class="anchored" data-anchor-id="copy-this-step">Copy this step</h2>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">workflow_dispatch</span>
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">runs-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">ubuntu-latest</span>
+    <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">15</span>
+    <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;sessionInfo()&#39;</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>The step installs <a href="https://github.com/r-lib/rig">rig</a>, then R and binary packages. It takes the first of these files that it finds:</p>
+<table class="caption-top table">
+<caption>
+What the step installs
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>In your repository
+</th>
+<th>You get
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rproj.lock</code>
+</td>
+<td>the version of R and of the packages in the file
+</td>
+</tr>
+<tr class="even">
+<td><code>renv.lock</code>
+</td>
+<td>the same
+</td>
+</tr>
+<tr class="odd">
+<td><code>DESCRIPTION</code>
+</td>
+<td>the current R and the packages that it lists, <code>Suggests</code> too
+</td>
+</tr>
+<tr class="even">
+<td>none of them
+</td>
+<td>the current R, and what you name in <code>packages</code>
+</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>
+The inputs of the step
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input
+</th>
+<th>Meaning
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>working-directory</code>
+</td>
+<td>folder with the lock file or <code>DESCRIPTION</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>r-version</code>
+</td>
+<td><code>release</code>, <code>devel</code>, <code>oldrel</code> or a number such as <code>4.5</code>. <strong>If it is set, lock files are ignored</strong> and the packages come from <code>DESCRIPTION</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>packages</code>
+</td>
+<td>more packages, from CRAN, Bioconductor or GitHub (<code>owner/repository</code>), not pinned by the lock file
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>It works on Linux with glibc, macOS and Windows, and on <code>ubuntu-slim</code>. It stops on Alpine. In a job with <code>container:</code>, the image needs <code>bash</code>, <code>curl</code> and <code>jq</code>.</li>
+<li>It installs neither Quarto nor Pandoc. For a <code>.qmd</code> add <code>quarto-dev/quarto-actions/setup@v2</code>, for R Markdown <code>r-lib/actions/setup-pandoc@v2</code>.</li>
+<li>It has no cache step, because <a href="install.html#install-or-prebuild">a cache saves a few seconds at most</a>.</li>
+<li>It is new and has no version tag yet. To pin it, put a commit SHA in place of <code>main</code>.</li>
+</ul>
+<p><a href="../reference/setup.html">Set up a repository</a> shows the lock file and the other files around it. To check a package, use <a href="packages.html">the workflow for package checks</a>.</p>
+</section>
+<section id="rig-was-the-fastest-of-the-install-tools-tried" class="section level2">
+<h2 class="anchored" data-anchor-id="rig-was-the-fastest-of-the-install-tools-tried">rig was the fastest of the install tools tried</h2>
+<div id="fig-tools" class="quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-tools-caption">
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<p><img src="index_files/figure-html/fig-tools-1.svg" alt="Bar chart of the time to install R and the packages, by tool: rig 6 s, pixi, conda-forge 10 s, rv 14 s, install.packages() in rig&#39;s R 21 s, install.packages() in Posit&#39;s standalone R 27 s, pak 42 s, renv::restore() 57 s, r-lib/actions, later runs (cache) 102 s, r-lib/actions, first run 209 s." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-tools-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 1: Seconds from a bare <code>ubuntu-latest</code> runner to R and the 146 packages. Bars are medians, dots single runs. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51832562882.txt">51832562882</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51834705024.txt">51834705024</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51847093221.txt">51847093221</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51848308306.txt">51848308306</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850132988.txt">51850132988</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850834860.txt">51850834860</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51850991847.txt">51850991847</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/installs.csv"><code>installs.csv</code></a>.
+</figcaption>
+</figure>
+</div>
+<p>The step does what “rig” did here. The times are those of the tools’ commands, not of the action as a whole. <a href="install.html">Install or prebuild</a> has the download and disk sizes, and compares this with caches and images.</p>
+</section>
+<section id="larger-package-sets-take-seconds-too" class="section level2">
+<h2 class="anchored" data-anchor-id="larger-package-sets-take-seconds-too">Larger package sets take seconds too</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Installing each set of packages with rig on a GitHub runner, without R itself. One run each. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51834701954.txt">51834701954</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/prebuilt.csv"><code>prebuilt.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What is in the set
+</th>
+<th style="text-align: right;">Packages
+</th>
+<th style="text-align: right;">Installed in
+</th>
+<th style="text-align: right;">Download
+</th>
+<th style="text-align: right;">Disk
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dplyr, readr, httr2, jsonlite
+</td>
+<td style="text-align: right;">32
+</td>
+<td style="text-align: right;">1.3 s
+</td>
+<td style="text-align: right;">23 MB
+</td>
+<td style="text-align: right;">49 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tidyverse, targets, tarchetypes, crew, duckdb, arrow, sf, gt, quarto and six more
+</td>
+<td style="text-align: right;">146
+</td>
+<td style="text-align: right;">3.0 s
+</td>
+<td style="text-align: right;">319 MB
+</td>
+<td style="text-align: right;">773 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tidyverse, tidymodels, devtools, usethis, targets, tarchetypes
+</td>
+<td style="text-align: right;">204
+</td>
+<td style="text-align: right;">3.3 s
+</td>
+<td style="text-align: right;">271 MB
+</td>
+<td style="text-align: right;">573 MB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The six of the row above, with what they suggest
+</td>
+<td style="text-align: right;">269
+</td>
+<td style="text-align: right;">5.1 s
+</td>
+<td style="text-align: right;">398 MB
+</td>
+<td style="text-align: right;">993 MB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The same, with what the parts of tidyverse and tidymodels suggest too
+</td>
+<td style="text-align: right;">514
+</td>
+<td style="text-align: right;">18 s
+</td>
+<td style="text-align: right;">1.2 GB
+</td>
+<td style="text-align: right;">3.1 GB
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="one-script-without-a-project" class="section level2">
+<h2 class="anchored" data-anchor-id="one-script-without-a-project">One script, without a project</h2>
+<p>A single script can list its packages at its top. <code>rig run</code> installs R and the packages the first time and reuses them after that.</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>bench/install/script_example/answer.R</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r" data-filename="bench/install/script_example/answer.R"><code class="sourceCode r"><span class="hl-comment"># /// script</span>
+<span class="hl-comment"># [dependencies]</span>
+<span class="hl-comment"># R = &quot;&gt;= 4.6&quot;</span>
+<span class="hl-comment"># jsonlite = &quot;&gt;= 2.0&quot;</span>
+<span class="hl-comment">#</span>
+<span class="hl-comment"># [tool.rig]</span>
+<span class="hl-comment"># exclude-newer = &quot;2026-12-24&quot;</span>
+<span class="hl-comment"># platforms = [&quot;x86_64-unknown-linux-gnu&quot;, &quot;aarch64-unknown-linux-gnu&quot;, &quot;aarch64-apple-darwin&quot;]</span>
+<span class="hl-comment"># ///</span>
+
+<span class="hl-comment"># A small answer as JSON. Runs with `rig run answer.R`, and in WebAssembly.</span>
+<span class="hl-function">source</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;R/slope.R&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">cat</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">jsonlite</span><span class="hl-operator">::</span><span class="hl-function">toJSON</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">lapply</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;Adelie&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;Gentoo&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">slope</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">auto_unbox</span> <span class="hl-operator">=</span> <span class="hl-boolean">TRUE</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;</span><span class="hl-string-escape">\n</span><span class="hl-string">&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>bench/install/script_example/R/slope.R</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r" data-filename="bench/install/script_example/R/slope.R"><code class="sourceCode r"><span class="hl-comment"># How fast body mass rises with flipper length in one species of penguin</span>
+<span class="hl-function">slope</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">species</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">fit</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">lm</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">body_mass</span> <span class="hl-operator">~</span> <span class="hl-variable">flipper_len</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-namespace">datasets</span><span class="hl-operator">::</span><span class="hl-variable">penguins</span><span class="hl-punctuation-bracket">[</span><span class="hl-namespace">datasets</span><span class="hl-operator">::</span><span class="hl-variable">penguins</span><span class="hl-operator">$</span><span class="hl-variable">species</span> <span class="hl-operator">==</span> <span class="hl-variable">species</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">species</span> <span class="hl-operator">=</span> <span class="hl-variable">species</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">n</span> <span class="hl-operator">=</span> <span class="hl-function">nobs</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">fit</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">grams_per_mm</span> <span class="hl-operator">=</span> <span class="hl-function">round</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">coef</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">fit</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">[[</span><span class="hl-string">&quot;flipper_len&quot;</span><span class="hl-punctuation-bracket">]]</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">1</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p>On Linux:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> <span class="hl-string">&quot;https://github.com/r-lib/rig/releases/download/v0.12.1/rig-linux-</span><span class="hl-embedded">$(</span><span class="hl-function">uname</span><span class="hl-embedded"> </span><span class="hl-constant">-m</span><span class="hl-embedded">)</span><span class="hl-string">-0.12.1.tar.gz&quot;</span> <span class="hl-operator">|</span> <span class="hl-function">sudo</span> tar xz <span class="hl-constant">-C</span> /usr/local bin/rig
+<span class="hl-function">rig</span> config set mode=user
+<span class="hl-function">rig</span> run answer.R</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>On a bare GitHub runner the first run took 4.9 s, installation of rig, R and the package included, and the second 0.1 s. <code>rig proj lock --script answer.R</code> writes a lock file next to the script. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51853032752.txt">51853032752</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/environments.csv"><code>environments.csv</code></a>.</p>
+</section>
+<section id="if-you-use-r-libactions" class="section level2">
+<h2 class="anchored" data-anchor-id="if-you-use-r-libactions">If you use r-lib/actions</h2>
+<p>One step replaces <code>r-lib/actions/setup-r</code>, <code>setup-r-dependencies</code> and <code>setup-renv</code>. Keep them if setup is a small part of your job, if packages have to compile and <a href="https://github.com/r-lib/actions/blob/v2/setup-r-dependencies/README.md">need system libraries</a>, or if you rely on <a href="https://github.com/r-lib/actions/blob/v2/setup-r-dependencies/README.md">Config/Needs fields</a>. For a package check, see <a href="packages.html#coming-from-r-libactions">the changes</a>.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

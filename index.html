@@ -1,975 +1,587 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
+<html>
+<head>
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.10">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
-<title>R performance benchmarks</title>
-<style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-ul.task-list{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-  width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
-  vertical-align: middle;
-}
-</style>
-
-
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/quarto-nav/headroom.min.js"></script>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
-<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="site_libs/quarto-search/fuse.min.js"></script>
-<script src="site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="./">
-<script src="site_libs/quarto-html/quarto.js" type="module"></script>
-<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
-<script src="site_libs/quarto-html/popper.min.js"></script>
-<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="site_libs/quarto-html/anchor.min.js"></script>
-<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
-<script src="site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-25d70c3f170512a492feba16c2c8397e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
-  "copy-button": false,
-  "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
-  "limit": 50,
-  "keyboard-shortcut": [
-    "f",
-    "/",
-    "s"
-  ],
-  "show-item-context": false,
-  "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
-    "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
-  }
-}</script>
-
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Where to start, the main results, how far to trust them, and the skills that let an agent do the work.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/index.html">
+<title>Fast R pipelines, on your computer and in the cloud – r-cloud-pipelines</title>
+<link rel="stylesheet" href="site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
 <link rel="stylesheet" href="styles.css">
+<meta name="quarto:offset" content="./">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
 </head>
-
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
-
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
-      <div class="navbar-container container-fluid">
-      <div class="navbar-brand-container mx-auto">
-    <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">R performance benchmarks</span>
-    </a>
-  </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-  <span class="navbar-toggler-icon"></span>
-</button>
-          <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll me-auto">
-  <li class="nav-item">
-    <a class="nav-link active" href="./index.html" aria-current="page"> 
-<span class="menu-text">Overview</span></a>
-  </li>  
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-guides" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Guides</span>
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-guides">    
-        <li>
-    <a class="dropdown-item" href="./guide-swaps.html">
- <span class="dropdown-text">Common replacements</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-models.html">
- <span class="dropdown-text">Fitting models</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-files.html">
- <span class="dropdown-text">Reading, writing and storing data</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-shared-data.html">
- <span class="dropdown-text">One big table, many steps</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-iteration.html">
- <span class="dropdown-text">Changing code without rebuilding</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-repeatable.html">
- <span class="dropdown-text">Results that change by themselves</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./guide-platforms.html">
- <span class="dropdown-text">Do the results hold on my machine?</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-benchmarks" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Benchmarks</span>
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-benchmarks">    
-        <li>
-    <a class="dropdown-item" href="./fastfns.html">
- <span class="dropdown-text">Fast functions</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./vectorize.html">
- <span class="dropdown-text">Vectorization</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./models.html">
- <span class="dropdown-text">Model fitting</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./textfiles.html">
- <span class="dropdown-text">Text files</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./storage.html">
- <span class="dropdown-text">Storage formats</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./targets_mech.html">
- <span class="dropdown-text">Pipeline mechanics</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./remote.html">
- <span class="dropdown-text">Query order</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./blas.html">
- <span class="dropdown-text">Linear algebra (BLAS)</span></a>
-  </li>  
-    </ul>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="./status.html"> 
-<span class="menu-text">Run status</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="https://github.com/noamross/targets-performance"> 
-<span class="menu-text">GitHub repository</span></a>
-  </li>  
-</ul>
-          </div> <!-- /navcollapse -->
-            <div class="quarto-navbar-tools">
-</div>
-            <div id="quarto-search" class="" title="Search"></div>
-      </div> <!-- /container-fluid -->
-    </nav>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
-<!-- sidebar -->
-<!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#guides" id="toc-guides" class="nav-link active" data-scroll-target="#guides">Guides</a></li>
-  <li><a href="#benchmarks" id="toc-benchmarks" class="nav-link" data-scroll-target="#benchmarks">Benchmarks</a></li>
-  <li><a href="#how-to-read-the-results" id="toc-how-to-read-the-results" class="nav-link" data-scroll-target="#how-to-read-the-results">How to read the results</a></li>
-  <li><a href="#largest-gaps-between-methods" id="toc-largest-gaps-between-methods" class="nav-link" data-scroll-target="#largest-gaps-between-methods">Largest gaps between methods</a></li>
-  <li><a href="#where-this-comes-from" id="toc-where-this-comes-from" class="nav-link" data-scroll-target="#where-this-comes-from">Where this comes from</a></li>
-  </ul>
-</nav>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="./"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
     </div>
-<!-- main -->
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Start</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#what-do-you-want-to-do" class="nav-link active" data-scroll-target="#what-do-you-want-to-do">
+What do you want to do?
+</a>
+</li>
+<li>
+<a href="#how-far-to-trust-this" class="nav-link" data-scroll-target="#how-far-to-trust-this">
+How far to trust this
+</a>
+</li>
+<li>
+<a href="#let-an-agent-do-the-work" class="nav-link" data-scroll-target="#let-an-agent-do-the-work">
+Let an agent do the work
+</a>
+</li>
+<li>
+<a href="#take-only-the-parts-that-you-need" class="nav-link" data-scroll-target="#take-only-the-parts-that-you-need">
+Take only the parts that you need
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">R performance benchmarks</h1>
+<h1 class="title">Fast R pipelines, on your computer and in the cloud</h1>
 </div>
-
-
-
+<div>
+<div class="description">
+Where to start, the main results, how far to trust them, and the skills that let an agent do the work.
+</div>
+</div>
 <div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
+</div>
 
 </header>
 
 
-<p>Which way of doing a common job in R is fastest, and does it give the same result? These pages answer that with measurements on 9 platforms: Linux, macOS and Windows, x64 and arm64 processors, several linear algebra (BLAS) libraries, and the release and development versions of R. The tests run again each week when R or a package has a new version. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
-<section id="guides" class="level2">
-<h2 class="anchored" data-anchor-id="guides">Guides</h2>
-<p>What to use when, with the numbers behind it and code to copy. They are written for anyone who uses R; two are about pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>.</p>
-<div class="cell">
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Page</th>
-<th style="text-align: left;">What it covers</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><a href="./guide-swaps.html">Common replacements</a></td>
-<td style="text-align: left;">Which slow idioms have a faster function that does the same job, and what to watch for.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./guide-models.html">Fitting models faster</a></td>
-<td style="text-align: left;">Collapsing identical rows and using weights, reusing work between fits, and which package to use for dense, sparse and penalized models.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./guide-files.html">Reading, writing and storing data</a></td>
-<td style="text-align: left;">CSV, parquet, qs2 and rds: speed, file size, and which column types survive.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./guide-shared-data.html">One big table that many steps use</a></td>
-<td style="text-align: left;">For {targets} pipelines: how to store a table so that each step loads only what it needs. Also rasters and results of SQL queries.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./guide-iteration.html">Changing code without rebuilding everything</a></td>
-<td style="text-align: left;">For {targets} pipelines: quick small rebuilds, and keeping results when you switch between versions of the code.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./guide-repeatable.html">Results that change by themselves</a></td>
-<td style="text-align: left;">Row order in SQL, sums of decimal numbers, random numbers in parallel code, and differences between machines.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./guide-platforms.html">Do these results hold on my machine?</a></td>
-<td style="text-align: left;">How often the ranking changes between operating systems and processors, and why.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</section>
-<section id="benchmarks" class="level2">
-<h2 class="anchored" data-anchor-id="benchmarks">Benchmarks</h2>
-<p>All results by topic, with charts for every task.</p>
+<p>This site shows how to make R code faster, and how to run it on machines that start empty and disappear after minutes: GitHub’s runners, the cloud sessions of Claude and Copilot, containers and WebAssembly. Most pages open with what to do and have code to copy. The advice rests on our own measurements.</p>
+<section id="what-do-you-want-to-do" class="section level2">
+<h2 class="anchored" data-anchor-id="what-do-you-want-to-do">What do you want to do?</h2>
 <table class="caption-top table">
+<caption>
+Where to start
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Topic</th>
-<th style="text-align: left;">What it compares</th>
-<th style="text-align: right;">Benchmarks</th>
-<th style="text-align: right;">Tasks</th>
+<th>You want to
+</th>
+<th>In short
+</th>
+<th>Read
+</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">Replacements for common base R and dplyr operations: grouped statistics, matrix row and column statistics, sorting, unique values, matching, joins, conditional and lagged columns, and how the threaded ones scale.</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">72</td>
+<td>make slow R code or a slow pipeline faster
+</td>
+<td>The choice of function often decides. In 97 of 229 tasks that we timed, the slowest way took at least ten times as long as the fastest
+</td>
+<td><a href="faster/index.html">Faster pipelines</a>
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">44</td>
+<td>set up R on GitHub Actions
+</td>
+<td>One step does it. rig, which it uses, installed R and 146 packages in 6.2 s without a cache. The usual actions took 102 s with theirs
+</td>
+<td><a href="github/index.html">Set up R in seconds</a>
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
-<td style="text-align: left;">Writing and reading R objects in formats a targets store can use (rds, qs2, parquet and others), with threads, and reading only some columns or rows.</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">42</td>
+<td>check a package on Linux, macOS and Windows
+</td>
+<td>Call one workflow, with few billed minutes while you work on a draft
+</td>
+<td><a href="github/packages.html">Check a package</a>
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./targets_mech.html">Pipeline mechanics</a></td>
-<td style="text-align: left;">Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">48</td>
+<td>run a pipeline on GitHub, every night for example
+</td>
+<td>Keep its results in the cache. A run with nothing to update took 3.9 to 5.7 s, setup of R not included
+</td>
+<td><a href="pipelines/index.html">One runner that keeps its results</a>
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./remote.html">Query order</a></td>
-<td style="text-align: left;">The same query written in different orders, such as filtering before or after a join, on several back ends.</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">8</td>
+<td>spread a long pipeline over several runners
+</td>
+<td>48 tasks of 20 s took 242 s on one runner and 94 s with three more. It saves time, not billed minutes
+</td>
+<td><a href="pipelines/several.html">Several runners</a>
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./blas.html">Linear algebra (BLAS)</a></td>
-<td style="text-align: left;">Matrix operations under the BLAS library that each runner's R is linked to. Each platform has one BLAS, so the comparison is between platforms.</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">8</td>
+<td>share results between computers, colleagues and GitHub
+</td>
+<td>Try the simple ways first. For more there is our package tarchive
+</td>
+<td><a href="results/index.html">Which way for which case</a>
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
-<td style="text-align: left;">Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">20</td>
+<td>let Claude or Copilot run your code in the cloud
+</td>
+<td>R is missing there, and the hosts of its packages are blocked. With a setup script and four more hosts allowed, a pipeline with a report was done after 15 s, in an imitation
+</td>
+<td><a href="agents/index.html">Claude and Copilot</a>
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./textfiles.html">Text files</a></td>
-<td style="text-align: left;">Reading and writing CSV files, whole or some columns, and turning text into dates.</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">4</td>
+<td>run a job, an API or a Shiny app in a container
+</td>
+<td>Give it 1 GiB of memory or more. With 512 MiB, a small pipeline finished in 2 of 7 runs
+</td>
+<td><a href="containers/index.html">Images and jobs</a>, <a href="containers/apps.html">APIs and Shiny apps</a>
+</td>
+</tr>
+<tr class="odd">
+<td>call an R function from JavaScript
+</td>
+<td>R runs as WebAssembly in Node, Deno, Bun and edge workers. It started in 0.5 to 0.8 s in the first three
+</td>
+<td><a href="wasm/index.html">WebAssembly</a>
+</td>
+</tr>
+<tr class="even">
+<td>have one setup for all of these
+</td>
+<td>One lock file and one script serve your computer, GitHub, agents and containers
+</td>
+<td><a href="reference/setup.html">Set up a repository</a>
+</td>
+</tr>
+<tr class="odd">
+<td>find out where a job should run
+</td>
+<td>A table by kind of job, from a single script to a Shiny app
+</td>
+<td><a href="reference/choose.html">Choose where to run</a>
+</td>
 </tr>
 </tbody>
 </table>
-<p>A <em>task</em> is one job on one data shape (for example a grouped mean over a million rows). A <em>method</em> is one way to do it (for example <code>dplyr</code>, <code>data.table</code> or <code>collapse</code>). Where a task has a reference method, the benchmark records whether each other method returned an identical result. Methods marked † did not on at least one platform. The pipeline benchmarks do not record this.</p>
+<p>If something fails, search <a href="reference/failures.html">What goes wrong</a> for the error text. For a package or a feature, look at <a href="reference/packages.html">Packages</a> and <a href="reference/capabilities.html">What works where</a>.</p>
 </section>
-<section id="how-to-read-the-results" class="level2">
-<h2 class="anchored" data-anchor-id="how-to-read-the-results">How to read the results</h2>
-<p>The tests run on shared virtual machines (GitHub Actions) of different speeds, so the benchmark pages compare <strong>ratios</strong>, not seconds: each method's time divided by the fastest method's time for the same task on the same platform. 1x is the fastest; 10x took ten times as long. A method that is fastest on every platform is a safe choice; a method whose rank changes between platforms is not.</p>
+<section id="how-far-to-trust-this" class="section level2">
+<h2 class="anchored" data-anchor-id="how-far-to-trust-this">How far to trust this</h2>
+<ul>
+<li><strong>Only GitHub’s runners are real machines of the platform.</strong> Those of Claude, Copilot, Cloudflare, AWS and Google were imitated on them, with the limits and network rules that the platforms publish. Nothing ran on an account there.</li>
+<li><strong>Small differences mean little.</strong> Runners are shared machines. The slowest run of an installation took up to 2.1 times as long as the fastest of the same kind. Many other times come from a single run, and the pages say so.</li>
+<li><strong>Comparisons of functions are firmer.</strong> They ran on 9 platforms with Linux, macOS and Windows, and are repeated once a month if R or a package has a new version.</li>
+<li><strong>Some tools are young.</strong> The projects and lock files of rig are <a href="https://github.com/r-lib/rig/releases/tag/v0.10.0">new since September 2026</a>. tarchive, crew.gha and the actions of this project are new as well, and may change.</li>
+</ul>
+<p><a href="methods.html">How it was measured</a> has the details, and what was not tested.</p>
 </section>
-<section id="largest-gaps-between-methods" class="level2">
-<h2 class="anchored" data-anchor-id="largest-gaps-between-methods">Largest gaps between methods</h2>
-<p>The tasks where the choice of method matters most: the slowest method's median time across platforms, relative to the fastest.</p>
+<section id="let-an-agent-do-the-work" class="section level2">
+<h2 class="anchored" data-anchor-id="let-an-agent-do-the-work">Let an agent do the work</h2>
+<p>The same knowledge is packed into seven skills, which are instructions that a coding agent loads when a task needs them. For Claude Code:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">claude</span> plugin install r-cloud-pipelines <span class="hl-constant">--marketplace</span> noamross/r-cloud-pipelines</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>For another agent, copy the folders in <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/skills"><code>skills/</code></a> to where it looks for skills. Then ask in your own words:</p>
 <table class="caption-top table">
+<caption>
+The skills
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Topic</th>
-<th style="text-align: left;">Task</th>
-<th style="text-align: left;">Fastest</th>
-<th style="text-align: left;">Slowest</th>
-<th style="text-align: left;">Slowest / fastest</th>
+<th>Skill
+</th>
+<th>Ask, for example
+</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">combine 5 tables x 100000 keys</td>
-<td style="text-align: left;">cbind_cols</td>
-<td style="text-align: left;">reduce_merge</td>
-<td style="text-align: left;">4,138x</td>
+<td><code>targets-performance</code>
+</td>
+<td>“Why is this pipeline slow? Make it faster.”
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
-<td style="text-align: left;">ggmeans_read</td>
-<td style="text-align: left;">plot_data_only_drawn_later</td>
-<td style="text-align: left;">plot_built_in_data_function</td>
-<td style="text-align: left;">1,594x</td>
+<td><code>targets-cloud-cas</code>
+</td>
+<td>“Two colleagues should reuse the results of this pipeline.”
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_quantile90_chr_many</td>
-<td style="text-align: left;">collapse_fnth_GRP †</td>
-<td style="text-align: left;">dplyr</td>
-<td style="text-align: left;">911x</td>
+<td><code>r-fast-gha</code>
+</td>
+<td>“Our checks take 15 minutes. Make them faster, with fewer billed minutes.”
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_sum_chr_many</td>
-<td style="text-align: left;">collapse_GRP</td>
-<td style="text-align: left;">base_aggregate †</td>
-<td style="text-align: left;">800x</td>
+<td><code>r-targets-gha</code>
+</td>
+<td>“Run this pipeline on GitHub every night, and build only what changed.”
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">rbind 100 dfs x 1000 rows</td>
-<td style="text-align: left;">collapse_rbind</td>
-<td style="text-align: left;">Reduce_rbind</td>
-<td style="text-align: left;">746x</td>
+<td><code>r-cloud-agents</code>
+</td>
+<td>“Make this repository work in Claude’s cloud.”
+</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
-<td style="text-align: left;">lasso logistic path, same data</td>
-<td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows</td>
-<td style="text-align: left;">glmnet::glmnet() on all rows</td>
-<td style="text-align: left;">705x</td>
+<td><code>r-containers</code>
+</td>
+<td>“Put this Shiny app on Cloud Run.”
+</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
-<td style="text-align: left;">one factor with 200 levels, 100,000 rows</td>
-<td style="text-align: left;">collapse::fwithin() + flm()</td>
-<td style="text-align: left;">lm()</td>
-<td style="text-align: left;">536x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_mean_chr_many</td>
-<td style="text-align: left;">collapse_GRP †</td>
-<td style="text-align: left;">base_tapply</td>
-<td style="text-align: left;">522x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">row mean/sum of 10-col matrix</td>
-<td style="text-align: left;">Rfast_rowmeans</td>
-<td style="text-align: left;">apply_mean</td>
-<td style="text-align: left;">488x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
-<td style="text-align: left;">ggpoints_write</td>
-<td style="text-align: left;">plot_data_only_drawn_later</td>
-<td style="text-align: left;">png_file</td>
-<td style="text-align: left;">487x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">running total that never drops below zero</td>
-<td style="text-align: left;">Rcpp function</td>
-<td style="text-align: left;">Reduce(accumulate = TRUE)</td>
-<td style="text-align: left;">465x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./vectorize.html">Vectorization</a></td>
-<td style="text-align: left;">rbind 1000 dfs x 10 rows</td>
-<td style="text-align: left;">collapse_rbind</td>
-<td style="text-align: left;">Reduce_rbind</td>
-<td style="text-align: left;">454x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./models.html">Model fitting</a></td>
-<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns</td>
-<td style="text-align: left;">.lm.fit()</td>
-<td style="text-align: left;">fixest::feols.fit()</td>
-<td style="text-align: left;">396x</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="./storage.html">Storage formats</a></td>
-<td style="text-align: left;">ggmeans_write</td>
-<td style="text-align: left;">plot_data_only_drawn_later</td>
-<td style="text-align: left;">png_file</td>
-<td style="text-align: left;">362x</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="./fastfns.html">Fast functions</a></td>
-<td style="text-align: left;">grouped_sum_int_few</td>
-<td style="text-align: left;">collapse_GRP</td>
-<td style="text-align: left;">base_aggregate †</td>
-<td style="text-align: left;">361x</td>
+<td><code>r-webr</code>
+</td>
+<td>“Our Node server has to call this R function.”
+</td>
 </tr>
 </tbody>
 </table>
-<p>† This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
 </section>
-<section id="where-this-comes-from" class="level2">
-<h2 class="anchored" data-anchor-id="where-this-comes-from">Where this comes from</h2>
-<p>The benchmark scripts are in <a href="https://github.com/noamross/targets-performance/tree/main/bench"><code>bench/</code></a> of the repository, the stored results on its <a href="https://github.com/noamross/targets-performance/tree/bench-results/latest"><code>bench-results</code> branch</a>. The same results are the evidence for <a href="https://github.com/noamross/targets-performance">targets-performance</a>, a set of instructions that lets coding agents such as Claude Code find and fix slow {targets} pipelines; its <a href="https://github.com/noamross/targets-performance/tree/main/skills/targets-performance/references">reference pages</a> go into more detail.</p>
-<p>Whether every script ran on every platform, and what changed since the previous run, is on the <a href="./status.html">run status</a> page.</p>
-
-
+<section id="take-only-the-parts-that-you-need" class="section level2">
+<h2 class="anchored" data-anchor-id="take-only-the-parts-that-you-need">Take only the parts that you need</h2>
+<ul>
+<li><strong><a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates">Templates</a></strong> to copy: a pipeline with a report, a package, an API or Shiny app in a container, a function as WebAssembly.</li>
+<li><strong><a href="https://github.com/noamross/r-cloud-pipelines#in-github-actions">Actions and workflows</a></strong> for GitHub: set up R, keep the results of a pipeline, check a package, try a repository in other environments.</li>
+<li><strong>R packages:</strong> <a href="results/stores.html">tarchive</a> stores results in several places at once, and <a href="pipelines/several.html">crew.gha</a> adds GitHub runners to a pipeline.</li>
+</ul>
+<p>Each page also exists as Markdown, for agents: write <code>.md</code> in place of <code>.html</code> in its address. <a href="https://noamross.github.io/r-cloud-pipelines/llms.txt"><code>llms.txt</code></a> lists them all.</p>
 </section>
 
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
-  window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
-    const isCodeAnnotation = (el) => {
-      for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
-          return true;
-        }
-      }
-      return false;
-    }
-    const onCopySuccess = function(e) {
-      // button target
-      const button = e.trigger;
-      // don't keep focus
-      button.blur();
-      // flash "checked"
-      button.classList.add('code-copy-button-checked');
-      var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
-      let tooltip;
-      if (window.bootstrap) {
-        button.setAttribute("data-bs-toggle", "tooltip");
-        button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
-            customClass: "code-copy-button-tooltip",
-            offset: [0, -8]});
-        tooltip.show();    
-      }
-      setTimeout(function() {
-        if (tooltip) {
-          tooltip.hide();
-          button.removeAttribute("data-bs-title");
-          button.removeAttribute("data-bs-toggle");
-          button.removeAttribute("data-bs-placement");
-        }
-        button.setAttribute("title", currentTitle);
-        button.classList.remove('code-copy-button-checked');
-      }, 1000);
-      // clear code selection
-      e.clearSelection();
-    }
-    const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-    }
-    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-      text: getTextToCopy
-    });
-    clipboard.on('success', onCopySuccess);
-    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-        text: getTextToCopy,
-        container: window.document.getElementById('quarto-embedded-source-code-modal')
-      });
-      clipboardModal.on('success', onCopySuccess);
-    }
-      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-      var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
-      var isInternal = (href) => {
-          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-      }
-      // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-      for (var i=0; i<links.length; i++) {
-        const link = links[i];
-        if (!isInternal(link.href)) {
-          // undo the damage that might have been done by quarto-nav.js in the case of
-          // links that we want to consider external
-          if (link.dataset.originalHref !== undefined) {
-            link.href = link.dataset.originalHref;
-          }
-          if (!link.classList.contains('no-external-icon')) {
-          }
-        }
-      }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
-    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-      const config = {
-        allowHTML: true,
-        maxWidth: 500,
-        delay: 100,
-        arrow: false,
-        appendTo: function(el) {
-            return el.parentElement;
-        },
-        interactive: true,
-        interactiveBorder: 10,
-        theme: 'quarto',
-        placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
-      };
-      if (contentFn) {
-        config.content = contentFn;
-      }
-      if (onTriggerFn) {
-        config.onTrigger = onTriggerFn;
-      }
-      if (onUntriggerFn) {
-        config.onUntrigger = onUntriggerFn;
-      }
-      window.tippy(el, config); 
-    }
-    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-    for (var i=0; i<noterefs.length; i++) {
-      const ref = noterefs[i];
-      tippyHover(ref, function() {
-        // use id or data attribute instead here
-        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-        try { href = new URL(href).hash; } catch {}
-        const id = href.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note) {
-          return note.innerHTML;
-        } else {
-          return "";
-        }
-      });
-    }
-    const xrefs = window.document.querySelectorAll('a.quarto-xref');
-    const processXRef = (id, note) => {
-      // Strip column container classes
-      const stripColumnClz = (el) => {
-        el.classList.remove("page-full", "page-columns");
-        if (el.children) {
-          for (const child of el.children) {
-            stripColumnClz(child);
-          }
-        }
-      }
-      stripColumnClz(note)
-      if (id === null || id.startsWith('sec-')) {
-        // Special case sections, only their first couple elements
-        const container = document.createElement("div");
-        if (note.children && note.children.length > 2) {
-          container.appendChild(note.children[0].cloneNode(true));
-          for (let i = 1; i < note.children.length; i++) {
-            const child = note.children[i];
-            if (child.tagName === "P" && child.innerText === "") {
-              continue;
-            } else {
-              container.appendChild(child.cloneNode(true));
-              break;
-            }
-          }
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(container);
-          }
-          return container.innerHTML
-        } else {
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(note);
-          }
-          return note.innerHTML;
-        }
-      } else {
-        // Remove any anchor links if they are present
-        const anchorLink = note.querySelector('a.anchorjs-link');
-        if (anchorLink) {
-          anchorLink.remove();
-        }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(note);
-        }
-        if (note.classList.contains("callout")) {
-          return note.outerHTML;
-        } else {
-          return note.innerHTML;
-        }
-      }
-    }
-    for (var i=0; i<xrefs.length; i++) {
-      const xref = xrefs[i];
-      tippyHover(xref, undefined, function(instance) {
-        instance.disable();
-        let url = xref.getAttribute('href');
-        let hash = undefined; 
-        if (url.startsWith('#')) {
-          hash = url;
-        } else {
-          try { hash = new URL(url).hash; } catch {}
-        }
-        if (hash) {
-          const id = hash.replace(/^#\/?/, "");
-          const note = window.document.getElementById(id);
-          if (note !== null) {
-            try {
-              const html = processXRef(id, note.cloneNode(true));
-              instance.setContent(html);
-            } finally {
-              instance.enable();
-              instance.show();
-            }
-          } else {
-            // See if we can fetch this
-            fetch(url.split('#')[0])
-            .then(res => res.text())
-            .then(html => {
-              const parser = new DOMParser();
-              const htmlDoc = parser.parseFromString(html, "text/html");
-              const note = htmlDoc.getElementById(id);
-              if (note !== null) {
-                const html = processXRef(id, note);
-                instance.setContent(html);
-              } 
-            }).finally(() => {
-              instance.enable();
-              instance.show();
-            });
-          }
-        } else {
-          // See if we can fetch a full url (with no hash to target)
-          // This is a special case and we should probably do some content thinning / targeting
-          fetch(url)
-          .then(res => res.text())
-          .then(html => {
-            const parser = new DOMParser();
-            const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.querySelector('main.content');
-            if (note !== null) {
-              // This should only happen for chapter cross references
-              // (since there is no id in the URL)
-              // remove the first header
-              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-                note.children[0].remove();
-              }
-              const html = processXRef(null, note);
-              instance.setContent(html);
-            } 
-          }).finally(() => {
-            instance.enable();
-            instance.show();
-          });
-        }
-      }, function(instance) {
-      });
-    }
-        let selectedAnnoteEl;
-        const selectorForAnnotation = ( cell, annotation) => {
-          let cellAttr = 'data-code-cell="' + cell + '"';
-          let lineAttr = 'data-code-annotation="' +  annotation + '"';
-          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-          return selector;
-        }
-        const selectCodeLines = (annoteEl) => {
-          const doc = window.document;
-          const targetCell = annoteEl.getAttribute("data-target-cell");
-          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-          const lineIds = lines.map((line) => {
-            return targetCell + "-" + line;
-          })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
-          if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
-            }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
-            }
-            placeBand(gutterDiv, el, lastEl);
-            selectedAnnoteEl = annoteEl;
-          }
-        };
-        const unselectCodeLines = () => {
-          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-          elementsIds.forEach((elId) => {
-            const div = window.document.getElementById(elId);
-            if (div) {
-              div.remove();
-            }
-          });
-          selectedAnnoteEl = undefined;
-        };
-          // Handle positioning of the toggle
-      window.addEventListener(
-        "resize",
-        throttle(() => {
-          elRect = undefined;
-          if (selectedAnnoteEl) {
-            selectCodeLines(selectedAnnoteEl);
-          }
-        }, 10)
-      );
-      function throttle(fn, ms) {
-      let throttle = false;
-      let timer;
-        return (...args) => {
-          if(!throttle) { // first call gets through
-              fn.apply(this, args);
-              throttle = true;
-          } else { // all the others get throttled
-              if(timer) clearTimeout(timer); // cancel #2
-              timer = setTimeout(() => {
-                fn.apply(this, args);
-                timer = throttle = false;
-              }, ms);
-          }
-        };
-      }
-        // Attach click handler to the DT
-        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-        for (const annoteDlNode of annoteDls) {
-          annoteDlNode.addEventListener('click', (event) => {
-            const clickedEl = event.target;
-            if (clickedEl !== selectedAnnoteEl) {
-              unselectCodeLines();
-              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-              if (activeEl) {
-                activeEl.classList.remove('code-annotation-active');
-              }
-              selectCodeLines(clickedEl);
-              clickedEl.classList.add('code-annotation-active');
-            } else {
-              // Unselect the line
-              unselectCodeLines();
-              clickedEl.classList.remove('code-annotation-active');
-            }
-          });
-        }
-    const findCites = (el) => {
-      const parentEl = el.parentElement;
-      if (parentEl) {
-        const cites = parentEl.dataset.cites;
-        if (cites) {
-          return {
-            el,
-            cites: cites.split(' ')
-          };
-        } else {
-          return findCites(el.parentElement)
-        }
-      } else {
-        return undefined;
-      }
-    };
-    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-    for (var i=0; i<bibliorefs.length; i++) {
-      const ref = bibliorefs[i];
-      const citeInfo = findCites(ref);
-      if (citeInfo) {
-        tippyHover(citeInfo.el, function() {
-          var popup = window.document.createElement('div');
-          citeInfo.cites.forEach(function(cite) {
-            var citeDiv = window.document.createElement('div');
-            citeDiv.classList.add('hanging-indent');
-            citeDiv.classList.add('csl-entry');
-            var biblioDiv = window.document.getElementById('ref-' + cite);
-            if (biblioDiv) {
-              citeDiv.innerHTML = biblioDiv.innerHTML;
-            }
-            popup.appendChild(citeDiv);
-          });
-          return popup.innerHTML;
-        });
-      }
-    }
-  });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-</div> <!-- /content -->
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
 <footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>Source, benchmark scripts and the skill: <a href="https://github.com/noamross/targets-performance">github.com/noamross/targets-performance</a></p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
     </div>
   </div>
 </footer>
-
-
-
-
-</body></html>
+</body>
+</html>

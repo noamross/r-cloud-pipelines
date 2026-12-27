@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Which hosts to allow, how a hook installs R in each session, what lasts, and what to tell the agent.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/agents/index.html">
+<title>R in the cloud sessions of Claude and Copilot – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">Claude and Copilot</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#what-works-out-of-the-box" class="nav-link active" data-scroll-target="#what-works-out-of-the-box">
+What works out of the box
+</a>
+</li>
+<li>
+<a href="#copy-the-setup" class="nav-link" data-scroll-target="#copy-the-setup">
+Copy the setup
+</a>
+<ul>
+<li>
+<a href="#claude" class="nav-link" data-scroll-target="#claude">
+Claude
+</a>
+</li>
+<li>
+<a href="#copilot" class="nav-link" data-scroll-target="#copilot">
+Copilot
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#allow-the-hosts" class="nav-link" data-scroll-target="#allow-the-hosts">
+Allow the hosts
+</a>
+</li>
+<li>
+<a href="#what-lasts-between-sessions" class="nav-link" data-scroll-target="#what-lasts-between-sessions">
+What lasts between sessions
+</a>
+<ul>
+<li>
+<a href="#start-with-finished-results" class="nav-link" data-scroll-target="#start-with-finished-results">
+Start with finished results
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#if-hosts-cannot-be-allowed-conda-forge" class="nav-link" data-scroll-target="#if-hosts-cannot-be-allowed-conda-forge">
+If hosts cannot be allowed: conda-forge
+</a>
+</li>
+<li>
+<a href="#try-it-before-you-rely-on-it" class="nav-link" data-scroll-target="#try-it-before-you-rely-on-it">
+Try it before you rely on it
+</a>
+</li>
+<li>
+<a href="#agents-md" class="nav-link" data-scroll-target="#agents-md">
+What to tell the agent
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/agents/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Other machines</a></li><li class="breadcrumb-item"><a href="index.html">Claude and Copilot</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">R in the cloud sessions of Claude and Copilot</h1>
+</div>
+<div>
+<div class="description">
+Which hosts to allow, how a hook installs R in each session, what lasts, and what to tell the agent.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Out of the box, R does not work in Claude’s cloud: it is not installed, and the hosts of R and its packages are blocked. Commit a <code>setup.sh</code> and a hook that runs it, and allow <a href="https://code.claude.com/docs/en/cloud-environments#allow-specific-domains">four more hosts</a>. The template’s targets pipeline and Quarto report then take 15 s from a bare machine. Copilot’s cloud sandbox needs the same, and an imitation of it passed too, on one computer. Copilot on GitHub Actions installs before its firewall starts, so it needs no hosts for that, and took 15 s, also imitated.</p>
+<p><strong>No real Claude or Copilot session was used.</strong> “Imitated” means a container on a GitHub runner with the CPUs, memory, disk and network rules that the platform publishes (<a href="../methods.html#real-and-imitated">how</a>). “Documented” means the platform’s own pages say so.</p>
+<section id="what-works-out-of-the-box" class="section level2">
+<h2 class="anchored" data-anchor-id="what-works-out-of-the-box">What works out of the box</h2>
+<table class="caption-top table">
+<caption>
+The template’s targets pipeline and Quarto report, setup and run from a bare machine. Source: measurements <code>environments/environments.csv</code>, GitHub Actions, 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+</th>
+<th>Claude
+</th>
+<th>Copilot on GitHub Actions
+</th>
+<th>Copilot cloud sandbox
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R at the start
+</td>
+<td>documented: <a href="https://code.claude.com/docs/en/cloud-environments">no</a>
+</td>
+<td>GitHub’s runners <a href="../github/runners.html">have none</a>
+</td>
+<td>not tried
+</td>
+</tr>
+<tr class="even">
+<td>rig and <code>setup.sh</code>, default rules
+</td>
+<td>imitated: <span class="no">fails</span>, hosts blocked
+</td>
+<td>imitated: works, 15 s (setup steps run before the firewall)
+</td>
+<td>imitated: <span class="no">fails</span>, hosts blocked
+</td>
+</tr>
+<tr class="odd">
+<td>The same, R hosts allowed
+</td>
+<td>imitated: works, 15 s
+</td>
+<td>not needed to install
+</td>
+<td>imitated on one computer: works, 13 s
+</td>
+</tr>
+<tr class="even">
+<td>conda-forge with pixi, default rules
+</td>
+<td>imitated: works, 14 s
+</td>
+<td>not tried
+</td>
+<td>imitated: works, 13 s
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="copy-the-setup" class="section level2">
+<h2 class="anchored" data-anchor-id="copy-the-setup">Copy the setup</h2>
+<p>First the repository needs a lock file, <code>rproj.lock</code>: see <a href="../reference/setup.html">Set up a repository</a>, which also covers <code>renv.lock</code> and shows each file. Then, from the root of the repository:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode sh"><code class="sourceCode sh"><span class="hl-property">base</span>=https://raw.githubusercontent.com/noamross/r-cloud-pipelines/main/templates/pipeline
+<span class="hl-keyword">for</span> <span class="hl-property">f</span> <span class="hl-keyword">in</span> setup.sh .claude/settings.json .github/hooks/setup.json .github/workflows/copilot-setup-steps.yml; <span class="hl-keyword">do</span>
+  <span class="hl-keyword">if</span> [ -e <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string">&quot;</span> ]; <span class="hl-keyword">then</span> <span class="hl-function">echo</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string"> exists: compare it with </span><span class="hl-operator">$</span><span class="hl-property">base</span><span class="hl-string">/</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string">&quot;</span>
+  <span class="hl-keyword">else</span> <span class="hl-function">mkdir</span> <span class="hl-constant">-p</span> <span class="hl-string">&quot;</span><span class="hl-embedded">$(</span><span class="hl-function">dirname</span><span class="hl-embedded"> </span><span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string">&quot;</span><span class="hl-embedded">)</span><span class="hl-string">&quot;</span> <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">base</span><span class="hl-string">/</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string">&quot;</span> <span class="hl-constant">-o</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">f</span><span class="hl-string">&quot;</span>; <span class="hl-keyword">fi</span>
+<span class="hl-keyword">done</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<table class="caption-top table">
+<caption>
+The three ways in. Copy only the ones for the agent you use
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File
+</th>
+<th>Runs <code>setup.sh</code>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.claude/settings.json</code>
+</td>
+<td>when a Claude cloud session starts or resumes
+</td>
+</tr>
+<tr class="even">
+<td><code>.github/workflows/copilot-setup-steps.yml</code>
+</td>
+<td>before Copilot starts on GitHub Actions. It adds the developer tools
+</td>
+</tr>
+<tr class="odd">
+<td><code>.github/hooks/setup.json</code>
+</td>
+<td>when a Copilot cloud sandbox starts
+</td>
+</tr>
+</tbody>
+</table>
+<p>Then allow the hosts, merge into the default branch and start a new session.</p>
+<section id="claude" class="section level3">
+<h3 class="anchored" data-anchor-id="claude">Claude</h3>
+<ul>
+<li>The hook runs <a href="https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions">at every start and resume</a>, so <code>setup.sh</code> skips what is there. It does nothing on your own computer: the command <a href="https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions">stops unless the session is remote</a>.</li>
+<li>A hook is cancelled after <a href="https://code.claude.com/docs/en/cloud-environments#time-limits">10 min</a> unless it sets a <code>timeout</code>. The template sets one.</li>
+<li>What a hook prints to standard output <a href="https://code.claude.com/docs/en/hooks">goes into Claude’s context</a>. <code>setup.sh</code> sends its output to standard error for this reason.</li>
+<li>A session with several repositories <a href="https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions">loads no hooks</a>, and neither does a <a href="https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions">cloud thread of a project</a>. Put <code>cd &lt;repository&gt; &amp;&amp; bash setup.sh</code> into the environment’s setup script instead. Claude <a href="https://code.claude.com/docs/en/web-quickstart">clones before it runs</a>; in which folder the script starts was not tried.</li>
+<li>The setup script lives in Claude’s settings. Its result is cached <a href="https://code.claude.com/docs/en/cloud-environments#script-requirements">if it takes about 5 minutes or less</a>. If it exits with an error, <a href="https://code.claude.com/docs/en/cloud-environments#script-requirements">the session fails or starts without what it installs</a>; add <code>|| true</code> if a session without R is better than none.</li>
+<li>Traffic goes through a proxy with its own certificate. A program that brings its own list of certificates fails with <code>self signed certificate in certificate chain</code>. Set <code>SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt</code> for it.</li>
+</ul>
+</section>
+<section id="copilot" class="section level3">
+<h3 class="anchored" data-anchor-id="copilot">Copilot</h3>
+<ul>
+<li>Copilot reads <code>copilot-setup-steps.yml</code> <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment">only on the default branch</a>. It <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes">applies only to sessions on GitHub Actions</a>, and the sandbox is <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes">the default where both are offered</a>. So set up both.</li>
+<li>If a setup step fails, <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment#customizing-copilots-development-environment-with-copilot-setup-steps">Copilot starts anyway</a>. A broken setup then looks like missing R. Start the workflow by hand after the merge and read its log.</li>
+<li>A sandbox hook has a default timeout of <a href="https://docs.github.com/en/copilot/reference/hooks-reference">30 seconds</a>, too short to install. Keep <code>timeoutSec</code>. A hook that fails is <a href="https://docs.github.com/en/copilot/reference/hooks-reference">only logged</a>.</li>
+<li>The hook’s condition keeps it from running in Copilot CLI on your computer. It needs <code>COPILOT_AGENT_PROMPT</code>, which <a href="https://docs.github.com/en/copilot/reference/hooks-reference#cloud-agent-execution-environment">GitHub documents for jobs in the cloud</a>. A sandbox that you open with <code>copilot --cloud</code> has no prompt, so the hook may do nothing there (not tried).</li>
+</ul>
+</section>
+</section>
+<section id="allow-the-hosts" class="section level2">
+<h2 class="anchored" data-anchor-id="allow-the-hosts">Allow the hosts</h2>
+<p>Claude’s default rules allow GitHub, conda-forge, PyPI, npm and Ubuntu’s archives, <a href="https://code.claude.com/docs/en/cloud-environments#access-levels">but not R’s hosts</a>. Copilot’s recommended list <a href="https://docs.github.com/en/copilot/reference/copilot-allowlist-reference">has nothing for R</a>.</p>
+<table class="caption-top table">
+<caption>
+Hosts to add for rig
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Host
+</th>
+<th>What comes from it
+</th>
+<th>Needed to
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>p3m.dev</code>
+</td>
+<td>packages
+</td>
+<td>install from a lock file
+</td>
+</tr>
+<tr class="even">
+<td><code>rspm-sync.rstudio.com</code>
+</td>
+<td>packages
+</td>
+<td>install from a lock file
+</td>
+</tr>
+<tr class="odd">
+<td><code>cdn.posit.co</code>
+</td>
+<td>R
+</td>
+<td>install from a lock file
+</td>
+</tr>
+<tr class="even">
+<td><code>api.r-hub.io</code>
+</td>
+<td>the list of R versions
+</td>
+<td>install from a lock file
+</td>
+</tr>
+<tr class="odd">
+<td><code>ppm.r-pkg.org</code>
+</td>
+<td>package index
+</td>
+<td>add or lock packages, <code>setup.sh dev</code>, and always for <code>templates/package</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>ppm-bioc.r-pkg.org</code>
+</td>
+<td>Bioconductor’s package index
+</td>
+<td>the same
+</td>
+</tr>
+</tbody>
+</table>
+<p>The template ran with only the first four allowed, in imitations of Claude’s machine and of Copilot’s sandbox. Source: measurements <code>environments/hosts.csv</code>, one computer, 2026-12-26. The times in this page are from runs with all six.</p>
+<p>Also add the hosts that your code gets data from, and those that reports load scripts from (tables of tinytable and modelsummary: <code>cdn.jsdelivr.net</code>). Some <a href="../reference/choose.html#geospatial-work">spatial tools</a> need more.</p>
+<ul>
+<li><strong>Claude:</strong> at claude.ai/code, open the <a href="https://code.claude.com/docs/en/cloud-environments#configure-your-environment">environment selector</a> under the message box, then the environment’s settings icon and <strong>Network access</strong>. Choose <strong>Limited</strong>, keep <strong>Allow package managers</strong> checked, and add the hosts under <a href="https://code.claude.com/docs/en/cloud-environments#allow-specific-domains">Allowed domains</a>, one per line. A running session follows <a href="https://code.claude.com/docs/en/cloud-environments#network-access">within about a minute</a>; run <code>bash setup.sh</code> in it. For an environment that an organization shares, only an Owner can change this.</li>
+<li><strong>Copilot:</strong> repository <strong>Settings</strong>, <strong>Copilot</strong>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">Internet access</a>, section <strong>Copilot in the cloud</strong>, <strong>Custom allowlist</strong>. A running sandbox <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes">keeps the old list</a>. An organization <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">can forbid rules of repositories</a>.</li>
+</ul>
+</section>
+<section id="what-lasts-between-sessions" class="section level2">
+<h2 class="anchored" data-anchor-id="what-lasts-between-sessions">What lasts between sessions</h2>
+<p>A Claude session starts a new Ubuntu 24.04 machine with a fresh clone, <a href="https://code.claude.com/docs/en/cloud-environments#resource-limits">4 vCPU</a>, <a href="https://code.claude.com/docs/en/cloud-environments#resource-limits">16 GB</a> of memory and <a href="https://code.claude.com/docs/en/cloud-environments#resource-limits">30 GB</a> of disk.</p>
+<table class="caption-top table">
+<caption>
+What survives, as documented
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What
+</th>
+<th>In the next session
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Commits that were pushed
+</td>
+<td>yes
+</td>
+</tr>
+<tr class="even">
+<td>Claude: files that the setup script wrote
+</td>
+<td>yes, while its cache lives. It is <a href="https://code.claude.com/docs/en/cloud-environments#environment-caching">rebuilt</a> when the script or the hosts change and when it expires, not when <code>rproj.lock</code> changes
+</td>
+</tr>
+<tr class="odd">
+<td>Claude: files of a session that paused
+</td>
+<td>yes, in the same session, until the machine is <a href="https://code.claude.com/docs/en/cloud-environments#time-limits">reclaimed</a>
+</td>
+</tr>
+<tr class="even">
+<td>Copilot sandbox that stopped
+</td>
+<td>the session resumes from a <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes">snapshot</a>
+</td>
+</tr>
+<tr class="odd">
+<td>Copilot on GitHub Actions
+</td>
+<td>no
+</td>
+</tr>
+<tr class="even">
+<td><code>_targets/</code> and other results, in a new session
+</td>
+<td>no
+</td>
+</tr>
+</tbody>
+</table>
+<p>A Copilot session on GitHub Actions ends after <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">59 minutes</a>. Claude waits 2 minutes for a command by default and can ask for up to <a href="https://code.claude.com/docs/en/cloud-environments#time-limits">10 minutes</a>.</p>
+<p><code>setup.sh</code> must not need a secret. Anyone who uses a Claude environment <a href="https://code.claude.com/docs/en/cloud-environments#set-environment-variables">can read its variables</a>.</p>
+<section id="start-with-finished-results" class="section level3">
+<h3 class="anchored" data-anchor-id="start-with-finished-results">Start with finished results</h3>
+<p>Without a store, every new session builds the whole pipeline again. With one <a href="../results/index.html">outside the machine</a> it takes the finished results, if it has the metadata and can reach the store. The metadata comes with the clone (<code>_targets/meta/meta</code> in git), or <code>targets::tar_meta_download()</code> fetches it from the bucket.</p>
+<table class="caption-top table">
+<caption>
+Hosts of stores, from the published lists. Not tried in a real session
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Where the results are
+</th>
+<th>Claude, default list
+</th>
+<th>Copilot, recommended list
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Amazon S3 (<code>*.amazonaws.com</code>), Cloudflare R2 (<code>*.r2.cloudflarestorage.com</code>), Google Cloud Storage (<code>storage.googleapis.com</code>)
+</td>
+<td><a href="https://code.claude.com/docs/en/cloud-environments#default-allowed-domains">allowed</a>
+</td>
+<td><a href="https://docs.github.com/en/copilot/reference/copilot-allowlist-reference">add the host</a>
+</td>
+</tr>
+<tr class="even">
+<td>Tigris
+</td>
+<td>add <code>t3.storage.dev</code>
+</td>
+<td>add <code>t3.storage.dev</code>
+</td>
+</tr>
+<tr class="odd">
+<td>GitHub release, to read
+</td>
+<td>allowed for <a href="https://code.claude.com/docs/en/cloud-environments#github-proxy">repositories of the session</a>
+</td>
+<td>not named, but <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">some hosts of GitHub</a> are always allowed
+</td>
+</tr>
+<tr class="even">
+<td>GitHub release, to send
+</td>
+<td>add <code>uploads.github.com</code>
+</td>
+<td>add <code>uploads.github.com</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../results/stores.html">tarchive</a> installs with the four hosts above, because rig fetches it from GitHub with git. Source: measurements <code>environments/hosts.csv</code>, one computer, 2026-12-26. The key for a bucket is a variable that the agent can read, so make one that reaches only this bucket.</p>
+</section>
+</section>
+<section id="if-hosts-cannot-be-allowed-conda-forge" class="section level2">
+<h2 class="anchored" data-anchor-id="if-hosts-cannot-be-allowed-conda-forge">If hosts cannot be allowed: conda-forge</h2>
+<p>conda-forge is on the default lists. <a href="https://pixi.sh">pixi</a> installs R, the packages and Quarto from it. Use the same hooks, with these two files: <code>setup.sh</code> in place of rig’s, and <code>pixi.toml</code> with your packages.</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>bench/install/pixi_template/pixi.toml</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode toml" data-filename="bench/install/pixi_template/pixi.toml"><code class="sourceCode toml"><span class="hl-punctuation-bracket">[</span><span class="hl-type">workspace</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-type">name</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;r-anywhere&quot;</span>
+<span class="hl-type">channels</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-punctuation-bracket">[</span><span class="hl-string">&quot;conda-forge&quot;</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-type">platforms</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-punctuation-bracket">[</span><span class="hl-string">&quot;linux-64&quot;</span><span class="hl-punctuation-delimiter">,</span><span class="hl-property"> </span><span class="hl-string">&quot;osx-arm64&quot;</span><span class="hl-punctuation-bracket">]</span><span class="hl-property"> </span><span class="hl-comment"># linux-aarch64 has no r-secretbase, which targets needs</span>
+
+<span class="hl-punctuation-bracket">[</span><span class="hl-type">dependencies</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-type">r-base</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;4.6.*&quot;</span>
+<span class="hl-type">r-targets</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-tarchetypes</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-crew</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-dplyr</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-nanoparquet</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-knitr</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-rmarkdown</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">r-quarto</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+<span class="hl-type">quarto</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;*&quot;</span>
+
+<span class="hl-punctuation-bracket">[</span><span class="hl-type">tasks</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-type">make</span><span class="hl-property"> </span><span class="hl-operator">=</span><span class="hl-property"> </span><span class="hl-string">&quot;Rscript make.R&quot;</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>bench/install/pixi_template/setup.sh</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash" data-filename="bench/install/pixi_template/setup.sh"><code class="sourceCode bash"><span class="hl-comment">#!/usr/bin/env bash</span>
+<span class="hl-comment"># Install pixi, then R, the packages and Quarto from conda-forge. After this, `pixi run make` works.</span>
+<span class="hl-comment"># For networks that block the hosts of rig and Posit Package Manager.</span>
+<span class="hl-function">set</span> <span class="hl-constant">-euo</span> pipefail
+[ <span class="hl-string">&quot;</span><span class="hl-embedded">$(</span><span class="hl-function">uname</span><span class="hl-embedded"> </span><span class="hl-constant">-s</span><span class="hl-embedded">)</span><span class="hl-string">&quot;</span> = Linux ] || { <span class="hl-function">echo</span> <span class="hl-string">&quot;On your computer, install pixi instead: https://pixi.sh&quot;</span> &gt;&amp;2; <span class="hl-function">exit</span> 1; }
+<span class="hl-function">cd</span> <span class="hl-string">&quot;</span><span class="hl-embedded">$(</span><span class="hl-function">dirname</span><span class="hl-embedded"> </span><span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">0</span><span class="hl-string">&quot;</span><span class="hl-embedded">)</span><span class="hl-string">&quot;</span>
+<span class="hl-property">prefix</span>=/usr/local/bin <span class="hl-operator">&amp;&amp;</span> [ -w <span class="hl-operator">$</span><span class="hl-property">prefix</span> ] || <span class="hl-property">prefix</span>=<span class="hl-operator">$</span><span class="hl-property">HOME</span>/.local/bin
+<span class="hl-function">mkdir</span> <span class="hl-constant">-p</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">prefix</span><span class="hl-string">&quot;</span> <span class="hl-operator">&amp;&amp;</span> <span class="hl-keyword">export</span> <span class="hl-property">PATH</span>=<span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">prefix</span><span class="hl-string">:</span><span class="hl-operator">$</span><span class="hl-property">PATH</span><span class="hl-string">&quot;</span>
+<span class="hl-keyword">if</span> ! <span class="hl-function">command</span> <span class="hl-constant">-v</span> pixi <span class="hl-operator">&gt;</span>/dev/null; <span class="hl-keyword">then</span>
+  <span class="hl-comment"># GitHub shows the checksum of every file beside it on the release page.</span>
+  <span class="hl-keyword">case</span> <span class="hl-embedded">$(</span><span class="hl-function">uname</span><span class="hl-embedded"> </span><span class="hl-constant">-m</span><span class="hl-embedded">)</span> <span class="hl-keyword">in</span>
+  x86_64) <span class="hl-property">sum</span>=8b101f60fcd7a3792e5788f92477f9e5d77ab7aa57f30ab25e244fbf7bac6aa7 ;;
+  *) <span class="hl-property">sum</span>=d30d089b12d00802d01cb5c87a5a74b2259feee045b4fef75956249910c08f34 ;;
+  <span class="hl-keyword">esac</span>
+  <span class="hl-property">file</span>=<span class="hl-embedded">$(</span><span class="hl-function">mktemp</span><span class="hl-embedded">)</span>
+  <span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> <span class="hl-constant">--retry</span> 3 <span class="hl-string">&quot;https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-</span><span class="hl-embedded">$(</span><span class="hl-function">uname</span><span class="hl-embedded"> </span><span class="hl-constant">-m</span><span class="hl-embedded">)</span><span class="hl-string">-unknown-linux-musl.tar.gz&quot;</span> <span class="hl-constant">-o</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">file</span><span class="hl-string">&quot;</span>
+  <span class="hl-function">sha256sum</span> <span class="hl-constant">-c</span> <span class="hl-constant">-</span> &lt;&lt;&lt;<span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">sum</span><span class="hl-operator">  $</span><span class="hl-property">file</span><span class="hl-string">&quot;</span> &gt;&amp;2
+  <span class="hl-function">tar</span> xzf <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">file</span><span class="hl-string">&quot;</span> <span class="hl-constant">-C</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">prefix</span><span class="hl-string">&quot;</span>
+  <span class="hl-function">rm</span> <span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">file</span><span class="hl-string">&quot;</span>
+<span class="hl-keyword">fi</span>
+<span class="hl-comment"># pixi has its own certificates. An agent&#39;s network proxy needs the system&#39;s.</span>
+<span class="hl-keyword">export</span> <span class="hl-property">SSL_CERT_FILE</span>=<span class="hl-embedded">${</span><span class="hl-property">SSL_CERT_FILE</span><span class="hl-embedded">:-/etc/ssl/certs/ca-certificates.crt}</span>
+<span class="hl-comment"># So do programs from conda-forge that download, for the rest of a Claude session.</span>
+[ -z <span class="hl-string">&quot;</span><span class="hl-embedded">${</span><span class="hl-property">CLAUDE_ENV_FILE</span><span class="hl-embedded">:-}</span><span class="hl-string">&quot;</span> ] || <span class="hl-function">echo</span> <span class="hl-string">&quot;export SSL_CERT_FILE=</span><span class="hl-operator">$</span><span class="hl-property">SSL_CERT_FILE</span><span class="hl-string">&quot;</span> <span class="hl-operator">&gt;&gt;</span><span class="hl-string">&quot;</span><span class="hl-operator">$</span><span class="hl-property">CLAUDE_ENV_FILE</span><span class="hl-string">&quot;</span>
+<span class="hl-function">pixi</span> install <span class="hl-constant">-q</span> <span class="hl-constant">--frozen</span> || <span class="hl-function">pixi</span> install <span class="hl-constant">-q</span> <span class="hl-constant">--frozen</span> <span class="hl-comment"># a download may fail once</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p>Run <code>pixi lock</code>, add <code>.pixi/</code> to <code>.gitignore</code>, commit <code>pixi.toml</code> and <code>pixi.lock</code>, and write <code>pixi run make</code> into <code>AGENTS.md</code>.</p>
+<p>In the imitations with default rules, this took 14 s for Claude and 13 s for a small Copilot sandbox. The price is choice. Of the 480 packages in <a href="../reference/packages.html">this site’s table</a>, conda-forge has 452 for R 4.5, some in older versions, and 414 for R 4.6. If yours are missing for 4.6, set <code>r-base</code> to <code>4.5.*</code>. PROJ from conda-forge <a href="../reference/choose.html#geospatial-work">needs a setting</a> for spatial work.</p>
+</section>
+<section id="try-it-before-you-rely-on-it" class="section level2">
+<h2 class="anchored" data-anchor-id="try-it-before-you-rely-on-it">Try it before you rely on it</h2>
+<p>The <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/check">environment check</a> copies your last commit into an imitated machine, lets through only the allowed hosts and runs your hooks. It needs Docker, <code>jq</code> and <code>perl</code>.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">mkdir</span> <span class="hl-constant">-p</span> /tmp/rcheck <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main <span class="hl-operator">|</span> <span class="hl-function">tar</span> xz <span class="hl-constant">-C</span> /tmp/rcheck <span class="hl-constant">--strip-components=1</span> r-cloud-pipelines-main/check
+<span class="hl-function">bash</span> /tmp/rcheck/check/check.sh claude-r . <span class="hl-string">&quot;bash setup.sh&quot;</span> <span class="hl-string">&quot;rig run make&quot;</span>
+<span class="hl-function">bash</span> /tmp/rcheck/check/check.sh copilot-r . <span class="hl-string">&quot;bash setup.sh&quot;</span> <span class="hl-string">&quot;rig run make&quot;</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Each prints one line of JSON with <code>status</code>, the seconds, and <code>denied</code>, the hosts that were refused. Read <code>denied</code> also when the run passed. Without Docker, run the <a href="../reference/setup.html#check-your-repository">same check as a GitHub workflow</a>.</p>
+<p>It does not show the real image, whether the agent reads <code>AGENTS.md</code>, or anything about your account. For <code>copilot-actions</code> only the setup command runs, not the hook. On an arm64 computer it tests arm64, but both clouds are x86-64. Only your first real session shows that it works there.</p>
+</section>
+<section id="agents-md" class="section level2">
+<h2 class="anchored" data-anchor-id="agents-md">What to tell the agent</h2>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/pipeline/AGENTS.md</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode markdown" data-filename="templates/pipeline/AGENTS.md"><code class="sourceCode markdown"><span class="hl-punctuation-special">#</span><span class="hl-markup-heading"> Penguin body mass
+</span>A<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">targets</span><span class="hl-punctuation-special">`</span> workflow in R: how fast body mass rises with flipper length, by species.
+
+<span class="hl-punctuation-special">##</span><span class="hl-markup-heading"> Use it
+</span><span class="hl-punctuation-special">`</span><span class="hl-markup-raw">rig run make</span><span class="hl-punctuation-special">`</span> builds what is out of date and writes:
+<span class="hl-punctuation-special">- </span><span class="hl-punctuation-special">`</span><span class="hl-markup-raw">output/slopes.parquet</span><span class="hl-punctuation-special">`</span>:<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">species</span><span class="hl-punctuation-special">`</span>,<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">n</span><span class="hl-punctuation-special">`</span>,<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">grams_per_mm</span><span class="hl-punctuation-special">`</span>
+<span class="hl-punctuation-special">- </span><span class="hl-punctuation-special">`</span><span class="hl-markup-raw">report.html</span><span class="hl-punctuation-special">`</span>: the same as a table
+
+If<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rig</span><span class="hl-punctuation-special">`</span> is missing, run<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">bash setup.sh</span><span class="hl-punctuation-special">`</span> first. Do not edit files or install packages.
+
+<span class="hl-punctuation-special">##</span><span class="hl-markup-heading"> Change it
+</span><span class="hl-punctuation-special">- </span>Run<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">bash setup.sh dev</span><span class="hl-punctuation-special">`</span> once for devtools, testthat, lintr,<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">air</span><span class="hl-punctuation-special">`</span> and<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">jarl</span><span class="hl-punctuation-special">`</span>.
+<span class="hl-punctuation-special">- </span>Run R as<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rig run script.R</span><span class="hl-punctuation-special">`</span> or<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rig run -e &#39;...&#39;</span><span class="hl-punctuation-special">`</span>, so that it uses this project&#39;s packages.
+<span class="hl-punctuation-special">- </span>Add a package with<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rig proj add &lt;package&gt;</span><span class="hl-punctuation-special">`</span>, never<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">install.packages()</span><span class="hl-punctuation-special">`</span>. Commit<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rproj.toml</span><span class="hl-punctuation-special">`</span> and<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rproj.lock</span><span class="hl-punctuation-special">`</span>.
+<span class="hl-punctuation-special">- </span>Before you finish:<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">air format .</span><span class="hl-punctuation-special">`</span>,<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">jarl check .</span><span class="hl-punctuation-special">`</span>,<span class="hl-punctuation-special"> `</span><span class="hl-markup-raw">rig run make</span><span class="hl-punctuation-special">`</span>.</code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p>Claude reads it through <code>CLAUDE.md</code>, which holds the line <code>@AGENTS.md</code>. The two parts match the two jobs of an agent:</p>
+<ul>
+<li><strong>Use the workflow</strong> to answer a question or to produce a file: one command, where the results are, and the rule to leave the code alone.</li>
+<li><strong>Change the code:</strong> the developer tools, how to add a package, and the check that shows it is done. Installing the tools, checking the code and running the pipeline took 20 s in the imitation of Claude. When an agent runs testthat, it <a href="https://testthat.r-lib.org/reference/LlmReporter.html">prints a compact report</a>.</li>
+</ul>
+<p>Every line costs tokens in every session. The file above has 123 words; its tokens were not measured. Keep it to what the agent <a href="https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see">cannot find by reading the repository</a>: in one study, context files raised the cost of an agent’s work by <a href="https://arxiv.org/html/2602.11988v3">over 20%</a> on average, without a clear gain in the tasks it solved.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/agents/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

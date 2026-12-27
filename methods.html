@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Where each kind of measurement ran, how to read the charts, what was imitated, terms, versions, and what was not tested.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/methods.html">
+<title>How it was measured – r-cloud-pipelines</title>
+<link rel="stylesheet" href="site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="styles.css">
+<meta name="quarto:offset" content="./">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="./"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="reference/setup.html">Reference</a></li><li class="breadcrumb-item"><a href="methods.html">How it was measured</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="methods.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#real-and-imitated" class="nav-link active" data-scroll-target="#real-and-imitated">
+Real and imitated
+</a>
+</li>
+<li>
+<a href="#benchmarks" class="nav-link" data-scroll-target="#benchmarks">
+The benchmarks: tasks, methods and charts
+</a>
+</li>
+<li>
+<a href="#the-machines-that-start-empty-what-the-seconds-mean" class="nav-link" data-scroll-target="#the-machines-that-start-empty-what-the-seconds-mean">
+The machines that start empty: what the seconds mean
+</a>
+</li>
+<li>
+<a href="#terms" class="nav-link" data-scroll-target="#terms">
+Terms
+</a>
+</li>
+<li>
+<a href="#versions" class="nav-link" data-scroll-target="#versions">
+Versions
+</a>
+</li>
+<li>
+<a href="#not-tested" class="nav-link" data-scroll-target="#not-tested">
+Not tested
+</a>
+</li>
+<li>
+<a href="#run-it-again" class="nav-link" data-scroll-target="#run-it-again">
+Run it again
+</a>
+</li>
+<li>
+<a href="#sources" class="nav-link" data-scroll-target="#sources">
+Sources
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/methods.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="reference/setup.html">Reference</a></li><li class="breadcrumb-item"><a href="methods.html">How it was measured</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">How it was measured</h1>
+</div>
+<div>
+<div class="description">
+Where each kind of measurement ran, how to read the charts, what was imitated, terms, versions, and what was not tested.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>There are three kinds of measurements. They differ in how often they were repeated, so trust the first kind most.</p>
+<table class="caption-top table">
+<caption>
+The measurements on this site
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+</th>
+<th>Benchmarks of functions, formats and settings
+</th>
+<th>R on machines that start empty
+</th>
+<th>Pipelines on several runners, and their results
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pages
+</td>
+<td>Faster pipelines, Benchmarks
+</td>
+<td>R on GitHub Actions, Other machines, Reference
+</td>
+<td>Pipelines on GitHub Actions, Keep and share results
+</td>
+</tr>
+<tr class="even">
+<td>Machines
+</td>
+<td>9 platforms on GitHub’s runners: Linux, macOS and Windows
+</td>
+<td>GitHub’s runners, and <a href="#real-and-imitated">imitations</a> of other machines on them
+</td>
+<td>GitHub’s runners
+</td>
+</tr>
+<tr class="odd">
+<td>Repeated
+</td>
+<td>once a month, if R or a package has a new version
+</td>
+<td>by hand
+</td>
+<td>by hand
+</td>
+</tr>
+<tr class="even">
+<td>Measured
+</td>
+<td>2026-12-23
+</td>
+<td>2026-12-25
+</td>
+<td>2026-12-25
+</td>
+</tr>
+<tr class="odd">
+<td>Shown
+</td>
+<td>times relative to the fastest method
+</td>
+<td>seconds: medians of several runs for installations and app starts, the newest run for the rest
+</td>
+<td>seconds of single runs
+</td>
+</tr>
+</tbody>
+</table>
+<p>Runners are shared machines, and GitHub decides which processor you get. The slowest run of an installation took up to 2.1 times as long as the fastest of the same kind. Take smaller differences than that as a hint only.</p>
+<section id="real-and-imitated" class="section level2">
+<h2 class="anchored" data-anchor-id="real-and-imitated">Real and imitated</h2>
+<p>Only GitHub’s runners were used as they are. The rest ran in containers on a GitHub runner, with the platform’s documented limits. No account at Claude, Copilot, Cloudflare, AWS, Google or Supabase was used.</p>
+<table class="caption-top table">
+<caption>
+What each environment was
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Environment
+</th>
+<th>In these tests
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GitHub Actions
+</td>
+<td>Real runners
+</td>
+</tr>
+<tr class="even">
+<td>Claude in the cloud
+</td>
+<td>Ubuntu 24.04 with 4 CPUs and 16 GiB of memory, and those of the documented tools that matter to R: compilers, git, Node and Python, but not Java, Rust, Docker or <code>gh</code>. A proxy lets through only the hosts on Claude’s published default list and signs traffic with its own certificate. The repository’s SessionStart hook runs as in a session. No Claude was involved
+</td>
+</tr>
+<tr class="odd">
+<td>Copilot
+</td>
+<td>The same tools with 2 CPUs and 8 GiB of memory and Copilot’s published list. On GitHub Actions, the setup steps run before the network is restricted
+</td>
+</tr>
+<tr class="even">
+<td>Cloudflare Containers
+</td>
+<td>Containers with the CPU and memory of each instance size, and <code>wrangler dev</code> for the Worker in front, the container and R2
+</td>
+</tr>
+<tr class="odd">
+<td>Cloudflare Workers
+</td>
+<td><code>wrangler dev</code>, which runs Cloudflare’s own runtime but does not enforce its memory limit. The tests measure memory and compare it with the limit
+</td>
+</tr>
+<tr class="even">
+<td>Supabase Edge Functions
+</td>
+<td>Supabase’s open-source runtime with its default limits
+</td>
+</tr>
+<tr class="odd">
+<td>AWS Lambda
+</td>
+<td>A container with 2 GB of memory, a read-only disk and an ordinary user. For Node, AWS’s own image
+</td>
+</tr>
+<tr class="even">
+<td>Google Cloud Run
+</td>
+<td>A container with 1 CPU and 512 MiB of memory. Files went to its disk; on Cloud Run they use the memory
+</td>
+</tr>
+<tr class="odd">
+<td>NearlyFreeSpeech.NET
+</td>
+<td>A FreeBSD virtual machine and an ordinary user
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="benchmarks" class="section level2">
+<h2 class="anchored" data-anchor-id="benchmarks">The benchmarks: tasks, methods and charts</h2>
+<ul>
+<li><strong>A task</strong> is one job on one shape of data, such as a grouped mean over a million rows. <strong>A method</strong> is one way to do it.</li>
+<li><strong>Most methods ran three times or more,</strong> and the median counts. Slow ones ran once, and so did most whole pipelines.</li>
+<li><strong>Times are ratios.</strong> Each is divided by the time of the fastest method for the same task on the same platform. 1x is the fastest; 10x took ten times as long.</li>
+<li><strong>In the charts, each dot is one platform,</strong> and the black bar is the median over the platforms. A row of dots close together means that the result holds everywhere. The axis is logarithmic. Where the platforms themselves are compared, as for <a href="benchmarks/blas.html">linear algebra</a>, charts show seconds.</li>
+<li><strong>† marks a method whose result was not identical</strong> to that of the reference method on at least one platform. Check what differs before you use it. Model fits count as identical if they agree within the tolerance given with each benchmark.</li>
+<li><strong>Every script had a memory limit,</strong> 1 to 7 GB or 60% of the machine’s memory, whichever is less. A method that went over it was stopped, and the pages say so. A machine with too few processors or too little memory skipped the script.</li>
+</ul>
+</section>
+<section id="the-machines-that-start-empty-what-the-seconds-mean" class="section level2">
+<h2 class="anchored" data-anchor-id="the-machines-that-start-empty-what-the-seconds-mean">The machines that start empty: what the seconds mean</h2>
+<ul>
+<li><strong>Installation times</strong> start before the first download and end when the tool returns. Each job ran on a new machine without a cache. Then R loaded the packages and used the main ones: a tool counts only if that worked. (One of the checks downloads a file; a failed download alone was not held against the tool.) The test also checks that the caches were empty, and times how long the machine takes to write everything to its disk. The first of all runs is left out, because the way of installing changed after it.</li>
+<li><strong>Setup and run times</strong> of an environment come from such new machines too. In a real session of Claude or Copilot the network may be slower or faster than GitHub’s.</li>
+<li><strong>Start times of apps</strong> run from <code>docker run</code> to the first correct answer. The platform’s own time to find a machine and copy the image comes on top.</li>
+<li><strong>Slow requests</strong> are four at once that each take one second, handed to mirai workers that have loaded their packages. Quick requests are measured meanwhile.</li>
+<li><strong>Package tests</strong> run up to eight examples of a package from its help pages, chosen evenly over the alphabet, each limited to 20 seconds, or 60 in webR. Examples that failed everywhere do not count, and neither do those that lacked only a suggested package.</li>
+</ul>
+</section>
+<section id="terms" class="section level2">
+<h2 class="anchored" data-anchor-id="terms">Terms</h2>
+<dl>
+<dt>Runner</dt>
+<dd>
+A virtual machine that GitHub starts for one job and then deletes.
+</dd>
+<dt>Target, store</dt>
+<dd>
+In the package {targets}, a target is one step of a pipeline together with its saved result. The store is the folder with these results, <code>_targets/</code>.
+</dd>
+<dt>Lock file</dt>
+<dd>
+A file with the exact version of every package, and often of R, so that another machine installs the same.
+</dd>
+<dt>Portable binary</dt>
+<dd>
+A compiled package that brings the libraries it needs, so that it runs on most Linux systems without installing any.
+</dd>
+<dt>Image, container</dt>
+<dd>
+An image is a packed file system with everything a program needs. A container is a running copy of it. A registry stores images, and a machine pulls them from there.
+</dd>
+<dt>glibc, musl</dt>
+<dd>
+The basic C library of a Linux system. Compiled packages work only with the one they were built for. Ubuntu and Debian have glibc, Alpine has musl.
+</dd>
+<dt>Hook</dt>
+<dd>
+A command that an agent’s machine runs by itself, for example when a session starts.
+</dd>
+<dt>Edge worker</dt>
+<dd>
+A function that a platform runs in many places close to its visitors, inside a JavaScript runtime and without a machine of its own.
+</dd>
+<dt>webR</dt>
+<dd>
+R compiled to WebAssembly, a format that browsers and JavaScript runtimes can run.
+</dd>
+<dt>BLAS</dt>
+<dd>
+The library with which R multiplies matrices and solves equations. R can use a faster one than its own.
+</dd>
+<dt>rig, pixi, renv, rv, pak</dt>
+<dd>
+Tools that install R packages. rig and pixi install R too.
+</dd>
+<dt>mirai, crew, mori, mizu</dt>
+<dd>
+Packages for parallel work: mirai runs code in other R processes, crew lets targets use such workers, mori shares objects between them without copies, and mizu passes tasks and data through shared memory.
+</dd>
+<dt>air, jarl, panache</dt>
+<dd>
+Command-line programs that format R code, check R code, and format Quarto documents.
+</dd>
+</dl>
+</section>
+<section id="versions" class="section level2">
+<h2 class="anchored" data-anchor-id="versions">Versions</h2>
+<p>These are for the machines that start empty. For the benchmarks, see <a href="benchmarks/index.html#package-versions-tested">their own list</a>.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Main versions in the tests.
+</caption>
+<thead>
+<tr class="header">
+<th>Software
+</th>
+<th>Version
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R, with rig
+</td>
+<td>4.6.2
+</td>
+</tr>
+<tr class="even">
+<td>R, from conda-forge
+</td>
+<td>4.5.3 (4.6 for the template)
+</td>
+</tr>
+<tr class="odd">
+<td>Packages from CRAN
+</td>
+<td>as of 2026-12-24
+</td>
+</tr>
+<tr class="even">
+<td>rig
+</td>
+<td>0.12.1
+</td>
+</tr>
+<tr class="odd">
+<td>Quarto
+</td>
+<td>1.11.10
+</td>
+</tr>
+<tr class="even">
+<td>air, jarl
+</td>
+<td>0.13.0, 0.7.1
+</td>
+</tr>
+<tr class="odd">
+<td>webR
+</td>
+<td>0.6.1 (R 4.6.0)
+</td>
+</tr>
+<tr class="even">
+<td>wrangler
+</td>
+<td>4.177.0
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="not-tested" class="section level2">
+<h2 class="anchored" data-anchor-id="not-tested">Not tested</h2>
+<ul>
+<li><strong>Real sessions and accounts:</strong> Claude, Copilot, Cloudflare, AWS, Google, Supabase and NearlyFreeSpeech.NET.</li>
+<li><strong>Runners of private repositories,</strong> which have half the processors, and GitHub’s larger runners. Prices per task are estimates.</li>
+<li><strong>The comparison of install tools on macOS and Windows.</strong> <code>setup-r</code> itself is tested there.</li>
+<li><strong>Large data on machines that start empty.</strong> The jobs were small, so the time to get R dominates.</li>
+<li><strong>Packages from GitHub, Bioconductor or R-universe</strong> in the package tests, apart from polars.</li>
+<li><a href="pipelines/several.html#not-tested">Several runners</a>, <a href="pipelines/tunnels.html#not-tested">tunnels</a> and <a href="results/stores.html#what-is-not-tested">stores</a> have lists of their own.</li>
+</ul>
+</section>
+<section id="run-it-again" class="section level2">
+<h2 class="anchored" data-anchor-id="run-it-again">Run it again</h2>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-comment"># functions, formats and settings, on your own computer: one topic, or one script</span>
+<span class="hl-function">cd</span> bench <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">Rscript</span> run_suite.R topics=fastfns
+<span class="hl-comment"># the same on all platforms, for hours, in a copy of the repository on GitHub</span>
+<span class="hl-function">gh</span> workflow run benchmarks.yml <span class="hl-constant">-f</span> force=true
+
+<span class="hl-comment"># machines that start empty: one group of tests, then its log becomes tables in bench/&lt;topic&gt;/results/</span>
+<span class="hl-function">gh</span> workflow run bench-cloud.yml <span class="hl-constant">-f</span> group=bare <span class="hl-comment"># or check, capabilities, matrix, edge, ...</span>
+<span class="hl-function">bash</span> bench/logs/save_runs.sh <span class="hl-operator">&lt;</span>run id<span class="hl-operator">&gt;</span> <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">Rscript</span> bench/logs/collect.R
+
+<span class="hl-comment"># this site, from the results in the repository and on its branch bench-results</span>
+<span class="hl-function">git</span> fetch origin <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">Rscript</span> site/render.R</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><code>bench-runners-*.yml</code> and <code>bench-stores.yml</code> have the tests with several runners and with stores. <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/docs/architecture.md"><code>docs/architecture.md</code></a> says for each table which script made it, and from what.</p>
+</section>
+<section id="sources" class="section level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<p>523 limits, prices and other values and 811 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-26. Each has its page, a quotation or the place on the page, and the date in <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources"><code>data/sources/</code></a>. Links in the text go to those pages. The numbers on this site are computed from the files when it is built.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/methods.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

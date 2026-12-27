@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="A targets pipeline in GitHub Actions that builds only what changed, on a schedule or by hand.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/pipelines/index.html">
+<title>One runner that keeps its results – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Pipelines on GitHub Actions</a></li><li class="breadcrumb-item"><a href="index.html">One runner that keeps its results</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#the-workflow" class="nav-link active" data-scroll-target="#the-workflow">
+The workflow
+</a>
+</li>
+<li>
+<a href="#what-a-second-run-costs" class="nav-link" data-scroll-target="#what-a-second-run-costs">
+What a second run costs
+</a>
+</li>
+<li>
+<a href="#the-store-can-expire" class="nav-link" data-scroll-target="#the-store-can-expire">
+The store can expire
+</a>
+</li>
+<li>
+<a href="#schedules" class="nav-link" data-scroll-target="#schedules">
+Schedules
+</a>
+</li>
+<li>
+<a href="#after-a-run-that-failed-or-was-cancelled" class="nav-link" data-scroll-target="#after-a-run-that-failed-or-was-cancelled">
+After a run that failed or was cancelled
+</a>
+</li>
+<li>
+<a href="#keep-deployments-out-of-the-pipeline" class="nav-link" data-scroll-target="#keep-deployments-out-of-the-pipeline">
+Keep deployments out of the pipeline
+</a>
+</li>
+<li>
+<a href="#who-can-read-the-results" class="nav-link" data-scroll-target="#who-can-read-the-results">
+Who can read the results
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/pipelines/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Pipelines on GitHub Actions</a></li><li class="breadcrumb-item"><a href="index.html">One runner that keeps its results</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">One runner that keeps its results</h1>
+</div>
+<div>
+<div class="description">
+A targets pipeline in GitHub Actions that builds only what changed, on a schedule or by hand.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Run the pipeline in one job and keep its <code>_targets/</code> folder in the cache of GitHub Actions. The next run then builds only what is out of date. With up to 477 MB of results and nothing to update, restoring the store, running {targets} and checking what to save took 3.9 to 5.7 s. <a href="../github/index.html">Setting up R</a> comes on top. Start here, and add <a href="several.html">more runners</a> only if this is too slow.</p>
+<section id="the-workflow" class="section level2">
+<h2 class="anchored" data-anchor-id="the-workflow">The workflow</h2>
+<p>Save this as <code>.github/workflows/pipeline.yml</code> and commit it to the default branch. R and the packages come from <code>rproj.lock</code>, <code>renv.lock</code> or <code>DESCRIPTION</code>.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">name</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Pipeline</span>
+<span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">workflow_dispatch</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">schedule</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">cron</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&#39;17 5 * * *&#39;</span> <span class="hl-comment"># every day at 05:17 UTC</span>
+
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+
+<span class="hl-property">concurrency</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-comment"># one run at a time, so that each builds on the results of the last one</span>
+  <span class="hl-property">group</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">targets-${{ github.ref }}</span>
+
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">pipeline</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">runs-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">ubuntu-latest</span>
+    <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">60</span> <span class="hl-comment"># up to 360</span>
+    <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-comment"># Quarto reports need Quarto: uses: quarto-dev/quarto-actions/setup@v2</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/restore@main</span>
+        <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span> <span class="hl-comment"># what targets write outside _targets/</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;targets::tar_make()&#39;</span>
+        <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">50</span> <span class="hl-comment"># less than the job has, so that there is time to save</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/save@main</span>
+        <span class="hl-property">if</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">always()</span>
+        <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/upload-artifact@v7</span>
+        <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-property">name</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span>
+          <span class="hl-property">path</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>A <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline">ready project</a> with such a workflow is there to copy.</p>
+<table class="caption-top table">
+<caption>
+What the parts of the workflow are for
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part
+</th>
+<th>Why
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>concurrency</code>
+</td>
+<td>Two runs at once restore the same store, and the results of one are lost. A run that waits is <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">replaced by a newer one that waits</a>.
+</td>
+</tr>
+<tr class="even">
+<td><code>timeout-minutes</code> on the step
+</td>
+<td>A job that reaches its own limit may not get to the save. After a step reaches its limit, the save still runs.
+</td>
+</tr>
+<tr class="odd">
+<td><code>if: always()</code> on the save
+</td>
+<td>Without it, a failed or cancelled run throws away everything that was built before.
+</td>
+</tr>
+<tr class="even">
+<td><code>also</code>
+</td>
+<td><code>save</code> keeps only <code>_targets/</code>. List every other file or folder that targets write, the same in both steps, or delete both blocks. A change of <code>also</code>, <code>path</code> or <code>name</code> means that the saved store is not found.
+</td>
+</tr>
+<tr class="odd">
+<td><code>upload-artifact</code>
+</td>
+<td>Results for people. The cache cannot be downloaded from the page of the run.
+</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>save</code> step saves nothing if nothing was built or failed. It writes on the page of the run how many targets were built, which failed and which took longest.</p>
+</section>
+<section id="what-a-second-run-costs" class="section level2">
+<h2 class="anchored" data-anchor-id="what-a-second-run-costs">What a second run costs</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Time to restore the store, run the pipeline and save the store, on <code>ubuntu-latest</code>. The targets take almost no time. One run of each. Source: measurements <code>stores/keep.csv</code>, GitHub Actions, 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Results
+</th>
+<th style="text-align: right;">First run
+</th>
+<th style="text-align: right;">Nothing changed
+</th>
+<th style="text-align: right;">Last step changed
+</th>
+<th style="text-align: right;">First step changed
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">20 results of 25 MB
+</td>
+<td style="text-align: right;">8.1 s
+</td>
+<td style="text-align: right;">5.7 s
+</td>
+<td style="text-align: right;">7.8 s
+</td>
+<td style="text-align: right;">8.5 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">300 of 10 kB and 10 of 25 MB
+</td>
+<td style="text-align: right;">5.7 s
+</td>
+<td style="text-align: right;">4.5 s
+</td>
+<td style="text-align: right;">8.5 s
+</td>
+<td style="text-align: right;">7.7 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">500 of 10 kB and 1 of 25 MB
+</td>
+<td style="text-align: right;">4.3 s
+</td>
+<td style="text-align: right;">3.9 s
+</td>
+<td style="text-align: right;">3.6 s
+</td>
+<td style="text-align: right;">7.6 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Public repositories <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">pay nothing for standard runners</a>. A private one is billed for each job by the minute, also for a run with nothing to do: see <a href="../github/runners.html">Runners and minutes</a>.</p>
+<p>On a runner with several processors, local workers of {crew} may be enough. They <a href="several.html#when">pay only for slow targets</a>.</p>
+</section>
+<section id="the-store-can-expire" class="section level2">
+<h2 class="anchored" data-anchor-id="the-store-can-expire">The store can expire</h2>
+<p>GitHub deletes cache entries that were not used for <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#default-limits">7 days</a>, and a repository has <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#default-limits">10 GB of cache</a> in all. A pipeline that runs less often starts from nothing. Run it more often (a run with nothing to do still uses the entry), or <a href="../results/index.html">keep the results elsewhere</a>.</p>
+</section>
+<section id="schedules" class="section level2">
+<h2 class="anchored" data-anchor-id="schedules">Schedules</h2>
+<ul>
+<li>A schedule <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">counts only on the default branch</a>.</li>
+<li>Runs can be <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">late or dropped</a>, mostly at the start of an hour. Choose an odd minute.</li>
+<li>A public repository without activity gets its <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">schedules switched off</a>.</li>
+<li>{targets} does not know that data on the web has changed. The scheduled run then does nothing, without an error. Give the target that fetches the data <code>cue = tar_cue(mode = &quot;always&quot;)</code>: it runs every time, and what follows runs only if its value changed.</li>
+</ul>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">raw</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">fetch_data</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">cue</span> <span class="hl-operator">=</span> <span class="hl-function">tar_cue</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">mode</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;always&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">model</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">fit_model</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">raw</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</section>
+<section id="after-a-run-that-failed-or-was-cancelled" class="section level2">
+<h2 class="anchored" data-anchor-id="after-a-run-that-failed-or-was-cancelled">After a run that failed or was cancelled</h2>
+<p>The next run goes on from what was saved. In tests with <a href="several.html">crew.gha</a> and a pipeline of 50 targets, the run after a <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">cancelled one</a> built 28, and the run after one that reached a <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">time limit</a> built 25. All <a href="several.html#breaks">ways in which a run broke</a> are in one table.</p>
+<p>If a run builds everything again, look at the step <code>restore</code> in its log and at <code>gh cache list --key targets--</code>:</p>
+<table class="caption-top table">
+<caption>
+Why a run builds everything again
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cause
+</th>
+<th>How to tell
+</th>
+<th>Repair
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The entry expired, or the repository has too much in its cache
+</td>
+<td>no entry of this name
+</td>
+<td>run more often, or <a href="../results/index.html">another store</a>
+</td>
+</tr>
+<tr class="even">
+<td><code>also</code>, <code>path</code> or <code>name</code> changed, or differ between <code>restore</code> and <code>save</code>
+</td>
+<td>there are entries, but <code>restore</code> finds none
+</td>
+<td>the same values in both
+</td>
+</tr>
+<tr class="odd">
+<td>Another branch
+</td>
+<td>the entry belongs to a branch that is not this one or the default one
+</td>
+<td>run on the default branch first
+</td>
+</tr>
+<tr class="even">
+<td>The last run did not save
+</td>
+<td>the step <code>save</code> is missing, skipped or failed
+</td>
+<td><code>if: always()</code>, a time limit on the pipeline step
+</td>
+</tr>
+<tr class="odd">
+<td>Only some targets run each time
+</td>
+<td>they write files that are not in <code>also</code>
+</td>
+<td>add them to <code>also</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>A new branch starts with the store of the default branch, and <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching">its saves are not seen there</a>.</p>
+</section>
+<section id="keep-deployments-out-of-the-pipeline" class="section level2">
+<h2 class="anchored" data-anchor-id="keep-deployments-out-of-the-pipeline">Keep deployments out of the pipeline</h2>
+<p>A target that uploads or sends something is skipped when its input did not change, and runs again when the store is lost. Put a step after <code>save</code> instead, and make it safe to repeat. Do not let it depend only on the output <code>saved</code> of the <code>save</code> step: after a deployment that failed, the next run builds nothing and would skip it.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml">      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript deploy.R</span> <span class="hl-comment"># safe to repeat</span>
+        <span class="hl-property">if</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">github.ref == &#39;refs/heads/main&#39;</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</section>
+<section id="who-can-read-the-results" class="section level2">
+<h2 class="anchored" data-anchor-id="who-can-read-the-results">Who can read the results</h2>
+<p>In a public repository, anybody with a GitHub account can <a href="https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts">download the uploaded output</a>, and whoever can open a pull request can <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching">read the saved store</a>. Neither may hold confidential data or secrets, also not in the value of a target.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/pipelines/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

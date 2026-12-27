@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Error texts and silent failures of R on runners, in agents’ sessions, in containers and in WebAssembly, with cause and repair.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/reference/failures.html">
+<title>What goes wrong – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="failures.html">What goes wrong</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="failures.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#failures-without-an-error-text" class="nav-link active" data-scroll-target="#failures-without-an-error-text">
+Failures without an error text
+</a>
+</li>
+<li>
+<a href="#containers-and-linux-without-a-full-system" class="nav-link" data-scroll-target="#containers-and-linux-without-a-full-system">
+Containers, and Linux without a full system
+</a>
+</li>
+<li>
+<a href="#claude-and-copilot-in-the-cloud" class="nav-link" data-scroll-target="#claude-and-copilot-in-the-cloud">
+Claude and Copilot in the cloud
+</a>
+</li>
+<li>
+<a href="#github-actions" class="nav-link" data-scroll-target="#github-actions">
+GitHub Actions
+</a>
+</li>
+<li>
+<a href="#webassembly" class="nav-link" data-scroll-target="#webassembly">
+WebAssembly
+</a>
+</li>
+<li>
+<a href="#if-it-is-not-here" class="nav-link" data-scroll-target="#if-it-is-not-here">
+If it is not here
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/failures.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="failures.html">What goes wrong</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">What goes wrong</h1>
+</div>
+<div>
+<div class="description">
+Error texts and silent failures of R on runners, in agents’ sessions, in containers and in WebAssembly, with cause and repair.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Search this page for the error text that you see. Most failures are loud: a host is blocked, a program is missing, and the job stops with a message. Those in the first table are not. They hang, end without a word, or give a wrong result.</p>
+<p>“Seen” says where we met a failure. “Imitated” means a container with the limits and network rules of the platform, <a href="../methods.html#real-and-imitated">not an account there</a>. “Docker here” means one Apple computer in December 2026.</p>
+<section id="failures-without-an-error-text" class="section level2">
+<h2 class="anchored" data-anchor-id="failures-without-an-error-text">Failures without an error text</h2>
+<div class="cell" data-layout-align="left">
+<div class="failures">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom
+</th>
+<th>Cause
+</th>
+<th>Repair
+</th>
+<th>Seen
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>st_area()</code> says 0, or shapes come back empty after <code>sf::st_transform()</code>
+</td>
+<td>conda-forge’s PROJ looks for grid files on the network, and the host is blocked
+</td>
+<td><code>sf::sf_proj_network(FALSE)</code>, or <code>PROJ_NETWORK = &quot;OFF&quot;</code> under <code>[activation.env]</code> in <code>pixi.toml</code>. A plain environment variable does not help: conda’s environment sets it again
+</td>
+<td>conda-forge, agents’ default network, imitated
+</td>
+</tr>
+<tr class="even">
+<td><code>terra::writeRaster()</code> never returns
+</td>
+<td>GDAL waits for threads, which WebAssembly does not have
+</td>
+<td>Always <code>writeRaster(..., gdal = &quot;NUM_THREADS=1&quot;)</code>: a tiny raster may be written without it, a larger one is not
+</td>
+<td>webR in Node
+</td>
+</tr>
+<tr class="odd">
+<td>A server in a container stops answering, also to quick requests. The container stays up and no message is written
+</td>
+<td>Too little memory, but no process was killed: the system drops R’s files from memory and reads them again without end. <code>docker stats</code> shows memory at the limit and <code>BLOCK I/O</code> that grows by gigabytes (237 GB in less than a minute)
+</td>
+<td>Raise the memory limit. An exit code never comes, so check the server with a request that has a time limit
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="even">
+<td>A container ends with exit code 137 or 255 and R wrote nothing
+</td>
+<td>The memory limit: the system killed R
+</td>
+<td>Raise the memory limit. <code>docker inspect -f &#39;{{.State.OOMKilled}}&#39; &lt;name&gt;</code> says <code>true</code>
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="odd">
+<td>A background task of a Cloud Run service stalls after the response was sent
+</td>
+<td>With request-based billing, the default, the service has processors only while it handles requests
+</td>
+<td><code>--no-cpu-throttling</code>, or do the work in the request or in a job
+</td>
+<td>Cloud Run’s documentation, not tried
+</td>
+</tr>
+<tr class="even">
+<td><code>R CMD check</code> of a package that starts processes fails only in the check
+</td>
+<td>On Linux it hides <code>Rscript</code>, and with <code>--as-cran</code> it allows two processors
+</td>
+<td>Undo both in the tests
+</td>
+<td>GitHub runners
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The first one is the worst, because the numbers look like a result. If spatial packages come from conda-forge, check one area that you know.</p>
+</section>
+<section id="containers-and-linux-without-a-full-system" class="section level2">
+<h2 class="anchored" data-anchor-id="containers-and-linux-without-a-full-system">Containers, and Linux without a full system</h2>
+<div class="cell" data-layout-align="left">
+<div class="failures">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom
+</th>
+<th>Cause
+</th>
+<th>Repair
+</th>
+<th>Seen
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accents and other letters print as <code>&lt;U+00EB&gt;</code> or as numbers such as <code>\303\253</code>
+</td>
+<td>The image sets no language, so R runs in the <code>C</code> locale
+</td>
+<td><code>ENV LANG=C.UTF-8</code> in the <code>Dockerfile</code>
+</td>
+<td>Docker here, <code>debian:trixie-slim</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>Failed to start container</code> with status 500 from Cloudflare
+</td>
+<td>R did not answer on its port within about 20 seconds
+</td>
+<td>A larger <code>instance_type</code>, fewer packages at the start
+</td>
+<td>Source code of <code>@cloudflare/containers</code>, not tried
+</td>
+</tr>
+<tr class="odd">
+<td><code>g++: not found</code> while the image installs packages
+</td>
+<td><code>rproj.lock</code> has no binaries for the processor of the build, so they compile
+</td>
+<td>Set <code>platforms</code> under <code>[tool.rig]</code> in <code>rproj.toml</code> as in <code>templates/app</code>, then <code>rig proj lock</code>
+</td>
+<td>Docker here, a lock made on an Apple computer
+</td>
+</tr>
+<tr class="even">
+<td><code>cannot create dir &#39;/opt/r/.cache&#39;, reason &#39;Permission denied&#39;</code> (bslib, in the log of an app)
+</td>
+<td>The user <code>nobody</code> cannot write to the home folder
+</td>
+<td><code>ENV R_USER_CACHE_DIR=/tmp/r-cache</code> in the <code>Dockerfile</code>
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="odd">
+<td><code>there is no package called</code> in a container, though <code>rproj.lock</code> has the package
+</td>
+<td><code>.Renviron</code> or <code>.rvenvlib/</code> is not in the image, or renv’s <code>.Rprofile</code> is and hides the library
+</td>
+<td>Copy the first two; name <code>.Rprofile</code> in <code>.dockerignore</code> or set <code>RENV_CONFIG_AUTOLOADER_ENABLED=FALSE</code>
+</td>
+<td>Docker here: the <code>.Rprofile</code> ran. The rest is from the documentation of rig and renv
+</td>
+</tr>
+<tr class="even">
+<td><code>callr subprocess failed: could not start R, exited with non-zero status, has crashed or was killed</code>
+</td>
+<td><code>{targets}</code> or a report needs a second R process, and the memory limit has no room for it
+</td>
+<td>Raise the memory limit
+</td>
+<td>Docker here, a pipeline with a Quarto report
+</td>
+</tr>
+<tr class="odd">
+<td><code>exited with code &lt;signal 11&gt;</code>, from <code>rig</code> while an image is built for <code>linux/amd64</code> on an Apple computer
+</td>
+<td>rig’s R for x86-64 crashes under Rosetta
+</td>
+<td>Build on an x86-64 machine: a GitHub runner or the platform’s build service. <a href="../containers/index.html">More on images</a>
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="even">
+<td><code>Unable to locate an installed version of R</code> from <code>quarto render</code>
+</td>
+<td>rig keeps the R of a project in <code>.rvenv/</code>, and Quarto looks for <code>R</code> on the <code>PATH</code>
+</td>
+<td><code>QUARTO_R=&quot;$PWD/.rvenv/bin/Rscript&quot; quarto render</code>, or a named script for <code>rig run</code>
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;qpdf&#39; is needed for checks on size reduction of PDFs</code>, a warning of <code>R CMD check</code>
+</td>
+<td>The machine has no qpdf, and <code>inst/doc</code> has a PDF file
+</td>
+<td><code>apt-get install qpdf</code>. <code>actions/check-package</code> leaves out this one check
+</td>
+<td>GitHub runner, Docker here
+</td>
+</tr>
+<tr class="even">
+<td><code>Fatal error: cannot create &#39;R_TempDir&#39;</code>
+</td>
+<td>The disk is read-only and no writable <code>/tmp</code> is mounted
+</td>
+<td>Give the container a writable <code>/tmp</code>. On Lambda it is there
+</td>
+<td>Docker here, <code>--read-only</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>failed to map segment from shared object</code> when a package loads from <code>/tmp</code>
+</td>
+<td><code>docker run --tmpfs /tmp</code> mounts <code>/tmp</code> without the right to run programs
+</td>
+<td>For a test, mount a volume instead: <code>--mount type=volume,dst=/tmp</code>
+</td>
+<td>Docker here
+</td>
+</tr>
+<tr class="even">
+<td><code>Failed to save workbook</code> (openxlsx2)
+</td>
+<td>Portable R expects <code>/usr/bin/zip</code>, which slim images do not have
+</td>
+<td>Add the package <code>zip</code> and set <code>options(openxlsx2.no_utils_zip = TRUE)</code>, or <code>apt-get install zip</code>
+</td>
+<td>Slim containers, Claude, imitated
+</td>
+</tr>
+<tr class="odd">
+<td><code>Could not find tools necessary to compile a package</code>, or <code>This version of R is not set up to install source packages</code>
+</td>
+<td>No compiler in a slim image (polars, <code>devtools::load_all()</code>, <code>R CMD check</code>, inline, pkgbuild)
+</td>
+<td><code>apt-get install build-essential</code> in the image, or compile on a machine that has it
+</td>
+<td>Slim containers, imitated
+</td>
+</tr>
+<tr class="even">
+<td><code>rJava</code> does not load
+</td>
+<td>The image has no Java
+</td>
+<td><code>apt-get install default-jre-headless</code> and add <code>$JAVA_HOME/lib/server</code> to <code>LD_LIBRARY_PATH</code>
+</td>
+<td>Slim image
+</td>
+</tr>
+<tr class="odd">
+<td><code>rgl</code> does not load
+</td>
+<td>The image has no OpenGL
+</td>
+<td><code>RGL_USE_NULL=TRUE</code>; plots then go to <code>rglwidget()</code>
+</td>
+<td>Slim image
+</td>
+</tr>
+<tr class="even">
+<td><code>coordinate transformation failed</code> (gdalcubes)
+</td>
+<td>It does not find PROJ’s database
+</td>
+<td>Set <code>PROJ_DATA</code> to <code>system.file(&quot;proj&quot;, package = &quot;sf&quot;)</code>
+</td>
+<td>rig’s binaries
+</td>
+</tr>
+<tr class="odd">
+<td><code>NonconformingDrawingPrimitiveDefinition</code> when magick draws text
+</td>
+<td>The portable binary cannot draw text
+</td>
+<td>Draw text with ggplot2 or ragg
+</td>
+<td>rig’s binaries
+</td>
+</tr>
+<tr class="even">
+<td><code>library(text2vec)</code> fails in <code>dyn.load</code>
+</td>
+<td>The portable binary of its dependency rsparse does not load
+</td>
+<td>Compile rsparse, or use another package
+</td>
+<td>GitHub runner
+</td>
+</tr>
+<tr class="odd">
+<td><code>Error loading shared library libstdc++.so.6</code> or <code>__sched_cpufree: symbol not found</code>: portable binaries do not load on Alpine or FreeBSD
+</td>
+<td>They need glibc. Alpine uses musl and has no binary packages for R
+</td>
+<td>Use <code>debian:trixie-slim</code>
+</td>
+<td>Alpine image; FreeBSD virtual machine
+</td>
+</tr>
+<tr class="even">
+<td><code>cannot create region ... out of space</code> (mori, mizu)
+</td>
+<td>They write to <code>/dev/shm</code>, and Docker gives a container 64 MB (<a href="https://docs.docker.com/engine/containers/run/">source</a>)
+</td>
+<td><code>docker run --shm-size=1g</code>; on a platform that has no such setting, pass data another way
+</td>
+<td>Docker here, not on a platform
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="claude-and-copilot-in-the-cloud" class="section level2">
+<h2 class="anchored" data-anchor-id="claude-and-copilot-in-the-cloud">Claude and Copilot in the cloud</h2>
+<div class="cell" data-layout-align="left">
+<div class="failures">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom
+</th>
+<th>Cause
+</th>
+<th>Repair
+</th>
+<th>Seen
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CONNECT tunnel failed, response 403</code> for <code>p3m.dev</code> or another host
+</td>
+<td>The default network rules block the hosts of R and its packages
+</td>
+<td>Allow the hosts (<a href="../agents/index.html">how</a>), or use conda-forge
+</td>
+<td>Imitated
+</td>
+</tr>
+<tr class="even">
+<td><code>trying to use CRAN without setting a mirror</code>, or <code>there is no package called</code> mori, mizu or polars
+</td>
+<td>conda-forge does not have the package
+</td>
+<td>Use rig with the hosts allowed
+</td>
+<td>conda-forge, imitated
+</td>
+</tr>
+<tr class="odd">
+<td><code>Failed to download extension &quot;httpfs&quot;</code> or <code>&quot;spatial&quot;</code> (DuckDB), <code>HTTP 403</code>
+</td>
+<td>DuckDB downloads extensions from <code>extensions.duckdb.org</code>
+</td>
+<td>Allow that host, or read files with arrow or nanoparquet
+</td>
+<td>Imitated
+</td>
+</tr>
+<tr class="even">
+<td>Certificate errors from pixi or from conda-forge’s GDAL
+</td>
+<td>Claude’s machine sends traffic through a proxy with its own certificate
+</td>
+<td><code>SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt</code>
+</td>
+<td>Claude, imitated
+</td>
+</tr>
+<tr class="odd">
+<td>Certificate errors from rig
+</td>
+<td>The certificates in rig’s archive hide the proxy’s
+</td>
+<td>Unpack only <code>bin/rig</code>, as the templates’ <code>setup.sh</code> does
+</td>
+<td>Claude, imitated
+</td>
+</tr>
+<tr class="even">
+<td><code>cannot open this file as a SpatRaster: /vsicurl/...</code> (terra), in some runs only
+</td>
+<td>Unknown. Seen with conda-forge’s packages, never with rig’s
+</td>
+<td>Download the file first, or try again
+</td>
+<td>Copilot’s sandbox, imitated
+</td>
+</tr>
+<tr class="odd">
+<td><code>rig proj sync</code> tries <code>r-lib.github.io</code> and it is blocked
+</td>
+<td>rig also tries to install pak
+</td>
+<td>Nothing: it does no harm
+</td>
+<td>Imitated
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="github-actions" class="section level2">
+<h2 class="anchored" data-anchor-id="github-actions">GitHub Actions</h2>
+<div class="cell" data-layout-align="left">
+<div class="failures">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom
+</th>
+<th>Cause
+</th>
+<th>Repair
+</th>
+<th>Seen
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A workflow cannot be started by hand
+</td>
+<td>Its file is not on the default branch
+</td>
+<td>Merge the file; <code>--ref &lt;branch&gt;</code> then runs the branch’s version
+</td>
+<td>GitHub
+</td>
+</tr>
+<tr class="even">
+<td>A job that uses an action from another repository stops before its first step
+</td>
+<td>A link in that repository leads nowhere
+</td>
+<td>Remove the link
+</td>
+<td>GitHub
+</td>
+</tr>
+<tr class="odd">
+<td>Results or logs of an old run are gone
+</td>
+<td>GitHub deletes artifacts and logs, by default after 90 days
+</td>
+<td>Keep results elsewhere
+</td>
+<td>GitHub
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>What happens to a pipeline whose run is cancelled, reaches its time limit or loses a runner is on <a href="../pipelines/several.html#breaks">Several runners</a>.</p>
+</section>
+<section id="webassembly" class="section level2">
+<h2 class="anchored" data-anchor-id="webassembly">WebAssembly</h2>
+<div class="cell" data-layout-align="left">
+<div class="failures">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom
+</th>
+<th>Cause
+</th>
+<th>Repair
+</th>
+<th>Seen
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Cannot find R executable at</code> (targets, crew)
+</td>
+<td>WebAssembly cannot start other R processes
+</td>
+<td><code>tar_make(callr_function = NULL)</code>, no workers
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="even">
+<td><code>Out of memory</code> from mirai, mori or Shiny’s <code>ExtendedTask</code>
+</td>
+<td>The same
+</td>
+<td>Run the work in the one process
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;randomPort&#39; is not an exported object from &#39;namespace:httpuv&#39;</code>
+</td>
+<td>webR cannot listen on a port
+</td>
+<td>Use a container
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="even">
+<td><code>function is unsupported under Emscripten</code>, or <code>quarto is not on PATH</code>
+</td>
+<td>WebAssembly cannot start programs
+</td>
+<td>Use knitr or litedown for documents
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="odd">
+<td><code>evaluation nested too deeply: infinite recursion</code> from pkgload (testthat, roxygen2, covr, pkgdown, devtools)
+</td>
+<td>pkgload loads at the top level, but not from inside another call
+</td>
+<td><code>library(pkgload)</code> first, on its own line, or a native R
+</td>
+<td>webR 0.6.1
+</td>
+</tr>
+<tr class="even">
+<td><code>resolved is not a function</code> (lwgeom, exactextractr)
+</td>
+<td>Their WebAssembly builds do not work
+</td>
+<td>Use sf, s2, stars and terra without them
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="odd">
+<td><code>there is no package called</code> arrow, qs2, polars or XML (tmap needs XML)
+</td>
+<td>No WebAssembly binary
+</td>
+<td>nanoparquet; dplyr, data.table or duckdb; ggplot2 with <code>geom_sf()</code>
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="even">
+<td>DuckDB cannot download an extension
+</td>
+<td>DuckDB has none for webR’s R
+</td>
+<td>Do without
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="odd">
+<td><code>terra</code> cannot read a remote file
+</td>
+<td>GDAL cannot use the network
+</td>
+<td>Download the file first
+</td>
+<td>webR
+</td>
+</tr>
+<tr class="even">
+<td><code>ERR_WORKER_PATH</code>, and Node ends (V8, h3jsr)
+</td>
+<td>The package V8, which h3jsr uses, starts a worker that Node refuses
+</td>
+<td>Do without; h3r for H3 cells
+</td>
+<td>webR in Node
+</td>
+</tr>
+<tr class="odd">
+<td><code>Cannot find module</code> for <code>webr-worker.js</code> after bundling
+</td>
+<td>The bundler left out webR’s worker script
+</td>
+<td>Ship webR unbundled, for example as a Lambda layer (<a href="https://github.com/r-wasm/webr/issues/478">source</a>)
+</td>
+<td>A report of a user, not tried
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="if-it-is-not-here" class="section level2">
+<h2 class="anchored" data-anchor-id="if-it-is-not-here">If it is not here</h2>
+<ul>
+<li><a href="capabilities.html#why">What works where</a> gives the reason for every test that failed, by environment.</li>
+<li><a href="packages.html">Packages</a> says which packages do not install, load or run, and what to do about it.</li>
+<li><code>check/check.sh</code> <a href="../agents/index.html">runs your repository</a> in the imitated environments, so that you see a failure before a session or a deployment does.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/failures.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

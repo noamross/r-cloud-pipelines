@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="What each topic compares, whether every script ran on every platform, and what changed since the run before.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/benchmarks/index.html">
+<title>All benchmarks, and whether they worked – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="index.html">Overview and run status</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#topics" class="nav-link active" data-scroll-target="#topics">
+Topics
+</a>
+</li>
+<li>
+<a href="#did-every-script-run" class="nav-link" data-scroll-target="#did-every-script-run">
+Did every script run?
+</a>
+</li>
+<li>
+<a href="#how-long-a-run-takes" class="nav-link" data-scroll-target="#how-long-a-run-takes">
+How long a run takes
+</a>
+</li>
+<li>
+<a href="#what-changed-since-the-run-before" class="nav-link" data-scroll-target="#what-changed-since-the-run-before">
+What changed since the run before
+</a>
+</li>
+<li>
+<a href="#package-versions-tested" class="nav-link" data-scroll-target="#package-versions-tested">
+Package versions tested
+</a>
+</li>
+<li>
+<a href="#where-to-find-it" class="nav-link" data-scroll-target="#where-to-find-it">
+Where to find it
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="index.html">Overview and run status</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">All benchmarks, and whether they worked</h1>
+</div>
+<div>
+<div class="description">
+What each topic compares, whether every script ran on every platform, and what changed since the run before.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>43 benchmarks compare ways to do the same job in R, for 246 tasks on 9 platforms. They run once a month if R or a package has a new version. In the last full run, every script that ran passed.</p>
+<section id="topics" class="section level2">
+<h2 class="anchored" data-anchor-id="topics">Topics</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+A task is one job on one shape of data: <a href="../faster/index.html#how-to-read">how to read the results</a>. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic
+</th>
+<th style="text-align: left;">What it compares
+</th>
+<th style="text-align: right;">Benchmarks
+</th>
+<th style="text-align: right;">Tasks
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="fastfns.html">Fast functions</a>
+</td>
+<td style="text-align: left;">Replacements for common base R and dplyr operations: grouped statistics, matrix row and column statistics, sorting, unique values, matching, joins, conditional and lagged columns, and how the threaded ones scale.
+</td>
+<td style="text-align: right;">6
+</td>
+<td style="text-align: right;">72
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="vectorize.html">Vectorization</a>
+</td>
+<td style="text-align: left;">R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.
+</td>
+<td style="text-align: right;">8
+</td>
+<td style="text-align: right;">44
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="storage.html">Storage formats</a>
+</td>
+<td style="text-align: left;">Writing and reading R objects in formats a targets store can use (rds, qs2, parquet and others), with threads, and reading only some columns or rows.
+</td>
+<td style="text-align: right;">3
+</td>
+<td style="text-align: right;">42
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="targets_mech.html">Pipeline mechanics</a>
+</td>
+<td style="text-align: left;">Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.
+</td>
+<td style="text-align: right;">17
+</td>
+<td style="text-align: right;">48
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="remote.html">Query order</a>
+</td>
+<td style="text-align: left;">The same query written in different orders, such as filtering before or after a join, on several back ends.
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="blas.html">Linear algebra (BLAS)</a>
+</td>
+<td style="text-align: left;">Matrix operations under the BLAS library that each runner&#39;s R is linked to. Each platform has one BLAS, so the comparison is between platforms.
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">8
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="models.html">Model fitting</a>
+</td>
+<td style="text-align: left;">Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.
+</td>
+<td style="text-align: right;">5
+</td>
+<td style="text-align: right;">20
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="textfiles.html">Text files</a>
+</td>
+<td style="text-align: left;">Reading and writing CSV files, whole or some columns, and turning text into dates.
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The advice that follows from them is in the <a href="../faster/index.html">guides</a>.</p>
+</section>
+<section id="did-every-script-run" class="section level2">
+<h2 class="anchored" data-anchor-id="did-every-script-run">Did every script run?</h2>
+<div id="fig-status" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-status-caption">
+<div class="cell">
+<div class="cell-output-display">
+<p><img src="index_files/figure-html/fig-status-1.png" alt="Grid of 66 scripts by 9 platforms. 619 of 630 runs are ok, 11 were skipped, 0 failed or were stopped." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-status-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 1: Each script on each platform in the last full run. Some scripts hold several benchmarks, and some only check something and take no times. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="how-long-a-run-takes" class="section level2">
+<h2 class="anchored" data-anchor-id="how-long-a-run-takes">How long a run takes</h2>
+<div id="fig-times" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-times-caption">
+<div class="cell">
+<div class="cell-output-display">
+<p><img src="index_files/figure-html/fig-times-1.png" alt="Minutes of each run by date, one line per platform. The last full run took 83 minutes on macos-arm64-accelerate and 173 on macos-x64." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-times-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repeat only some scripts. Source: bench-results branch, <code>runs/</code> and <code>index.csv</code>, last run 2026-12-23.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-changed-since-the-run-before" class="section level2">
+<h2 class="anchored" data-anchor-id="what-changed-since-the-run-before">What changed since the run before</h2>
+<p>Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. 13 changes appeared on more than half of the platforms. Another 1,657 appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.</p>
+<p><code>a: x0.50</code> means that method a took half the time it took before; <code>a -&gt; b (x1.50)</code> that b is now the fastest method and a takes 1.5 times as long; <code>all methods: x2.00</code> that the whole topic took twice the time. “No time any more” means that a method in the named results file ran before and did not run, or did not finish, this time.</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic
+</th>
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">Change
+</th>
+<th style="text-align: left;">Platforms
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fastfns
+</td>
+<td style="text-align: left;">su_sort_dbl 1000
+</td>
+<td style="text-align: left;">Rfast_Sort: x1.43
+</td>
+<td style="text-align: left;">6 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">rbind 100 dfs x 1000 rows 1e+05
+</td>
+<td style="text-align: left;">collapse_rowbind_1thread: x1.43
+</td>
+<td style="text-align: left;">6 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">blas
+</td>
+<td style="text-align: left;">all tasks
+</td>
+<td style="text-align: left;">all methods: x0.74
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fastfns
+</td>
+<td style="text-align: left;">collapse_fmean_matrix_cols 1e+07
+</td>
+<td style="text-align: left;">threads_2: x0.70
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">storage
+</td>
+<td style="text-align: left;">b_chartbl_write 1e+05
+</td>
+<td style="text-align: left;">rws_none: x0.50
+</td>
+<td style="text-align: left;">5 of 7
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">any of 10 terms in text 1000
+</td>
+<td style="text-align: left;">base_grepl_fixed_loop: x0.38
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">any of 10 terms in text 1000
+</td>
+<td style="text-align: left;">map_stri_fixed: x0.42
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">group mean, 100000 rows, 10000 groups 1e+05
+</td>
+<td style="text-align: left;">collapse_fmean_GRP: x1.29
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06
+</td>
+<td style="text-align: left;">collapse_fmean_GRP: x1.80
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06
+</td>
+<td style="text-align: left;">rowsum_tabulate: x1.34
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06
+</td>
+<td style="text-align: left;">collapse_rbind: x0.69
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06
+</td>
+<td style="text-align: left;">rbindlist: x1.53
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">scalar op over vector 1e+05
+</td>
+<td style="text-align: left;">vec_fifelse: x1.47
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="package-versions-tested" class="section level2">
+<h2 class="anchored" data-anchor-id="package-versions-tested">Package versions tested</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">package
+</th>
+<th style="text-align: left;">version
+</th>
+<th style="text-align: left;">remote_sha
+</th>
+<th style="text-align: left;">r_version
+</th>
+<th style="text-align: left;">platform
+</th>
+<th style="text-align: left;">tested
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">targets
+</td>
+<td style="text-align: left;">1.12.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tarchetypes
+</td>
+<td style="text-align: left;">0.14.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">crew
+</td>
+<td style="text-align: left;">1.3.3
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mirai
+</td>
+<td style="text-align: left;">2.7.4
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mizu
+</td>
+<td style="text-align: left;">0.1.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">qs2
+</td>
+<td style="text-align: left;">0.5.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mori
+</td>
+<td style="text-align: left;">0.3.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rws
+</td>
+<td style="text-align: left;">0.3.0
+</td>
+<td style="text-align: left;">2c670d7
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">nanoparquet
+</td>
+<td style="text-align: left;">0.5.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">arrow
+</td>
+<td style="text-align: left;">26.0.1.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">duckdb
+</td>
+<td style="text-align: left;">2.0.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duckplyr
+</td>
+<td style="text-align: left;">1.2.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dbplyr
+</td>
+<td style="text-align: left;">2.6.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">collapse
+</td>
+<td style="text-align: left;">2.1.9
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">data.table
+</td>
+<td style="text-align: left;">1.18.6.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">kit
+</td>
+<td style="text-align: left;">0.0.21
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rfast
+</td>
+<td style="text-align: left;">2.1.5.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rfast2
+</td>
+<td style="text-align: left;">0.1.5.6
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fastverse
+</td>
+<td style="text-align: left;">0.3.4
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">stringi
+</td>
+<td style="text-align: left;">1.8.9
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vctrs
+</td>
+<td style="text-align: left;">0.7.4
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">purrr
+</td>
+<td style="text-align: left;">1.3.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dplyr
+</td>
+<td style="text-align: left;">1.2.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">curl
+</td>
+<td style="text-align: left;">8.3.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">httr2
+</td>
+<td style="text-align: left;">1.3.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">bench
+</td>
+<td style="text-align: left;">1.1.4
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">butcher
+</td>
+<td style="text-align: left;">0.4.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ggplot2
+</td>
+<td style="text-align: left;">4.0.5
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">terra
+</td>
+<td style="text-align: left;">1.9.67
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">geotargets
+</td>
+<td style="text-align: left;">0.3.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rcpp
+</td>
+<td style="text-align: left;">1.1.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">readr
+</td>
+<td style="text-align: left;">2.2.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">lubridate
+</td>
+<td style="text-align: left;">1.9.5
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">glmnet
+</td>
+<td style="text-align: left;">5.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RcppEigen
+</td>
+<td style="text-align: left;">0.5.0.1.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RcppArmadillo
+</td>
+<td style="text-align: left;">15.8.1.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fixest
+</td>
+<td style="text-align: left;">0.14.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fastglm
+</td>
+<td style="text-align: left;">0.1.5
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">speedglm
+</td>
+<td style="text-align: left;">0.3.5
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">parglm
+</td>
+<td style="text-align: left;">0.2.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">adelie
+</td>
+<td style="text-align: left;">1.0.10
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">biglasso
+</td>
+<td style="text-align: left;">1.7.2
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ncvreg
+</td>
+<td style="text-align: left;">3.16.0
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">oem
+</td>
+<td style="text-align: left;">2.1.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">picasso
+</td>
+<td style="text-align: left;">2.0.1
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">4.6.2
+</td>
+<td style="text-align: left;">x86_64-pc-linux-gnu
+</td>
+<td style="text-align: left;">2026-12-23
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="where-to-find-it" class="section level2">
+<h2 class="anchored" data-anchor-id="where-to-find-it">Where to find it</h2>
+<p>Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench"><code>bench/</code></a>. List of scripts with their limits: <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/suite.csv"><code>bench/suite.csv</code></a>. Workflow: <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/.github/workflows/benchmarks.yml"><code>benchmarks.yml</code></a>. Results and logs: the branch <a href="https://github.com/noamross/r-cloud-pipelines/tree/bench-results/latest"><code>bench-results</code></a>.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

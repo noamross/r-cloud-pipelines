@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Settings of targets pipelines: workers, memory, storage, branches and batches.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/benchmarks/targets_mech.html">
+<title>Pipeline mechanics – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="targets_mech.html">Pipeline mechanics</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="targets_mech.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#worker-count-and-per-target-overhead" class="nav-link active" data-scroll-target="#worker-count-and-per-target-overhead">
+Worker count and per-target overhead
+</a>
+</li>
+<li>
+<a href="#parallel-maps-inside-one-target-with-mizu" class="nav-link" data-scroll-target="#parallel-maps-inside-one-target-with-mizu">
+Parallel maps inside one target with mizu
+</a>
+</li>
+<li>
+<a href="#one-big-table-and-eight-partial-readers" class="nav-link" data-scroll-target="#one-big-table-and-eight-partial-readers">
+One big table and eight partial readers
+</a>
+</li>
+<li>
+<a href="#branches-that-filter-one-big-table" class="nav-link" data-scroll-target="#branches-that-filter-one-big-table">
+Branches that filter one big table
+</a>
+</li>
+<li>
+<a href="#the-cost-of-a-small-edit" class="nav-link" data-scroll-target="#the-cost-of-a-small-edit">
+The cost of a small edit
+</a>
+</li>
+<li>
+<a href="#what-reruns-after-an-edit-or-a-change-of-version" class="nav-link" data-scroll-target="#what-reruns-after-an-edit-or-a-change-of-version">
+What reruns after an edit or a change of version
+</a>
+</li>
+<li>
+<a href="#one-big-raster-and-eight-partial-readers" class="nav-link" data-scroll-target="#one-big-raster-and-eight-partial-readers">
+One big raster and eight partial readers
+</a>
+</li>
+<li>
+<a href="#worker-start-up-and-package-loading" class="nav-link" data-scroll-target="#worker-start-up-and-package-loading">
+Worker start-up and package loading
+</a>
+</li>
+<li>
+<a href="#memory-settings-and-where-data-is-loaded" class="nav-link" data-scroll-target="#memory-settings-and-where-data-is-loaded">
+Memory settings and where data is loaded
+</a>
+</li>
+<li>
+<a href="#garbage-collection-frequency-in-targets" class="nav-link" data-scroll-target="#garbage-collection-frequency-in-targets">
+Garbage collection frequency in targets
+</a>
+</li>
+<li>
+<a href="#sharing-big-targets-between-workers-with-mori" class="nav-link" data-scroll-target="#sharing-big-targets-between-workers-with-mori">
+Sharing big targets between workers with mori
+</a>
+</li>
+<li>
+<a href="#cost-of-dynamic-branching" class="nav-link" data-scroll-target="#cost-of-dynamic-branching">
+Cost of dynamic branching
+</a>
+</li>
+<li>
+<a href="#batching-simulations-with-tar_rep" class="nav-link" data-scroll-target="#batching-simulations-with-tar_rep">
+Batching simulations with tar_rep
+</a>
+</li>
+<li>
+<a href="#mapping-over-a-big-table" class="nav-link" data-scroll-target="#mapping-over-a-big-table">
+Mapping over a big table
+</a>
+</li>
+<li>
+<a href="#static-versus-dynamic-branching-overhead" class="nav-link" data-scroll-target="#static-versus-dynamic-branching-overhead">
+Static versus dynamic branching overhead
+</a>
+</li>
+<li>
+<a href="#threads-inside-a-target-versus-branches" class="nav-link" data-scroll-target="#threads-inside-a-target-versus-branches">
+Threads inside a target versus branches
+</a>
+</li>
+<li>
+<a href="#loading-only-part-of-a-stored-target" class="nav-link" data-scroll-target="#loading-only-part-of-a-stored-target">
+Loading only part of a stored target
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/targets_mech.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Benchmarks</a></li><li class="breadcrumb-item"><a href="targets_mech.html">Pipeline mechanics</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Pipeline mechanics</h1>
+</div>
+<div>
+<div class="description">
+Settings of targets pipelines: workers, memory, storage, branches and batches.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</p>
+<p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<section id="worker-count-and-per-target-overhead" class="section level2">
+<h2 class="anchored" data-anchor-id="worker-count-and-per-target-overhead">Worker count and per-target overhead</h2>
+<p>Times a whole tar_make() on pipelines of many targets: 24 targets of 2 s of CPU each (24x2s) and 200 targets of 20 ms each (200x20ms), both ending in a combine target. Methods vary the number of workers (nproc, using crew) against a serial run, and for the tiny targets whether targets run on a worker or in the main process (deployment).</p>
+<p>Each method is a pipeline configuration (serial or a number of crew workers, with or without main-process deployment), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c1_nproc.csv"><code>targets_mech/results/c1_nproc.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">24x2s
+</td>
+<td style="text-align: left;">24
+</td>
+<td style="text-align: left;">nproc=4 (crew) (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">nproc=3 (crew), 1.0x
+</td>
+<td style="text-align: left;">nproc=1 crew 1 worker, 3.1x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">200x20ms
+</td>
+<td style="text-align: left;">200
+</td>
+<td style="text-align: left;">crew nproc=4 deployment worker (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">crew nproc=3 deployment worker, 1.0x
+</td>
+<td style="text-align: left;">crew 1 worker deployment worker, 1.8x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c1_nproc-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv" class="img-fluid" /></p>
+<figcaption>
+Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="parallel-maps-inside-one-target-with-mizu" class="section level2">
+<h2 class="anchored" data-anchor-id="parallel-maps-inside-one-target-with-mizu">Parallel maps inside one target with mizu</h2>
+<p>Times parallel loops on one machine with up to 4 workers, comparing mizu (shared-memory pool) with mirai, a PSOCK cluster, forking (mclapply) and serial lapply. Tasks: pool_start (start workers, run trivial tasks, stop), map_tiny (1e5 elements of a few microseconds), map_medium and map_skewed (240 elements; the skewed ones cost more at higher index), map_bigconst (16 tasks that each scan a big data frame, with several ways of passing the data), and in_target_main and in_target_crew_worker (500000 tiny elements inside one target, run in the main process or on a crew worker).</p>
+<p>Methods are the tools and the way data is passed to workers, not pipeline settings; a lower time means a faster loop, and serial lapply is the baseline.</p>
+<p>Time is the median of repeated runs on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c10_mizu.csv"><code>targets_mech/results/c10_mizu.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">pool_start
+</td>
+<td style="text-align: left;">3 to 4
+</td>
+<td style="text-align: left;">parallel PSOCK cluster (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">mizu_pool, 1.3x
+</td>
+<td style="text-align: left;">mirai daemons, 2.4x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">map_medium
+</td>
+<td style="text-align: left;">240
+</td>
+<td style="text-align: left;">mizu_map .template (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">parLapply (PSOCK, chunked), 1.0x
+</td>
+<td style="text-align: left;">lapply (serial), 2.5x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">map_skewed
+</td>
+<td style="text-align: left;">240
+</td>
+<td style="text-align: left;">mizu_map .template (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">mirai_map, 1.0x
+</td>
+<td style="text-align: left;">lapply (serial), 2.3x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">map_bigconst
+</td>
+<td style="text-align: left;">19
+</td>
+<td style="text-align: left;">mizu_map constant (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">mori::share + mirai_map, 1.1x
+</td>
+<td style="text-align: left;">mirai_map .args (copy per task), 2.6x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">map_tiny
+</td>
+<td style="text-align: left;">100,000
+</td>
+<td style="text-align: left;">mizu_map .template (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">parLapply (PSOCK, chunked), 1.2x
+</td>
+<td style="text-align: left;">mirai_map, 88x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">in_target_main
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">mizu pool in target (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.3x
+</td>
+<td style="text-align: left;">lapply (serial), 1.7x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">in_target_crew_worker
+</td>
+<td style="text-align: left;">500,000
+</td>
+<td style="text-align: left;">mizu pool in target (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">mirai daemons in target, W chunks, 1.3x
+</td>
+<td style="text-align: left;">lapply (serial), 1.8x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c10_mizu-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv" class="img-fluid" /></p>
+<figcaption>
+Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="one-big-table-and-eight-partial-readers" class="section level2">
+<h2 class="anchored" data-anchor-id="one-big-table-and-eight-partial-readers">One big table and eight partial readers</h2>
+<p>Times a pipeline in which one target makes a table of 1,200,000 rows and 12 columns and eight targets each use 2 columns and one of 8 keys, for seven ways of storing the table. Tasks: the full build, and rebuilds after editing all readers, one reader, or the data of one key.</p>
+<p>Methods are storage layouts. All give the same values. Rebuild times include starting the workers.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c11_partial_readers.csv"><code>targets_mech/results/c11_partial_readers.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/shared-data.html">One big table that many steps use</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">build everything
+</td>
+<td style="text-align: left;">1,200,000
+</td>
+<td style="text-align: left;">one parquet file, readers use duckdb (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">one parquet file, readers use nanoparquet, 1.0x
+</td>
+<td style="text-align: left;">whole object, qs format, 1.7x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">after editing every reader
+</td>
+<td style="text-align: left;">1,200,000
+</td>
+<td style="text-align: left;">one parquet file per key (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">one parquet file, readers use duckdb, 1.1x
+</td>
+<td style="text-align: left;">whole object, qs format, 2.3x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">after editing one reader
+</td>
+<td style="text-align: left;">1,200,000
+</td>
+<td style="text-align: left;">one parquet file per key (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">one parquet file, readers use duckdb, 1.0x
+</td>
+<td style="text-align: left;">one target, inner pool (mizu), 2.3x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">after new data for one key
+</td>
+<td style="text-align: left;">1,200,000
+</td>
+<td style="text-align: left;">one parquet file per key (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">one parquet file, readers use nanoparquet, 1.1x
+</td>
+<td style="text-align: left;">whole object, qs format, 1.8x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c11_partial_readers-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c11_partial_readers.csv" class="img-fluid" /></p>
+<figcaption>
+One big table and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="branches-that-filter-one-big-table" class="section level2">
+<h2 class="anchored" data-anchor-id="branches-that-filter-one-big-table">Branches that filter one big table</h2>
+<p>Times 12 dynamic branches that map over keys and each filter the same table, with the default settings, with worker retrieval, and reading from a parquet file.</p>
+<p>The table is built before the clock starts.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c12_keys_filter.csv"><code>targets_mech/results/c12_keys_filter.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/shared-data.html">One big table that many steps use</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">12 branches, each filters one big table by key
+</td>
+<td style="text-align: left;">1,200,000
+</td>
+<td style="text-align: left;">one parquet file, each branch reads its key (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">whole table, retrieval = &quot;worker&quot;, 2.6x
+</td>
+<td style="text-align: left;">whole table, default retrieval, 5.9x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c12_keys_filter-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c12_keys_filter.csv" class="img-fluid" /></p>
+<figcaption>
+Branches that filter one big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-cost-of-a-small-edit" class="section level2">
+<h2 class="anchored" data-anchor-id="the-cost-of-a-small-edit">The cost of a small edit</h2>
+<p>Times one tar_make() call when a single quick target out of about 940 is out of date, with and without parallel workers and a separate R process.</p>
+<p>Methods are ways of calling tar_make(). The work itself takes almost no time, so this is the fixed cost of a rebuild.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/iteration.html">Changing code without rebuilding everything</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">one changed target among 940
+</td>
+<td style="text-align: left;">942
+</td>
+<td style="text-align: left;">tar_make(use_crew = FALSE, callr_function = NULL) (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE), 2.2x
+</td>
+<td style="text-align: left;">tar_make() with a crew controller, 4.5x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c13_edit_loop-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c13_edit_loop.csv" class="img-fluid" /></p>
+<figcaption>
+The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-reruns-after-an-edit-or-a-change-of-version" class="section level2">
+<h2 class="anchored" data-anchor-id="what-reruns-after-an-edit-or-a-change-of-version">What reruns after an edit or a change of version</h2>
+<p>Times tar_make() after an edit that does not change a result, after switching back to an earlier version of the code, and in a second checkout, for different kinds of store.</p>
+<p>Methods are store setups. The number of targets that ran is on the guide page; time mostly follows from it.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/iteration.html">Changing code without rebuilding everything</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">switch back to an earlier version
+</td>
+<td style="text-align: left;">4
+</td>
+<td style="text-align: left;">CAS + metadata in git (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">CAS, 3.2x
+</td>
+<td style="text-align: left;">default store, 3.5x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">first build in a second checkout
+</td>
+<td style="text-align: left;">4
+</td>
+<td style="text-align: left;">shared CAS + metadata in git (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">copied store, 1.0x
+</td>
+<td style="text-align: left;">empty store, 4.0x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">switch back, one parquet file with 12 readers
+</td>
+<td style="text-align: left;">13
+</td>
+<td style="text-align: left;">local file, content hash in its name (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">file target in the CAS, 1.0x
+</td>
+<td style="text-align: left;">local file, one fixed name, 2.9x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a step is edited, its result stays the same
+</td>
+<td style="text-align: left;">4
+</td>
+<td style="text-align: left;">4 steps in a row, edit the second (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a column that no step uses changes
+</td>
+<td style="text-align: left;">5
+</td>
+<td style="text-align: left;">a small step picks the column first (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a comment is added to the file of the functions
+</td>
+<td style="text-align: left;">3
+</td>
+<td style="text-align: left;">each function on its own (fastest on 8 of 9)
+</td>
+<td style="text-align: left;">functions in a list, 1.0x
+</td>
+<td style="text-align: left;">functions in an R6 class, 1.1x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c14_versions-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c14_versions.csv" class="img-fluid" /></p>
+<figcaption>
+What reruns after an edit or a change of version. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="one-big-raster-and-eight-partial-readers" class="section level2">
+<h2 class="anchored" data-anchor-id="one-big-raster-and-eight-partial-readers">One big raster and eight partial readers</h2>
+<p>Times a pipeline in which one target makes a raster and eight targets each read an eighth of its rows, for several ways of storing the raster.</p>
+<p>Methods are storage layouts. All give the same values.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c15_rasters.csv"><code>targets_mech/results/c15_rasters.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="../faster/shared-data.html">One big table that many steps use</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">build everything
+</td>
+<td style="text-align: left;">16,000,000
+</td>
+<td style="text-align: left;">GeoTIFF as a file target (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">terra::wrap(), stored as qs, 1.1x
+</td>
+<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = &quot;main&quot;, 1.4x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">after editing every reader
+</td>
+<td style="text-align: left;">16,000,000
+</td>
+<td style="text-align: left;">GeoTIFF as a file target (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">terra::wrap(), stored as qs, 1.2x
+</td>
+<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = &quot;main&quot;, 2.2x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c15_rasters-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c15_rasters.csv" class="img-fluid" /></p>
+<figcaption>
+One big raster and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="worker-start-up-and-package-loading" class="section level2">
+<h2 class="anchored" data-anchor-id="worker-start-up-and-package-loading">Worker start-up and package loading</h2>
+<p>Times a tar_make() with 4 crew workers on 22 independent targets plus two targets that use dplyr or arrow, where each target takes 2 s or 0.2 s (task names 24x2s_nproc4 and 24x0.2s_nproc4). Methods vary whether six heavy packages are loaded globally in every worker or only in the two targets that need them, and whether workers are long-lived (tasks_max Inf) or fresh for every target (tasks_max 1).</p>
+<p>Each method is a pipeline configuration for package loading and worker lifetime, and the time is the wall-clock time of tar_make(); a lower time means less start-up cost.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c2_startup.csv"><code>targets_mech/results/c2_startup.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">24x2s_nproc4
+</td>
+<td style="text-align: left;">24
+</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.7x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">24x0.2s_nproc4
+</td>
+<td style="text-align: left;">24
+</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.3x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">24x2s_nproc3
+</td>
+<td style="text-align: left;">24
+</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 2 of 2)
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.6x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">24x0.2s_nproc3
+</td>
+<td style="text-align: left;">24
+</td>
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 1 of 2)
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.2x
+</td>
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.3x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c2_startup-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv" class="img-fluid" /></p>
+<figcaption>
+Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="memory-settings-and-where-data-is-loaded" class="section level2">
+<h2 class="anchored" data-anchor-id="memory-settings-and-where-data-is-loaded">Memory settings and where data is loaded</h2>
+<p>Times a tar_make() in which one big numeric data frame target (300 MB or 100 MB, task names big300_6consumers and big100_6consumers) is read by 6 consumer targets. Methods are combinations of serial or 3 workers, memory (transient, persistent or auto) and whether storage and retrieval happen on the workers, in the main process, or are set automatically.</p>
+<p>Each method is a pipeline configuration (run mode, memory policy, storage and retrieval placement), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline, and the peak memory column shows the cost in memory.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c3_memory.csv"><code>targets_mech/results/c3_memory.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/memory.md">memory</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">big300_6consumers
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">serial memory=transient storage/retrieval=main, 1.6x
+</td>
+<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=worker, 1.8x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">big100_6consumers
+</td>
+<td style="text-align: left;">100
+</td>
+<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">serial memory=auto storage/retrieval=main, 1.5x
+</td>
+<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=main, 2.5x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c3_memory-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv" class="img-fluid" /></p>
+<figcaption>
+Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="garbage-collection-frequency-in-targets" class="section level2">
+<h2 class="anchored" data-anchor-id="garbage-collection-frequency-in-targets">Garbage collection frequency in targets</h2>
+<p>Times the same 300 MB big-table pipeline with 6 consumers (big300_gc) with the garbage_collection option set to 0, 1 or 10, run serially and with 3 workers, repeated three times (rep1 to rep3).</p>
+<p>Each method is a pipeline configuration (serial or 3 workers, garbage_collection setting, repetition number), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c4_gc.csv"><code>targets_mech/results/c4_gc.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/memory.md">memory</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">big300_gc
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">serial gc=0 rep3 (fastest on 3 of 9)
+</td>
+<td style="text-align: left;">serial gc=10 rep2, 1.0x
+</td>
+<td style="text-align: left;">nproc=3 gc=1 rep1, 1.2x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c4_gc-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv" class="img-fluid" /></p>
+<figcaption>
+Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sharing-big-targets-between-workers-with-mori" class="section level2">
+<h2 class="anchored" data-anchor-id="sharing-big-targets-between-workers-with-mori">Sharing big targets between workers with mori</h2>
+<p>Times pipelines where a big data frame target is read by two consumer targets per worker, with and without the mori shared-memory formats. Tasks: a_big100 and a_big300 (100 MB and 300 MB, with and without mori, worker or main retrieval; nproc is the number of workers), b_rerun_big100 and b_rerun_big300 (a second tar_make with everything up to date), c_guard (reading a modified result in a fresh session), d_antipattern (a share() target with cue always) and e_parquet (parquet-based shared formats). The c, d and e tasks check that the pipeline works, not speed.</p>
+<p>Each method is a pipeline configuration (mori or not, worker or main retrieval), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 8 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c5_mori.csv"><code>targets_mech/results/c5_mori.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/shared-inputs.md">shared-inputs</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a_big100_nproc3
+</td>
+<td style="text-align: left;">100
+</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">no mori, main retrieval (qs2), 1.1x
+</td>
+<td style="text-align: left;">no mori, worker retrieval, 1.2x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_rerun_big100
+</td>
+<td style="text-align: left;">100
+</td>
+<td style="text-align: left;">mori format_qs_shared: 2nd tar_make (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a_big300_nproc3
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">no mori, worker retrieval, 1.2x
+</td>
+<td style="text-align: left;">no mori, main retrieval (qs2), 1.2x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_rerun_big300
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">mori format_qs_shared: 2nd tar_make (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c_guard
+</td>
+<td style="text-align: left;">20
+</td>
+<td style="text-align: left;">mutate(big,z=1) result read in fresh session (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">d_antipattern
+</td>
+<td style="text-align: left;">20
+</td>
+<td style="text-align: left;">share() target cue always, memory=persistent (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">e_parquet
+</td>
+<td style="text-align: left;">20
+</td>
+<td style="text-align: left;">format_parquet_shared / unshared (fastest on 8 of 8)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c5_mori-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c5_mori.csv" class="img-fluid" /></p>
+<figcaption>
+Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="cost-of-dynamic-branching" class="section level2">
+<h2 class="anchored" data-anchor-id="cost-of-dynamic-branching">Cost of dynamic branching</h2>
+<p>Times processing a 1e4-row table at 0.5 ms of CPU per row (5 s in total) either as one target or as B branches (B = 10, 100 or 1000), serially and with 4 workers. Branches come from tar_group_count on the table (group) or from a list of chunks (list).</p>
+<p>Each method is a pipeline configuration (serial or 4 workers, one target or B branches of a kind), and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c6_branching.csv"><code>targets_mech/results/c6_branching.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1e4rows_0.5ms
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">nproc=4 list B=1000 (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">serial list B=1000, 1.0x
+</td>
+<td style="text-align: left;">nproc=3 list B=1000, 1.1x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c6_branching-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv" class="img-fluid" /></p>
+<figcaption>
+Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="batching-simulations-with-tar_rep" class="section level2">
+<h2 class="anchored" data-anchor-id="batching-simulations-with-tar_rep">Batching simulations with tar_rep</h2>
+<p>Times 1000 simulation reps of 20 ms each (1000reps_20ms) with tarchetypes::tar_rep, split into different numbers of batches (batches x reps per batch = 1000), serially and with 4 workers, plus one tar_map_rep run of 2 values x 10 batches x 50 reps.</p>
+<p>Each method is a pipeline configuration (serial or 4 workers, batch count and reps per batch), and the time is the wall-clock time of tar_make(); a lower time means less overhead.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c6b_tar_rep.csv"><code>targets_mech/results/c6b_tar_rep.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1000reps_20ms
+</td>
+<td style="text-align: left;">1,000
+</td>
+<td style="text-align: left;">nproc=4 tar_rep batches=1000 reps=1 (fastest on 7 of 9)
+</td>
+<td style="text-align: left;">nproc=3 tar_rep batches=1000 reps=1, 1.0x
+</td>
+<td style="text-align: left;">serial tar_rep batches=1000 reps=1, 1.8x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c6b_tar_rep-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv" class="img-fluid" /></p>
+<figcaption>
+Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="mapping-over-a-big-table" class="section level2">
+<h2 class="anchored" data-anchor-id="mapping-over-a-big-table">Mapping over a big table</h2>
+<p>Times a map over 6 branches that each do about 0.5 s of work on a 200 MB table (6branches_200MB), arranged four ways: A maps over a group-iterated table target, B maps over a target holding a list of chunks, C gives every branch the whole table as a dependency, and D builds each chunk inside its branch. Run serially and with 3 workers, with retrieval set to worker or auto.</p>
+<p>Each method is a pipeline layout (A to D) plus run mode and retrieval setting, and the time is the wall-clock time of tar_make(); a lower time means a faster pipeline.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c6c_bigmap.csv"><code>targets_mech/results/c6c_bigmap.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">6branches_200MB
+</td>
+<td style="text-align: left;">6
+</td>
+<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">serial [retrieval=auto]: B map over list-of-chunks target (one stored object), 1.1x
+</td>
+<td style="text-align: left;">nproc=3 [retrieval=auto]: C branches use the whole table as static dependency, 1.7x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c6c_bigmap-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv" class="img-fluid" /></p>
+<figcaption>
+Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="static-versus-dynamic-branching-overhead" class="section level2">
+<h2 class="anchored" data-anchor-id="static-versus-dynamic-branching-overhead">Static versus dynamic branching overhead</h2>
+<p>Times a serial pipeline of 6, 60 or 300 targets that each do 50 ms of work (n_x_50ms_serial), built with static branching (tar_map) or dynamic branching (pattern = map), each run twice (rep1, rep2).</p>
+<p>Each method is a branching style and repetition, and the time is the wall-clock time of tar_make(); a lower time means less per-target overhead.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c7_static.csv"><code>targets_mech/results/c7_static.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/branching.md">branching</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">n_x_50ms_serial
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">dynamic map rep2 (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">dynamic map rep1, 1.0x
+</td>
+<td style="text-align: left;">static tar_map rep1, 1.0x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c7_static-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv" class="img-fluid" /></p>
+<figcaption>
+Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="threads-inside-a-target-versus-branches" class="section level2">
+<h2 class="anchored" data-anchor-id="threads-inside-a-target-versus-branches">Threads inside a target versus branches</h2>
+<p>Times 6 data.table jobs (grouped sum, mean and max on 4e6 rows with 4e5 groups, plus a sort) run as one target with 6 threads or 1 thread, or as 6 branches on up to 6 workers (fewer on runners with fewer cores) with several data.table thread counts each, including more threads in total than cores. Each is run twice (rep1, rep2).</p>
+<p>Each method is a choice of where to parallelise (threads in one target or branches on workers) and the thread count, and the time is the wall-clock time of tar_make(); a lower time means better use of the cores.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c8_level.csv"><code>targets_mech/results/c8_level.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/parallelism.md">parallelism</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dt_6jobs
+</td>
+<td style="text-align: left;">6 to 8
+</td>
+<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep1 (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.0x
+</td>
+<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep2, 1.0x
+</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c8_level-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv" class="img-fluid" /></p>
+<figcaption>
+Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="loading-only-part-of-a-stored-target" class="section level2">
+<h2 class="anchored" data-anchor-id="loading-only-part-of-a-stored-target">Loading only part of a stored target</h2>
+<p>Times consumer targets that read only part of a stored big table by using retrieval = none and the store file path, against normal retrieval followed by subsetting. Tasks: a_dependency (how the dependency is declared, on a small table), b_serial_300MB and c_nproc3_300MB (reading two columns or a 1% row filter from a 300 MB target, serially and with 3 workers, using nanoparquet, arrow, duckdb or qs2), d_file_target_300MB and d_file_target_300MB_uptodate (a file-format target, including an up-to-date rebuild that rehashes the file), and t_store_arg (a custom store path).</p>
+<p>Each method is a way of loading the data in a pipeline target (normal retrieval or retrieval none with a reader), and the time is the wall-clock time of tar_make(); a lower time means less loading work.</p>
+<p>Time is the wall time of one <code>tar_make()</code> on 9 platforms. Scripts: <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/targets_mech"><code>bench/targets_mech/</code></a>. Results file <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-arm64/targets_mech/results/c9_partial.csv"><code>targets_mech/results/c9_partial.csv</code></a> (shown for linux-arm64; one copy per platform); advice drawn from it is in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/skills/targets-performance/references/storage-formats.md">storage-formats</a>.</p>
+<p>Fastest method per task, with the median time of the next fastest and the slowest relative to it:</p>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task
+</th>
+<th style="text-align: left;">n
+</th>
+<th style="text-align: left;">Fastest
+</th>
+<th style="text-align: left;">Next
+</th>
+<th style="text-align: left;">Slowest
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a_dependency
+</td>
+<td style="text-align: left;">5
+</td>
+<td style="text-align: left;">if (FALSE) big (fastest on 4 of 9)
+</td>
+<td style="text-align: left;">tar_target_raw(deps = &#39;big&#39;), 1.0x
+</td>
+<td style="text-align: left;">path via tar_path_target(big) symbol, 1.0x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b_serial_300MB
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 5 of 9)
+</td>
+<td style="text-align: left;">retrieval none + duckdb sum(x1),sum(x2), 1.0x
+</td>
+<td style="text-align: left;">qs2 format big: retrieval none + qs2::qs_read whole then subset, 1.8x
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c_nproc3_300MB
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=main, nanoparquet col_select (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">nproc=3 retrieval=none storage=worker, nanoparquet col_select, 1.0x
+</td>
+<td style="text-align: left;">nproc=3 normal retrieval=main (big shipped by main), 1.8x
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">d_file_target_300MB
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">format = file parquet target; consumer reads path with col_select (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">d_file_target_300MB_uptodate
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">format parquet (nanoparquet) store target: up-to-date make (fastest on 6 of 9)
+</td>
+<td style="text-align: left;">format = file: up-to-date make (rehashes file), 1.0x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">t_store_arg
+</td>
+<td style="text-align: left;">5
+</td>
+<td style="text-align: left;">tar_make(store = &#39;alt_store&#39;): tar_path_target(big) inside command (fastest on 9 of 9)
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<p>Stopped because it used too much memory, so missing from the table and the chart on the platforms named:</p>
+<ul>
+<li>c_nproc3_300MB, nproc=3 normal retrieval=main (big shipped by main): linux-arm64</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/targets_mech-results-c9_partial-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv" class="img-fluid" /></p>
+<figcaption>
+Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+</figcaption>
+</figure>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/benchmarks/targets_mech.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Plumber and Shiny in small containers: how fast they start, how much memory they need and how they answer slow requests.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/containers/apps.html">
+<title>APIs and Shiny apps in containers – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="apps.html">Containers: APIs and Shiny apps</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="apps.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#start-from-the-template" class="nav-link active" data-scroll-target="#start-from-the-template">
+Start from the template
+</a>
+</li>
+<li>
+<a href="#too-little-memory-gives-no-error" class="nav-link" data-scroll-target="#too-little-memory-gives-no-error">
+Too little memory gives no error
+</a>
+</li>
+<li>
+<a href="#more-cpu-starts-the-app-sooner" class="nav-link" data-scroll-target="#more-cpu-starts-the-app-sooner">
+More CPU starts the app sooner
+</a>
+</li>
+<li>
+<a href="#slow-requests-leave-quick-ones-alone" class="nav-link" data-scroll-target="#slow-requests-leave-quick-ones-alone">
+Slow requests leave quick ones alone
+</a>
+</li>
+<li>
+<a href="#deploy" class="nav-link" data-scroll-target="#deploy">
+Deploy
+</a>
+<ul>
+<li>
+<a href="#cloud-run" class="nav-link" data-scroll-target="#cloud-run">
+Cloud Run
+</a>
+</li>
+<li>
+<a href="#cloudflare-containers" class="nav-link" data-scroll-target="#cloudflare-containers">
+Cloudflare Containers
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#when-you-need-no-server" class="nav-link" data-scroll-target="#when-you-need-no-server">
+When you need no server
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/containers/apps.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../agents/index.html">Other machines</a></li><li class="breadcrumb-item"><a href="apps.html">Containers: APIs and Shiny apps</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">APIs and Shiny apps in containers</h1>
+</div>
+<div>
+<div class="description">
+Plumber and Shiny in small containers: how fast they start, how much memory they need and how they answer slow requests.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p><strong>Give an app 1 GiB of memory or more, keep two workers for slow requests, and use plumber unless you need plumber2.</strong> In a container with a quarter of a CPU, plumber answered 6.5 s after the container started, plumber2 after 12 s and Shiny after 7.7 s.</p>
+<p>The times come from containers on a GitHub runner with the CPU and memory of Cloudflare’s instance sizes. Nothing ran on an account of Cloudflare or Google. Images, jobs and Lambda are on <a href="index.html">their own page</a>.</p>
+<section id="start-from-the-template" class="section level2">
+<h2 class="anchored" data-anchor-id="start-from-the-template">Start from the template</h2>
+<p><a href="https://github.com/noamross/r-cloud-pipelines/tree/main/templates/app"><code>templates/app/</code></a> has a plumber API, a Shiny app and one image for both. <code>SERVE=api</code> or <code>SERVE=app</code> chooses.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">mkdir</span> <span class="hl-constant">-p</span> myapp <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">curl</span> <span class="hl-constant">-fsSL</span> https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main <span class="hl-operator">|</span> <span class="hl-function">tar</span> xz <span class="hl-constant">-C</span> myapp <span class="hl-constant">--strip-components=3</span> r-cloud-pipelines-main/templates/app
+<span class="hl-function">cd</span> myapp
+<span class="hl-function">docker</span> build <span class="hl-constant">-t</span> myapp .
+<span class="hl-function">docker</span> run <span class="hl-constant">--rm</span> <span class="hl-constant">-p</span> 8080:8080 <span class="hl-constant">-e</span> SERVE=api <span class="hl-constant">--memory</span> 1g <span class="hl-constant">--memory-swap</span> 1g myapp</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>R answers one request at a time, so the template starts <a href="https://mirai.r-lib.org">mirai</a> workers:</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/app/serve.R</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r" data-filename="templates/app/serve.R"><code class="sourceCode r"><span class="hl-comment"># Usage: Rscript serve.R [api|app]</span>
+<span class="hl-comment"># Without an argument, the environment variable SERVE chooses, then &quot;api&quot;.</span>
+<span class="hl-variable">what</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">commandArgs</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">trailingOnly</span> <span class="hl-operator">=</span> <span class="hl-boolean">TRUE</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">Sys.getenv</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;SERVE&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;api&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">[[</span><span class="hl-number">1</span><span class="hl-punctuation-bracket">]]</span>
+<span class="hl-function">stopifnot</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">what</span> <span class="hl-operator">%in%</span> <span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;api&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;app&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-variable">port</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">as.integer</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">Sys.getenv</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;PORT&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;8080&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-comment"># Each worker is one more R process, and runs one slow task at a time.</span>
+<span class="hl-namespace">mirai</span><span class="hl-operator">::</span><span class="hl-function">daemons</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">as.integer</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">Sys.getenv</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;WORKERS&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;2&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+
+<span class="hl-keyword-conditional">if</span> <span class="hl-punctuation-bracket">(</span><span class="hl-variable">what</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;api&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-namespace">plumber</span><span class="hl-operator">::</span><span class="hl-function">pr</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;api.R&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-operator">|&gt;</span>
+    <span class="hl-namespace">plumber</span><span class="hl-operator">::</span><span class="hl-function">pr_run</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">host</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;0.0.0.0&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">port</span> <span class="hl-operator">=</span> <span class="hl-variable">port</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">docs</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span> <span class="hl-keyword-conditional">else</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-namespace">shiny</span><span class="hl-operator">::</span><span class="hl-function">runApp</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;app.R&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">host</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;0.0.0.0&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">port</span> <span class="hl-operator">=</span> <span class="hl-variable">port</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">launch.browser</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p>A slow route hands its work to a worker and returns. A worker knows only what is passed to it:</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/app/api.R</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r" data-filename="templates/app/api.R"><code class="sourceCode r"><span class="hl-comment"># Sys.sleep stands for slow work. A mirai worker does it, so that the server</span>
+<span class="hl-comment"># answers other requests meanwhile.</span>
+<span class="hl-comment">#* @get /slow</span>
+<span class="hl-comment">#* @serializer unboxedJSON</span>
+<span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">res</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">species</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-keyword-conditional">if</span> <span class="hl-punctuation-bracket">(</span><span class="hl-operator">!</span><span class="hl-function">isTRUE</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">species</span> <span class="hl-operator">%in%</span> <span class="hl-variable">species_names</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+    <span class="hl-keyword">return</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">bad_species</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">res</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-punctuation-bracket">}</span>
+  <span class="hl-namespace">mirai</span><span class="hl-operator">::</span><span class="hl-function">mirai</span><span class="hl-punctuation-bracket">(</span>
+    <span class="hl-punctuation-bracket">{</span>
+      <span class="hl-function">Sys.sleep</span><span class="hl-punctuation-bracket">(</span><span class="hl-number">3</span><span class="hl-punctuation-bracket">)</span>
+      <span class="hl-function">flipper_slope</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">species</span><span class="hl-punctuation-bracket">)</span>
+    <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">flipper_slope</span> <span class="hl-operator">=</span> <span class="hl-variable">flipper_slope</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">species_names</span> <span class="hl-operator">=</span> <span class="hl-variable">species_names</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">species</span> <span class="hl-operator">=</span> <span class="hl-variable">species</span>
+  <span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span></code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+<p>In plumber2 the same is <code>@async</code>, and in Shiny <code>ExtendedTask</code>, as in the template’s <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/templates/app/app.R"><code>app.R</code></a>. A request that runs R code in the server process still blocks every other one. For your own function and packages, see the <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/references/container-web-apps.qmd">instructions for agents</a>.</p>
+<div class="cell" data-layout-align="left">
+<div class="code-copy-outer-scaffold">
+<div class="code-with-filename">
+<div class="code-with-filename-file"><pre><strong>templates/app/Dockerfile</strong></pre></div>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode dockerfile" data-filename="templates/app/Dockerfile"><code class="sourceCode dockerfile"><span class="hl-comment"># R and the packages are installed in one stage and copied into a clean one.
+</span><span class="hl-keyword">FROM</span> debian<span class="hl-operator">:</span>trixie-slim <span class="hl-keyword">AS</span> build
+<span class="hl-keyword">RUN</span> apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl ca-certificates
+<span class="hl-keyword">ENV</span> <span class="hl-property">HOME</span>=/opt/r
+<span class="hl-keyword">WORKDIR</span> /app
+<span class="hl-keyword">COPY</span> setup.sh rproj.toml rproj.lock ./
+<span class="hl-keyword">RUN</span> bash setup.sh &amp;&amp; rm -rf &quot;$HOME/.cache&quot; setup.sh
+
+<span class="hl-keyword">FROM</span> debian<span class="hl-operator">:</span>trixie-slim
+<span class="hl-comment"># R as the first process of a container ignores SIGTERM, so tini is first.
+</span><span class="hl-keyword">RUN</span> apt-get update &amp;&amp; apt-get install -y --no-install-recommends ca-certificates tini \
+  &amp;&amp; rm -rf /var/lib/apt/lists/*
+<span class="hl-keyword">ENV</span> <span class="hl-property">HOME</span>=/opt/r <span class="hl-property">LANG</span>=C.UTF-8 <span class="hl-property">R_USER_CACHE_DIR</span>=/tmp/r-cache
+<span class="hl-keyword">COPY</span> --from=build /opt/r/.local/share/rig /opt/r/.local/share/rig
+<span class="hl-keyword">COPY</span> --from=build /app /app
+<span class="hl-keyword">WORKDIR</span> /app
+<span class="hl-keyword">COPY</span> .Renviron serve.R api.R app.R ./
+<span class="hl-keyword">COPY</span> .rvenvlib .rvenvlib
+<span class="hl-keyword">COPY</span> R R
+<span class="hl-keyword">USER</span> nobody
+<span class="hl-keyword">EXPOSE</span> <span class="hl-number">8080</span>
+<span class="hl-keyword">ENTRYPOINT</span> [<span class="hl-string">&quot;tini&quot;</span>, <span class="hl-string">&quot;--&quot;</span>, <span class="hl-string">&quot;.rvenv/bin/Rscript&quot;</span>, <span class="hl-string">&quot;serve.R&quot;</span>]</code></pre></div>
+</div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</div>
+</section>
+<section id="too-little-memory-gives-no-error" class="section level2">
+<h2 class="anchored" data-anchor-id="too-little-memory-gives-no-error">Too little memory gives no error</h2>
+<p>In one test of the template on a computer with Docker (arm64), with two workers and four slow requests at once:</p>
+<ul>
+<li>At 220 MiB <strong>no request was answered</strong>, not even the quick ones, and no message was written. The container stayed up and had read 237 GB from disk after about 40 s: the system kept dropping R’s files from memory and reading them again.</li>
+<li>At 230 MiB the container was killed, with exit code 137.</li>
+<li>At 256 MiB every request was answered.</li>
+</ul>
+<p>That is for a few lines of code and a data set of R. Your data and packages come on top, once in the server and again in each worker. Try your limit with <code>docker run</code>, with the same value for <code>--memory</code> and <code>--memory-swap</code>, before you deploy, and check a server with a request that has a time limit.</p>
+</section>
+<section id="more-cpu-starts-the-app-sooner" class="section level2">
+<h2 class="anchored" data-anchor-id="more-cpu-starts-the-app-sooner">More CPU starts the app sooner</h2>
+<div id="fig-start" class="quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-start-caption">
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<p><img src="apps_files/figure-html/fig-start-1.svg" alt="Start time by instance size for plumber2, Shiny and plumber, one dot per run. All three fall with every larger size, from 11 to 21 s on lite to 1.1 to 2.2 s on standard-3. plumber is lowest." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-start-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 1: Seconds from starting a container to the first answer of the app, by the Cloudflare size it imitates. Dots are runs, lines join medians. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51832565574.txt">51832565574</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51839153811.txt">51839153811</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845077900.txt">51845077900</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/containers.csv"><code>containers.csv</code></a>.
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><code>basic</code> (0.25 CPU, 1 GiB) holds an API and four workers: no app used more than 439 MiB. It is the size to start with.</li>
+<li><code>lite</code> was tried with one worker only. The apps used 180 to 212 MiB of its 256 MiB. plumber2 needed 18 to 24 s to start, and Cloudflare waits about 20 s for an answer, so do not put it there.</li>
+<li>Move to <code>standard-2</code> (1 CPU) if visitors would notice the start.</li>
+<li>A platform’s own time to find a machine and fetch the image comes on top. Cloudflare says <a href="https://developers.cloudflare.com/containers/faq/">often one to three seconds</a>.</li>
+</ul>
+</section>
+<section id="slow-requests-leave-quick-ones-alone" class="section level2">
+<h2 class="anchored" data-anchor-id="slow-requests-leave-quick-ones-alone">Slow requests leave quick ones alone</h2>
+<p>Four requests at once that each take one second, handed to workers that had loaded their packages, finished in 1.1 s with plumber2 on <code>basic</code>, and a quick request was answered in 3 ms meanwhile. With plumber2, the first four after a start took 13 s, because each worker first had to load its packages. With plumber they took 1.1 s. For Shiny the four tasks came from four sessions.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Small test apps under load, by imitated instance size. Medians. “First four after a start” is from one run with an earlier version of the test. Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51832565574.txt">51832565574</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51839153811.txt">51839153811</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845077900.txt">51845077900</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/containers.csv"><code>containers.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">App
+</th>
+<th style="text-align: left;">Size
+</th>
+<th style="text-align: right;">CPUs
+</th>
+<th style="text-align: right;">Memory
+</th>
+<th style="text-align: right;">Workers
+</th>
+<th style="text-align: right;">Starts
+</th>
+<th style="text-align: right;">Four slow requests
+</th>
+<th style="text-align: right;">Quick request meanwhile
+</th>
+<th style="text-align: right;">First four after a start
+</th>
+<th style="text-align: right;">Memory used
+</th>
+<th style="text-align: right;">Runs
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Shiny
+</td>
+<td style="text-align: left;">lite
+</td>
+<td style="text-align: right;">0.0625
+</td>
+<td style="text-align: right;">256 MiB
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">13 s
+</td>
+<td style="text-align: right;">4.4 s
+</td>
+<td style="text-align: right;">50 ms
+</td>
+<td style="text-align: right;">4.7 s
+</td>
+<td style="text-align: right;">197 MiB
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shiny
+</td>
+<td style="text-align: left;">basic
+</td>
+<td style="text-align: right;">0.25
+</td>
+<td style="text-align: right;">1 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">7.7 s
+</td>
+<td style="text-align: right;">1.2 s
+</td>
+<td style="text-align: right;">5 ms
+</td>
+<td style="text-align: right;">1.3 s
+</td>
+<td style="text-align: right;">380 MiB
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shiny
+</td>
+<td style="text-align: left;">standard-1
+</td>
+<td style="text-align: right;">0.5
+</td>
+<td style="text-align: right;">4 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">3.7 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">6 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">381 MiB
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shiny
+</td>
+<td style="text-align: left;">standard-2
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">6 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">2.1 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">6 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">381 MiB
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shiny
+</td>
+<td style="text-align: left;">standard-3
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">1.4 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">5 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">381 MiB
+</td>
+<td style="text-align: right;">3
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;">lite
+</td>
+<td style="text-align: right;">0.0625
+</td>
+<td style="text-align: right;">256 MiB
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">11 s
+</td>
+<td style="text-align: right;">4.0 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">4.0 s
+</td>
+<td style="text-align: right;">180 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;">basic
+</td>
+<td style="text-align: right;">0.25
+</td>
+<td style="text-align: right;">1 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">6.5 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">367 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;">standard-1
+</td>
+<td style="text-align: right;">0.5
+</td>
+<td style="text-align: right;">4 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">3.2 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">367 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;">standard-2
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">6 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">1.9 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">367 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber
+</td>
+<td style="text-align: left;">standard-3
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">367 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plumber2
+</td>
+<td style="text-align: left;">lite
+</td>
+<td style="text-align: right;">0.0625
+</td>
+<td style="text-align: right;">256 MiB
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">21 s
+</td>
+<td style="text-align: right;">4.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">15 s
+</td>
+<td style="text-align: right;">212 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber2
+</td>
+<td style="text-align: left;">basic
+</td>
+<td style="text-align: right;">0.25
+</td>
+<td style="text-align: right;">1 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">12 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">13 s
+</td>
+<td style="text-align: right;">438 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plumber2
+</td>
+<td style="text-align: left;">standard-1
+</td>
+<td style="text-align: right;">0.5
+</td>
+<td style="text-align: right;">4 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">6.2 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">6.7 s
+</td>
+<td style="text-align: right;">439 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plumber2
+</td>
+<td style="text-align: left;">standard-2
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">6 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">3.4 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">3.6 s
+</td>
+<td style="text-align: right;">439 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plumber2
+</td>
+<td style="text-align: left;">standard-3
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">2.2 s
+</td>
+<td style="text-align: right;">1.1 s
+</td>
+<td style="text-align: right;">3 ms
+</td>
+<td style="text-align: right;">2.3 s
+</td>
+<td style="text-align: right;">439 MiB
+</td>
+<td style="text-align: right;">4
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/apps">test apps</a> are a few lines each. Their image holds R, both plumber packages, Shiny, targets and mirai: a 281 MB download and 685 MB on disk.</p>
+</section>
+<section id="deploy" class="section level2">
+<h2 class="anchored" data-anchor-id="deploy">Deploy</h2>
+<p>The platform has to route to <code>0.0.0.0</code> on the port in <code>PORT</code>, which the template reads. A platform that stops idle containers costs only while the app works, and then the first request waits for the whole start.</p>
+<section id="cloud-run" class="section level3">
+<h3 class="anchored" data-anchor-id="cloud-run">Cloud Run</h3>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">gcloud</span> run deploy myapp <span class="hl-constant">--source</span> . <span class="hl-constant">--region</span> us-central1 <span class="hl-constant">--memory</span> 1Gi <span class="hl-constant">--max-instances</span> 1 <span class="hl-constant">--set-env-vars</span> SERVE=api
+<span class="hl-comment"># Shiny: --set-env-vars SERVE=app --session-affinity --timeout 3600</span>
+<span class="hl-comment"># public, for everybody: add --allow-unauthenticated</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<ul>
+<li><code>--source .</code> <a href="https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy">uploads the folder</a>: keep secrets and private data out with <code>.gcloudignore</code> or <code>.gitignore</code>.</li>
+<li>A Shiny session is one long connection, which <a href="https://docs.cloud.google.com/run/docs/triggering/websockets">ends at the request timeout</a>. Session affinity is <a href="https://docs.cloud.google.com/run/docs/configuring/session-affinity">best effort</a>, so one instance is the safe choice. An open page <a href="https://docs.cloud.google.com/run/docs/triggering/websockets">is billed all the time</a>.</li>
+<li>Work that goes on after a response <a href="https://docs.cloud.google.com/run/docs/configuring/billing-settings">gets no CPU</a> unless you set <code>--no-cpu-throttling</code>.</li>
+</ul>
+</section>
+<section id="cloudflare-containers" class="section level3">
+<h3 class="anchored" data-anchor-id="cloudflare-containers">Cloudflare Containers</h3>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="hl-function">cd</span> cloudflare <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">npm</span> ci <span class="hl-operator">&amp;&amp;</span> <span class="hl-function">npx</span> wrangler deploy   <span class="hl-comment"># needs Docker, on x86-64, and a paid Workers plan</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<ul>
+<li><strong>The address is public</strong> <a href="https://developers.cloudflare.com/workers/configuration/routing/workers-dev/">unless you protect it</a>, with Cloudflare Access for example.</li>
+<li>A container <a href="https://developers.cloudflare.com/containers/faq/">stops when it is idle</a>, and its disk is new at each start. An open Shiny page keeps it running.</li>
+<li>It has about <a href="https://github.com/cloudflare/containers/blob/main/src/lib/container.ts">20 seconds</a> to answer on its port. There is <a href="https://developers.cloudflare.com/containers/faq/">no swap</a>.</li>
+<li>An hour of <code>basic</code> with a busy CPU costs about $0.028 at the <a href="https://developers.cloudflare.com/containers/platform/pricing/">published prices</a>, on top of the plan.</li>
+</ul>
+<p>All three test apps also ran in <code>wrangler dev</code>, Cloudflare’s local platform, Shiny’s WebSocket through the Worker included. The first answer through the Worker took 1.3 to 8.4 s in 3 runs. The <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/cloudflare">example</a> has the Worker.</p>
+<div class="cell" data-layout-align="left">
+<p>Source: GitHub Actions runs <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51828185056.txt">51828185056</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845077900.txt">51845077900</a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51846764947.txt">51846764947</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/containers/results/container_dev.csv"><code>container_dev.csv</code></a>.</p>
+</div>
+</section>
+</section>
+<section id="when-you-need-no-server" class="section level2">
+<h2 class="anchored" data-anchor-id="when-you-need-no-server">When you need no server</h2>
+<ul>
+<li><strong>One small function:</strong> call R from an <a href="../wasm/index.html">edge worker</a>.</li>
+<li><strong>A Shiny app without server code or secrets</strong> can run in the visitor’s browser with <a href="https://posit-dev.github.io/r-shinylive/">shinylive</a>. This was not tested.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/containers/apps.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

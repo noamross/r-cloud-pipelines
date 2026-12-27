@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Slow idioms that have a faster function with the same result, and what to watch for.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/faster/swaps.html">
+<title>Common replacements – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="swaps.html">Common replacements</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="swaps.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#groups" class="nav-link active" data-scroll-target="#groups">
+Groups
+</a>
+</li>
+<li>
+<a href="#rows-and-columns-of-a-matrix" class="nav-link" data-scroll-target="#rows-and-columns-of-a-matrix">
+Rows and columns of a matrix
+</a>
+</li>
+<li>
+<a href="#loops-over-elements" class="nav-link" data-scroll-target="#loops-over-elements">
+Loops over elements
+</a>
+</li>
+<li>
+<a href="#combining-tables" class="nav-link" data-scroll-target="#combining-tables">
+Combining tables
+</a>
+</li>
+<li>
+<a href="#sorting-and-matching" class="nav-link" data-scroll-target="#sorting-and-matching">
+Sorting and matching
+</a>
+</li>
+<li>
+<a href="#before-you-replace-anything" class="nav-link" data-scroll-target="#before-you-replace-anything">
+Before you replace anything
+</a>
+</li>
+<li>
+<a href="#loops-that-depend-on-the-previous-step" class="nav-link" data-scroll-target="#loops-that-depend-on-the-previous-step">
+Loops that depend on the previous step
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/swaps.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="swaps.html">Common replacements</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Common replacements</h1>
+</div>
+<div>
+<div class="description">
+Slow idioms that have a faster function with the same result, and what to watch for.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Slow R code often uses a general function, or a loop, where a specific function exists. The tables show pairs that do the same job, and how many times faster the second one was. The first number is the median over all platforms that ran the test, on tables and vectors with 10,000 to 10,000,000 elements.</p>
+<section id="groups" class="section level2">
+<h2 class="anchored" data-anchor-id="groups">Groups</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instead of
+</th>
+<th style="text-align: left;">Use
+</th>
+<th style="text-align: left;">Times faster
+</th>
+<th style="text-align: left;">Range over platforms
+</th>
+<th style="text-align: left;">What to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>dplyr</code>: <code>summarise(mean(x), .by = g)</code>, 100,000 groups
+</td>
+<td style="text-align: left;"><code>collapse::fmean(x, g)</code>
+</td>
+<td style="text-align: left;">52x
+</td>
+<td style="text-align: left;">38x to 95x
+</td>
+<td style="text-align: left;">skips missing values unless <code>na.rm = FALSE</code>; returns a named vector sorted by group
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ave(x, g, FUN = cumsum)</code>
+</td>
+<td style="text-align: left;"><code>collapse::fcumsum(x, g)</code>
+</td>
+<td style="text-align: left;">29x
+</td>
+<td style="text-align: left;">16x to 51x
+</td>
+<td style="text-align: left;">last digits can differ; carries on after a missing value instead of returning <code>NA</code> from there on
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>dplyr</code>: <code>summarise(median(x), .by = g)</code>, 1,000,000 groups
+</td>
+<td style="text-align: left;"><code>data.table</code>: <code>DT[, median(x), by = g]</code>
+</td>
+<td style="text-align: left;">24x
+</td>
+<td style="text-align: left;">21x to 30x
+</td>
+<td style="text-align: left;">call the statistic directly inside the brackets
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lapply(split(x, g), mean)</code>, 100,000 groups
+</td>
+<td style="text-align: left;"><code>rowsum(x, g) / tabulate(g)</code>, base R
+</td>
+<td style="text-align: left;">3.9x
+</td>
+<td style="text-align: left;">2.7x to 5.4x
+</td>
+<td style="text-align: left;">groups must be numbered 1, 2, 3 without gaps
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rows-and-columns-of-a-matrix" class="section level2">
+<h2 class="anchored" data-anchor-id="rows-and-columns-of-a-matrix">Rows and columns of a matrix</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instead of
+</th>
+<th style="text-align: left;">Use
+</th>
+<th style="text-align: left;">Times faster
+</th>
+<th style="text-align: left;">Range over platforms
+</th>
+<th style="text-align: left;">What to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>apply(m, 1, mean)</code>
+</td>
+<td style="text-align: left;"><code>rowMeans(m)</code>, base R
+</td>
+<td style="text-align: left;">150x
+</td>
+<td style="text-align: left;">37x to 570x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>apply(m, 1, median)</code>
+</td>
+<td style="text-align: left;"><code>Rfast::rowMedians(m)</code>
+</td>
+<td style="text-align: left;">19x
+</td>
+<td style="text-align: left;">15x to 36x
+</td>
+<td style="text-align: left;">last digits can differ; drops the names
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>apply(m, 2, var)</code>
+</td>
+<td style="text-align: left;"><code>Rfast::colVars(m)</code>
+</td>
+<td style="text-align: left;">9.7x
+</td>
+<td style="text-align: left;">4.3x to 91x
+</td>
+<td style="text-align: left;">last digits can differ; drops the names
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="loops-over-elements" class="section level2">
+<h2 class="anchored" data-anchor-id="loops-over-elements">Loops over elements</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instead of
+</th>
+<th style="text-align: left;">Use
+</th>
+<th style="text-align: left;">Times faster
+</th>
+<th style="text-align: left;">Range over platforms
+</th>
+<th style="text-align: left;">What to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>mapply(min, a, b)</code>
+</td>
+<td style="text-align: left;"><code>pmin(a, b)</code>, base R
+</td>
+<td style="text-align: left;">117x
+</td>
+<td style="text-align: left;">76x to 162x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sapply(x, function(v) if (v &gt; 0.5) v * 2 else v + 1)</code>
+</td>
+<td style="text-align: left;"><code>ifelse(x &gt; 0.5, x * 2, x + 1)</code>, base R
+</td>
+<td style="text-align: left;">20x
+</td>
+<td style="text-align: left;">8.3x to 34x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sapply(x, switch, ...)</code> to recode values
+</td>
+<td style="text-align: left;"><code>new[match(x, old)]</code>, base R
+</td>
+<td style="text-align: left;">18x
+</td>
+<td style="text-align: left;">13x to 39x
+</td>
+<td style="text-align: left;">values that are not in <code>old</code> become <code>NA</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ifelse(test, a, b)</code>
+</td>
+<td style="text-align: left;"><code>data.table::fifelse(test, a, b)</code>
+</td>
+<td style="text-align: left;">4.5x
+</td>
+<td style="text-align: left;">3.2x to 7.1x
+</td>
+<td style="text-align: left;">keeps dates as dates; stops when one of <code>a</code> and <code>b</code> is text and the other a number
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="combining-tables" class="section level2">
+<h2 class="anchored" data-anchor-id="combining-tables">Combining tables</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instead of
+</th>
+<th style="text-align: left;">Use
+</th>
+<th style="text-align: left;">Times faster
+</th>
+<th style="text-align: left;">Range over platforms
+</th>
+<th style="text-align: left;">What to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>Reduce(rbind, dfs)</code>, 1,000 pieces
+</td>
+<td style="text-align: left;"><code>purrr::list_rbind(dfs)</code>
+</td>
+<td style="text-align: left;">68x
+</td>
+<td style="text-align: left;">52x to 99x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Reduce(merge, tables)</code>, 20 tables
+</td>
+<td style="text-align: left;"><code>Reduce(collapse::join, tables)</code>
+</td>
+<td style="text-align: left;">30x
+</td>
+<td style="text-align: left;">22x to 60x
+</td>
+<td style="text-align: left;">a left join unless <code>how = &quot;inner&quot;</code>; keeps only the first match unless <code>multiple = TRUE</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>do.call(rbind, dfs)</code>, 1,000 pieces
+</td>
+<td style="text-align: left;"><code>data.table::rbindlist(dfs)</code>
+</td>
+<td style="text-align: left;">28x
+</td>
+<td style="text-align: left;">21x to 37x
+</td>
+<td style="text-align: left;">matches columns by position unless <code>use.names = TRUE</code>; returns a data.table
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dplyr::left_join(x, y)</code>, one match per row
+</td>
+<td style="text-align: left;"><code>collapse::join(x, y)</code>
+</td>
+<td style="text-align: left;">6.4x
+</td>
+<td style="text-align: left;">5.2x to 7.7x
+</td>
+<td style="text-align: left;">keeps only the first match unless <code>multiple = TRUE</code>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sorting-and-matching" class="section level2">
+<h2 class="anchored" data-anchor-id="sorting-and-matching">Sorting and matching</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instead of
+</th>
+<th style="text-align: left;">Use
+</th>
+<th style="text-align: left;">Times faster
+</th>
+<th style="text-align: left;">Range over platforms
+</th>
+<th style="text-align: left;">What to know
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>order(x)</code> for text
+</td>
+<td style="text-align: left;"><code>order(x, method = &quot;radix&quot;)</code>, base R
+</td>
+<td style="text-align: left;">191x
+</td>
+<td style="text-align: left;">116x to 353x
+</td>
+<td style="text-align: left;">another order: capitals come before small letters, on every machine
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>table(x)</code> for text
+</td>
+<td style="text-align: left;"><code>collapse::fcount(x)</code>
+</td>
+<td style="text-align: left;">39x
+</td>
+<td style="text-align: left;">31x to 56x
+</td>
+<td style="text-align: left;">returns a data frame, not a table; counts missing values too
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>match(x, table)</code> for decimal numbers
+</td>
+<td style="text-align: left;"><code>collapse::fmatch(x, table)</code>
+</td>
+<td style="text-align: left;">2.6x
+</td>
+<td style="text-align: left;">2.2x to 3.5x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>unique(x)</code> for whole numbers
+</td>
+<td style="text-align: left;"><code>collapse::funique(x)</code>
+</td>
+<td style="text-align: left;">2.2x
+</td>
+<td style="text-align: left;">1.5x to 5.0x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a>: 9 platforms, run 2026-12-23; <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a>: 7 platforms, run 2026-12-23.</p>
+<p>The topic pages compare more functions and sizes: <a href="../benchmarks/fastfns.html">fast functions</a> and <a href="../benchmarks/vectorize.html">vectorization</a>.</p>
+</section>
+<section id="before-you-replace-anything" class="section level2">
+<h2 class="anchored" data-anchor-id="before-you-replace-anything">Before you replace anything</h2>
+<ul>
+<li><p>Find out where the time goes first, for example with <code>profvis::profvis()</code>. A function that takes a millisecond is not worth replacing.</p>
+</li>
+<li><p>Compare old and new results on your own data, including missing values, empty groups and the order of rows:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">old</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">tapply</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">g</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">mean</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-variable">new</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">collapse</span><span class="hl-operator">::</span><span class="hl-function">fmean</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">g</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">all.equal</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">old</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">new</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-namespace">bench</span><span class="hl-operator">::</span><span class="hl-function">mark</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">tapply</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">g</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">mean</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-namespace">collapse</span><span class="hl-operator">::</span><span class="hl-function">fmean</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">g</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">check</span> <span class="hl-operator">=</span> <span class="hl-boolean">FALSE</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</li>
+<li><p>A loop that needs the result of the step before cannot be vectorized, but it can be compiled. See below.</p>
+</li>
+</ul>
+</section>
+<section id="loops-that-depend-on-the-previous-step" class="section level2">
+<h2 class="anchored" data-anchor-id="loops-that-depend-on-the-previous-step">Loops that depend on the previous step</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Compared with for loop
+</th>
+<th style="text-align: left;">Range over platforms (times faster)
+</th>
+<th style="text-align: left;">Same result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Reduce(accumulate = TRUE)
+</td>
+<td style="text-align: left;">1.2 s
+</td>
+<td style="text-align: left;">6.2x slower
+</td>
+<td style="text-align: left;">0.1x to 0.2x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vapply() with &lt;&lt;-
+</td>
+<td style="text-align: left;">531 ms
+</td>
+<td style="text-align: left;">2.5x slower
+</td>
+<td style="text-align: left;">0.2x to 0.5x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">for loop
+</td>
+<td style="text-align: left;">199 ms
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rcpp function
+</td>
+<td style="text-align: left;">3 ms
+</td>
+<td style="text-align: left;">70x faster
+</td>
+<td style="text-align: left;">57x to 224x
+</td>
+<td style="text-align: left;">yes
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>1,000,000 steps.</p>
+<p><code>Reduce()</code> and <code>vapply()</code> are no shortcut: here they took 6.2x and 2.5x the time of a plain <code>for</code> loop that fills a vector of known length. For long vectors, use a few lines of C++:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-namespace">Rcpp</span><span class="hl-operator">::</span><span class="hl-function">cppFunction</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;
+NumericVector running_total(NumericVector x) {
+  int n = x.size(); NumericVector y(n); double s = 0;
+  for (int i = 0; i &lt; n; i++) { s = std::max(s + x[i], 0.0); y[i] = s; }
+  return y;
+}&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Compiling the two functions took 4 to 16 seconds, and every new R session has to do it again, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight <code>a</code> for the newest value, <code>stats::filter(a * x, 1 - a, method = &quot;recursive&quot;, init = x[1])</code> was 2.5x faster than the loop, without a compiler.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/swaps.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Limits, network rules and measured times of runners, agent sessions, container platforms and web hosts.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/reference/environments.html">
+<title>Environments – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="environments.html">Environments</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="environments.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#what-ran-where" class="nav-link active" data-scroll-target="#what-ran-where">
+What ran where
+</a>
+</li>
+<li>
+<a href="#limits-and-network-rules" class="nav-link" data-scroll-target="#limits-and-network-rules">
+Limits and network rules
+</a>
+</li>
+<li>
+<a href="#nearlyfreespeech" class="nav-link" data-scroll-target="#nearlyfreespeech">
+NearlyFreeSpeech.NET runs FreeBSD
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/environments.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="setup.html">Reference</a></li><li class="breadcrumb-item"><a href="environments.html">Environments</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Environments</h1>
+</div>
+<div>
+<div class="description">
+Limits, network rules and measured times of runners, agent sessions, container platforms and web hosts.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Where it ran, the template’s targets pipeline and Quarto report took 9.3 to 29 s from a bare machine. It fails where R’s hosts are blocked, on Alpine, in JavaScript runtimes, and in the smallest containers. GitHub’s runners are real, and so are Node, Deno and Alpine, which ran in containers on them. The machines of all other platforms are <a href="../methods.html#real-and-imitated">imitated</a>.</p>
+<section id="what-ran-where" class="section level2">
+<h2 class="anchored" data-anchor-id="what-ran-where">What ran where</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Time from a bare machine to the finished job in the newest run, or why it fails. Empty: not tried. Imitated: a container on a GitHub runner with the limits and network rules that the platform publishes. Container platforms build their image first, so there most of this time is spent once. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51853032752.txt">51853032752</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/environments.csv"><code>environments.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Environment
+</th>
+<th style="text-align: left;">Machine
+</th>
+<th style="text-align: left;">Name in the check
+</th>
+<th style="text-align: right;">One script
+</th>
+<th style="text-align: right;">targets and Quarto
+</th>
+<th style="text-align: right;">Developer tools
+</th>
+<th style="text-align: right;">targets and Quarto, from conda-forge
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GitHub ubuntu-latest
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>github</code>
+</td>
+<td style="text-align: right;">5.0 s
+</td>
+<td style="text-align: right;">12 s
+</td>
+<td style="text-align: right;">21 s
+</td>
+<td style="text-align: right;">20 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GitHub ubuntu-slim (1 CPU)
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>github-slim</code>
+</td>
+<td style="text-align: right;">6.2 s
+</td>
+<td style="text-align: right;">29 s
+</td>
+<td style="text-align: right;">48 s
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GitHub ubuntu-24.04-arm
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>github-arm</code>
+</td>
+<td style="text-align: right;">5.1 s
+</td>
+<td style="text-align: right;">9.3 s
+</td>
+<td style="text-align: right;">20 s
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Claude cloud, default network
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>claude</code>
+</td>
+<td style="text-align: right;"><span class="no">no</span>: hosts blocked
+</td>
+<td style="text-align: right;"><span class="no">no</span>: hosts blocked
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">14 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Claude cloud, R hosts allowed
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>claude-r</code>
+</td>
+<td style="text-align: right;">5.8 s
+</td>
+<td style="text-align: right;">15 s
+</td>
+<td style="text-align: right;">20 s
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Copilot agent on Actions
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>copilot-actions</code>
+</td>
+<td style="text-align: right;">6.2 s
+</td>
+<td style="text-align: right;">15 s
+</td>
+<td style="text-align: right;">24 s
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copilot cloud sandbox, small
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>copilot-cloud</code>
+</td>
+<td style="text-align: right;"><span class="no">no</span>: hosts blocked
+</td>
+<td style="text-align: right;"><span class="no">no</span>: hosts blocked
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">13 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Copilot cloud sandbox, R hosts allowed
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>copilot-r</code>
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;"><a href="../agents/index.html#allow-the-hosts">on one computer</a>
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloudflare Container lite
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloudflare-lite</code>
+</td>
+<td style="text-align: right;">7.8 s
+</td>
+<td style="text-align: right;"><span class="no">no</span>: out of memory or CPU time
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloudflare Container basic
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloudflare-basic</code>
+</td>
+<td style="text-align: right;">5.3 s
+</td>
+<td style="text-align: right;">29 s
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloudflare Container standard-1
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloudflare-standard-1</code>
+</td>
+<td style="text-align: right;">5.4 s
+</td>
+<td style="text-align: right;">19 s
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloudflare Container standard-2
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloudflare-standard-2</code>
+</td>
+<td style="text-align: right;">5.4 s
+</td>
+<td style="text-align: right;">15 s
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AWS Lambda container (2 GB)
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>lambda</code>
+</td>
+<td style="text-align: right;"><span class="no">no</span>: only /tmp is writable
+</td>
+<td style="text-align: right;">13 s
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloud Run default (1 CPU, 512 MiB)
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloud-run</code>
+</td>
+<td style="text-align: right;">5.4 s
+</td>
+<td style="text-align: right;"><span class="no">2 of 7 runs</span>: too little memory
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">webR in Node
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>webr-node</code>
+</td>
+<td style="text-align: right;">12 s
+</td>
+<td style="text-align: right;"><span class="no">no</span>: cannot start R processes
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">webR in Deno
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>webr-deno</code>
+</td>
+<td style="text-align: right;">11 s
+</td>
+<td style="text-align: right;"><span class="no">no</span>: cannot start R processes
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">webR in a Cloudflare Worker
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>cloudflare-worker</code>
+</td>
+<td style="text-align: right;">7.9 s
+</td>
+<td style="text-align: right;"><span class="no">no</span>: cannot start R processes
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">webR in a Supabase Edge Function
+</td>
+<td style="text-align: left;">imitated
+</td>
+<td style="text-align: left;"><code>supabase-edge</code>
+</td>
+<td style="text-align: right;">7.3 s
+</td>
+<td style="text-align: right;"><span class="no">no</span>: out of memory or CPU time
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alpine container (musl)
+</td>
+<td style="text-align: left;">real
+</td>
+<td style="text-align: left;"><code>alpine</code>
+</td>
+<td style="text-align: right;"><span class="no">no</span>: no packages for musl
+</td>
+<td style="text-align: right;"><span class="no">no</span>: no packages for musl
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The jobs are small on purpose: a <a href="https://github.com/noamross/r-cloud-pipelines/tree/main/bench/install/script_example">script with one package</a>, and the <a href="setup.html">template</a>. Use the names in the <a href="setup.html#check-your-repository">workflow that checks your own repository</a>.</p>
+</section>
+<section id="limits-and-network-rules" class="section level2">
+<h2 class="anchored" data-anchor-id="limits-and-network-rules">Limits and network rules</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+The limits and network rules of the imitated machines, as set in <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/check/environments.json"><code>check/environments.json</code></a>. The host lists are beside it.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Environment
+</th>
+<th style="text-align: right;">CPUs
+</th>
+<th style="text-align: right;">Memory
+</th>
+<th style="text-align: right;">Disk
+</th>
+<th style="text-align: left;">Network
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Claude cloud, default network
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">16 GiB
+</td>
+<td style="text-align: right;">30.0 GB
+</td>
+<td style="text-align: left;">Claude’s default list
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Claude cloud, R hosts allowed
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">16 GiB
+</td>
+<td style="text-align: right;">30.0 GB
+</td>
+<td style="text-align: left;">Claude’s default list and R’s hosts
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copilot agent on Actions
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open for the setup steps, then Copilot’s default list
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Copilot cloud sandbox, small
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">Copilot’s default list
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copilot cloud sandbox, R hosts allowed
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">8 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">Copilot’s default list and R’s hosts
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloudflare Container lite
+</td>
+<td style="text-align: right;">0.0625
+</td>
+<td style="text-align: right;">256 MiB
+</td>
+<td style="text-align: right;">2.0 GB
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloudflare Container basic
+</td>
+<td style="text-align: right;">0.25
+</td>
+<td style="text-align: right;">1 GiB
+</td>
+<td style="text-align: right;">4.0 GB
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cloudflare Container standard-1
+</td>
+<td style="text-align: right;">0.5
+</td>
+<td style="text-align: right;">4 GiB
+</td>
+<td style="text-align: right;">8.0 GB
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloudflare Container standard-2
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">6 GiB
+</td>
+<td style="text-align: right;">12.0 GB
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AWS Lambda container (2 GB)
+</td>
+<td style="text-align: right;">1.16
+</td>
+<td style="text-align: right;">2 GiB
+</td>
+<td style="text-align: right;">10.0 GB
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cloud Run default (1 CPU, 512 MiB)
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">512 MiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">webR in Node
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">2 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">webR in Deno
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">2 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">webR in a Cloudflare Worker
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">122 MiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">webR in a Supabase Edge Function
+</td>
+<td style="text-align: right;">1
+</td>
+<td style="text-align: right;">256 MiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Alpine container (musl)
+</td>
+<td style="text-align: right;">2
+</td>
+<td style="text-align: right;">4 GiB
+</td>
+<td style="text-align: right;">not set
+</td>
+<td style="text-align: left;">open
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>What the platforms themselves publish is on the page of each: <a href="../github/runners.html">GitHub’s runners</a>, <a href="../agents/index.html">Claude and Copilot</a>, <a href="../containers/index.html">container platforms</a>, <a href="../containers/apps.html">web apps in containers</a> and <a href="../wasm/index.html">JavaScript runtimes</a>.</p>
+</section>
+<section id="nearlyfreespeech" class="section level2">
+<h2 class="anchored" data-anchor-id="nearlyfreespeech">NearlyFreeSpeech.NET runs FreeBSD</h2>
+<p>Portable Linux binaries do not load into R on this web host. Three other ways to get packages worked without root in a test, so it suits a small script that serves or prepares a website, not a pipeline. The host’s newest stable software collection has <a href="https://2026q4.nfshost.com/">R 4.6.1</a> and <a href="https://2026q4.nfshost.com/">Node 24</a>. New production sites start with an older one, which has <a href="https://2026q1.nfshost.com/">R 4.5.2</a>, until you change it. The tests ran in a FreeBSD virtual machine on GitHub Actions, as an ordinary user, not on the service.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51824269896.txt">51824269896</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/freebsd.csv"><code>freebsd.csv</code></a>.
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>How to get packages
+</th>
+<th>Result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Portable Linux binaries in FreeBSD’s R
+</td>
+<td><span class="no">No</span>: they need Linux’s C library
+</td>
+</tr>
+<tr class="even">
+<td>FreeBSD’s own packages, unpacked into your folder without root
+</td>
+<td>Works, in 41s
+</td>
+</tr>
+<tr class="odd">
+<td>Compiling dplyr, readr, httr2 and jsonlite
+</td>
+<td>Works, in 280s, with at most 5 minutes of CPU time for each package
+</td>
+</tr>
+<tr class="even">
+<td>webR in Node
+</td>
+<td>Works, in 46s with downloads. It needs 2 GB of memory
+</td>
+</tr>
+<tr class="odd">
+<td>rig in FreeBSD’s Linux emulation
+</td>
+<td>Works, but turning on the emulation needs root
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>FreeBSD has 276 of this site’s 480 packages. Because the host limits commands to <a href="https://www.nearlyfreespeech.net/help/faq">two to five minutes of CPU time</a>, compile a few packages at a time. It does not <a href="https://faq.nearlyfreespeech.net/section/programming/-">publish its memory limit</a>.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/reference/environments.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

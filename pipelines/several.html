@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="When extra runners pay, how crew.gha starts them, what they cost, and what a pipeline has to change.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/pipelines/several.html">
+<title>Several runners for one pipeline – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Pipelines on GitHub Actions</a></li><li class="breadcrumb-item"><a href="several.html">Several runners with crew.gha</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="several.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#set-it-up" class="nav-link active" data-scroll-target="#set-it-up">
+Set it up
+</a>
+</li>
+<li>
+<a href="#what-a-pipeline-has-to-change" class="nav-link" data-scroll-target="#what-a-pipeline-has-to-change">
+What a pipeline has to change
+</a>
+</li>
+<li>
+<a href="#when" class="nav-link" data-scroll-target="#when">
+When extra workers pay
+</a>
+</li>
+<li>
+<a href="#speed-and-cost" class="nav-link" data-scroll-target="#speed-and-cost">
+Speed and cost
+</a>
+</li>
+<li>
+<a href="#three-ways-to-arrange-it" class="nav-link" data-scroll-target="#three-ways-to-arrange-it">
+Three ways to arrange it
+</a>
+</li>
+<li>
+<a href="#how-it-works" class="nav-link" data-scroll-target="#how-it-works">
+How it works
+</a>
+</li>
+<li>
+<a href="#large-results" class="nav-link" data-scroll-target="#large-results">
+Large results
+</a>
+</li>
+<li>
+<a href="#breaks" class="nav-link" data-scroll-target="#breaks">
+When something breaks
+</a>
+</li>
+<li>
+<a href="#logs" class="nav-link" data-scroll-target="#logs">
+Logs
+</a>
+</li>
+<li>
+<a href="#limits" class="nav-link" data-scroll-target="#limits">
+Limits
+</a>
+</li>
+<li>
+<a href="#same-results-and-upkeep" class="nav-link" data-scroll-target="#same-results-and-upkeep">
+Same results, and upkeep
+</a>
+</li>
+<li>
+<a href="#not-tested" class="nav-link" data-scroll-target="#not-tested">
+Not tested
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/pipelines/several.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Pipelines on GitHub Actions</a></li><li class="breadcrumb-item"><a href="several.html">Several runners with crew.gha</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Several runners for one pipeline</h1>
+</div>
+<div>
+<div class="description">
+When extra runners pay, how crew.gha starts them, what they cost, and what a pipeline has to change.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>Extra runners help when <strong>many tasks can run at the same time and together take more than a few minutes</strong>. In a test of <a href="https://github.com/noamross/crew.gha">crew.gha</a>, our R package for this, 48 tasks of 20 s took 242 s on one runner and 94 s with three more, <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">2.6 times as fast</a>. They save time, not billed minutes. They do not help with one long target, a chain of targets or a short pipeline.</p>
+<section id="set-it-up" class="section level2">
+<h2 class="anchored" data-anchor-id="set-it-up">Set it up</h2>
+<p>crew.gha starts runners while tasks wait and lets them go when there is nothing left. It is young and not on CRAN. On your own computer the same code uses local workers.</p>
+<ol type="1">
+<li><p>On your computer, write the two workflows:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># pak::pak(&quot;noamross/crew.gha&quot;)</span>
+<span class="hl-namespace">crew.gha</span><span class="hl-operator">::</span><span class="hl-function">use_crew_gha</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</li>
+<li><p>Set the controller:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># _targets.R</span>
+<span class="hl-function">library</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">targets</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">tar_option_set</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-variable-parameter">controller</span> <span class="hl-operator">=</span> <span class="hl-namespace">crew.gha</span><span class="hl-operator">::</span><span class="hl-function">crew_controller_gha</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">workers</span> <span class="hl-operator">=</span> <span class="hl-number">16</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">storage</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">retrieval</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</li>
+<li><p>Add crew.gha to what the runners install. With an <code>rproj.lock</code>:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode sh"><code class="sourceCode sh"><span class="hl-function">rig</span> proj add noamross/crew.gha</code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>With an <code>renv.lock</code>, install the package and run <code>renv::snapshot()</code>. Without a lock file, add <code>crew.gha</code> to <code>Imports:</code> and <code>noamross/crew.gha</code> to <code>Remotes:</code> in <code>DESCRIPTION</code>. If there is a lock file, <code>DESCRIPTION</code> is not read.</p>
+</li>
+<li><p>Commit both files to the default branch, because GitHub <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch">starts a workflow by hand</a> only if its file is there. Start “Pipeline” on the page “Actions”.</p>
+</li>
+</ol>
+<p><strong>If you have a workflow for the pipeline already</strong>, do not add a second one: two of them can run at once, and the results of one are lost. Write into an empty folder with <code>use_crew_gha(path = &quot;new-workflows&quot;)</code>, copy only <code>crew-worker.yml</code> into <code>.github/workflows/</code>, and add these lines to your own workflow:</p>
+<table class="caption-top table">
+<caption>
+What the workflow of the pipeline needs
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lines
+</th>
+<th>Without them
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>permissions:</code> with <code>actions: write</code> beside <code>contents: read</code>
+</td>
+<td>GitHub refuses to start the extra runners
+</td>
+</tr>
+<tr class="even">
+<td><code>env: GH_TOKEN: ${{ github.token }}</code> on the step that runs <code>tar_make()</code>
+</td>
+<td>no extra runners, with a warning
+</td>
+</tr>
+<tr class="odd">
+<td><code>timeout-minutes</code> on that step, <code>if: always()</code> on the save
+</td>
+<td>results are lost at the time limit
+</td>
+</tr>
+</tbody>
+</table>
+<p>Without the first or the second, the pipeline ends well and is only slow, so read the warnings of the run. The written workflow keeps only <code>_targets/</code> and has no schedule: see <a href="index.html">One runner</a> for <code>also</code> and <code>schedule</code>.</p>
+</section>
+<section id="what-a-pipeline-has-to-change" class="section level2">
+<h2 class="anchored" data-anchor-id="what-a-pipeline-has-to-change">What a pipeline has to change</h2>
+<ul>
+<li><p><strong>Results go through the runner of the pipeline.</strong> Set <code>storage = &quot;main&quot;</code> and <code>retrieval = &quot;main&quot;</code>, because the other runners do not share its disk. A store that all runners reach, such as one of <a href="../results/stores.html">tarchive</a>, is the other way.</p>
+</li>
+<li><p><strong>Targets that write or read files need <code>deployment = &quot;main&quot;</code></strong>, also reports. A file written on another runner is lost, and <code>tar_make()</code> stops after about a minute with “does not exist or has incorrect hash”. It does not happen on your computer. Targets that only name a file of the repository need nothing.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">plot_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">save_plot</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">model</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">deployment</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-namespace">tarchetypes</span><span class="hl-operator">::</span><span class="hl-function">tar_quarto</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">report</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;report.qmd&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">deployment</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</li>
+<li><p><strong>Keep large branches a list</strong> (<code>iteration = &quot;list&quot;</code>). In <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51848192062.txt">two</a> <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51848881088.txt">early tests</a>, one step merged up to 500 MB of results into one vector, and GitHub shut the runner down, probably for lack of memory.</p>
+</li>
+<li><p><strong>Lock the packages</strong>, so that all runners have the same versions.</p>
+</li>
+<li><p><strong>Environment variables and secrets of the pipeline step are not on the extra runners</strong>, and neither are system tools that further steps install. Put what tasks need into <code>crew-worker.yml</code>:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml">    <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/crew.gha/worker@main</span>
+      <span class="hl-property">env</span><span class="hl-punctuation-delimiter">:</span>
+        <span class="hl-property">API_KEY</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ secrets.API_KEY }}</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</li>
+<li><p><strong>Set <code>OMP_NUM_THREADS: 1</code></strong> on the step, as the written workflow does. With four R processes, model fits and matrix algebra then ran 10.2 times as fast on <code>ubuntu-latest</code> and 1.6 times on <code>ubuntu-24.04-arm</code>, so it changes what an extra runner is worth. Which processors are fast and what minutes cost is on <a href="../github/runners.html">Runners and minutes</a>.</p>
+</li>
+</ul>
+<p><code>workers</code> is the largest number at once, on all runners together. Only whole runners are added. <code>local</code> and <code>processes</code> are the workers on the first runner and on each extra one, by default one per processor.</p>
+</section>
+<section id="when" class="section level2">
+<h2 class="anchored" data-anchor-id="when">When extra workers pay</h2>
+<p>A worker needs time to start, and a runner much more. They pay when the tasks take much longer than that.</p>
+<ul>
+<li><strong>Small pipeline: no gain.</strong> A test pipeline that ran once in 8.8 to 37 s with one worker took 0.85 to 1.43 times as long with three crew workers on the same runner: no faster in 4 of 6 combinations of runner and Quarto version. Source: GitHub Actions run <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51825045721.txt">51825045721</a>, 2026-12-25; <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/workflows.csv"><code>workflows.csv</code></a>.</li>
+<li><strong>Many tasks of some seconds: large gain.</strong> A pipeline of 97 tasks, 6:22 min on one runner, was 2.8 times as fast with three more runners, in the table below.</li>
+</ul>
+</section>
+<section id="speed-and-cost" class="section level2">
+<h2 class="anchored" data-anchor-id="speed-and-cost">Speed and cost</h2>
+<p>These runs and the chart were made with an earlier version of the method: crew’s launcher for Slurm clusters, with a script that started runners in place of Slurm’s <code>sbatch</code>. crew.gha does the same work now and has <a href="https://github.com/noamross/crew.gha/blob/main/docs/architecture.md">live runs of its own</a>. Use crew.gha.</p>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+The same 97 tasks in seven setups: 48 of 15 s, one of 30 s, then 48 of 15 s again. One run each, on <code>ubuntu-24.04-arm</code> unless stated. Each job is billed in whole minutes; public repositories pay nothing. Processor time used is the time spent on tasks as a share of all processor time of the runners. Source: measurements <code>runners/pipeline_runs.csv</code>, GitHub Actions, 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setup
+</th>
+<th style="text-align: right;">R workers
+</th>
+<th style="text-align: right;">Pipeline (min:s)
+</th>
+<th style="text-align: right;">Runner minutes
+</th>
+<th style="text-align: right;">Minutes billed
+</th>
+<th style="text-align: right;">Processor time used
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51850938793.txt">One runner</a>
+</td>
+<td style="text-align: right;">4
+</td>
+<td style="text-align: right;">6:22
+</td>
+<td style="text-align: right;">6.5
+</td>
+<td style="text-align: right;">7
+</td>
+<td style="text-align: right;">90%
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51850989033.txt">Three more, fixed pool</a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">2:07
+</td>
+<td style="text-align: right;">9.2
+</td>
+<td style="text-align: right;">12
+</td>
+<td style="text-align: right;">66%
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51851160512.txt">Three more on demand, stop after 120 s idle</a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">2:17
+</td>
+<td style="text-align: right;">8.8
+</td>
+<td style="text-align: right;">12
+</td>
+<td style="text-align: right;">66%
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51851113051.txt">Three more on demand, stop after 15 s idle</a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">2:38
+</td>
+<td style="text-align: right;">9.1
+</td>
+<td style="text-align: right;">12
+</td>
+<td style="text-align: right;">66%
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51851285445.txt">Three more on demand, plain mirai script</a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">2:13
+</td>
+<td style="text-align: right;">9.0
+</td>
+<td style="text-align: right;">12
+</td>
+<td style="text-align: right;">65%
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51851514456.txt">Three more on demand, all <code>ubuntu-latest</code></a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">2:30
+</td>
+<td style="text-align: right;">9.8
+</td>
+<td style="text-align: right;">12
+</td>
+<td style="text-align: right;">68%
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51851689256.txt">Twelve <code>ubuntu-slim</code> on demand</a>
+</td>
+<td style="text-align: right;">16
+</td>
+<td style="text-align: right;">3:15
+</td>
+<td style="text-align: right;">39.8
+</td>
+<td style="text-align: right;">52
+</td>
+<td style="text-align: right;">59%
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="fig-timeline" class="quarto-float quarto-figure quarto-figure-left anchored">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-timeline-caption">
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<p><img src="several_files/figure-html/fig-timeline-1.svg" alt="Timeline in three panels. On one runner, four rows of tasks fill more than six minutes. With a fixed pool, sixteen rows finish in about two minutes, and most rows are empty in the middle while a single task runs. On demand, the twelve rows of the extra runners begin later than the four of the main runner." class="img-fluid" /></p>
+</div>
+</div>
+</div>
+<figcaption id="fig-timeline-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
+Figure 1: When each R worker had work, in three setups. Each row is one worker, each bar one task, and a grey band shows how long a runner was paid for. Source: measurements <code>runners/pipeline_tasks.csv</code>, GitHub Actions, 2026-12-25.
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Extra runners arrive about half a minute late.</strong> With crew.gha, their first tasks began <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">31 to 36 s</a> after the first task of the pipeline. In the earlier version, a runner had its first task 16 s after it was asked for (median): GitHub started the job after 7 to 9 s, and the rest was R, the packages and the tunnel.</li>
+<li><strong>Runners that stop too soon cost time.</strong> With a limit of 15 s without tasks, the extra runners stopped during the single task of 30 s and had to be started again. The pipeline took 21 s longer than with 120 s, for the same billed minutes.</li>
+<li><strong>The limit is <code>seconds_idle</code>, 60 s by default.</strong> Where minutes cost money, take 30 to 60 s: in a <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/runners/idle_model.R">simple model</a> with the start times of the earlier version, that is never more than 0.9 billed minutes per runner worse than the best choice, and five minutes can be 4.8 worse. In a public repository, take a long limit.</li>
+<li><strong>Twelve <code>ubuntu-slim</code> runners were slower</strong> than three arm runners with as many processors.</li>
+</ul>
+</section>
+<section id="three-ways-to-arrange-it" class="section level2">
+<h2 class="anchored" data-anchor-id="three-ways-to-arrange-it">Three ways to arrange it</h2>
+<table class="caption-top table">
+<caption>
+Three setups for the same pipeline code. crew.gha does on demand; the fixed pool was only tried
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+</th>
+<th>One runner
+</th>
+<th>Fixed pool
+</th>
+<th>On demand
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Extra runners
+</td>
+<td>none
+</td>
+<td>a job matrix in the same workflow
+</td>
+<td>started by the pipeline while tasks wait
+</td>
+</tr>
+<tr class="even">
+<td>Suits
+</td>
+<td>short pipelines, few outdated targets
+</td>
+<td>many tasks at once nearly all the time
+</td>
+<td>work that varies, or is often up to date
+</td>
+</tr>
+<tr class="odd">
+<td>When nothing is outdated
+</td>
+<td>cheap
+</td>
+<td>all runners start for nothing
+</td>
+<td>no extra runner starts
+</td>
+</tr>
+<tr class="even">
+<td>When extra runners are cancelled
+</td>
+<td>
+</td>
+<td>the pool stays smaller
+</td>
+<td>crew starts new ones, plain mirai does not
+</td>
+</tr>
+<tr class="odd">
+<td>Token permission
+</td>
+<td>read
+</td>
+<td>read
+</td>
+<td><code>actions: write</code>
+</td>
+</tr>
+<tr class="even">
+<td>Logs of the workers
+</td>
+<td>in the run
+</td>
+<td>in the run
+</td>
+<td>in separate runs
+</td>
+</tr>
+</tbody>
+</table>
+<p>With crew, on demand took 11 s to 31 s longer than the fixed pool here. With an up-to-date store it started no extra runner, and <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51854838462.txt">the whole job</a> took 15 s.</p>
+<p>A job matrix does not put runners closer together: two runners of the same matrix were in the same region in 11% of 724 pairs, other runners with the same label in 11% of 19306 pairs.</p>
+</section>
+<section id="how-it-works" class="section level2">
+<h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
+<pre class="mermaid">
+flowchart TB
+  subgraph main [Runner of the pipeline]
+    T[tar_make with crew]
+    H[helper script]
+  end
+  W[Extra runners with crew workers]
+  H -- starts a workflow --&gt; W
+  W -- tunnel --&gt; T
+  T &lt;-- store between runs --&gt; C[(Actions cache)]
+</pre>
+<ol type="1">
+<li>While tasks wait, crew asks its launcher for workers. The launcher of crew.gha starts them on the first runner while there is room.</li>
+<li>For more, a script beside the pipeline opens a <a href="tunnels.html">tunnel</a>, once, and starts <code>crew-worker.yml</code> with the address and the commit.</li>
+<li>Each extra runner checks out that commit, installs R and the packages, and starts workers that connect through the tunnel. To them it is a local port.</li>
+<li>Results go back to the first runner, so there is nothing to merge at the end. A worker without work stops, and a runner without workers ends.</li>
+</ol>
+</section>
+<section id="large-results" class="section level2">
+<h2 class="anchored" data-anchor-id="large-results">Large results</h2>
+<p>All results pass through the runner of the pipeline. If all runners reach a store, the workers read and write there instead. Two small comparisons did not show that this is worth the trouble at 10 MB per result:</p>
+<ul>
+<li>With crew.gha, a run with 48 results of 10 MB took 112 s through the tunnel. With a store it took <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">107 s</a>, and in that time it also built one more target for each result, which read it. One run each.</li>
+<li>In the earlier test, the target that needed all results started 3.7 s after the last was done with the tunnel, and 25 s after with the cache as the store.</li>
+</ul>
+<p>For larger data, give all workers the input files through the cache or an artifact, keep tables as Parquet and <a href="https://duckdb.org/docs/2.0/core_extensions/httpfs/https">read only the parts that you need</a> with DuckDB, or <a href="../results/index.html">keep large targets in a store</a>. Using the disk of the first runner as a network disk was not tested and is not recommended.</p>
+</section>
+<section id="breaks" class="section level2">
+<h2 class="anchored" data-anchor-id="breaks">When something breaks</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Failures, most of them on purpose, in the earlier version of the method, one run or test each. Source: measurements <code>runners/pipeline_runs.csv</code>, GitHub Actions, 2026-12-25. Source: measurements <code>runners/silence.csv</code>, GitHub Actions, 2026-12-25. Source: measurements <code>runners/local_checks.csv</code>, one computer, 2026-12-25.
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What happened
+</th>
+<th>What followed
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Extra runners were cancelled
+</td>
+<td>With crew, their tasks ran again elsewhere and new runners started. All 97 tasks finished in 2:56 min
+</td>
+</tr>
+<tr class="even">
+<td>The same with a plain mirai script
+</td>
+<td>The script sent the lost tasks again, but no new runners started. The first runner finished alone, in 4:47 min
+</td>
+</tr>
+<tr class="odd">
+<td>The whole run was cancelled
+</td>
+<td>The store was saved, and the extra runners stopped 4.0 s after the first one. The next run did only the other 49 tasks
+</td>
+</tr>
+<tr class="even">
+<td>The pipeline step reached its time limit
+</td>
+<td>The store was saved, and the next run did the other 49 tasks
+</td>
+</tr>
+<tr class="odd">
+<td>The next run started before the store was saved
+</td>
+<td>It found no store and did all 97 tasks again. A <code>concurrency</code> group prevents this
+</td>
+</tr>
+<tr class="even">
+<td>Another test used up the upload quota of the cache
+</td>
+<td>The store of <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51848897382.txt">two</a> <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51849746323.txt">runs</a> was not saved, although the step stayed green. Our <code>save</code> step now checks that the entry exists, and fails if not
+</td>
+</tr>
+<tr class="odd">
+<td>A worker process was killed
+</td>
+<td>Noticed after 10 ms, on one computer
+</td>
+</tr>
+<tr class="even">
+<td>A runner vanished without closing its connections
+</td>
+<td>With Cloudflare’s tunnel the first runner still waited after 10 minutes. The pipeline step needs a time limit, and the next run continues from the store
+</td>
+</tr>
+<tr class="odd">
+<td>A new address of the tunnel <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/runners/51854191834.txt">never worked</a>
+</td>
+<td>The setup waited without end. crew.gha opens another tunnel after 30 s
+</td>
+</tr>
+<tr class="even">
+<td>The account already ran as many jobs as it may
+</td>
+<td>The extra runners came 29 to 87 s after the request
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>crew.gha was tried too: after its extra runners were cancelled, <a href="https://github.com/noamross/crew.gha/blob/73d4a14d78463d9d1720833f3db0a8f62f76adcb/docs/architecture.md">new ones started and all targets were built</a>. A pipeline <a href="index.html">continues from the saved store</a> after a cancelled run or a time limit.</p>
+</section>
+<section id="logs" class="section level2">
+<h2 class="anchored" data-anchor-id="logs">Logs</h2>
+<p>{targets} reports its progress in the log of the first runner, whichever runner does the work. The extra runners are workflow runs of their own, named “Extra runners for run” and the number of the first run. The <code>save</code> step of the store writes built and failed targets and their times on the page of the run.</p>
+</section>
+<section id="limits" class="section level2">
+<h2 class="anchored" data-anchor-id="limits">Limits</h2>
+<div class="cell" data-layout-align="left">
+<div class="cell-output-display">
+<table class="caption-top table">
+<caption>
+Limits that matter for a pool of runners
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limit
+</th>
+<th>Value
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Jobs at once, whole account
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners">20</a> (Free), 40 (Pro), 60 (Team)
+</td>
+</tr>
+<tr class="even">
+<td>Length of a job
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/limits#existing-system-limits">6 hours</a>, 15 minutes on <code>ubuntu-slim</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Memory and disk of a runner
+</td>
+<td><a href="https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories">16 GB</a> and 14 GB; 8 and 14 GB in a private repository
+</td>
+</tr>
+<tr class="even">
+<td>Requests at once through a Cloudflare quick tunnel
+</td>
+<td><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/">200</a>
+</td>
+</tr>
+<tr class="odd">
+<td>Most R workers tested together
+</td>
+<td>16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li>GitHub’s terms allow Actions only for work <a href="https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions">related to the software project of the repository</a>. Large computations for their own sake are a risk.</li>
+<li>Pull requests from forks get <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories">a token that can only read</a>, so they cannot start runners.</li>
+<li>In a private repository a runner has 2 processors instead of 4, and every extra one is billed.</li>
+<li>All results pass through the first runner, so its memory and the tunnel limit large data. Many small tasks are limited by the number of jobs: 20 jobs give at most 80 workers.</li>
+</ul>
+</section>
+<section id="same-results-and-upkeep" class="section level2">
+<h2 class="anchored" data-anchor-id="same-results-and-upkeep">Same results, and upkeep</h2>
+<ul>
+<li>R and package versions are the same on every runner, and {targets} gives each target a seed made from its name, so the number of runners does not change results. A plain mirai script must set seeds itself. Processors differ, and arm and x64 can differ in the last digits: keep one store for each. Results of different processors were not compared.</li>
+<li>The upkeep is a free tunnel service and our two young packages. crew.gha is its own launcher for crew. The store in the cache with one entry per target, in <a href="../results/stores.html">tarchive</a>, relies on a GitHub interface that is not documented for this use. The plain cache folder of <a href="index.html">one runner</a> depends on none of these.</li>
+</ul>
+</section>
+<section id="not-tested" class="section level2">
+<h2 class="anchored" data-anchor-id="not-tested">Not tested</h2>
+<p>More than 16 workers, private repositories, extra runners on macOS or Windows (they need Linux, or <code>cloudflared</code> installed before), Tailscale, and S3 storage with several runners.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-mermaid-js -->
+<script src="../site_libs/mermaid/mermaid.min.js"></script>
+<script>
+(function () {
+  mermaid.initialize({ startOnLoad: false, themeCSS: ".label text{fill:var(--mermaid-fg-color)}.node circle,.node ellipse,.node path,.node polygon,.node rect{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}[data-look=neo].node circle,[data-look=neo].node ellipse,[data-look=neo].node path,[data-look=neo].node polygon,[data-look=neo].node rect{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}marker{fill:var(--mermaid-edge-color)!important}.edgeLabel .label rect{fill:#0000}.label{color:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.label foreignObject{line-height:normal;overflow:visible}.label div .edgeLabel{color:var(--mermaid-label-fg-color)}.edgeLabel,.edgeLabel rect,.label div .edgeLabel{background-color:var(--mermaid-label-bg-color)}.edgeLabel,.edgeLabel rect{fill:var(--mermaid-label-bg-color);color:var(--mermaid-edge-color)}.edgePath .path,.flowchart-link{stroke:var(--mermaid-edge-color)}.edgePath .arrowheadPath{fill:var(--mermaid-edge-color);stroke:none}.cluster rect{fill:var(--mermaid-fg-color--lightest);stroke:var(--mermaid-fg-color--lighter)}.cluster span{color:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}defs #flowchart-circleEnd,defs #flowchart-circleStart,defs #flowchart-crossEnd,defs #flowchart-crossStart,defs #flowchart-pointEnd,defs #flowchart-pointStart{stroke:none}g.classGroup line,g.classGroup rect{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}g.classGroup text{fill:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.classLabel .box{fill:var(--mermaid-label-bg-color);background-color:var(--mermaid-label-bg-color);opacity:1}.classLabel .label{fill:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.node .divider{stroke:var(--mermaid-node-fg-color)}.relation{stroke:var(--mermaid-edge-color)}.cardinality{fill:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.cardinality text{fill:inherit!important}defs #classDiagram-compositionEnd,defs #classDiagram-compositionStart,defs #classDiagram-dependencyEnd,defs #classDiagram-dependencyStart,defs #classDiagram-extensionEnd,defs #classDiagram-extensionStart{fill:var(--mermaid-edge-color)!important;stroke:var(--mermaid-edge-color)!important}defs #classDiagram-aggregationEnd,defs #classDiagram-aggregationStart{fill:var(--mermaid-label-bg-color)!important;stroke:var(--mermaid-edge-color)!important}g.stateGroup rect{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}g.stateGroup .state-title{fill:var(--mermaid-label-fg-color)!important;font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}g.stateGroup .composit{fill:var(--mermaid-label-bg-color)}.nodeLabel{color:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.node circle.state-end,.node circle.state-start,.start-state{fill:var(--mermaid-edge-color);stroke:none}.end-state-inner,.end-state-outer{fill:var(--mermaid-edge-color)}.end-state-inner,.node circle.state-end{stroke:var(--mermaid-label-bg-color)}.transition{stroke:var(--mermaid-edge-color)}[id^=state-fork] rect,[id^=state-join] rect{fill:var(--mermaid-edge-color)!important;stroke:none!important}.statediagram-cluster.statediagram-cluster .inner{fill:var(--mermaid-bg-color)}.statediagram-cluster rect{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}.statediagram-state rect.divider{fill:var(--mermaid-fg-color--lightest);stroke:var(--mermaid-fg-color--lighter)}defs #statediagram-barbEnd{stroke:var(--mermaid-edge-color)}.entityBox{fill:var(--mermaid-label-bg-color);stroke:var(--mermaid-node-fg-color)}.entityLabel{fill:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}.relationshipLabelBox{fill:var(--mermaid-label-bg-color);fill-opacity:1;background-color:var(--mermaid-label-bg-color);opacity:1}.relationshipLabel{fill:var(--mermaid-label-fg-color)}.relationshipLine{stroke:var(--mermaid-edge-color)}defs #ONE_OR_MORE_END *,defs #ONE_OR_MORE_START *,defs #ONLY_ONE_END *,defs #ONLY_ONE_START *,defs #ZERO_OR_MORE_END *,defs #ZERO_OR_MORE_START *,defs #ZERO_OR_ONE_END *,defs #ZERO_OR_ONE_START *{stroke:var(--mermaid-edge-color)!important}.actor,defs #ZERO_OR_MORE_END circle,defs #ZERO_OR_MORE_START circle{fill:var(--mermaid-label-bg-color)}.actor{stroke:var(--mermaid-node-fg-color)}text.actor>tspan{fill:var(--mermaid-label-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}line{stroke:var(--mermaid-fg-color--lighter)}.messageLine0,.messageLine1{stroke:var(--mermaid-edge-color)}.loopText>tspan,.messageText,.noteText>tspan{fill:var(--mermaid-edge-color);stroke:none;font-family:var(--mermaid-font-family)!important;font-weight:var(--mermaid-font-weight)!important}.noteText>tspan{fill:#000}#arrowhead path{fill:var(--mermaid-edge-color);stroke:none}.loopLine{stroke:var(--mermaid-node-fg-color)}.labelBox,.loopLine{fill:var(--mermaid-node-bg-color)}.labelBox{stroke:none}.labelText,.labelText>span{fill:var(--mermaid-node-fg-color);font-family:var(--mermaid-font-family);font-weight:var(--mermaid-font-weight)}[data-look=neo].cluster path,[data-look=neo].cluster rect{fill:var(--mermaid-fg-color--lightest);stroke:var(--mermaid-fg-color--lighter)}[data-look=neo][data-color-id].cluster:not(.swimlane) path,[data-look=neo][data-color-id].cluster:not(.swimlane) rect{fill:var(--mermaid-fg-color--lightest);stroke:var(--mermaid-fg-color--lighter)}.cluster-label .nodeLabel,.cluster-label .nodeLabel p{color:var(--mermaid-label-fg-color)}.nodeLabel p{color:inherit}rect.actor[data-look=neo]{fill:var(--mermaid-label-bg-color)!important;stroke:var(--mermaid-node-fg-color)!important}.actor-line{stroke:var(--mermaid-fg-color--lighter)}marker[id$=-arrowhead] path,marker[id*=barbEnd] path{fill:var(--mermaid-edge-color);stroke:var(--mermaid-edge-color)}[data-look=neo][data-color-id].node circle,[data-look=neo][data-color-id].node ellipse,[data-look=neo][data-color-id].node path,[data-look=neo][data-color-id].node polygon,[data-look=neo][data-color-id].node rect,[data-look=neo][data-color-id].node .outer-path path{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}[data-look=neo][data-color-id].node .divider path{stroke:var(--mermaid-node-fg-color)}[data-look=neo][data-color-id].statediagram-cluster rect.outer,[data-look=neo][data-color-id].statediagram-cluster rect.divider{fill:var(--mermaid-node-bg-color);stroke:var(--mermaid-node-fg-color)}[data-look=neo][data-color-id].statediagram-cluster rect.inner{stroke:var(--mermaid-node-fg-color)}[data-look=neo][data-color-id].statediagram-cluster .outer path[stroke=none],[data-look=neo][data-color-id].statediagram-cluster .divider path[stroke=none]{fill:var(--mermaid-node-bg-color)}[data-look=neo][data-color-id].statediagram-cluster .outer path[fill=none],[data-look=neo][data-color-id].statediagram-cluster .divider path[fill=none]{stroke:var(--mermaid-node-fg-color)}.marker,.marker.cross{fill:var(--mermaid-edge-color);stroke:var(--mermaid-edge-color)!important}.labelBkg,.edgeLabel[data-look=neo],.edgeLabel[data-look=neo] p,.edgeLabel[data-look=neo] rect{background-color:var(--mermaid-label-bg-color);fill:var(--mermaid-label-bg-color);opacity:1}.edgeLabel p,.edgeLabel .label text{color:var(--mermaid-edge-color);fill:var(--mermaid-edge-color)}" });
+  const run = () => mermaid.run({ querySelector: 'pre.mermaid' });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+})();
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/pipelines/several.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

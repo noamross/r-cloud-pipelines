@@ -1,4 +1,77 @@
-/* Wide tables scroll sideways on small screens instead of being cut off */
+:root {
+  --rule: #d9dce0;
+  --muted: #5f6368;
+  --no: #b3261e;
+
+  /* The background of a box that scrolls sideways. A shadow at an edge says that there is more: two white covers move
+     with the content and hide the shadows at its ends. */
+  --edges:
+    linear-gradient(to right, white 50%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, white 50%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) left / 0.8rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) right / 0.8rem 100% no-repeat scroll;
+}
+
+main {
+  :not(pre) > code { white-space: pre-wrap; overflow-wrap: break-word; }
+
+  table {
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+
+    > :not(caption) > * > * { padding: 0.35rem 0.6rem; }
+    td, th { vertical-align: top; }
+    caption { color: var(--muted); font-size: 0.85rem; text-align: left; }
+  }
+
+  .table a { word-break: normal; }
+
+  figcaption { color: var(--muted); font-size: 0.85rem; text-align: left; }
+
+  /* Failures stand out; what works is the normal case */
+  .no { color: var(--no); font-weight: 600; }
+}
+
+/* A table that does not fit scrolls by itself. The script in _quarto.yml puts it into this box. */
+main .table-responsive {
+  container-type: inline-size;
+  background: var(--edges);
+
+  caption { max-width: 100cqw; }
+}
+
+main .datatables { overflow-x: auto; background: var(--edges); }
+
+/* Long messages and settings may break anywhere, so that the repair stays in sight */
+@media (min-width: 992px) {
+  .failures td code { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 991px) {
+  main table :is(td, th) { min-width: 5rem; overflow-wrap: normal; word-break: normal; }
+}
+
+/* The labels of a chart cannot be read when it is as narrow as a phone. The PNG charts have smaller ones.
+   multiply: the shadow shows through the white of the picture */
 @media (max-width: 767px) {
-  main table { display: block; overflow-x: auto; }
+  main :is(figure, figure *):has(> img) { overflow-x: auto; background: var(--edges); }
+  main figure .img-fluid { max-width: none; width: 30rem; mix-blend-mode: multiply; }
+  main figure .img-fluid[src$=".png"] { width: 42rem; }
+}
+
+/* The same column widths in each table of tests, so that the eye can follow a column */
+.capabilities table:has(th:nth-child(8)) {
+  table-layout: fixed;
+
+  th, td { width: 10.5%; }
+  th:first-child, td:first-child { width: 26.5%; }
+  th { font-size: 0.8rem; }
+}
+
+/* Quarto 2 draws diagrams with colours that cannot be read */
+pre.mermaid {
+  --mermaid-label-fg-color: #191919;
+  --mermaid-edge-color: #41464b;
+  --mermaid-fg-color--lighter: #f4f5f6;
+  --mermaid-fg-color--lightest: #c9ccd1;
 }

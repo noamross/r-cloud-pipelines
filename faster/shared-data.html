@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="How to store a table, a raster or a query result so that each step of a pipeline loads only what it needs.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/faster/shared-data.html">
+<title>One big table that many steps use – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="shared-data.html">One big table, many steps</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="shared-data.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../github/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#which-layout-to-use" class="nav-link active" data-scroll-target="#which-layout-to-use">
+Which layout to use
+</a>
+</li>
+<li>
+<a href="#measured" class="nav-link" data-scroll-target="#measured">
+Measured
+</a>
+</li>
+<li>
+<a href="#shared-memory" class="nav-link" data-scroll-target="#shared-memory">
+Shared memory
+</a>
+</li>
+<li>
+<a href="#branches-that-each-filter-the-same-table" class="nav-link" data-scroll-target="#branches-that-each-filter-the-same-table">
+Branches that each filter the same table
+</a>
+</li>
+<li>
+<a href="#rasters" class="nav-link" data-scroll-target="#rasters">
+Rasters
+</a>
+</li>
+<li>
+<a href="#big-results-of-an-sql-query" class="nav-link" data-scroll-target="#big-results-of-an-sql-query">
+Big results of an SQL query
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/shared-data.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Faster pipelines</a></li><li class="breadcrumb-item"><a href="shared-data.html">One big table, many steps</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">One big table that many steps use</h1>
+</div>
+<div>
+<div class="description">
+How to store a table, a raster or a query result so that each step of a pipeline loads only what it needs.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p>This page is for pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>, where one step (a <em>target</em>) makes a big table and several later steps each need some of its columns or rows. By default every later step loads the whole table. With parallel <em>workers</em> (background R processes), each worker loads its own copy.</p>
+<section id="which-layout-to-use" class="section level2">
+<h2 class="anchored" data-anchor-id="which-layout-to-use">Which layout to use</h2>
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation
+</th>
+<th>Store the table as
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The usual case
+</td>
+<td>one parquet file; each step reads only its columns and rows
+</td>
+</tr>
+<tr class="even">
+<td>New data arrives for a few keys, and the steps are slow
+</td>
+<td>one parquet file per key, so that only the steps for those keys rerun
+</td>
+</tr>
+<tr class="odd">
+<td>Many steps on one machine use most of the table, in one long run
+</td>
+<td>shared memory (<a href="https://github.com/r-lib/mori">mori</a>, <a href="#shared-memory">example</a>)
+</td>
+</tr>
+<tr class="even">
+<td>Very many steps of a few milliseconds each
+</td>
+<td>anything, with the steps grouped into a few targets, because each target <a href="../benchmarks/targets_mech.html">costs time of its own</a>
+</td>
+</tr>
+<tr class="odd">
+<td>Only one step uses the table, or it is small
+</td>
+<td>an ordinary target
+</td>
+</tr>
+</tbody>
+</table>
+<p>One parquet file also keeps the pipeline short: one target for the file, no branches, and any tool can open it.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-comment"># _targets.R</span>
+<span class="hl-function">library</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">targets</span><span class="hl-punctuation-bracket">)</span>
+
+<span class="hl-function">write_big</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">path</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-namespace">nanoparquet</span><span class="hl-operator">::</span><span class="hl-function">write_parquet</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">path</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">path</span>
+<span class="hl-punctuation-bracket">}</span>
+<span class="hl-function">read_part</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">path</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">id</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">con</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbConnect</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">duckdb</span><span class="hl-operator">::</span><span class="hl-function">duckdb</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-function">on.exit</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbDisconnect</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">con</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">shutdown</span> <span class="hl-operator">=</span> <span class="hl-boolean">TRUE</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbExecute</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">con</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;SET threads = 1&quot;</span><span class="hl-punctuation-bracket">)</span>  <span class="hl-comment"># the workers already use the cores</span>
+  <span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbGetQuery</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">con</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;SELECT x1, x2 FROM read_parquet(?) WHERE key = ?&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">params</span> <span class="hl-operator">=</span> <span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">path</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">id</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">}</span>
+
+<span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">write_big</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">make_big_table</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;big.parquet&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">total_a</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">colSums</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">read_part</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;a&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">total_b</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">colSums</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">read_part</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;b&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><code>format = &quot;file&quot;</code> makes {targets} track the content of the file, so the readers rerun when it changes.</p>
+</section>
+<section id="measured" class="section level2">
+<h2 class="anchored" data-anchor-id="measured">Measured</h2>
+<p>A table of 1,200,000 rows and 12 columns, two of them text. Eight readers each use 2 columns and one of 8 keys, and then work for 0.2 seconds.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Layout
+</th>
+<th style="text-align: left;">Build everything
+</th>
+<th style="text-align: left;">Edit all 8 readers
+</th>
+<th style="text-align: left;">Edit one reader
+</th>
+<th style="text-align: left;">New data for one key
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">whole object, qs format
+</td>
+<td style="text-align: left;">11.7 s
+</td>
+<td style="text-align: left;">9.1 s
+</td>
+<td style="text-align: left;">4.7 s
+</td>
+<td style="text-align: left;">11.9 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">one parquet file, readers use nanoparquet
+</td>
+<td style="text-align: left;">7.3 s
+</td>
+<td style="text-align: left;">4.5 s
+</td>
+<td style="text-align: left;">3.3 s
+</td>
+<td style="text-align: left;">7.6 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one parquet file, readers use duckdb
+</td>
+<td style="text-align: left;">7.3 s
+</td>
+<td style="text-align: left;">4.2 s
+</td>
+<td style="text-align: left;">3.1 s
+</td>
+<td style="text-align: left;">7.5 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">shared memory (mori)
+</td>
+<td style="text-align: left;">7.7 s
+</td>
+<td style="text-align: left;">5.5 s
+</td>
+<td style="text-align: left;">4.4 s
+</td>
+<td style="text-align: left;">7.6 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tar_group branches
+</td>
+<td style="text-align: left;">11.2 s
+</td>
+<td style="text-align: left;">7.0 s
+</td>
+<td style="text-align: left;">4.9 s
+</td>
+<td style="text-align: left;">8.9 s
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">one parquet file per key
+</td>
+<td style="text-align: left;">7.9 s
+</td>
+<td style="text-align: left;">4.0 s
+</td>
+<td style="text-align: left;">3.0 s
+</td>
+<td style="text-align: left;">6.4 s
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one target, inner pool (mizu)
+</td>
+<td style="text-align: left;">9.4 s
+</td>
+<td style="text-align: left;">6.8 s
+</td>
+<td style="text-align: left;">6.5 s
+</td>
+<td style="text-align: left;">9.2 s
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c11_partial_readers.csv"><code>targets_mech/results/c11_partial_readers.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Seconds for one <code>tar_make()</code> with up to 3 workers, start-up included.</p>
+<p>Number of targets that ran:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Layout
+</th>
+<th style="text-align: left;">Build everything
+</th>
+<th style="text-align: left;">Edit all 8 readers
+</th>
+<th style="text-align: left;">Edit one reader
+</th>
+<th style="text-align: left;">New data for one key
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">whole object, qs format
+</td>
+<td style="text-align: left;">9
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">one parquet file, readers use nanoparquet
+</td>
+<td style="text-align: left;">9
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one parquet file, readers use duckdb
+</td>
+<td style="text-align: left;">9
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">shared memory (mori)
+</td>
+<td style="text-align: left;">9
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tar_group branches
+</td>
+<td style="text-align: left;">9
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">2
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">one parquet file per key
+</td>
+<td style="text-align: left;">17
+</td>
+<td style="text-align: left;">8
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">3
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one target, inner pool (mizu)
+</td>
+<td style="text-align: left;">2
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">1
+</td>
+<td style="text-align: left;">2
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li>Against storing the whole object, one parquet file was 1.7x faster for the full build and 2.1x faster after editing the readers.</li>
+<li>Shared memory saves reading the table again for each reader, but every new R session has to load and share it again, however little has to run.</li>
+<li>One file per key adds targets to the full build (7.9 s, against 7.3 s with one file) and reruns fewer of them when one key changes (6.4 s against 7.5 s). The longer the readers take, the more it saves.</li>
+<li>Branches from <code>tar_group</code> rerun the fewest targets, but the whole table is still stored as one object first, and that slows down every step.</li>
+<li>Parquet keeps numbers, text, dates and logicals, but not every R class. See <a href="files.html#which-formats-keep-what">which formats keep what</a>.</li>
+</ul>
+</section>
+<section id="shared-memory" class="section level2">
+<h2 class="anchored" data-anchor-id="shared-memory">Shared memory</h2>
+<p>This layout pays when the steps use most of the table, so that a parquet file would be read almost whole each time. The main process reads the table once and all workers on the machine use that one copy:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">shared</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">tar_format</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-variable-parameter">read</span> <span class="hl-operator">=</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">path</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable">x</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">mori</span><span class="hl-operator">::</span><span class="hl-function">share</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">qs2</span><span class="hl-operator">::</span><span class="hl-function">qs_read</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">path</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>; <span class="hl-function">gc</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span>; <span class="hl-variable">x</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-parameter">write</span> <span class="hl-operator">=</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">object</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">path</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-namespace">qs2</span><span class="hl-operator">::</span><span class="hl-function">qs_save</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">rlang</span><span class="hl-operator">::</span><span class="hl-function">duplicate</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">object</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">path</span><span class="hl-punctuation-bracket">)</span>; <span class="hl-function">gc</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">}</span>  <span class="hl-comment"># store the data, not its address</span>
+<span class="hl-punctuation-bracket">)</span>
+<span class="hl-function">list</span><span class="hl-punctuation-bracket">(</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-namespace">mori</span><span class="hl-operator">::</span><span class="hl-function">share</span><span class="hl-punctuation-bracket">(</span><span class="hl-function">make_big_table</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-variable">shared</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">memory</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;persistent&quot;</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-variable-parameter">deployment</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">storage</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">retrieval</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">means</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">colMeans</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big</span><span class="hl-punctuation-bracket">[</span><span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;x1&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;x2&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">retrieval</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;main&quot;</span><span class="hl-punctuation-bracket">)</span>  <span class="hl-comment"># the worker gets only the address</span>
+<span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p><code>gc()</code> frees the private copies that are left in the main process. One shared copy saves more memory the more workers there are. Against a copy in each worker, the peak for a 300 MB table was 6% lower with 3 workers and 19% lower with 6.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/bench/targets_mech/results/c5_mori_linux.csv"><code>targets_mech/results/c5_mori_linux.csv</code></a>: one machine (Linux aarch64, 6 cores, R 4.6.2), run 2026-12-23; not yet run on the other platforms.</p>
+<p>Shared memory does not work across machines. A script that reads such a target with <code>tar_read()</code> has to set <code>Sys.setenv(TAR_ASK = &quot;false&quot;)</code> first, because {targets} asks before it runs the code of a custom format.</p>
+</section>
+<section id="branches-that-each-filter-the-same-table" class="section level2">
+<h2 class="anchored" data-anchor-id="branches-that-each-filter-the-same-table">Branches that each filter the same table</h2>
+<p>A common pattern maps over keys and filters a big table in each branch:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">part</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">summarise_key</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big</span><span class="hl-punctuation-bracket">[</span><span class="hl-variable">big</span><span class="hl-operator">$</span><span class="hl-variable">key</span> <span class="hl-operator">==</span> <span class="hl-variable">keys</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">pattern</span> <span class="hl-operator">=</span> <span class="hl-function">map</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">keys</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>With parallel workers and the default settings, the main R process reads the table once for each branch and sends it to a worker. With 12 branches:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setting
+</th>
+<th style="text-align: left;">Time
+</th>
+<th style="text-align: left;">Peak memory of all processes
+</th>
+<th style="text-align: left;">Reads of the whole table
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">whole table, default retrieval
+</td>
+<td style="text-align: left;">23.4 s
+</td>
+<td style="text-align: left;">1.5 GB
+</td>
+<td style="text-align: left;">12
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">whole table, retrieval = &quot;worker&quot;
+</td>
+<td style="text-align: left;">10.3 s
+</td>
+<td style="text-align: left;">1.2 GB
+</td>
+<td style="text-align: left;">12
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">one parquet file, each branch reads its key
+</td>
+<td style="text-align: left;">4.5 s
+</td>
+<td style="text-align: left;">0.9 GB
+</td>
+<td style="text-align: left;">0
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c12_keys_filter.csv"><code>targets_mech/results/c12_keys_filter.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Adding <code>retrieval = &quot;worker&quot;</code> to the branched target is the quick fix (2.3x faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (5.9x), because no worker has to hold the whole table, and the main process does not send it.</p>
+</section>
+<section id="rasters" class="section level2">
+<h2 class="anchored" data-anchor-id="rasters">Rasters</h2>
+<p>The same idea works for a big raster: store it as a GeoTIFF and let each step read only its window, for example with <code>terra::values(r, row = 1, nrows = 250)</code>. Either use a <code>format = &quot;file&quot;</code> target and call <code>terra::rast(path)</code> in each step, or let <code>geotargets::tar_terra_rast()</code> store the file and hand each step an open raster.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Layout
+</th>
+<th style="text-align: left;">Build everything
+</th>
+<th style="text-align: left;">Edit all 8 readers
+</th>
+<th style="text-align: left;">Peak memory of all processes
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">terra::wrap(), stored as qs
+</td>
+<td style="text-align: left;">14.0 s
+</td>
+<td style="text-align: left;">10.1 s
+</td>
+<td style="text-align: left;">2.3 GB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GeoTIFF as a file target
+</td>
+<td style="text-align: left;">12.1 s
+</td>
+<td style="text-align: left;">8.5 s
+</td>
+<td style="text-align: left;">1.3 GB
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">geotargets::tar_terra_rast()
+</td>
+<td style="text-align: left;">15.2 s
+</td>
+<td style="text-align: left;">11.5 s
+</td>
+<td style="text-align: left;">1.4 GB
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = &quot;main&quot;
+</td>
+<td style="text-align: left;">18.2 s
+</td>
+<td style="text-align: left;">18.3 s
+</td>
+<td style="text-align: left;">2.6 GB
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c15_rasters.csv"><code>targets_mech/results/c15_rasters.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Eight readers each use an eighth of the rows of a raster with 16,000,000 values (128 MB in memory).</p>
+<p>What a file saves is mostly memory: <code>terra::wrap()</code> copies the whole raster into the store, and back into memory for every step. <code>retrieval = &quot;main&quot;</code> makes the main process read the whole raster and send it to each worker, so leave it at the default, or set <code>&quot;worker&quot;</code> for branches.</p>
+<p>An ordinary target cannot store a <code>SpatRaster</code> at all: the object only holds a pointer to memory outside R, which is lost when it is saved.</p>
+</section>
+<section id="big-results-of-an-sql-query" class="section level2">
+<h2 class="anchored" data-anchor-id="big-results-of-an-sql-query">Big results of an SQL query</h2>
+<p>If a query makes the table, let duckdb write the file. The rows then never pass through R:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">write_query</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">input</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">output</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">con</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbConnect</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">duckdb</span><span class="hl-operator">::</span><span class="hl-function">duckdb</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-function">on.exit</span><span class="hl-punctuation-bracket">(</span><span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbDisconnect</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">con</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">shutdown</span> <span class="hl-operator">=</span> <span class="hl-boolean">TRUE</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">sql</span> <span class="hl-operator">&lt;-</span> <span class="hl-string">&quot;COPY (SELECT id, x + y AS z FROM &#39;%s&#39; ORDER BY id) TO &#39;%s&#39; (FORMAT parquet)&quot;</span>
+  <span class="hl-namespace">DBI</span><span class="hl-operator">::</span><span class="hl-function">dbExecute</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">con</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">sprintf</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">sql</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">input</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable">output</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
+  <span class="hl-variable">output</span>
+<span class="hl-punctuation-bracket">}</span>
+
+<span class="hl-function">tar_target</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">result</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">write_query</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">big_file</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;result.parquet&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">format</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;file&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<p>Pass the input file as an argument, as here. {targets} finds dependencies by the names in the command. If the file name stands only inside the SQL text, the query does not run again when the file changes. <code>ORDER BY</code> keeps the output <a href="repeatable.html">the same on every run</a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table">
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">How the result is stored
+</th>
+<th style="text-align: left;">2,500,000 rows of result
+</th>
+<th style="text-align: left;">50,000 rows of result
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dbGetQuery(), then nanoparquet::write_parquet()
+</td>
+<td style="text-align: left;">767 ms
+</td>
+<td style="text-align: left;">138 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dbGetQuery(), then arrow::write_parquet()
+</td>
+<td style="text-align: left;">846 ms
+</td>
+<td style="text-align: left;">143 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dbGetQuery(), then qs2::qs_save()
+</td>
+<td style="text-align: left;">702 ms
+</td>
+<td style="text-align: left;">135 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">COPY (…) TO, duckdb writes the file
+</td>
+<td style="text-align: left;">238 ms
+</td>
+<td style="text-align: left;">135 ms
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">COPY (…) TO, all on 1 thread
+</td>
+<td style="text-align: left;">554 ms
+</td>
+<td style="text-align: left;">323 ms
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dbGetQuery(), then nanoparquet, all on 1 thread
+</td>
+<td style="text-align: left;">762 ms
+</td>
+<td style="text-align: left;">324 ms
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/remote/results/copy.csv"><code>remote/results/copy.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>The query ran on up to 4 threads where the table does not say 1.</p>
+<p>Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, <code>COPY</code> was 1.4x faster for the big result. It also needs less memory, because R never holds the rows. For the small result, <code>COPY</code> took 135 ms and the way through R 138 ms.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/faster/shared-data.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

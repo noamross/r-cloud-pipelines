@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="quarto-rust-2.0.55">
+<meta name="description" content="Check an R package on Linux, macOS and Windows with one reusable workflow.">
+<link rel="canonical" href="https://noamross.github.io/r-cloud-pipelines/github/packages.html">
+<title>Check a package – r-cloud-pipelines</title>
+<link rel="stylesheet" href="../site_libs/bootstrap/bootstrap-icons.css?v=01253947f506e030">
+<link rel="stylesheet" href="../site_libs/quarto/quarto-theme-2496acb51cd434e3.css?v=2496acb51cd434e3">
+<link rel="stylesheet" href="../styles.css">
+<meta name="quarto:offset" content="../">
+<script id="quarto-search-options" type="application/json">{"bundle":"site_libs/quarto-search/pagefind/","collapse-after":3,"copy-button":false,"federate":[],"keyboard-shortcut":["f","/","s"],"language":{"search-clear-button-title":"Clear","search-copy-link-title":"Copy link to search","search-detached-cancel-button-title":"Cancel","search-hide-matches-text":"Hide additional matches","search-label":"Search","search-matching-documents-text":"matching documents","search-more-match-text":"more match in this document","search-more-matches-text":"more matches in this document","search-no-results-text":"No results","search-submit-button-title":"Submit","search-text-placeholder":""},"limit":50,"location":"navbar","panel-placement":"end","show-item-context":false,"type":"overlay"}</script>
+<script src="../site_libs/anchor/anchor.min.js?v=69098e105d990f83"></script>
+<script src="../site_libs/quarto/bootstrap.bundle.min.js?v=d2ea6c1e0cabca20"></script>
+<script src="../site_libs/quarto/clipboard.min.js?v=e17a1d816e13c082"></script>
+<script src="../site_libs/quarto/code-annotations.js?v=fe918768643ef275"></script>
+<script src="../site_libs/quarto/code-copy-init.js?v=1108a52be8f376d5"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js?v=5b80cc4165a661a3"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js?v=58fb56925ca34fed"></script>
+<script src="../site_libs/quarto-toc/quarto-toc.js?v=590c83f48614ec5d"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js?v=cd9db3b7d812139a"></script>
+<script src="../site_libs/quarto-search/quarto-search.js?v=ac58df93c3ee30b3"></script>
+<script src="../site_libs/quarto/tabsets.js?v=8254f92d98558155"></script>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light">
+<a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<div id="quarto-search-results"></div>
+<header id="quarto-header" class="headroom fixed-top">
+<nav class="navbar navbar-expand-lg" aria-label="Site">
+  <div class="navbar-container container-fluid">
+    <div class="navbar-brand-container mx-auto"><a class="navbar-brand" href="../"><span class="navbar-title">r-cloud-pipelines</span></a></div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <div class="me-auto"></div>
+      <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a href="https://github.com/noamross/r-cloud-pipelines" class="nav-link"><span class="menu-text">GitHub</span></a></li>
+      </ul>
+    </div>
+    <div id="quarto-search" class="" title="Search"></div>
+  </div>
+</nav>
+<nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <div class="container-fluid d-flex">
+    <button type="button" class="quarto-btn-toggle btn" role="button" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation">
+      <i class="bi bi-layout-text-sidebar-reverse"></i>
+    </button>
+    <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="packages.html">Check a package</a></li></ol></nav>
+    <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }"></a>
+  </div>
+</nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation sidebar-docked overflow-auto" aria-label="Section">
+  <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Start</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-1-label">Faster pipelines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/swaps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Common replacements</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fitting models</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/files.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Reading, writing and storing data</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/shared-data.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One big table, many steps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/iteration.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Changing code without rebuilding</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/repeatable.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Results that change by themselves</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../faster/platforms.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Do the results hold on my machine?</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-2-label">Keep and share results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Which way for which case</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../results/stores.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Stores in layers with tarchive</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true"><span class="menu-text" id="quarto-sidebar-section-3-label">R on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up R in seconds</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="install.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Install or prebuild</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="runners.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Runners and minutes</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="packages.html" class="sidebar-item-text sidebar-link active"><span class="menu-text">Check a package</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-4-label">Pipelines on GitHub Actions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">One runner that keeps its results</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/several.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Several runners with crew.gha</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../pipelines/tunnels.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How the runners connect</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-5-label">Other machines</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../agents/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Claude and Copilot</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: images and jobs</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../containers/apps.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Containers: APIs and Shiny apps</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../wasm/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">WebAssembly</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/setup.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Set up a repository</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/choose.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Choose where to run</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/environments.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Environments</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/capabilities.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What works where</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/packages.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Packages</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../reference/failures.html" class="sidebar-item-text sidebar-link"><span class="menu-text">What goes wrong</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../methods.html" class="sidebar-item-text sidebar-link"><span class="menu-text">How it was measured</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+      <li class="sidebar-item sidebar-item-section">
+        <div class="sidebar-item-container">
+          <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false"><span class="menu-text" id="quarto-sidebar-section-7-label">Benchmarks</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1">
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/index.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Overview and run status</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/fastfns.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Fast functions</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/vectorize.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Vectorization</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/models.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Model fitting</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/textfiles.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Text files</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/storage.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Storage formats</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/targets_mech.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Pipeline mechanics</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/remote.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Query order</span></a>
+        </div>
+      </li>
+      <li class="sidebar-item">
+        <div class="sidebar-item-container">
+          <a href="../benchmarks/blas.html" class="sidebar-item-text sidebar-link"><span class="menu-text">Linear algebra (BLAS)</span></a>
+        </div>
+      </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<nav id="TOC" role="doc-toc" class="toc-active" aria-labelledby="toc-title">
+<h2 id="toc-title">On this page</h2>
+<ul>
+<li>
+<a href="#copy-this-workflow" class="nav-link active" data-scroll-target="#copy-this-workflow">
+Copy this workflow
+</a>
+</li>
+<li>
+<a href="#what-a-check-does" class="nav-link" data-scroll-target="#what-a-check-does">
+What a check does
+</a>
+</li>
+<li>
+<a href="#minutes-in-a-private-repository" class="nav-link" data-scroll-target="#minutes-in-a-private-repository">
+Minutes in a private repository
+</a>
+</li>
+<li>
+<a href="#other-systems-a-workflow-of-your-own" class="nav-link" data-scroll-target="#other-systems-a-workflow-of-your-own">
+Other systems: a workflow of your own
+</a>
+</li>
+<li>
+<a href="#coming-from-r-libactions" class="nav-link" data-scroll-target="#coming-from-r-libactions">
+Coming from r-lib/actions
+</a>
+</li>
+<li>
+<a href="#before-you-push" class="nav-link" data-scroll-target="#before-you-push">
+Before you push
+</a>
+</li>
+</ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/packages.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div>
+</nav>
+</div>
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">R on GitHub Actions</a></li><li class="breadcrumb-item"><a href="packages.html">Check a package</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Check a package</h1>
+</div>
+<div>
+<div class="description">
+Check an R package on Linux, macOS and Windows with one reusable workflow.
+</div>
+</div>
+<div class="quarto-title-meta">
+</div>
+
+</header>
+
+
+<p><strong>Call one reusable workflow.</strong> A push that changes more than Markdown files is checked on Linux. A pull request that is ready for review gets five checks: Linux, macOS, Windows, R-devel and the previous R. A public repository <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">pays nothing</a> for this.</p>
+<section id="copy-this-workflow" class="section level2">
+<h2 class="anchored" data-anchor-id="copy-this-workflow">Copy this workflow</h2>
+<p>Put it in <code>.github/workflows/check.yml</code>:</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">name</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Check</span>
+<span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">push</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">branches</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">&#39;**&#39;</span><span class="hl-punctuation-bracket">]</span>
+    <span class="hl-property">paths-ignore</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">&#39;**.md&#39;</span><span class="hl-punctuation-bracket">]</span>
+  <span class="hl-property">pull_request</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">types</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">opened</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">synchronize</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">reopened</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">ready_for_review</span><span class="hl-punctuation-bracket">]</span>
+
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+
+<span class="hl-property">concurrency</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-comment"># a new push stops the checks of the one before</span>
+  <span class="hl-property">group</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}</span>
+  <span class="hl-property">cancel-in-progress</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span>
+
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">check</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<table class="caption-top table">
+<caption>
+When each check runs
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Event
+</th>
+<th>What is checked
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Push to any branch
+</td>
+<td>Linux, current R
+</td>
+</tr>
+<tr class="even">
+<td>Pull request that is ready for review
+</td>
+<td>Linux, macOS, Windows, R-devel, previous R
+</td>
+</tr>
+<tr class="odd">
+<td>Draft from a branch of the same repository
+</td>
+<td>nothing more: the push checks Linux
+</td>
+</tr>
+<tr class="even">
+<td>Draft from a fork
+</td>
+<td>Linux
+</td>
+</tr>
+</tbody>
+</table>
+<p>Keep both triggers and the type <code>ready_for_review</code>. Without it, marking a draft as ready runs nothing.</p>
+</section>
+<section id="what-a-check-does" class="section level2">
+<h2 class="anchored" data-anchor-id="what-a-check-does">What a check does</h2>
+<ul>
+<li>It runs <code>R CMD build</code> and <code>R CMD check --as-cran --no-manual</code>, without CRAN’s incoming checks. It is not all that CRAN does.</li>
+<li><strong>Warnings fail the check, notes do not.</strong></li>
+<li><code>skip_on_cran()</code> does not skip.</li>
+<li>The packages come from <code>DESCRIPTION</code>. Lock files are ignored.</li>
+<li>A suggested package that cannot be installed is skipped, so tests that need one must use <code>skip_if_not_installed()</code>.</li>
+<li>Pandoc is added for <code>.Rmd</code> vignettes, Quarto for <code>.qmd</code>.</li>
+<li>When a check fails, the folder <code>*.Rcheck</code> is uploaded as an artifact.</li>
+<li>R-devel takes binaries from R-universe, which builds them for <a href="https://cran.r-universe.dev/api/sysdeps">one release of Ubuntu</a>. If the runner has another, packages are compiled.</li>
+<li>On Windows, a package with a <code>src/</code> folder gets Rtools, which takes time.</li>
+<li>Runners have no <code>qpdf</code>, so the size of PDF files in <code>inst/doc</code> is not checked. To check it on the Linux runners, add <code>before: if [ &quot;$RUNNER_OS&quot; = Linux ]; then sudo apt-get install -y qpdf; fi</code>.</li>
+</ul>
+<table class="caption-top table">
+<caption>
+The inputs of <code>r-check.yml</code>
+</caption>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input
+</th>
+<th>Default
+</th>
+<th>Meaning
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>extent</code>
+</td>
+<td><code>auto</code>
+</td>
+<td><code>quick</code> (Linux only), <code>full</code> (all five), <code>auto</code> (the table above)
+</td>
+</tr>
+<tr class="even">
+<td><code>working-directory</code>
+</td>
+<td><code>.</code>
+</td>
+<td>folder of the package
+</td>
+</tr>
+<tr class="odd">
+<td><code>packages</code>
+</td>
+<td>none
+</td>
+<td>more packages, separated by spaces
+</td>
+</tr>
+<tr class="even">
+<td><code>before</code>
+</td>
+<td>none
+</td>
+<td>bash commands before the check, for example to install a program that tests need
+</td>
+</tr>
+<tr class="odd">
+<td><code>error-on</code>
+</td>
+<td><code>warning</code>
+</td>
+<td><code>note</code>, <code>warning</code> or <code>error</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The checks are called <code>check / Linux, current R (release)</code>, <code>check / macOS</code>, <code>check / Windows</code>, <code>check / Linux, R-devel</code> and <code>check / Linux, previous R</code>, where <code>check</code> is the name of your job. If branch protection requires another name, change it in the settings.</p>
+</section>
+<section id="minutes-in-a-private-repository" class="section level2">
+<h2 class="anchored" data-anchor-id="minutes-in-a-private-repository">Minutes in a private repository</h2>
+<p>Each job is <a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">rounded up to a whole minute</a>. So a full check of five jobs costs at least $0.090, an estimate from GitHub’s prices, of which macOS is $0.062. A push to a draft costs at least $0.006. Longer checks cost more; this site has not timed them. A push to the branch of a ready pull request starts both events, so Linux runs twice.</p>
+<p>To spend less, check Linux once for each push to a draft, all five when it is ready, and all five when you ask, for example before a release to CRAN. Branches without a pull request are then not checked.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">push</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">branches</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">main</span><span class="hl-punctuation-bracket">]</span>
+  <span class="hl-property">pull_request</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">types</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">opened</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">synchronize</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">reopened</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">ready_for_review</span><span class="hl-punctuation-bracket">]</span>
+  <span class="hl-property">workflow_dispatch</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-comment"># all five</span>
+
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+
+<span class="hl-property">concurrency</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">group</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}</span>
+  <span class="hl-property">cancel-in-progress</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span>
+
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">check</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main</span>
+    <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-property">extent</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ github.event_name == &#39;workflow_dispatch&#39; &amp;&amp; &#39;full&#39; || github.event.pull_request.draft &amp;&amp; &#39;quick&#39; || &#39;auto&#39; }}</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+</section>
+<section id="other-systems-a-workflow-of-your-own" class="section level2">
+<h2 class="anchored" data-anchor-id="other-systems-a-workflow-of-your-own">Other systems: a workflow of your own</h2>
+<p>For arm, other versions of R, private packages or more steps, use the two actions that the reusable workflow is made of.</p>
+<div class="code-copy-outer-scaffold">
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="hl-property">on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-string">pull_request</span><span class="hl-punctuation-bracket">]</span>
+<span class="hl-property">permissions</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
+<span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
+  <span class="hl-property">check</span><span class="hl-punctuation-delimiter">:</span>
+    <span class="hl-property">strategy</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-property">fail-fast</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">false</span>
+      <span class="hl-property">matrix</span><span class="hl-punctuation-delimiter">:</span>
+        <span class="hl-property">include</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-punctuation-delimiter">-</span> <span class="hl-punctuation-bracket">{</span><span class="hl-property">os</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">ubuntu-24.04-arm</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">r</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">release</span><span class="hl-punctuation-bracket">}</span>
+          <span class="hl-punctuation-delimiter">-</span> <span class="hl-punctuation-bracket">{</span><span class="hl-property">os</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">windows-latest</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">r</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&#39;4.4&#39;</span><span class="hl-punctuation-bracket">}</span>
+    <span class="hl-property">runs-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ matrix.os }}</span>
+    <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">30</span>
+    <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+        <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-property">r-version</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ matrix.r }}</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">r-lib/actions/setup-pandoc@v2</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/check-package@main</span>
+        <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
+          <span class="hl-property">error-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">note</span></code></pre></div>
+<button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
+</div>
+<ul>
+<li>Give <code>r-version</code>, even <code>release</code>, if the package folder has a lock file. Otherwise the check runs with the locked packages, and dependencies of the package may be missing.</li>
+<li><code>check-package</code> uploads nothing. Add <code>actions/upload-artifact</code> with <code>if: failure()</code> and the path <code>${{ runner.temp }}/r-check/*.Rcheck</code>.</li>
+<li>For private dependencies, add a step before <code>setup-r</code> that gives git and R the credentials from a secret. Pull requests from forks do not get secrets. Not tested.</li>
+</ul>
+</section>
+<section id="coming-from-r-libactions" class="section level2">
+<h2 class="anchored" data-anchor-id="coming-from-r-libactions">Coming from r-lib/actions</h2>
+<table class="caption-top table">
+<caption>
+What changes
+</caption>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Before
+</th>
+<th>After
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>setup-r</code> and <code>setup-r-dependencies</code>
+</td>
+<td><code>setup-r</code> of this project, with <code>r-version: release</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>r-version: oldrel-1</code>
+</td>
+<td><code>r-version: oldrel</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>extra-packages: any::covr, local::.</code>
+</td>
+<td><code>packages: covr</code>; if a later step needs your package installed, <code>run: R CMD INSTALL .</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>extra-packages: any::rcmdcheck</code>, <code>needs: check</code>
+</td>
+<td>remove
+</td>
+</tr>
+<tr class="odd">
+<td>Pandoc and Quarto, which <code>setup-r-dependencies</code> <a href="https://github.com/r-lib/actions/blob/v2/setup-r-dependencies/README.md">adds</a> <a href="https://github.com/r-lib/actions/blob/v2/setup-r-dependencies/README.md">by itself</a>
+</td>
+<td>steps of their own
+</td>
+</tr>
+<tr class="even">
+<td><code>check-r-package</code> with <code>error-on: &#39;&quot;note&quot;&#39;</code>
+</td>
+<td><code>check-package</code> with <code>error-on: note</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Keep <code>r-lib/actions</code> if packages have to compile and <a href="https://github.com/r-lib/actions/blob/v2/setup-r-dependencies/README.md">need system libraries</a>, or if you use inputs of <code>check-r-package</code> such as <code>args</code> and <code>build_args</code>. If the default branch requires checks by name, update the list, or pull requests wait for the old names.</p>
+</section>
+<section id="before-you-push" class="section level2">
+<h2 class="anchored" data-anchor-id="before-you-push">Before you push</h2>
+<p>You can also develop a package in Claude’s or Copilot’s cloud machine. The template’s <a href="https://github.com/noamross/r-cloud-pipelines/blob/main/templates/package/setup.sh"><code>setup.sh</code></a> installs rig, R, what <code>DESCRIPTION</code> lists, devtools, lintr, air and jarl. <a href="../agents/index.html">R in the cloud sessions of Claude and Copilot</a> says how to start it. To check on Linux before a push, run <code>R CMD build</code> and <code>R CMD check --as-cran</code> in a container with <code>LANG=C.UTF-8</code>. Without a UTF-8 locale the check warns.</p>
+</section>
+
+</main>
+</div>
+<script>
+for (const table of document.querySelectorAll('main table')) {
+  const box = document.createElement('div');
+  box.className = 'table-responsive';
+  table.replaceWith(box);
+  box.append(table);
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+}
+</script>
+<!-- quarto-anchor-sections -->
+<script>
+window.document.addEventListener("DOMContentLoaded", function (event) {
+const anchorJS = new window.AnchorJS();
+anchorJS.options = {
+placement: 'right',
+icon: '\ue9cb'
+};
+anchorJS.add('.anchored');
+});
+</script>
+<footer class="footer">
+  <div class="container-fluid">
+    <div class="nav-footer">
+    <div class="nav-footer-left"></div>
+    <div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/noamross/r-cloud-pipelines/blob/main/site/github/packages.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/noamross/r-cloud-pipelines/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right"></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

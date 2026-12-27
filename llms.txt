@@ -1,0 +1,65 @@
+# r-cloud-pipelines
+
+> R pipelines that run fast, on your own computer and on machines that start empty: GitHub runners, the cloud sessions of Claude and Copilot, containers and WebAssembly.
+
+## Pages
+
+- [Fast R pipelines, on your computer and in the cloud](https://noamross.github.io/r-cloud-pipelines/index.md): Where to start, the main results, how far to trust them, and the skills that let an agent do the work.
+
+## Faster pipelines
+
+- [Faster pipelines](https://noamross.github.io/r-cloud-pipelines/faster/index.md): Where the choice of function, format or setting matters most, the guides, and how to read the measurements.
+- [Common replacements](https://noamross.github.io/r-cloud-pipelines/faster/swaps.md): Slow idioms that have a faster function with the same result, and what to watch for.
+- [Fitting models faster](https://noamross.github.io/r-cloud-pipelines/faster/models.md): Fit on collapsed rows with weights, share work between fits, and pick the package for dense, sparse and penalized models.
+- [Reading, writing and storing data](https://noamross.github.io/r-cloud-pipelines/faster/files.md): CSV, parquet, qs2 and rds: speed, file size, and which column types survive.
+- [One big table that many steps use](https://noamross.github.io/r-cloud-pipelines/faster/shared-data.md): How to store a table, a raster or a query result so that each step of a pipeline loads only what it needs.
+- [Changing code without rebuilding everything](https://noamross.github.io/r-cloud-pipelines/faster/iteration.md): Quick small rebuilds, and results that survive when you switch between versions of the code.
+- [Results that change by themselves](https://noamross.github.io/r-cloud-pipelines/faster/repeatable.md): Row order in SQL, sums of decimal numbers, random numbers in parallel code, and differences between machines.
+- [Do these results hold on my machine?](https://noamross.github.io/r-cloud-pipelines/faster/platforms.md): How often the fastest method changes between operating systems and processors, and why.
+
+## Keep and share results
+
+- [Which way of keeping results fits which case](https://noamross.github.io/r-cloud-pipelines/results/index.md): Caches, artifacts, releases, object storage and content-addressed stores compared: times, limits, prices.
+- [Stores in layers with tarchive](https://noamross.github.io/r-cloud-pipelines/results/stores.md): One store for a laptop, runners and colleagues: how the layers work, what uploads cost, and how to publish results.
+
+## R on GitHub Actions
+
+- [R on a GitHub runner in seconds](https://noamross.github.io/r-cloud-pipelines/github/index.md): One step installs R and the locked packages. What it takes, compared with eight other ways.
+- [Install or prebuild](https://noamross.github.io/r-cloud-pipelines/github/install.md): Installing packages in each job was about as fast as restoring a cache, and faster than pulling a large image. When to prebuild after all.
+- [Runners and minutes](https://noamross.github.io/r-cloud-pipelines/github/runners.md): Processors, sizes, prices and limits of GitHub runners, and how to use fewer minutes.
+- [Check a package](https://noamross.github.io/r-cloud-pipelines/github/packages.md): Check an R package on Linux, macOS and Windows with one reusable workflow.
+
+## Pipelines on GitHub Actions
+
+- [One runner that keeps its results](https://noamross.github.io/r-cloud-pipelines/pipelines/index.md): A targets pipeline in GitHub Actions that builds only what changed, on a schedule or by hand.
+- [Several runners for one pipeline](https://noamross.github.io/r-cloud-pipelines/pipelines/several.md): When extra runners pay, how crew.gha starts them, what they cost, and what a pipeline has to change.
+- [How the runners connect](https://noamross.github.io/r-cloud-pipelines/pipelines/tunnels.md): Which tunnels work between GitHub runners, how fast they are, and what their address gives away.
+
+## Other machines
+
+- [R in the cloud sessions of Claude and Copilot](https://noamross.github.io/r-cloud-pipelines/agents/index.md): Which hosts to allow, how a hook installs R in each session, what lasts, and what to tell the agent.
+- [Images and jobs in containers](https://noamross.github.io/r-cloud-pipelines/containers/index.md): When an R job needs an image, how to build a small one, and what Cloud Run, Lambda and Cloudflare allow.
+- [APIs and Shiny apps in containers](https://noamross.github.io/r-cloud-pipelines/containers/apps.md): Plumber and Shiny in small containers: how fast they start, how much memory they need and how they answer slow requests.
+- [R in JavaScript runtimes](https://noamross.github.io/r-cloud-pipelines/wasm/index.md): R as WebAssembly in Node, Deno, Bun and edge workers: what runs, how fast it starts, and what cannot work.
+
+## Reference
+
+- [Set up a repository](https://noamross.github.io/r-cloud-pipelines/reference/setup.md): Every file of the template: lock file, setup script, hooks for agents, workflow and Dockerfile.
+- [Choose where to run](https://noamross.github.io/r-cloud-pipelines/reference/choose.md): From a script, pipeline, API, app or package to the machine that suits it.
+- [Environments](https://noamross.github.io/r-cloud-pipelines/reference/environments.md): Limits, network rules and measured times of runners, agent sessions, container platforms and web hosts.
+- [What works where](https://noamross.github.io/r-cloud-pipelines/reference/capabilities.md): Compilers, databases, maps, reports, parallel code and more, tried in each environment.
+- [Packages](https://noamross.github.io/r-cloud-pipelines/reference/packages.md): Which of 480 packages have a binary, load and run their examples in five environments, how long the others compile, and what to do about them.
+- [What goes wrong](https://noamross.github.io/r-cloud-pipelines/reference/failures.md): Error texts and silent failures of R on runners, in agents’ sessions, in containers and in WebAssembly, with cause and repair.
+- [How it was measured](https://noamross.github.io/r-cloud-pipelines/methods.md): Where each kind of measurement ran, how to read the charts, what was imitated, terms, versions, and what was not tested.
+
+## Benchmarks
+
+- [All benchmarks, and whether they worked](https://noamross.github.io/r-cloud-pipelines/benchmarks/index.md): What each topic compares, whether every script ran on every platform, and what changed since the run before.
+- [Fast functions](https://noamross.github.io/r-cloud-pipelines/benchmarks/fastfns.md): Grouped statistics, matrix rows and columns, sorting, matching, joins and conditional columns.
+- [Vectorization](https://noamross.github.io/r-cloud-pipelines/benchmarks/vectorize.md): Loops over rows and lists against vectorized code, and shortcuts for text.
+- [Model fitting](https://noamross.github.io/r-cloud-pipelines/benchmarks/models.md): Linear, logistic and penalized models by size and shape of the data.
+- [Text files](https://noamross.github.io/r-cloud-pipelines/benchmarks/textfiles.md): Reading and writing CSV files, whole or in part, and turning text into dates.
+- [Storage formats](https://noamross.github.io/r-cloud-pipelines/benchmarks/storage.md): Writing and reading R objects in the formats of a targets store, whole or in part.
+- [Pipeline mechanics](https://noamross.github.io/r-cloud-pipelines/benchmarks/targets_mech.md): Settings of targets pipelines: workers, memory, storage, branches and batches.
+- [Query order](https://noamross.github.io/r-cloud-pipelines/benchmarks/remote.md): The same query with its steps in another order, on several back ends.
+- [Linear algebra (BLAS)](https://noamross.github.io/r-cloud-pipelines/benchmarks/blas.md): Matrix operations under the BLAS library of each platform.
