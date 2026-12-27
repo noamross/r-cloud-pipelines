@@ -116,6 +116,7 @@ Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five wi
 - 2026-12-25: here, in `tarchive` and in `crew.gha`: commit, push feature branches, open pull requests, run Actions. Once each: the first push to `main` of `tarchive` and `crew.gha`, and the new name of this repository on GitHub (done). After the import, `rcloud` becomes private. Merges, releases, deletions and later pushes to `main`: ask.
 - 2026-12-25: install R packages as needed for the merge, `tarchive` and `crew.gha`.
 - 2026-12-25: one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards. After the merge, rename the maintainer's local folder to `r-cloud-pipelines`.
+- 2026-12-27, once each (done): the tags and releases 0.9.0 here, 0.1.0 of `tarchive` and 0.1.0 of `crew.gha`.
 
 ## Package notes
 

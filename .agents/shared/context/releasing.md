@@ -12,7 +12,7 @@ Checked at commit e0ab512, 2026-12-27. **Every merge, tag, release and push to t
 | Plugin with the skills | `main` of this repository | the version in `.claude-plugin/` is higher |
 | Templates and website | `main` | at once |
 | tarchive, crew.gha with `pak` or `rig` | `main` of their repositories | at once |
-| tarchive, crew.gha from [r-universe](https://noamross.r-universe.dev) | their newest GitHub release | within some hours |
+| tarchive, crew.gha from [r-universe](https://noamross.r-universe.dev) | `main` as well | within some hours |
 
 Skills, templates and website show code with `@v0`. So a change to an action that they describe has to be released soon after its merge.
 
@@ -34,7 +34,7 @@ A release that breaks something raises the second number, for example from 0.9.3
    gh release create v0.9.0 --title "r-cloud-pipelines 0.9.0" --notes-file notes/v0.9.0.md
    ```
 
-3. Move `v0` to the release. The first time: `git tag v0 'v0.9.0^{}' && git push origin v0`. Later: `git tag -f v0 'v0.10.0^{}' && git push -f origin v0`, a forced push of a tag.
+3. Move `v0` to the release, for example `git tag -f v0 'v0.10.0^{}' && git push -f origin v0`. That is a forced push of a tag.
 
 ## The packages
 
@@ -48,16 +48,7 @@ A release that breaks something raises the second number, for example from 0.9.3
    gh release create v0.1.0 --title "tarchive 0.1.0" --notes-file NEWS.md
    ```
 
-3. r-universe looks for new releases every hour. The first time, add the package to `packages.json` in [noamross.r-universe.dev](https://github.com/noamross/noamross.r-universe.dev). On 2026-12-26 neither was there. With `*release` it builds the newest GitHub release, not each push to `main`:
-
-   ```json
-   {
-     "package": "tarchive",
-     "url": "https://github.com/noamross/tarchive",
-     "branch": "*release"
-   }
-   ```
-
-4. The next change on `main` raises the version to `0.1.0.9000`.
+3. r-universe looks for changes every hour. Both packages are in `packages.json` of [noamross.r-universe.dev](https://github.com/noamross/noamross.r-universe.dev) since 2026-12-27, without `branch`. So it builds each push to `main`. With `"branch": "*release"` it would build only the newest GitHub release ([open question](../../../docs/decisions.md#open-questions)).
+4. The next change to the package on `main` raises the version to `0.1.0.9000`. Otherwise r-universe offers different code under the number of the release.
 
 **Order:** crew.gha writes workflows that use `v0` of this repository, and its own checks use it. A change to an action that they need is released here first. Open the pull request of crew.gha after the tag that it names exists: GitHub cannot start its checks before.
