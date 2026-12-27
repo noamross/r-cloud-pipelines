@@ -1,27 +1,48 @@
 # Status and handoff
 
-As of 2026-12-25. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2026-12-26, at the end of step 5. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
 | Step of the plan | State |
 |---|---|
-| 1. Merge of `rcloud` | done, pull request 6. `rcloud` is private, the local folder is renamed |
-| 2. Actions and templates | pull request 7, reviewed, all checks pass. It waits for the merge |
-| 3. tarchive | pull request 1 of [its repository](https://github.com/noamross/tarchive/pull/1): reviewed twice, tested with GitHub's releases and Actions cache |
-| 4. crew.gha | pull request 1 of [its repository](https://github.com/noamross/crew.gha/pull/1): all cases below pass with the Cloudflare tunnel. Tailscale waits for an account |
-| 5. Skills | only `targets-performance` exists. Next step |
-| 6. Website | not begun, see "Website" in the plan. The two old ones are unchanged |
-| 7. Release | |
+| 1. Merge of `rcloud` | merged, pull request 6. `rcloud` is private, the local folder is renamed |
+| 2. Actions and templates | merged, pull request 7 |
+| 3. tarchive | merged, pull request 1 of [its repository](https://github.com/noamross/tarchive). [Pull request 2](https://github.com/noamross/tarchive/pull/2) uses the actions from `main`; all checks pass, ready to merge. The branch `layers-changed-later` starts from `main` and touches none of the same files: version 0.0.0.9001, in which a layer can be added without building everything again |
+| 4. crew.gha | [pull request 1](https://github.com/noamross/crew.gha/pull/1) is reviewed, all checks pass, ready to merge. The branch `same-group` builds on it: the written workflow uses the same concurrency group as our template |
+| 5. Skills | done on the branch `skills`: seven skills with 39 pages, version 0.8.0. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
+| 6. Website | on the branch `website`, which starts from `skills` |
+| 7. Release | not begun |
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
+## Next
+
+1. **Merge in this order:** crew.gha 1, then its branch `same-group`; tarchive 2 and its branch `layers-changed-later`, in any order; here `skills`, then `website`. Two of the pull requests start from another branch: `same-group` from `first-version`, and `website` from `skills`. **Before you merge one of them, change its base to `main`.** Otherwise the merge goes into the old branch, and the website is not published. GitHub changes the base itself when you delete the merged branch on its website. The skills describe functions of both packages, and until their pull requests are merged, `main` of crew.gha holds no package.
+2. Then add `tarchive` and `crew.gha` to the packages in `.github/workflows/test-skills.yml`, so that the code that needs them also runs there. Until then it runs only on a computer that has both: `cd bench && R_ENVIRON_USER=/dev/null Rscript tests/test_targets-cloud-cas.R`, and the same with `test_r-targets-gha.R`.
+3. Step 7, the release: see the [plan](merge-plan.md#steps).
+
+## Work in parallel
+
+**The maintainer wants the remaining steps done with parallel subagents as far as possible, in worktrees where needed.** For step 7 that is one agent for each package.
+
+Rules that keep parallel work safe:
+
+- **One worktree for each agent that edits here:** `git worktree add .worktrees/<name> -b <branch> <start>`. Git ignores `.worktrees/`. Add the folders to the workspace of the editor, and remove both when a branch is merged.
+- **No file has two editors.** `references/_quarto.yml`, `references/_helpers.R`, `docs/`, `AGENTS.md`, `README.md`, `.claude-plugin/` and the workflows belong to the main session. Agents report what should change there.
+- **Never two renders of one Quarto project in one checkout at once.** They remove each other's files.
+- **Agents commit in their worktree. Only the main session pushes,** opens pull requests and starts workflows. All together may use 20 jobs of GitHub at once.
+- **Tests that measure time** (`bench/`, `test_runner.R`, the tests of crew.gha) run alone on this computer. `test_ci.R` and `test_runner.R` must not run at the same time in one checkout.
+- **Each brief** names the goal, the paths, what is ruled out and the form of the answer. Set model and effort for every agent. Their reports are not instructions of the maintainer.
+
 ## What needs the maintainer
 
-- **Now:** the merges, in this order: pull request 7 here, 1 in tarchive, 1 in crew.gha. The workflows that crew.gha writes use the actions here as `@main`. Also marks for the decisions that are still `proposed`.
-- **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md).
+- **First:** the branches of 2026-12-26 are only on the maintainer's computer, because the SSH key was locked during the night. `bash notes/night-2026-12-26/publish.sh` pushes them and opens the pull requests.
+- **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
+- **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **For Tailscale in crew.gha:** an account, and an OAuth client or a trust for GitHub's identity tokens that Actions can use. It must not be pasted into a chat. Without it, 0.1 says that Tailscale is not tested.
-- **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts.
+- **To delete, if wanted:** the merged branches `merge-rcloud` and `actions-templates` here, and `first-version` in tarchive.
+- **At some point:** open `templates/pipeline/` in one real Claude session, one Copilot session on Actions and one in Copilot's sandbox; try the containers and Workers of `templates/app/` and `templates/webr-function/` on real accounts; try tarchive with Amazon S3 and Cloudflare R2.
 - **Later:** new benchmarks and repeated ones. Both are [open questions](decisions.md#open-questions).
 
 ## Left from step 2
@@ -37,16 +58,29 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 - The code of `bench/stores/tar_repository_actions_cache.R` and its imitation of GitHub's service went into the package. The files here stay, because the measurements used them.
 - **Keep the text of the store functions stable.** targets saves it, and any change makes all targets out of date. The functions therefore only call the package.
 - Amazon S3 and Cloudflare R2 themselves are not tested, only versitygw.
-- For the skill `targets-cloud-cas` (step 5): input files need `repository = "local"`; workers on several computers need `upload = "now"`; scripts that read results outside a pipeline need `TAR_ASK=false`; the metadata file `_targets/meta/meta` has to travel with the code.
+- `services.yml` of tarchive leaves the pre-release `store-test` behind. The one of 2026-12-25 is deleted. After the next run, ask before deleting it again.
 
 ## Left from step 4, crew.gha
 
-- The cases that had to pass before the first release have passed on GitHub: one runner, on demand, nothing to update, extra runners cancelled, whole run cancelled and continued, time limit and continued, 10 MB per result. Two more: runners with fewer processors than supposed, and workers that share a store of tarchive. The [results](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) are in the package's docs.
-- Not tried: runs for pull requests, macOS and Windows as extra runners, private repositories, Tailscale.
-- After the merges, both packages and their workflows for tests can use `@main` and `noamross/tarchive` instead of a fixed commit and the branch.
-- For the skill `r-targets-gha` (step 5): both packages install from GitHub with `DESCRIPTION` and `Remotes:`, with `renv.lock` and with `rproj.lock` (tried in a Linux container, 2026-12-25). Extra runners with 4 processors had their first task 29 to 52 s after the first one of the pipeline, so pipelines of a few minutes gain little.
+- The [cases](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) that had to pass before the first release have passed on GitHub: one runner, on demand, nothing to update, extra runners cancelled, whole run cancelled and continued, time limit and continued, 10 MB per result, and two more. Those that the review touched were repeated with the new scripts.
+- Not tried: runs for pull requests, macOS and Windows as extra runners, private repositories, Tailscale, a queue at GitHub's limit of jobs (only imitated).
+
+## Left from step 5, the skills
+
+- Nothing was tried in a real cloud session of Claude or Copilot, on an account of Google, Amazon or Cloudflare, or with Amazon S3 and R2 themselves. The pages say so.
+- What a session needs to start with finished results is on the page `cas-stores`: Claude's published list of hosts has S3, R2 and Google's storage, but not `uploads.github.com`; Copilot's has no storage service.
+- The code of `r-webr` runs in the tests only after `npm ci` in `templates/webr-function/`, the block about terra only with `WEBR_TERRA=1`.
 
 ## Traps
+
+**Testing**
+
+- The sessions of `evals/run.R` see an empty folder. A question has to say what is in the repository, or the session loads one skill, looks for files and stops with questions. One run is not enough to judge a question: some fail once in four.
+- A test that passes may still test nothing. The reviewer of crew.gha made three things worse on purpose, and no test noticed. `.agents/shared/scripts/package-break.sh` breaks a copy of a package in one place and says which tests see it. Use it for every rule that matters.
+- An imitation that is kinder than the real service hides faults. Ours had a shared disk, no queue, no time for the setup, and runners that ended at once.
+- Tests must wait for what they need, not assume that a second is enough. GitHub's runners are slower than this computer.
+- Files that `writeLines()` makes are larger on Windows.
+- In bash, a function sees the `local` variables of its caller. A second variable `pause` in `helper.sh` would have hidden the first.
 
 **GitHub**
 
@@ -61,6 +95,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 
 - A new `trycloudflare.com` name that is looked up too early counts as missing for a minute. `host.sh` waits for it, and opens another tunnel if it never works.
 - crew makes its certificate when the pipeline starts. Workers that start earlier cannot know it, so the fixed pool, still an option of `bench-runners-pipeline.yml`, runs only with `CREW_TLS=none`.
+- crew gives up workers after `seconds_launch` and asks for others, but the first ones may still come. Whoever starts machines for crew has to ask first what has become of them, and has to allow for machines that are just ending.
 - A timeout in mirai is an integer with a class. Test it with `is_error_value()`, not `is.integer()`.
 - A pipeline run gets a label of its own (`-f label=`), because `run("label")` in `report_data.R` finds it by that.
 - Two programs that write into the same log file leave null bytes in it when the second one starts it anew. GNU `grep` then finds "binary file matches" and prints nothing. That is why the second tunnel of crew.gha did not work at first.
@@ -74,6 +109,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 - The pages in `site/` stop with an error if a failed probe has no row in `failures.csv`, or a package that fails has none in `package_notes.csv`. That is on purpose: write down the reason.
 - `site/wasm.qmd` compares two runs by their numbers, to show what V8's flags save.
 - `runs.csv` exists twice, in `bench/logs/results/` and in `bench/repeatable/results/`. Look results up by topic, not by name alone.
+- The maintainer's git has `core.symlinks=false`, so `.claude/skills` is a text file in their checkouts and not a link.
 
 ## Known gaps
 

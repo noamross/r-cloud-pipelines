@@ -1,22 +1,30 @@
 # Architecture
 
-Three kinds of measurement feed the skill and the two websites. Each has its own way from the machine to a table:
+Three kinds of measurement feed the skills and the two websites. Each has its own way from the machine to a table:
 
 ```
 benchmarks.yml       -> artifacts -> branch bench-results -> bench/site/, references/
-bench-cloud.yml      -> logs -> bench/logs/save_runs.sh    -> bench/logs/raw/         -> bench/logs/collect.R           -> bench/<topic>/results/ -> site/
+bench-cloud.yml      -> logs -> bench/logs/save_runs.sh    -> bench/logs/raw/         -> bench/logs/collect.R           -> bench/<topic>/results/ -> site/, references/
 bench-runners-*.yml,
-bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/runners/ -> bench/runners/probe_results.R  -> bench/{runners,stores}/results/ -> bench/runners/findings.md
+bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/runners/ -> bench/runners/probe_results.R  -> bench/{runners,stores}/results/ -> bench/runners/findings.md, references/
 ```
 
-## Benchmarks of pipelines, the skill and its website
+## The skills
+
+| Path | Made by | From |
+|---|---|---|
+| `skills/<name>/SKILL.md` | by hand, after `.agents/shared/context/writing-skills.md` | the pages, trials by fresh agents |
+| `skills/<name>/references/<page>.md` | `Rscript references/render.R`: Quarto 2, then Pandoc, then a copy for each skill that the header of the page names | `references/<page>.qmd`; numbers through `references/_helpers.R` and `bench/cloud_data.R` from `bench/*/results/*.csv`, `bench/ci-results/`, `bench/logs/raw/runners/` (dates of runs) and `data/sources/`; environments from `check/environments.json`; tables by hand from `site/platforms.csv` and `site/package_notes.csv`; files that readers copy from `templates/` and `bench/install/pixi_template/`. All of these start `test-skills.yml` |
+| verdicts of `evals/run.R` (on the screen, not kept) | `claude plugin eval` in new sessions | `evals/prompts.csv`, a copy of `skills/` |
+
+## Benchmarks of pipelines, the skill targets-performance and its website
 
 | Path | Made by | From |
 |---|---|---|
 | `bench/<topic>/results/*.csv` | `bench/<topic>/*.R` via `bench/run_suite.R` or `run_capped.R` | synthetic data, package versions in rows |
 | `bench/*/results/*_linux.csv` | `bench/docker/*.R`, `*.sh` via `bench/docker/run.sh`; `c5_mori_linux.csv` by `bench/targets_mech/c5_mori.R` with `C5_OUT` set | Linux container (`bench/docker/Dockerfile`) |
 | `bench/docker/results/b7_duckdb_spill.csv` | transcribed by hand from the `bench/docker/b7_mem_duckdb.R` run log | Linux container, `--memory=2g` |
-| `skills/targets-performance/references/<name>.md` | `quarto render references` (`references/<name>.qmd`, `_helpers.R`); `benchmarks.md` also with `bench/platform_results.R`; `benchmarks-full.md` holds every local row of the pipeline topics (`pipeline_files()` in `_helpers.R`), for searching | `bench/*/results/*.csv`, `data/sources/values_*.csv`, `facts_*.csv`, `skills/targets-performance/tested-versions.csv`, `format-throughput.csv`, `bench/ci-results/`, `bench/site/files.csv` (which files compare platforms, not methods) |
+| `skills/targets-performance/references/<name>.md` | as above; `benchmarks.md` also with `bench/platform_results.R`; `benchmarks-full.md` holds every local row of the pipeline topics (`pipeline_files()` in `_helpers.R`), for searching | `bench/*/results/*.csv`, `data/sources/values_*.csv`, `facts_*.csv`, `skills/targets-performance/tested-versions.csv`, `format-throughput.csv`, `bench/ci-results/`, `bench/site/files.csv` (which files compare platforms, not methods) |
 | `data/sources/facts_*.csv`, `values_*.csv` | research agents; `facts_G.csv` holds the facts first cited by the site guides and the references of 2026-12-22; `values_case.csv` transcribed from unpublished case notes | web sources, local help pages, unpublished case notes |
 | `skills/targets-performance/tested-versions.csv` | `bench/write_tested_versions.R` | installed bench library |
 | `skills/targets-performance/format-throughput.csv` | `bench/storage/write_throughput.R` | `bench/storage/results/storage.csv` |
@@ -40,6 +48,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run |
 | `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>` | package indexes, downloaded by `bench/install/fetch_indexes.sh` |
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
+| `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |
 | all other tables in the results of `install`, `environments`, `packages`, `containers`, `wasm` and `logs` | `bench/logs/collect.R` | `bench/logs/raw/`, `bench/install/sets/` |
 | `bench/packages/packages.csv`, `bench/install/sets/matrix.txt` | `bench/packages/select.R` | CRAN downloads, and the topics listed in the script |
@@ -75,7 +84,7 @@ Known gaps in these data:
 
 ## Workflows
 
-Nothing starts on a push. The two tests start on pull requests that change what they test.
+Nothing starts on a push. The three tests start on pull requests that change what they test.
 
 | Workflow | Starts | What |
 |---|---|---|
@@ -88,6 +97,7 @@ Nothing starts on a push. The two tests start on pull requests that change what 
 | `r-check.yml` | called by other repositories | checks an R package: Linux on a push, five systems on a pull request that is ready |
 | `test-actions.yml` | pull requests, or by hand | the actions, `r-check.yml` and the templates on Linux, macOS and Windows |
 | `test-check.yml` | pull requests, or by hand | `check/test.sh` on x86-64 |
+| `test-skills.yml` | pull requests, or by hand | are all pages up to date, do the skills keep the rules, and does the code in the pages run, without the parts that need tarchive or crew.gha |
 
 ## The actions
 

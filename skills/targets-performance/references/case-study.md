@@ -1,6 +1,5 @@
 # Case study: a text-analysis pipeline
 
-
 **When this matters.** As a worked example of the whole method on a real pipeline: what was measured, which rewrites paid, which did not, and what went wrong. The pipeline counted terms and changes across about 412k documents; its main table was about 1.1 GB in memory, on a laptop with 36 GB of RAM. Numbers below come from the pipeline author's report[^1]; they are single measurements on that machine.
 
 ## Result
@@ -54,4 +53,4 @@ With workers, wall time approached the slowest dependency chain, which ended in 
 - Every non-trivial rewrite needed a full-data identity check; two "obviously exact" tricks were not.
 - Guardrails held throughout: no `tar_make()` in a pipeline with deploy targets without approval, package installs only with approval, every change and its check recorded in the project's decisions log.
 
-[^1]: Source: unpublished case notes from the pipeline author (session 1) (retrieved 2026-11-02; ~412k records (paraphrased)).
+[^1]: Source: unpublished case notes from the pipeline author (session 1) (retrieved 2026-11-02; \~412k records (paraphrased)).

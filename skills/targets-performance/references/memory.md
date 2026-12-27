@@ -1,6 +1,5 @@
 # Memory: settings, budgets and limits
 
-
 **When this matters.** A parallel build is killed, swaps, or slows down as it runs; or a big object is read by many targets and each read costs seconds. The knobs are `memory`, `retrieval`, `storage`, `deployment` and `garbage_collection` in `tar_option_set()` / `tar_target()`, plus the worker count. The budget that matters is **available** memory, which is often far less than physical RAM because other processes share the machine.
 
 ## What the settings do (targets ≥ 1.11)
@@ -31,7 +30,7 @@ Read it as:
 - The defaults behaved like worker retrieval (6 reads serially, 6 with 3 workers): these consumers are not dynamic branches, so `"auto"` does not act as `"main"`. They were up to about a second faster than the worker rows; these are single runs from a separate session, so that is likely noise. The reads are the same.
 - `persistent` alone changed nothing (still 6 reads) because worker retrieval re-reads from the store. Only persistent **plus** explicit `retrieval = "main"` avoided the reads in a serial run.
 - With 3 workers, main retrieval of a 300 MB object was killed at the benchmark's memory cap (at 4.2 GB or more): main holds the object plus a serialized copy for each task in flight. At 100 MB it fit, at 2.2 GB vs 1.3 GB with worker retrieval.
-- Under crew, keep worker storage and retrieval for big objects read by ordinary (static) consumers; for patterns that map over a big target, the default `"auto"` is better (`branching.md`). To stop repeated reads, choose a layout by what each reader uses: `shared-inputs.md`.
+- Under crew on one machine, keep worker storage and retrieval for big objects read by ordinary (static) consumers; for patterns that map over a big target, the default `"auto"` is better (`branching.md`). To stop repeated reads, choose a layout by what each reader uses: `shared-inputs.md`. Workers on other machines (crew.gha) need other settings: `tarchive-and-crew-gha.md`.
 
 `garbage_collection = 1`, which collects before every target, made serial builds 6% to 18% slower on 9 CI platforms and did not lower peak memory; 10 made no clear difference. R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
 

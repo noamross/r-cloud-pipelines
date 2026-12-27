@@ -1,0 +1,117 @@
+---
+skills: [r-fast-gha, r-cloud-agents, r-containers, r-webr]
+---
+
+# Choose where to run
+
+```{r}
+source("../bench/cloud_data.R")
+source("_helpers.R")
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+p <- \(key, text = NULL) published(key, text)
+n <- \(key) format(val(key), scientific = FALSE, big.mark = ",")
+cloud_run <- filter(result("environments"), variant == "check", environment == "cloud-run")
+# The templates and the script that were timed run in every place that this page recommends for them
+stopifnot(all(c("github", "claude-r", "copilot-actions") %in% filter(checks, variant == "check", status == "pass")$environment))
+```
+
+**When this matters.** Before anything is set up: a job has to run somewhere that is not your computer. It compares GitHub's runners, agent sessions, container platforms and WebAssembly runtimes.
+
+## By job
+
+| Job | Where, the simplest first | Watch for |
+|---|---|---|
+| One script, on a schedule or a push | GitHub Actions, `ubuntu-slim` | the job limit of the slim runner |
+| One script, on a web request | WebAssembly in an edge worker, if its packages have builds; else a container | no R processes or ports in WebAssembly |
+| `targets` pipeline, Quarto report | GitHub Actions, with `_targets/` kept between runs | memory in small containers |
+| API (plumber, plumber2) | a container platform that stops idle containers | start time; nothing outside can reach a runner |
+| Shiny app | the same containers | one session is one long connection |
+| Very many packages | install at the start of the job; an image only for packages that compile | disk of small containers |
+| Geospatial | runners or containers; sf and terra binaries include GDAL | hosts for grids and extensions |
+| Package development, work by an agent | runners or an agent session: they have a compiler | slim images have none |
+
+A Claude or Copilot session is a place to work on code, not to run a service or to keep results. Results of a pipeline are gone with the machine: see the skill `targets-cloud-cas`.
+
+## Limits
+
+```{r}
+tribble(
+  ~Machine, ~`CPUs, memory, disk`, ~`Longest run`, ~Network,
+  "GitHub `ubuntu-latest`, public repository", p("gha_public_latest_specs"), p("gha_job_timeout_max"), "open",
+  "GitHub `ubuntu-latest`, private repository", p("gha_private_latest_specs"), p("gha_job_timeout_max"), "open",
+  "GitHub `ubuntu-slim`", p("gha_slim_specs"), p("gha_slim_job_timeout"), "open",
+  "Claude cloud session", sprintf("%s, %s, %s", p("claude_cloud_vcpu"), p("claude_cloud_ram"), p("claude_cloud_disk")), "a session pauses when idle", "allowed hosts only",
+  "Copilot on GitHub Actions", "a runner, as above", paste0(val("rca_copilot_session_max"), " minutes", fn("rca_copilot_session_max")), "setup steps open, then firewall",
+  "Copilot cloud sandbox", sprintf("%s to %s vCPU, %s to %s GB%s", val("rca_sandbox_small_vcpu"), val("rca_sandbox_large_vcpu"), val("rca_sandbox_small_ram"), val("rca_sandbox_large_ram"), fn("rca_sandbox_small_vcpu")), "not published", "firewall",
+  "AWS Lambda", sprintf("memory %s, only `/tmp` writable", p("lambda_memory_max")), p("lambda_timeout_max"), "open",
+  "Google Cloud Run", sprintf("%s, %s", p("cloudrun_cpu_max"), p("cloudrun_memory_max")), sprintf("%s jobs, %s requests", p("cloudrun_job_task_timeout_max"), p("cloudrun_service_request_timeout_max")), "open",
+  "Cloudflare Containers", p("cloudflare_custom_max"), p("cloudflare_max_runtime"), "open"
+) |> tbl()
+```
+
+Claude's and Copilot's machines block the hosts of R and its packages until you add them (skill `r-cloud-agents`). Image limits: Lambda `r p("lambda_image_max")`; Cloud Run has no direct limit; Cloudflare's image must fit the instance's disk. Cloudflare containers lose their disk after each pause`r fn("cloudflare_sleep_disk")`.
+
+### WebAssembly hosts
+
+```{r}
+read_csv("../site/platforms.csv", show_col_types = FALSE) |>
+  transmute(Platform = platform, Memory = limit_of(memory), `CPU or wall time` = limit_of(time), Size = limit_of(size), Verdict = verdict, Why = why) |>
+  tbl()
+```
+
+R in WebAssembly has no processes, ports or threads. What runs where is in `packages-by-platform.md`.
+
+## Prices
+
+| What | Price |
+|---|---|
+| Standard runners, public repositories | free |
+| `ubuntu-latest`, private repositories | `r p("gha_price_linux_x64_2core")` |
+| `ubuntu-slim`, private repositories | `r p("gha_price_slim")` |
+| Copilot cloud sandbox | `r format(val("rca_sandbox_price_vcpu"), scientific = FALSE)` USD per vCPU-second and `r format(val("rca_sandbox_price_memory"), scientific = FALSE)` per GiB-second`r fn("rca_sandbox_price_vcpu")` |
+| AWS Lambda | `r p("lambda_price_compute")`, and `r p("lambda_price_requests")` requests |
+| Cloud Run service, request-based billing (the default) | `r n("containers_run_req_cpu")` USD per vCPU-second and `r n("containers_run_req_memory")` per GiB-second while it handles requests`r fn("containers_run_req_cpu")`, and `r n("containers_run_req_requests")` per million requests |
+| Cloud Run service with instance-based billing, and jobs | `r n("containers_run_inst_cpu")` USD per vCPU-second and `r n("containers_run_inst_memory")` per GiB-second for the whole life of the instance`r fn("containers_run_inst_cpu")` |
+| Cloudflare Containers | `r p("cloudflare_price_vcpu")`, `r p("cloudflare_price_memory")`, on the paid Workers plan |
+| Fly Machines, smallest | `r p("fly_smallest_price")` |
+
+Cloud Run is free each month, per billing account and counted at the prices of us-central1, up to `r n("containers_run_req_free_cpu")` vCPU-seconds, `r n("containers_run_req_free_memory")` GiB-seconds and `r n("containers_run_req_free_requests")` requests with request-based billing`r fn("containers_run_req_free_cpu")`, and up to `r n("containers_run_inst_free_cpu")` vCPU-seconds and `r n("containers_run_inst_free_memory")` GiB-seconds with instance-based billing and jobs`r fn("containers_run_inst_free_cpu")`. A job counts at least `r n("containers_run_job_minimum")` minute`r fn("containers_run_job_minimum")`.
+
+Beside it: Cloud Scheduler has `r n("containers_scheduler_free")` jobs free, then `r n("containers_scheduler_price")` USD per job per 31 days`r fn("containers_scheduler_free")`. Artifact Registry has `r n("containers_registry_free")` GiB free, then `r n("containers_registry_price")` USD per GiB-hour, and old images add up`r fn("containers_registry_price")`. A bucket has `r n("containers_bucket_free")` GB-months free in some US regions, us-central1 among them`r fn("containers_bucket_free")`.
+
+"Free" is from GitHub's billing page`r ffn("gha_free_public")`. Copilot and Actions compute draw on the same allowance of the account`r ffn("rca_copilot_allowance")`. Claude cloud sessions need a paid plan`r ffn("rca_claude_plans")` and count toward its usage limits; the machine has no price of its own`r ffn("rca_claude_no_charge")`.
+
+## What the same pipeline took
+
+The template pipeline with a Quarto report, from a bare machine. Agent sessions and container platforms are imitations on GitHub runners with the published limits and network rules. No real Claude or Copilot session and no real container account was used.
+
+```{r}
+rows <- checks |>
+  filter(variant == "check", !environment %in% c("webr-node", "webr-deno", "cloudflare-worker", "supabase-edge"))
+rows |>
+  arrange(status != "pass", setup_s + run_s) |>
+  transmute(
+    Environment = label,
+    Result = if_else(status == "pass", "works", "fails"),
+    Setup = seconds(setup_s),
+    Run = if_else(status == "pass", seconds(run_s), ""),
+    Blocked = if_else(status == "pass", "", str_replace_all(coalesce(denied, ""), " ", ", "))
+  ) |>
+  tbl()
+```
+
+`r measured(rows, "environments.csv")`
+
+In a container platform, the setup is done once, when the image is built. A single script on `ubuntu-slim`, R included, took `r seconds(sum(select(took("check-script", "github-slim"), setup_s, run_s)))`.
+
+## Traps
+
+- **Memory, not time, ends small containers.** At the default of Cloud Run the template passed `r sum(cloud_run$status == "pass")` of `r nrow(cloud_run)` runs. `r measured(cloud_run, "environments.csv")`
+- **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user`r ffn("lambda_user")`.
+- **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
+- **Images for Cloud Run and Cloudflare are x86-64**`r paste0(fn("cloudflare_arch"), fn("cloudrun_arch"))`. An Apple Silicon Mac builds arm64 images, and with `--platform linux/amd64` rig's R crashes there. Build them on `ubuntu-latest` or with the build service of the platform.
+- **Deno Deploy is shutting down**`r ffn("deno_joins_cloudflare")`.

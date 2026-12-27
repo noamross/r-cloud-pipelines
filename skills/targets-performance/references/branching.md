@@ -1,6 +1,5 @@
 # Branching and batching
 
-
 **When this matters.** You are adding, removing or resizing branches; `tar_profile.R` flags many tiny branches; or branches read a big table. Branching is first a **design tool**: static branching (`tar_map()`) gives one named target per region, country or scenario, and dynamic branching (`pattern = map()`) gives one branch per file or key. Both make the pipeline readable and **cache at the branch level**: when one input changes, only its branch reruns. Speed is a third concern. Never add or remove branching for speed alone without weighing what it does to organization and incremental rebuilds.
 
 ## Branching does not speed up a serial run
@@ -22,7 +21,7 @@ Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 core
 - Per-target overhead was similar for static and dynamic branching (`tar_map` vs `map()`: 17 s vs 17 s for 300 targets of 50 ms). Choose between them on design, not speed. Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
 - Under crew each target also pays a worker round trip, and the main process dispatches one target at a time (`parallelism.md`).
 
-**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (serial: 2.6 ms to 4.5 ms here, 2.3 ms to 13.5 ms on 9 CI platforms, longest on Windows), ideally half a second or more; use 2 to ~25 branches per worker. If the work is naturally tiny per item, batch it.
+**Rule of thumb:** each branch should do at least 10-20 times the per-branch overhead (serial: 2.6 ms to 4.5 ms here, 2.3 ms to 13.5 ms on 9 CI platforms, longest on Windows), ideally half a second or more; use 2 to \~25 branches per worker. If the work is naturally tiny per item, batch it.
 
 ## Batching
 
@@ -67,7 +66,7 @@ Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores,
 
 ## Traps
 
-- More branches than workers × ~25 add overhead without speedup.
+- More branches than workers × \~25 add overhead without speedup.
 - `iteration = "list"` vs `"vector"`: vectors and data frames split by row with vctrs; non-vctrs objects need `"list"`.
 - `format = "file"` branches store one file bundle per branch.
 - Seeds: branches get their own seeds from their names; renaming branches changes random results.

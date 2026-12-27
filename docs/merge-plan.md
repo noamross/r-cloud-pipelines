@@ -1,6 +1,6 @@
 # Plan: r-cloud-pipelines
 
-Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-25, after the live tests of tarchive and crew.gha.
+Approved on 2026-12-25. [status.md](status.md) says how far it is. The plan is compared with what was built at the end of each step, and changed where they differ. Last time: 2026-12-26, at the end of step 5.
 
 ## What we end up with
 
@@ -67,7 +67,7 @@ The private, uncommitted notes stay where they are: `notes/` in this checkout an
 
 > Keep, share or publish the results of R {targets} pipelines outside one computer, with content-addressed storage (CAS) and the tarchive package. Use when targets runs on an ephemeral machine (container, Docker, Cloud Run, Lambda, Cloudflare, GitHub Actions runner, Claude or Copilot cloud session, dev container, spot instance) and rebuilds everything each time or loses _targets; when laptops, colleagues and CI should reuse each other's results; when results go with a paper or release. Chooses and sets up a store: S3 or compatible (AWS, Cloudflare R2, Tigris), GitHub release files, Actions cache, a local folder, or layers of them. Covers credentials, uploads after the run, metadata in git, clean-up. Keywords: targets, tar_make, _targets folder, tar_repository_cas, tar_meta, repository, stateless, persist, restore, remote cache, shared cache, bucket, object storage, S3, R2, artifacts, reproducibility.
 
-Each skill gets test prompts with the skills that they must load, alone and together. For example, "My targets pipeline runs in a container on Cloud Run and builds everything again each time" must load `targets-cloud-cas` and `r-containers`.
+Each skill gets test prompts with the skills that they must load, alone and together. For example, "My targets pipeline runs in a container on Cloud Run and builds everything again each time" must load `targets-cloud-cas` and `r-containers`. `evals/run.R` asks them. For questions that touch two topics it also checks the answer.
 
 **Shared pages.** Six pages serve several skills. Each has one source in `references/`. The render step writes a copy into every skill that lists it, and a test fails when a copy is out of date. Copies are needed because the [Agent Skills specification](https://agentskills.io/specification) wants paths inside the skill's folder, and an [installed plugin](https://code.claude.com/docs/en/plugins/loading.md) loses files outside its own.
 
@@ -103,11 +103,13 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 
 **How it behaves:**
 
-- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. A tunnel whose name does not work after 30 s is replaced, twice at most. If that fails too, the message goes to the run's log, and the pipeline goes on with the local workers.
+- The tunnel opens only when extra runners are needed, in a background process, so that crew does not wait for it. A tunnel whose name does not work after 30 s is replaced, twice at most. If that fails too, a warning goes to the run's log, and the pipeline goes on with the local workers. A later request tries again.
 - The number of workers follows the processors of each machine, counted while it runs: runners of public repositories have more than those of private ones, and other labels have other sizes (maintainer).
 - At the end, runners that are still being set up are cancelled. The page of the run links to the extra runners.
-- crew counts a worker as lost if it does not connect within `seconds_launch`. The tests used 180 s, and the plugin keeps that, so that it does not ask twice for the same runner.
-- Traffic stays encrypted with crew's own TLS, as in the prototype. The tunnel's address is masked in all logs.
+- crew counts a worker as lost if it does not connect within `seconds_launch` (180 s), but a runner that waits for a free machine or installs packages still comes. So the plugin asks GitHub first what has become of its runners, never has more of them than `workers` allows, and waits longer and longer after failures. Tasks do not wait for runners while there is room on this one.
+- Extra runners check out the commit of the pipeline, also if somebody has pushed another one since.
+- Every runner has a disk of its own. Targets that write files, also reports, therefore need `deployment = "main"`. The docs say so prominently, because the package cannot see it before a target fails.
+- Traffic stays encrypted with crew's own TLS, as in the prototype. The tunnel's address is in no log.
 - All results go to the main runner, which needs `storage = "main"` and `retrieval = "main"`. The template sets both, and the controller stops with an error if extra runners are allowed without them.
 
 **Two ways to connect:**
@@ -121,7 +123,7 @@ The plugin replaces the stand-in for Slurm's `sbatch`, its lock files and proces
 
 The code for Tailscale is there, but it has never run on GitHub: that needs the maintainer's account.
 
-**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner, unless a store of tarchive takes them from the workers directly (to be tested).
+**It is not for** confidential data over the Cloudflare tunnel, because whoever knows its address can join the pool. Nor for large results, because all of them pass through one runner, unless a store of tarchive takes them from the workers directly. In a test with 48 results of 10 MB that was hardly faster: 107 s instead of 112 s (runs 51892620476 and 51891300599 of `noamross/crew.gha`, 2026-12-25).
 
 ## tarchive
 
@@ -192,7 +194,7 @@ So by default the pipeline does not wait. Results go to the local layer at once,
 
 ### Later, but prepared
 
-- `{relic}` needs objects by key, outside a pipeline. `cas_exists()` and `cas_download()` are therefore exported.
+- Other packages can ask a store for objects by key, outside a pipeline: `cas_exists()` and `cas_download()` are exported.
 - A read-only layer for HTTP (Zenodo), and packing small results into one file for releases.
 - `cas_purge()` deletes by age, size, number, key and use. It is part of 0.1.
 
@@ -245,7 +247,7 @@ Then one website replaces both, organised by the topics of the skills. It merges
 - **The way back stays open.** Quarto 1 renders the corrected sources too. We allow both versions in `quarto-required` until Quarto 2 is released, because its release notes still say "not ready for production use".
 - **We use a fixed version,** because a new one comes every few days, and `q2 render --strict`, because q2 leaves out pages that it cannot read.
 - **To check by eye:** the theme looks different, and quotation marks in code inside tables become curly.
-- **The pages of the skills** are shipped as Markdown. There, q2 drops the title and breaks the lines differently, so their text has to be compared with that of Quarto 1. This was not part of the trial.
+- **The pages of the skills** are shipped as Markdown. `references/render.R` renders them with q2 and sends them through Pandoc once more. The 16 old pages came out the same as with Quarto 1.
 
 ## GitHub Actions minutes
 
@@ -257,7 +259,7 @@ Used so far, in whole minutes per job (GitHub's API, 2026-12-25): 9,794 for this
 |---|---|---|
 | tarchive, crew.gha | every push | `R CMD check` on Linux with the current R |
 | | pull request that is not a draft | also macOS, Windows, and Linux with R-devel and the previous R |
-| r-cloud-pipelines | push | only the tests of what changed |
+| r-cloud-pipelines | pull request | only the tests of what changed |
 | | push to `main` that touches the site or its data | build and publish the site |
 | | monthly, if versions changed | benchmarks, without R-devel |
 | | by hand | R-devel, cloud and parallel benchmarks |
@@ -271,7 +273,7 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 | 1 | **Merge.** Import the files of `noamross/rcloud`: branch `ci-bench` at 9621d6e, and from branch `gha-parallel` at fcfcd5d its folder and its four workflows. One tree, one set of docs and sources. Save the log extracts of the parallel runs, which have none yet. Give the repository and the plugin the new name. Only then make `rcloud` private | all tests pass, the tables that are made from logs do not change, and both old sites render with the same text |
 | 2 | **Actions and templates.** `setup-r`, `targets-store`, `r-check`, the templates `package`, `app` and `webr-function` | the actions pass on three systems |
 | 3 | **tarchive 0.1,** with all four stores and all four ways to upload | checks pass, one pipeline shares a store between this computer and GitHub through a release, and the time that each way costs is measured |
-| 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the seven cases in `docs/status.md` pass with both |
+| 4 | **crew.gha 0.1,** with the Cloudflare tunnel and Tailscale | the [cases of its live tests](https://github.com/noamross/crew.gha/blob/main/docs/architecture.md#live-tests) pass with both |
 | 5 | **Skills.** Shared pages, six new skills, links to the packages, Quarto 2 for all pages | the test prompts load the right skills, and each skill passes a trial by an agent that sees only its folder |
 | 6 | **Website.** One site by the topics of the skills, with Quarto 2, in place of the two old ones and the report on several runners | every page builds, links are checked, no measurement of the old sites is lost, published |
 | 7 | **Release.** r-universe, plugin 1.0, tag `v1` | installed from scratch on a clean machine |
@@ -279,6 +281,8 @@ R comes from rig: 6 s for R and 146 packages, against 102 s with `r-lib/actions`
 Each step ends with a pull request that the maintainer merges. It is a draft while work on it goes on, and becomes ready for review as soon as it can be merged: reviewed, checks pass, final text (maintainer). In tarchive and crew.gha that step also starts the checks on macOS, Windows, R-devel and the previous R, which then have to pass too. The order of the merges is 2, 3, 4: the workflows that crew.gha writes use the actions of step 2 as `@main`. The packages themselves did not wait for that, their own workflows use the actions at a fixed commit.
 
 Step 4 needs a Tailscale account from the maintainer, and access to it for Actions. Its two connections are timed as a test of the package, not as a benchmark. Without the account, 0.1 comes with the Cloudflare tunnel tested and Tailscale marked as not tested.
+
+**Steps 4 to 7 are done with parallel subagents as far as possible,** in worktrees where several would edit the same repository (maintainer, 2026-12-25). [status.md](status.md#work-in-parallel) says how to split them.
 
 Tests are written before the code. Before each pull request is ready, a reviewer without this history reads the result. After each step, `status.md`, `decisions.md` and this plan are brought up to date, so that a fresh session can continue from them.
 

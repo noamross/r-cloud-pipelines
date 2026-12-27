@@ -1,6 +1,8 @@
 ---
-title: "Fast replacement functions"
+skills: targets-performance
 ---
+
+# Fast replacement functions
 
 ```{r}
 source("_helpers.R")

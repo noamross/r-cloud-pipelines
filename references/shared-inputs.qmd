@@ -1,6 +1,8 @@
 ---
-title: "One big object, many readers"
+skills: targets-performance
 ---
+
+# One big object, many readers
 
 ```{r}
 source("_helpers.R")
@@ -83,7 +85,7 @@ list(
 )
 ```
 
-- Pass the path as an argument, so that {targets} sees the dependency. A path inside the SQL text is invisible to it.
+- Pass the path as an argument, so that \{targets\} sees the dependency. A path inside the SQL text is invisible to it.
 - Sort the file by the column that the readers filter on (`storage-formats.md`). Check which column types survive: factors, time zones and 64-bit integers may not (`storage-formats.md`, "What each format loses").
 - If a query makes the table, let duckdb write the file (`query-order.md`).
 - Several versions of the code that share one file name overwrite each other's data (`iteration.md`).
@@ -101,7 +103,7 @@ tbl(data.frame(setup = ks, wall = secs(vapply(ks, k12, 0)), `peak memory` = mb(v
 
 `r src_line(key)` Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C). On `r ci_count(key, ks[1], ks[2], col = "wall_s")` CI platforms, `retrieval = "worker"` was `r ci_span(key, ks[1], ks[2], col = "wall_s")` and one parquet file `r ci_span(key, ks[1], ks[3], col = "wall_s")` faster than the default.
 
-The one-line fix is `retrieval = "worker"` on that pattern. Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
+With workers on this machine, the one-line fix is `retrieval = "worker"` on that pattern (for workers on other machines see `tarchive-and-crew-gha.md`). Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
 
 ## Shared memory with mori
 
@@ -126,7 +128,7 @@ tbl(data.frame(
 - Memory: mori keeps one copy for all workers, but with few workers that saves little. With shared pages counted once, the 300 MB object took `r mb(mem5(w5, 3))` with worker retrieval and `r mb(mem5(s5, 3))` with mori on 3 workers, `r mb(mem5(w5, 6))` and `r mb(mem5(s5, 6))` on 6. Every worker also needs memory for its own work, and the main process holds several copies while it makes, shares and writes the object. `r src_line(c5l)`
 - A second `tar_make()` with everything up to date ran `r m5("b_rerun_big100", "mori format_qs_shared: 2nd tar_make", "completed")` targets: the shared format does not invalidate anything downstream.
 
-`scripts/formats.R` defines the formats. Copy the file into the project. Do not source it from the folder of the skill: {targets} compares the text of a format, so an update of the skill that changes it would rerun the targets that use it. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.
+`scripts/formats.R` defines the formats. Copy the file into the project. Do not source it from the folder of the skill: \{targets\} compares the text of a format, so an update of the skill that changes it would rerun the targets that use it. A new default format reruns the whole pipeline once, slow or paid fetches included: write their current `format` into those targets first.
 
 ```r
 source("R/formats.R")                        # your copy of scripts/formats.R

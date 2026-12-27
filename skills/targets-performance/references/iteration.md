@@ -1,6 +1,5 @@
 # Changing code often: rebuild quickly, rerun less, keep old results
 
-
 **When this matters.** The pipeline is edited and rebuilt many times a day, or it lives in several versions (git branches, worktrees), and each change reruns more targets, or takes longer, than it should. Ask the user two questions: how often do you rebuild after a small edit, and do you switch branches or use worktrees?
 
 ## Rebuild quickly after a small edit
@@ -129,7 +128,7 @@ Before you propose CAS, tell the user:
 
 - {targets} still calls it experimental[^4].
 - **Raw input files must stay out of it.** Give every `format = "file"` target that points to a raw file `repository = "local"` before the first build with CAS. Otherwise {targets} keeps its own copy and no longer looks at the file: an edit of the raw file goes unnoticed, and the next reader that runs puts the old version back over the edit. If such a target is later removed, pruning the metadata and collecting garbage deletes the only copy.
-- **The switch reruns the whole pipeline once, slow or paid fetches included.** A new `repository` or `format` makes a target outdated, also behind `tar_cue_force()` with `command = FALSE, depend = FALSE`. Write the current values into the fetch targets first (`repository = "local"` and their `format`), then change the option.
+- **The switch reruns the whole pipeline once, slow or paid fetches included.** A new `repository` or `format` makes a target outdated, also behind `tar_cue_force()` with `command = FALSE, depend = FALSE`. Write the current values into the fetch targets first (`repository = "local"` and their `format`), then change the option. The results of these targets then stay on this computer: every other one fetches again.
 - **Garbage collection looks at one checkout only.** `tar_repository_cas_local_gc()` deletes every object that the metadata of this checkout does not name[^5], also those that other branches and worktrees still need; they then rebuild. The folder grows until you run it.
 - Scripts that read the store need `TAR_ASK=false` (`storage-formats.md`).
 
@@ -160,7 +159,7 @@ tar_option_set(error = Sys.getenv("TARGETS_ERROR", "stop"), workspace_on_error =
 
 - `TARGETS_ERROR=continue` for a build that runs overnight: everything that does not need the failed target is built, also the other branches of its pattern. `"trim"` does not start those other branches. Do not use `"null"`: it hands `NULL` to later targets, which can then finish with wrong values.
 - Afterwards, `tar_meta(fields = error, complete_only = TRUE)` lists the errors, and `tar_workspace(<name>)` loads the inputs and the seed of a failed target.
-- On CI, restore `_targets/` from a cache or a branch before `tar_make()`, or every run starts from nothing. `targets::tar_github_actions()` writes such a workflow.
+- On CI, restore `_targets/` before `tar_make()`, or every run starts from nothing: `keeping-results.md`.
 
 ## Traps
 

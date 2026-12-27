@@ -1,6 +1,8 @@
 ---
-title: "Benchmarks: machines, versions, and how far results carry over"
+skills: targets-performance
 ---
+
+# Benchmarks: machines, versions, and how far results carry over
 
 ```{r}
 source("_helpers.R"); source(file.path(repo, "bench", "platform_results.R"))

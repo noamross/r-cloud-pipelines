@@ -1,6 +1,8 @@
 ---
-title: "Case study: a text-analysis pipeline"
+skills: targets-performance
 ---
+
+# Case study: a text-analysis pipeline
 
 ```{r}
 source("_helpers.R")

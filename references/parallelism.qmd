@@ -1,6 +1,8 @@
 ---
-title: "Parallelism: workers, branches and threads"
+skills: targets-performance
 ---
+
+# Parallelism: workers, branches and threads
 
 ```{r}
 source("_helpers.R")
@@ -125,7 +127,7 @@ simulate_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_I
 }
 ```
 
-- **Random numbers: hand the seed on and fix the number of chunks.** {targets} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task`r ffn("mirai_seed_per_task")`, so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave `r rng("no seed")` different results without a seed, `r rng("seed, one chunk per worker")` with a seed and one chunk per worker, and `r rng("seed, always 4 chunks")` with a seed and always 4 chunks. `r src_line(rn)`
+- **Random numbers: hand the seed on and fix the number of chunks.** \{targets\} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task`r ffn("mirai_seed_per_task")`, so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave `r rng("no seed")` different results without a seed, `r rng("seed, one chunk per worker")` with a seed and one chunk per worker, and `r rng("seed, always 4 chunks")` with a seed and always 4 chunks. `r src_line(rn)`
 - `.compute = "inner"` keeps the pool apart from the crew workers. The function above gave identical results with 1, 2 and 4 inner workers, also on a crew worker.
 - Pass every function and object that a chunk needs through `.args`. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
 
@@ -199,7 +201,7 @@ So:
 - **The main process loads the inputs of branches.** With the default `retrieval = "auto"`, a pattern that maps over an ordinary target gets all its inputs from the main process. A big table that the branches use but do not map over is read once per branch, one after the other, and sent to a worker, so more workers change little. Set `retrieval = "worker"` on the pattern, or let each branch read its part from a file (`shared-inputs.md`). `tar_dag.R` names such patterns. A pattern that maps over the big table itself is the opposite case: keep the default there (`branching.md`).
 - **Nested parallel frameworks.** `mirai::daemons(n)` cannot be called from inside a mirai daemon`r ffn("f2_mirai_nested")`. On a crew worker it does start, and so do a mizu pool, `purrr::in_parallel()` and `furrr`: each worker then has a pool of its own, and processes multiply (see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
 - **Forking after OpenMP.** With the OpenMP build of OpenBLAS, `parallel::mclapply()` children hung when they called BLAS after the parent had used BLAS or data.table threads. crew, mirai and callr start fresh processes and are not affected.
-- **Detached workers escape monitoring.** mirai daemons are not children of the process that started them; crew's local workers are children of the {targets} process. Measure the memory of a pipeline by the available memory of the system or by summing all R processes (`memory.md`), not by the session's own RSS.
+- **Detached workers escape monitoring.** mirai daemons are not children of the process that started them; crew's local workers are children of the \{targets\} process. Measure the memory of a pipeline by the available memory of the system or by summing all R processes (`memory.md`), not by the session's own RSS.
 - **`detectCores()` lies in containers** (reports host CPUs). Read the cgroup quota; `machine_profile.R` prints it, and `parallelly::availableCores()` respects it.
 - More workers than the width of the graph only add memory and start-up.
 - A worker that runs out of memory: a backup controller with fewer workers, and a memory log for each worker (`memory.md`).

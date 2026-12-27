@@ -1,6 +1,8 @@
 ---
-title: "Vectorization: replacing loops, map and apply"
+skills: targets-performance
 ---
+
+# Vectorization: replacing loops, map and apply
 
 ```{r}
 source("_helpers.R")

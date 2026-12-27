@@ -1,6 +1,5 @@
 # Fitting models faster
 
-
 **When this matters.** A profile shows `lm()`, `glm()`, `gam()`, `glmnet()` or thousands of small fits. Work in this order: fit fewer rows, share the work between fits, then choose the solver by the shape of the data. Everything here fits the *same* model. Replacing one model by another (`gam()` by `bam()`, least squares by a lasso) is the user's decision; offer it separately and as a changed output.
 
 Compare coefficients **and** standard errors with the old fit on the full data. Drop rows with missing values first (`d[complete.cases(d[vars]), ]`): `lm()` and `glm()` do it silently, most of the faster functions do not.
@@ -128,7 +127,7 @@ A path of 100 lasso penalties:
 
 Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). `oem` suits only data with many more rows than columns.
 
-- `glmnet` took at most 1.5x the time of the fastest package on every shape (on the CI platforms at most 1.7x): keep it. Give it a sparse matrix when most cells are zero (574 ms for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties in `adelie`[^1] or data larger than memory in `biglasso`[^2].
+- `glmnet` took at most 1.5x the time of the fastest package on every shape (on the CI platforms at most 1.7x): keep it. Give it a sparse matrix when most cells are zero (574 ms for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties[^1] in `adelie` or data larger than memory[^2] in `biglasso`.
 - Logistic regression, 300,000 rows x 20 columns: `glm()` 854 ms, `fastglm::fastglm(method = 2)` 125 ms (2.7x to 10x faster on 9 CI platforms). If rows repeat, collapsing them saves more.
 
 ## In a pipeline

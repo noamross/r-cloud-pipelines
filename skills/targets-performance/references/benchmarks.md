@@ -1,6 +1,5 @@
 # Benchmarks: machines, versions, and how far results carry over
 
-
 **When this matters.** To check where a number in another reference came from, or whether it holds on the user's machine. The other references cite the CSV of each number as `<topic>/<file>.csv`. `benchmarks-full.md` has every row of these files: search it for the task or the file name, never read it whole.
 
 The CSVs, benchmark scripts and run logs are not shipped with the skill. They are in its source repository under `bench/<topic>/results/`. The same results, with plots, are at <https://noamross.github.io/r-cloud-pipelines/>.

@@ -22,6 +22,9 @@ Windows-X64) file=rig-windows-x86_64-$version.zip ;;
 Windows-ARM64) file=rig-windows-arm64-$version.zip ;;
 *) echo "::error::setup-r has no rig for $RUNNER_OS on $RUNNER_ARCH" && exit 1 ;;
 esac
+if [[ $RUNNER_OS = Linux && $(ldd --version 2>&1 || true) = *musl* ]]; then
+  echo "::error::setup-r needs Linux with glibc, because the binary packages do not load on Alpine. Use an image based on Debian or Ubuntu." && exit 1
+fi
 
 on_path() { # for this script and for the steps that follow
   if [ "$RUNNER_OS" = Windows ]; then PATH=$(cygpath -u "$1"):$PATH; else PATH=$1:$PATH; fi
@@ -99,7 +102,12 @@ if [ "$RUNNER_OS" = Linux ]; then
     curl -fsSL --retry 3 https://cran.r-universe.dev/api/sysdeps -o "$RUNNER_TEMP/sysdeps.json"
     # shellcheck source=/dev/null
     codename=$(. /etc/os-release && echo "${VERSION_CODENAME:-}")
-    [ "$(jq -r '.[0].distro' "$RUNNER_TEMP/sysdeps.json")" != "$codename" ] || universe=$codename-$(uname -m)
+    release=$(jq -r '.[0].distro' "$RUNNER_TEMP/sysdeps.json")
+    if [ "$release" = "$codename" ]; then
+      universe=$codename-$(uname -m)
+    else
+      echo "::notice::Packages for R-devel are compiled here and need their system libraries. Binaries exist for the Ubuntu release $release."
+    fi
   fi
   if [ -n "$universe" ]; then
     minor=$(Rscript --vanilla -e 'cat(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")')

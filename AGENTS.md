@@ -2,7 +2,7 @@
 
 R {targets} pipelines that run fast, on your own computer and on machines that start empty and disappear: agent skills, templates, reusable workflows, and the research and benchmarks behind them. Platform-neutral: skills, templates and the benchmark suite must not assume an OS, CPU, core count, R installer or container runtime unless they are about one.
 
-The plugin ships one skill so far, `targets-performance`. Six more, the packages `tarchive` and `crew.gha` and one website follow, see `docs/merge-plan.md`.
+The plugin ships seven skills, listed in the `README.md`. One website follows, see `docs/merge-plan.md`. The packages `tarchive` and `crew.gha` have repositories of their own.
 
 ## Read first, by task
 
@@ -12,7 +12,7 @@ The plugin ships one skill so far, `targets-performance`. Six more, the packages
 | The plan: packages, skills, actions, website | `docs/merge-plan.md` |
 | Any change | `docs/decisions.md` |
 | Where a file comes from | `docs/architecture.md` |
-| Change the skill | `skills/targets-performance/SKILL.md`; edit references in `references/*.qmd`, never the rendered `.md` |
+| Write or change a skill or one of its pages | `.agents/shared/context/writing-skills.md`; edit pages in `references/*.qmd`, never the rendered `.md` |
 | Refresh benchmarks and references | `.agents/skills/targets-performance-update/SKILL.md` |
 | Rerun or add a benchmark of pipelines | `bench/<topic>/`, `bench/suite.csv`, `.github/workflows/benchmarks.yml` |
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |
@@ -26,10 +26,13 @@ The plugin ships one skill so far, `targets-performance`. Six more, the packages
 
 | Path | What |
 |---|---|
-| `skills/` | what the plugin ships. `skills/targets-performance/`: `SKILL.md`, `references/` (generated), `scripts/` (read-only) |
+| `skills/<name>/` | what the plugin ships: `SKILL.md`, `references/` (generated), and in `targets-performance` also `scripts/` (read-only) |
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
-| `references/` | Quarto sources of the skill's reference pages |
+| `.agents/shared/scripts/` | helpers for work on the packages `tarchive` and `crew.gha`, in folders beside this one; usage at the top of each |
+| `.agents/shared/context/` | context for agents, one topic per file |
+| `evals/` | questions, the skills that must load for each, and the script that asks them |
+| `references/` | Quarto sources of the skills' reference pages. The header of each names the skills that get a copy; `render.R` makes them |
 | `templates/` | folders to copy: `pipeline`, `package`, `app` (API or Shiny in a container), `webr-function` |
 | `actions/` | actions for other repositories: `setup-r`, `targets-store/restore` and `save`, `check-package`. `.github/workflows/r-check.yml` is built from them |
 | `check/` | imitated cloud environments; `check/wasm/` runs R in JavaScript runtimes |
@@ -48,15 +51,17 @@ Topics in `bench/`:
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
 
-Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `unused_facts.R`, `refresh_outputs.R`, `render_site.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
+Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `cloud_data.R` (readers, formats and tables of the measurements about cloud machines, for all pages), `news_since.R`, `unused_facts.R`, `refresh_outputs.R`, `render_site.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
 
 ## How to run
 
 ```sh
-cd bench && Rscript tests/run_all.R              # all R tests, about two minutes; run_all.R '<pattern>' runs some. Do not run
-                                                 # test_ci.R and test_runner.R at once: the runner refuses to start twice
-Rscript bench/refresh_outputs.R                  # from the repo root: versions, throughput, reference pages, checks;
+cd bench && Rscript tests/run_all.R              # all R tests, 90 seconds; run_all.R '<pattern>' runs some. Do not start
+                                                 # test_ci.R beside others by hand: run_suite.R refuses to run twice
+Rscript bench/refresh_outputs.R                  # from the repo root: versions, throughput, reference pages (Quarto 2), checks;
                                                  # keep_versions=TRUE when no benchmark was rerun
+Rscript references/render.R <page>                # one page, into the skills that ship it; `check` compares only
+Rscript evals/run.R [pattern]                    # do the right skills load? Sessions on your own account, a few cents each
 cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
 bash actions/check-package/test.sh               # after a change to that action
@@ -69,6 +74,11 @@ bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"  
 docker build -t runners-test - < bench/tests/runners.Dockerfile
 docker run --rm -v "$PWD:/repo:ro" runners-test bash /repo/bench/tests/test_host.sh   # and test_sbatch_count.sh
 docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 bash /repo/bench/tests/test_sbatch.sh
+
+# the packages, from the root of this repository
+bash .agents/shared/scripts/package-tests.sh ../crew.gha                # installs it and runs all test files at once
+bash .agents/shared/scripts/package-linux-check.sh ../crew.gha          # R CMD check --as-cran in a container (needs Docker)
+bash .agents/shared/scripts/package-break.sh ../crew.gha inst/helper.sh helper 's/\$GITHUB_SHA/x/'   # do the tests notice?
 
 # results of cloud runs: start a group, save the lines of its log, make the tables
 gh workflow run bench-cloud.yml --ref <branch> -f group=<group>
@@ -88,7 +98,7 @@ quarto render site                               # the site about cloud machines
 - Benchmarks: ratios over absolutes; check `identical()` on every rewrite; record machine, cores, R and package versions, date. One at a time, always under a memory cap. Keep any single object ≤ 400 MB. Scratch stores and big files go in `BENCH_SCRATCH` (default: a temp dir), never the repo.
 - Reference pages render with the default R on PATH; `references/_helpers.R` uses base R only.
 - Never `tar_make()` in a real project. Remote benchmarks: public no-key endpoints only; no writes anywhere.
-- After editing a workflow: `actionlint`. `benchmarks.yml` runs monthly and publishes the website. Two start on pull requests, if these change what they test: `test-actions.yml` (`actions/`, `templates/`, `check/wasm/*.mjs`) and `test-check.yml` (`check/`). All others start by hand.
+- After editing a workflow: `actionlint`. `benchmarks.yml` runs monthly and publishes the website. Three start on pull requests, if these change what they test: `test-actions.yml` (`actions/`, `templates/`, `check/wasm/*.mjs`), `test-check.yml` (`check/`) and `test-skills.yml` (`skills/`, `references/` and all that they are made from). All others start by hand.
 - `templates/webr-function/webr/` holds copies of files in `check/wasm/`. Change both. A test compares them.
 - Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.

@@ -1,0 +1,141 @@
+---
+skills: [r-fast-gha]
+---
+
+# Runners and minutes
+
+```{r}
+source("_helpers.R")
+source("../bench/cloud_data.R")
+price <- c("ubuntu-slim" = val("gha_price_slim"), "ubuntu-24.04-arm" = val("gha_price_arm64_2core"), "ubuntu-latest" = val("gha_price_x64_2core"))
+usd <- \(v) sprintf("%.3f", v)
+per_task <- \(name) median(task_cost$usd[task_cost$label == name])
+installed <- installs |> filter(recipe == "rig", set == "pipeline")
+time_on <- \(runner) median(with(filter(installed, where == runner), tools_s + r_s + packages_s))
+stopifnot(
+  price["ubuntu-slim"] < price[-1], per_task("ubuntu-24.04-arm") < per_task("ubuntu-latest"),
+  per_task("ubuntu-slim") > per_task("ubuntu-latest"),
+  diff(range(task_cost$usd[task_cost$label == "ubuntu-24.04-arm"])) < diff(range(task_cost$usd[task_cost$label == "ubuntu-latest"])),
+  time_on("ubuntu-slim") > 2 * time_on("ubuntu-latest")
+)
+free <- val("gha_included_usage_free") / val("gha_price_x64_2core")
+```
+
+**When this matters.** A repository is private, so minutes cost money; jobs wait in a queue; or you choose `runs-on`.
+
+## Which runner
+
+| Job | `runs-on` |
+|---|---|
+| Most things | `ubuntu-latest` |
+| Private repository, work that keeps processors busy | `ubuntu-24.04-arm`: usually a little cheaper for the same work, and its price varies less from run to run (table below). x64 and arm can differ in the last digits of results |
+| A short, light job: a label, a message, a small script | `ubuntu-slim`: one processor, no Docker, ends after `r val("gha_job_timeout_slim")` minutes`r fn("gha_job_timeout_slim")` |
+| The package must work there | `macos-latest`, `windows-latest`, on pull requests rather than on every push |
+
+`ubuntu-slim` is the cheapest per minute, but the same work takes longer. Installing R and `r size_of("pipeline")` packages there took `r seconds(time_on("ubuntu-slim"))`, against `r seconds(time_on("ubuntu-latest"))` on `ubuntu-latest`. `r measured(installed, "installs.csv")`
+
+You cannot choose the processor model. The same label gets different ones.
+
+## Processors and memory
+
+```{r}
+spec <- \(kind, what) val(paste0("gha_", kind, "_", what))
+tbl(data.frame(
+  Runner = c("`ubuntu-latest`, `ubuntu-24.04-arm`, public repository", "the same, private repository", "`ubuntu-slim`", "`macos-latest`"),
+  Processors = c(spec("public_x64", "vcpu"), spec("private_x64", "vcpu"), val("gha_slim_vcpu"), val("gha_macos_arm_vcpu")),
+  `Memory, GB` = c(spec("public_x64", "ram"), spec("private_x64", "ram"), val("gha_slim_ram"), val("gha_macos_arm_ram")),
+  check.names = FALSE
+))
+```
+
+GitHub's pages: public`r fn("gha_public_x64_vcpu")`, private`r fn("gha_private_x64_vcpu")`, macOS`r fn("gha_macos_arm_vcpu")`. `windows-latest` has the same sizes as `ubuntu-latest`.
+
+A script that starts as many processes as the runner has processors must count them (`parallelly::availableCores()`), because private repositories get fewer. Set `OMP_NUM_THREADS=1` if you start several R processes.
+
+## Price
+
+- **Public repositories pay nothing** for standard runners`r ffn("gha_free_public")`. Larger runners are billed there too`r ffn("gha_larger_public_billed")`.
+- **Private repositories** have an included amount each month and then pay per minute. Each job is rounded up to a whole minute`r ffn("gha_minute_rounding")`.
+
+```{r}
+tbl(data.frame(
+  Runner = c("`ubuntu-slim`", "`ubuntu-24.04-arm`", "`ubuntu-latest`", "`windows-latest`", "`macos-latest`"),
+  `USD per minute` = usd(c(unname(price), val("gha_price_windows_2core"), val("gha_price_macos"))),
+  check.names = FALSE
+))
+```
+
+GitHub's prices`r fn("gha_price_windows_2core")`. Included are `r val("gha_included_usage_free")` US dollars a month with the Free plan`r fn("gha_included_usage_free")`, about `r num(free)` minutes of `ubuntu-latest`, and `r val("gha_included_usage_pro")` with Pro and `r val("gha_included_usage_team")` with Team`r fn("gha_included_usage_team")`.
+
+What the same work costs in a private repository, **as an estimate** from `r n_distinct(task_cost$run_id)` runs. Only public runners were measured. They were limited to two processors, which is what private ones have:
+
+```{r}
+task_cost |>
+  summarise(median = sprintf("%.3f", median(usd)), range = between(usd, \(v) sprintf("%.3f", v)), .by = label) |>
+  arrange(match(label, names(price))) |>
+  transmute(Runner = paste0("`", label, "`"), `USD per 10,000 tasks, median` = median, `Range` = range) |>
+  tbl()
+```
+
+Model fits and matrix algebra with two R processes, `OMP_NUM_THREADS=1`. The runs got different processor models, and on x64 the model matters most. `r measured(task_cost, "cpu.csv")`
+
+## Fewer billed minutes
+
+In this order. None changes what is tested on the pull request that you merge.
+
+1. **Install faster** (`setting-up-r.md`). A job that takes seconds costs one minute.
+2. **Fewer jobs, not more.** `r { n <- 10; s <- 20; sprintf("%d jobs of %d seconds are billed %d minutes; the same work in one job, %d minutes", n, s, n * ceiling(s / 60), ceiling(n * s / 60)) }` or fewer, because R is set up once. Split only when a job would take much more than a minute and somebody waits for it.
+3. **Stop runs that a newer push replaced:**
+
+   ```yaml
+   on:
+     push:
+       branches: ['**']
+       paths-ignore: ['**.md']
+   permissions:
+     contents: read
+   concurrency:
+     group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+     cancel-in-progress: true
+   jobs:
+     test:
+       runs-on: ubuntu-latest
+       timeout-minutes: 15
+       steps:
+         - uses: actions/checkout@v6
+         - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+         - run: Rscript -e 'testthat::test_local()'
+   ```
+
+   Do not cancel a run that keeps results or publishes something. Leave `paths-ignore` out if Markdown files are inputs of the job, and never put it on an event whose check is required: a skipped workflow stays pending, and the pull request cannot be merged`r ffn("gha_skipped_required")`.
+4. **macOS and Windows only for pull requests that are ready** (`package-checks.md`).
+5. **Always set `timeout-minutes`.** Without it a hanging job runs for `r val("gha_job_timeout_hosted")` hours`r fn("gha_job_timeout_hosted")`.
+6. **Keep less.** Artifacts and caches have their own included amounts`r fn("gha_included_usage_free")`; set `retention-days` on uploads.
+
+## Limits
+
+- Jobs at once, for the whole account: `r val("gha_concurrent_jobs_free")` on Free, `r val("gha_concurrent_jobs_pro")` on Pro, `r val("gha_concurrent_jobs_team")` on Team`r fn("gha_concurrent_jobs_free")`; of these `r val("gha_concurrent_macos_jobs")` on macOS`r fn("gha_concurrent_macos_jobs")`. All repositories share them, so a large matrix delays everything else. `strategy: max-parallel:` limits one matrix.
+- A job ends after `r val("gha_job_timeout_hosted")` hours, on `ubuntu-slim` after `r val("gha_job_timeout_slim")` minutes.
+
+## Schedules
+
+```yaml
+on:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays, 05:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  weekly:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - run: Rscript weekly.R
+```
+
+- Schedules run only from the default branch`r ffn("gha_schedule_default_branch")`: on another branch nothing happens, without any message.
+- They can start late`r ffn("gha_schedule_delayed")`; avoid the full hour. The shortest interval is `r val("gha_schedule_min_interval")` minutes.
+- In a public repository they are switched off after `r val("gha_schedule_inactive_days")` days without activity`r fn("gha_schedule_inactive_days")`.

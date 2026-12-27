@@ -1,6 +1,5 @@
 # One big object, many readers
 
-
 **When this matters.** One object is loaded many times (`tar_profile.R` lists such objects), or a copy of it in every worker does not fit in memory. First find out how much of the object each reader uses. The layout follows from that, and the usual one, a single parquet file, also makes the pipeline shorter.
 
 ## Find out what each reader uses
@@ -83,7 +82,7 @@ list(
 
 Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C). On 9 CI platforms, `retrieval = "worker"` was 1.9x to 2.6x and one parquet file 3.2x to 7.0x faster than the default.
 
-The one-line fix is `retrieval = "worker"` on that pattern. Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
+With workers on this machine, the one-line fix is `retrieval = "worker"` on that pattern (for workers on other machines see `tarchive-and-crew-gha.md`). Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
 
 ## Shared memory with mori
 

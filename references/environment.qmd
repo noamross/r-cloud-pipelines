@@ -1,6 +1,8 @@
 ---
-title: "Environment: BLAS, OpenMP builds, versions and start-up"
+skills: targets-performance
 ---
+
+# Environment: BLAS, OpenMP builds, versions and start-up
 
 ```{r}
 source("_helpers.R")
@@ -65,7 +67,7 @@ tbl(data.frame(
 
 - Matrix products and factorizations gain the most. `qr()` gains little because R's default `qr()` uses LINPACK (`dqrdc2`), which calls only level-1 (vector) BLAS; `qr(x, LAPACK = TRUE)` uses LAPACK instead (not measured here). `lm()` and `glm()` gain less than raw products because they do more than BLAS work.
 - **Results change in the last bits.** `identical()` regression checks fail after a switch; use `all.equal()` with a stated tolerance, and re-snapshot (`tar_snapshot.R`) after switching, not across the switch.
-- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on, the new file must contain `dgemmtr` and `zgemmtr``r ffn("blas_swap_gemmtr")`, as OpenBLAS does from version 0.3.29`r ffn("openblas_gemmtr")`. The other two switches do not depend on this: CRAN's R for macOS is configured with `--with-2025blas`, and `update-alternatives` replaces LAPACK as well.
+- The setting applies to the whole R installation (every project on that R version) and usually needs admin rights. macOS: the R for macOS FAQ describes switching to `libRblas.vecLib.dylib`; [rig](https://github.com/r-lib/rig) wraps it (`rig system blas set accelerate <version>`). Linux: `update-alternatives` (below). Windows: replace `Rblas.dll` in R's `bin\x64` with an optimized build, keeping the original to undo. From R 4.5.0 on`r ffn("blas_swap_gemmtr")`, the new file must contain `dgemmtr` and `zgemmtr`, as OpenBLAS does from version 0.3.29`r ffn("openblas_gemmtr")`. The other two switches do not depend on this: CRAN's R for macOS is configured with `--with-2025blas`, and `update-alternatives` replaces LAPACK as well.
 - Predict the payoff before suggesting it: profile (`profile_pipeline.R`) and check the share of time in `%*%`, `crossprod`, `solve`, `chol`, `La_*`, `lm.fit`, `glm.fit`. If it is small, skip it.
 
 ## BLAS on Linux
@@ -141,7 +143,7 @@ tbl(data.frame(
 ))
 ```
 
-`r src_line(pl)` Bare `Rscript`: `r secs(d$bare_rscript_s[1])`. Elsewhere, tidyverse took `r secs(val("load_tidyverse"))` and ggplot2 `r secs(val("load_ggplot2"))``r fn("load_tidyverse")`.
+`r src_line(pl)` Bare `Rscript`: `r secs(d$bare_rscript_s[1])`. Elsewhere, tidyverse took `r secs(val("load_tidyverse"))` and ggplot2 `r paste0(secs(val("load_ggplot2")), fn("load_tidyverse"))`.
 
 renv projects pay more. In a small test project, R start-up averaged `r secs(val("renv_default_startup"))` with default renv, `r secs(val("renv_nosynccheck_startup"))` with the synchronization check off and `r secs(val("renv_none_startup"))` without renv`r fn("renv_default_startup")`.
 
@@ -154,7 +156,7 @@ if (interactive()) {
 }
 ```
 
-Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
+Workers and `tar_make()`'s background process are never interactive, so this guard excludes them. Keep the renv autoloader on (workers need the project library). If there is a condition around `activate.R`, leave it: it lets rig or pixi take over on machines that use them. Definitions can stay outside the guard; calls and attaches go inside. `startup_cost.R` measures all of this for a project.
 
 ## Traps
 

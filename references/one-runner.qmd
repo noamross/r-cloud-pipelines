@@ -1,0 +1,135 @@
+---
+skills: [r-targets-gha]
+---
+
+# One runner that keeps its results
+
+```{r}
+source("_helpers.R")
+source("../bench/cloud_data.R")
+folder <- filter(store_keep, keep == "folder")
+```
+
+**When this matters.** A \{targets\} pipeline has to run in GitHub Actions, on a schedule or by hand, and each run should build only what is out of date. Start here. Go to `several-runners.md` only if this is too slow.
+
+## The workflow
+
+`.github/workflows/pipeline.yml`:
+
+```yaml
+name: Pipeline
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *' # every day at 05:17 UTC
+
+permissions:
+  contents: read
+
+concurrency: # one run at a time, so that each builds on the results of the last one
+  group: targets-${{ github.ref }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # up to 360
+    steps:
+      - uses: actions/checkout@v6
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      # Quarto reports need Quarto: uses: quarto-dev/quarto-actions/setup@v2
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+        with:
+          also: output # what targets write outside _targets/
+      - run: Rscript -e 'targets::tar_make()'
+        timeout-minutes: 50 # less than the job has, so that there is time to save
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+        if: always()
+        with:
+          also: output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: output
+          path: output
+```
+
+What each part is for:
+
+- **`concurrency`**: two runs at once restore the same store, and one of the two sets of results is lost. A run that waits is replaced by a newer one that waits.`r ffn("gha_concurrency_pending")`
+- **`timeout-minutes` on the step**: a job that reaches its own limit may not get to the save. When a step reaches its limit, later steps with `if: always()` still run. For hours of work, take 360 for the job, the most that GitHub allows, and 330 for the step. The next run goes on where this one stopped.
+- **`if: always()`** on the save: without it, a failed target throws away everything that was built before it.
+- **`also`**: `save` keeps only `_targets/`. Name every other folder or file that targets write, the same in `restore` and `save`, one per line. Delete both blocks if there is none. A file that is not kept makes its target run again in every run. **A change of `also`, `path` or `name` means that the saved store is not found**, and the next run builds everything.
+- **`upload-artifact`**: results for people. The cache cannot be downloaded from the page of the run.
+
+R and the packages come from `rproj.lock`, `renv.lock` or `DESCRIPTION` (`setting-up-r.md`). The least that works is a `DESCRIPTION`:
+
+```dcf
+Package: pipeline
+Version: 0.0.1
+Imports:
+    targets
+```
+
+The repository `r-cloud-pipelines` has a ready project in `templates/pipeline/`, which installs with `bash setup.sh` and runs with `rig run make`.
+
+## Schedules
+
+- A schedule counts only on the default branch.`r ffn("gha_schedule_default_branch")` So does the button that starts a workflow by hand.`r ffn("gha_dispatch_default_branch")`
+- Runs can be late or be dropped, mostly at the start of an hour.`r ffn("gha_schedule_delay")` Choose an odd minute.
+- A public repository without activity gets its schedules switched off.`r ffn("gha_schedule_disabled")` GitHub does not say whether commits made by a workflow count. Look at the page "Actions" from time to time.
+- GitHub deletes cache entries that were not used for `r val("gha_cache_unused_eviction")` days.`r fn("gha_cache_unused_eviction")` A run less often than that starts from nothing. Run more often (a run with nothing to do still counts as use), or keep the results elsewhere (`keeping-results.md`). A repository has `r val("gha_cache_size_default")` GB of cache in all.`r fn("gha_cache_size_default")`
+- **\{targets\} does not know that data on the web has changed.** A scheduled run then does nothing, without an error. Give the target that fetches the data `cue = tar_cue(mode = "always")`: it runs every time, and what follows runs only if its value changed.
+
+```r
+list(
+  tar_target(raw, fetch_data(), cue = tar_cue(mode = "always")),
+  tar_target(model, fit_model(raw))
+)
+```
+
+## Deploying and other side effects
+
+Keep them out of the pipeline. A target that uploads or sends something is skipped when its input did not change, and runs again when the store is lost. Put a step after `save` instead. A step runs only if all steps before it ended well, unless its `if:` contains `always()` or `failure()`.
+
+```yaml
+      - run: Rscript deploy.R # safe to repeat
+        if: github.ref == 'refs/heads/main'
+```
+
+To keep results in the repository as well, commit them in a step after `save` and before a deployment. The job then needs `permissions:` with `contents: write`.
+
+```yaml
+      - name: Commit the results
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output
+          git diff --cached --quiet && exit 0 # nothing new
+          git commit -m "Results of the pipeline"
+          git pull --rebase # somebody may have pushed during the run
+          git push
+```
+
+The `save` step has an output `saved`, which is `true` if anything was built or failed. Do not make a deployment depend on it alone: after a deployment that failed, the next run builds nothing and would skip it.
+
+## What it costs
+
+```{r}
+tbl(data.frame(
+  `Run` = c("first", "nothing changed", "last step changed", "first step changed"),
+  `Seconds to restore, run and save` = vapply(c("first", "again", "late", "early"), \(s) between(folder$total[folder$stage == s]), ""),
+  check.names = FALSE
+))
+```
+
+Stores of up to `r max(folder$folder_mb)` MB, targets that take almost no time, `ubuntu-latest`. Setting up R comes on top. `r measured(folder, "keep.csv")`
+
+Public repositories pay nothing for standard runners.`r ffn("gha_free_public")` In a private one each job is billed by the minute, also a run with nothing to do.
+
+## Traps
+
+- One `concurrency` group and one store per pipeline. A second workflow that restores the same `name` needs the same group, whatever its file is called.
+- A new branch starts with the store of the default branch, and its own saves are not seen there.`r ffn("gha_cache_scope")`
+- **In a public repository others can read what a run leaves behind.** Anybody with a GitHub account can download the uploaded `output`,`r ffn("gha_artifact_readers")` and whoever can open a pull request can read the saved store.`r ffn("gha_cache_readers")` Neither may hold confidential data or secrets, also not in the value of a target.
+- Input files that are too large or too secret for git need another way onto the runner. The store is not for them.
+- On a runner with several processors, local workers (`crew::crew_controller_local()`) are often enough. Try them before extra runners.

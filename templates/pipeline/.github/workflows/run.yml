@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 concurrency: # one run after the other, so that each builds on the results of the last one
-  group: run-${{ github.ref }}
+  group: targets-${{ github.ref }}
 
 jobs:
   run:
@@ -32,7 +32,7 @@ jobs:
             output
             report.html
             report_files
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: output
           path: |
