@@ -1,0 +1,11 @@
+---
+title: "Storage formats"
+description: "Writing and reading R objects in the formats of a targets store, whole or in part."
+aliases: [/storage.html]
+---
+
+```{r}
+topic_dir <- "storage"
+```
+
+{{< include _topic.qmd >}}

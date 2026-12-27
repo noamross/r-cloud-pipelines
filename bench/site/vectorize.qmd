@@ -1,9 +1,0 @@
----
-title: "Vectorization"
----
-
-```{r}
-topic_dir <- "vectorize"
-```
-
-{{< include _topic.qmd >}}

@@ -1,0 +1,187 @@
+---
+title: "R in the cloud sessions of Claude and Copilot"
+description: "Which hosts to allow, how a hook installs R in each session, what lasts, and what to tell the agent."
+---
+
+```{r}
+source("../_site.R")
+row_of <- \(variant, environment) filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+total <- function(variant, environment) {
+  row <- row_of(variant, environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  seconds(row$setup_s + row$run_s)
+}
+# The template with only the four hosts that installing from a lock file needs, on one computer
+four_hosts <- result("hosts")
+stopifnot(four_hosts$status == "pass", count(four_hosts, project)$n == 2, lengths(str_split(four_hosts$hosts_added, " ")) == 4)
+hosts <- filter(four_hosts, project == "template")
+# The same with a package that rig fetches from GitHub
+with_tarchive <- filter(four_hosts, project == "template with tarchive")
+# A cell of an imitated environment
+cell <- function(variant, environment) {
+  row <- row_of(variant, environment)
+  if (!nrow(row)) return("not tried")
+  if (row$status == "pass") return(sprintf("imitated: works, %s", total(variant, environment)))
+  stopifnot(!is.na(row$denied))
+  "imitated: [fails]{.no}, hosts blocked"
+}
+stopifnot(
+  row_of("check", "claude")$status == "fail", row_of("check", "copilot-cloud")$status == "fail",
+  row_of("check", "claude-r")$status == "pass", row_of("check", "copilot-actions")$status == "pass",
+  row_of("check-pixi", "claude")$status == "pass", row_of("check-pixi", "copilot-cloud")$status == "pass"
+)
+on_conda <- \(source, column = "n_binary") value(result("coverage"), column, set == "matrix", .data$source == .env$source)
+claude <- \(key) value(published_values, "value", .data$key == .env$key)
+agents_md <- readr::read_file(file.path(root, "templates/pipeline/AGENTS.md"))
+```
+
+Out of the box, R does not work in Claude's cloud: it is not installed, and the hosts of R and its packages are blocked. Commit a `setup.sh` and a hook that runs it, and allow `r cited("four more hosts", "claude_custom_allowlist")`. The template's targets pipeline and Quarto report then take `r total("check", "claude-r")` from a bare machine. Copilot's cloud sandbox needs the same, and an imitation of it passed too, on one computer. Copilot on GitHub Actions installs before its firewall starts, so it needs no hosts for that, and took `r total("check", "copilot-actions")`, also imitated.
+
+**No real Claude or Copilot session was used.** "Imitated" means a container on a GitHub runner with the CPUs, memory, disk and network rules that the platform publishes ([how](/methods.qmd#real-and-imitated)). "Documented" means the platform's own pages say so.
+
+## What works out of the box
+
+| | Claude | Copilot on GitHub Actions | Copilot cloud sandbox |
+|---|---|---|---|
+| R at the start | documented: `r cited("no", "B_claude_no_R")` | GitHub's runners [have none](/github/runners.qmd) | not tried |
+| rig and `setup.sh`, default rules | `r cell("check", "claude")` | `r cell("check", "copilot-actions")` (setup steps run before the firewall) | `r cell("check", "copilot-cloud")` |
+| The same, R hosts allowed | `r cell("check", "claude-r")` | not needed to install | imitated on one computer: works, `r seconds(value(hosts, "setup_s", environment == "copilot-cloud") + value(hosts, "run_s", environment == "copilot-cloud"))` |
+| conda-forge with pixi, default rules | `r cell("check-pixi", "claude")` | `r cell("check-pixi", "copilot-actions")` | `r cell("check-pixi", "copilot-cloud")` |
+
+: The template's targets pipeline and Quarto report, setup and run from a bare machine. `r measured(filter(checks, variant %in% c("check", "check-pixi"), environment %in% c("claude", "claude-r", "copilot-actions", "copilot-cloud", "copilot-r")), "environments.csv")`
+
+## Copy the setup
+
+First the repository needs a lock file, `rproj.lock`: see [Set up a repository](/reference/setup.qmd), which also covers `renv.lock` and shows each file. Then, from the root of the repository:
+
+```sh
+base=https://raw.githubusercontent.com/noamross/r-cloud-pipelines/main/templates/pipeline
+for f in setup.sh .claude/settings.json .github/hooks/setup.json .github/workflows/copilot-setup-steps.yml; do
+  if [ -e "$f" ]; then echo "$f exists: compare it with $base/$f"
+  else mkdir -p "$(dirname "$f")" && curl -fsSL "$base/$f" -o "$f"; fi
+done
+```
+
+| File | Runs `setup.sh` |
+|---|---|
+| `.claude/settings.json` | when a Claude cloud session starts or resumes |
+| `.github/workflows/copilot-setup-steps.yml` | before Copilot starts on GitHub Actions. It adds the developer tools |
+| `.github/hooks/setup.json` | when a Copilot cloud sandbox starts |
+
+: The three ways in. Copy only the ones for the agent you use
+
+Then allow the hosts, merge into the default branch and start a new session.
+
+### Claude
+
+- The hook runs `r cited("at every start and resume", "env_hook_idempotent")`, so `setup.sh` skips what is there. It does nothing on your own computer: the command `r cited("stops unless the session is remote", "env_hook_remote_guard")`.
+- A hook is cancelled after `r published("rca_claude_hook_timeout")` unless it sets a `timeout`. The template sets one.
+- What a hook prints to standard output `r cited("goes into Claude's context", "claude_hook_stdout")`. `setup.sh` sends its output to standard error for this reason.
+- A session with several repositories `r cited("loads no hooks", "claude_hook_one_repo")`, and neither does a `r cited("cloud thread of a project", "rca_claude_project_threads")`. Put `cd <repository> && bash setup.sh` into the environment's setup script instead. Claude `r cited("clones before it runs", "rca_claude_clone_first")`; in which folder the script starts was not tried.
+- The setup script lives in Claude's settings. Its result is cached `r cited(sprintf("if it takes about %s minutes or less", claude("claude_setup_cache_limit")), "claude_setup_cache_limit")`. If it exits with an error, `r cited("the session fails or starts without what it installs", "rca_claude_setup_fail")`; add `|| true` if a session without R is better than none.
+- Traffic goes through a proxy with its own certificate. A program that brings its own list of certificates fails with `self signed certificate in certificate chain`. Set `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt` for it.
+
+### Copilot
+
+- Copilot reads `copilot-setup-steps.yml` `r cited("only on the default branch", "B_copilot_setup")`. It `r cited("applies only to sessions on GitHub Actions", "rca_copilot_sandbox_no_setup_steps")`, and the sandbox is `r cited("the default where both are offered", "rca_copilot_sandbox_default")`. So set up both.
+- If a setup step fails, `r cited("Copilot starts anyway", "env_copilot_fail_continue")`. A broken setup then looks like missing R. Start the workflow by hand after the merge and read its log.
+- A sandbox hook has a default timeout of `r published("rca_copilot_hook_timeout")`, too short to install. Keep `timeoutSec`. A hook that fails is `r cited("only logged", "rca_copilot_hook_fail")`.
+- The hook's condition keeps it from running in Copilot CLI on your computer. It needs `COPILOT_AGENT_PROMPT`, which `r cited("GitHub documents for jobs in the cloud", "copilot_hook_env")`. A sandbox that you open with `copilot --cloud` has no prompt, so the hook may do nothing there (not tried).
+
+## Allow the hosts {#allow-the-hosts}
+
+Claude's default rules allow GitHub, conda-forge, PyPI, npm and Ubuntu's archives, `r cited("but not R's hosts", "claude_network_levels")`. Copilot's recommended list `r cited("has nothing for R", "B_copilot_allow")`.
+
+| Host | What comes from it | Needed to |
+|---|---|---|
+| `p3m.dev` | packages | install from a lock file |
+| `rspm-sync.rstudio.com` | packages | install from a lock file |
+| `cdn.posit.co` | R | install from a lock file |
+| `api.r-hub.io` | the list of R versions | install from a lock file |
+| `ppm.r-pkg.org` | package index | add or lock packages, `setup.sh dev`, and always for `templates/package` |
+| `ppm-bioc.r-pkg.org` | Bioconductor's package index | the same |
+
+: Hosts to add for rig
+
+The template ran with only the first four allowed, in imitations of Claude's machine and of Copilot's sandbox. `r measured(hosts, "hosts.csv")` The times in this page are from runs with all six.
+
+Also add the hosts that your code gets data from, and those that reports load scripts from (tables of tinytable and modelsummary: `cdn.jsdelivr.net`). Some [spatial tools](/reference/choose.qmd#geospatial-work) need more.
+
+- **Claude:** at claude.ai/code, open the `r cited("environment selector", "rca_claude_environment_ui")` under the message box, then the environment's settings icon and **Network access**. Choose **Limited**, keep **Allow package managers** checked, and add the hosts under `r cited("Allowed domains", "claude_custom_allowlist")`, one per line. A running session follows `r cited("within about a minute", "rca_claude_hosts_running")`; run `bash setup.sh` in it. For an environment that an organization shares, only an Owner can change this.
+- **Copilot:** repository **Settings**, **Copilot**, `r cited("Internet access", "rca_copilot_repo_path")`, section **Copilot in the cloud**, **Custom allowlist**. A running sandbox `r cited("keeps the old list", "rca_copilot_allowlist_new_session")`. An organization `r cited("can forbid rules of repositories", "rca_copilot_org_rules")`.
+
+## What lasts between sessions
+
+A Claude session starts a new Ubuntu 24.04 machine with a fresh clone, `r published("claude_cloud_vcpu")`, `r published("claude_cloud_ram")` of memory and `r published("claude_cloud_disk")` of disk.
+
+| What | In the next session |
+|---|---|
+| Commits that were pushed | yes |
+| Claude: files that the setup script wrote | yes, while its cache lives. It is `r cited("rebuilt", "rca_claude_cache_rebuild")` when the script or the hosts change and when it expires, not when `rproj.lock` changes |
+| Claude: files of a session that paused | yes, in the same session, until the machine is `r cited("reclaimed", "rca_claude_idle")` |
+| Copilot sandbox that stopped | the session resumes from a `r cited("snapshot", "rca_copilot_sandbox_snapshot")` |
+| Copilot on GitHub Actions | no |
+| `_targets/` and other results, in a new session | no |
+
+: What survives, as documented
+
+A Copilot session on GitHub Actions ends after `r published("rca_copilot_session_max", paste(claude("rca_copilot_session_max"), "minutes"))`. Claude waits `r claude("rca_claude_bash_timeout_default")` minutes for a command by default and can ask for up to `r published("rca_claude_bash_timeout_max", paste(claude("rca_claude_bash_timeout_max"), "minutes"))`.
+
+`setup.sh` must not need a secret. Anyone who uses a Claude environment `r cited("can read its variables", "safety_network_secrets")`.
+
+### Start with finished results
+
+Without a store, every new session builds the whole pipeline again. With one [outside the machine](/results/index.qmd) it takes the finished results, if it has the metadata and can reach the store. The metadata comes with the clone (`_targets/meta/meta` in git), or `targets::tar_meta_download()` fetches it from the bucket.
+
+| Where the results are | Claude, default list | Copilot, recommended list |
+|---|---|---|
+| Amazon S3 (`*.amazonaws.com`), Cloudflare R2 (`*.r2.cloudflarestorage.com`), Google Cloud Storage (`storage.googleapis.com`) | `r cited("allowed", "cas_claude_hosts")` | `r cited("add the host", "cas_copilot_hosts")` |
+| Tigris | add `t3.storage.dev` | add `t3.storage.dev` |
+| GitHub release, to read | allowed for `r cited("repositories of the session", "cas_claude_repo_scope")` | not named, but `r cited("some hosts of GitHub", "cas_copilot_github")` are always allowed |
+| GitHub release, to send | add `uploads.github.com` | add `uploads.github.com` |
+
+: Hosts of stores, from the published lists. Not tried in a real session
+
+[tarchive](/results/stores.qmd) installs with the four hosts above, because rig fetches it from GitHub with git. `r measured(with_tarchive, "hosts.csv")` The key for a bucket is a variable that the agent can read, so make one that reaches only this bucket.
+
+## If hosts cannot be allowed: conda-forge
+
+conda-forge is on the default lists. [pixi](https://pixi.sh) installs R, the packages and Quarto from it. Use the same hooks, with these two files: `setup.sh` in place of rig's, and `pixi.toml` with your packages.
+
+```{r}
+#| output: asis
+show_file("bench/install/pixi_template/pixi.toml", "toml")
+show_file("bench/install/pixi_template/setup.sh", "bash")
+```
+
+Run `pixi lock`, add `.pixi/` to `.gitignore`, commit `pixi.toml` and `pixi.lock`, and write `pixi run make` into `AGENTS.md`.
+
+In the imitations with default rules, this took `r total("check-pixi", "claude")` for Claude and `r total("check-pixi", "copilot-cloud")` for a small Copilot sandbox. The price is choice. Of the `r on_conda("conda_forge", "n")` packages in [this site's table](/reference/packages.qmd), conda-forge has `r on_conda("conda_forge")` for R 4.5, some in older versions, and `r on_conda("conda_forge_r46")` for R 4.6. If yours are missing for 4.6, set `r-base` to `4.5.*`. PROJ from conda-forge [needs a setting](/reference/choose.qmd#geospatial-work) for spatial work.
+
+## Try it before you rely on it
+
+The [environment check](https://github.com/noamross/r-cloud-pipelines/tree/main/check) copies your last commit into an imitated machine, lets through only the allowed hosts and runs your hooks. It needs Docker, `jq` and `perl`.
+
+```bash
+mkdir -p /tmp/rcheck && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C /tmp/rcheck --strip-components=1 r-cloud-pipelines-main/check
+bash /tmp/rcheck/check/check.sh claude-r . "bash setup.sh" "rig run make"
+bash /tmp/rcheck/check/check.sh copilot-r . "bash setup.sh" "rig run make"
+```
+
+Each prints one line of JSON with `status`, the seconds, and `denied`, the hosts that were refused. Read `denied` also when the run passed. Without Docker, run the [same check as a GitHub workflow](/reference/setup.qmd#check-your-repository).
+
+It does not show the real image, whether the agent reads `AGENTS.md`, or anything about your account. For `copilot-actions` only the setup command runs, not the hook. On an arm64 computer it tests arm64, but both clouds are x86-64. Only your first real session shows that it works there.
+
+## What to tell the agent {#agents-md}
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/AGENTS.md", "markdown")
+```
+
+Claude reads it through `CLAUDE.md`, which holds the line `@AGENTS.md`. The two parts match the two jobs of an agent:
+
+- **Use the workflow** to answer a question or to produce a file: one command, where the results are, and the rule to leave the code alone.
+- **Change the code:** the developer tools, how to add a package, and the check that shows it is done. Installing the tools, checking the code and running the pipeline took `r total("check-dev", "claude-r")` in the imitation of Claude. When an agent runs testthat, it `r cited("prints a compact report", "r_llm_reporter")`.
+
+Every line costs tokens in every session. The file above has `r str_count(agents_md, "\\S+")` words; its tokens were not measured. Keep it to what the agent `r cited("cannot find by reading the repository", "agentsmd_only_unfindable")`: in one study, context files raised the cost of an agent's work by `r published("study_gloaguen_cost_pct", paste0("over ", claude("study_gloaguen_cost_pct"), "%"))` on average, without a clear gain in the tasks it solved.

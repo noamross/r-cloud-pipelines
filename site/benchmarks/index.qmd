@@ -1,0 +1,128 @@
+---
+title: "All benchmarks, and whether they worked"
+description: "What each topic compares, whether every script ran on every platform, and what changed since the run before."
+aliases: [/status.html]
+---
+
+```{r}
+source("../_benchmarks.R")
+res <- read_results()
+n_files <- tapply(res$file, res$dir, \(f) length(unique(f)))
+n_tasks <- tapply(paste(res$file, res$task), res$dir, \(t) length(unique(t)))
+logs <- do.call(rbind, lapply(labels, \(l) read_runlog(file.path(br, "latest", l), l)))
+logs$result <- status_name(logs$status, logs$killed)
+bad <- logs[!logs$result %in% c("ok", "skipped"), c("label", "script", "result", "peak_mb", "cap_mb")]
+status_height <- max(4, 0.22 * length(unique(logs$script)) + 1.5)
+status_alt <- sprintf(
+  "Grid of %d scripts by %d platforms. %d of %d runs are ok, %d were skipped, %d failed or were stopped.",
+  length(unique(logs$script)), length(labels), sum(logs$result == "ok"), nrow(logs), sum(logs$result == "skipped"), nrow(bad)
+)
+times <- do.call(rbind, lapply(seq_len(nrow(index)), function(i) {
+  d <- read_runlog(file.path(br, "runs", index$run[i], index$label[i]), index$label[i])
+  if (is.null(d)) return(NULL)
+  data.frame(run = index$run[i], date = as.Date(index$date[i]), label = index$label[i],
+             scope = index$scope[i], minutes = sum(d$seconds, na.rm = TRUE) / 60)
+}))
+last <- times[times$scope == "full", ]
+last <- last[last$run == max(last$run), ]
+times_alt <- sprintf(
+  "Minutes of each run by date, one line per platform. The last full run took %.0f minutes on %s and %.0f on %s.",
+  min(last$minutes), last$label[which.min(last$minutes)], max(last$minutes), last$label[which.max(last$minutes)]
+)
+```
+
+`r sum(n_files)` benchmarks compare ways to do the same job in R, for `r sum(n_tasks)` tasks on `r length(labels)` platforms. They run once a month if R or a package has a new version. In the last full run, `r if (nrow(bad)) sprintf("%d of %d runs of a script failed or were stopped", nrow(bad), nrow(logs)) else "every script that ran passed"`.
+
+## Topics
+
+```{r}
+tp <- topics[topics$dir %in% names(n_files), ]
+md_table(data.frame(
+  Topic = sprintf("[%s](%s.qmd)", tp$title, tp$dir),
+  `What it compares` = tp$about,
+  Benchmarks = as.integer(n_files[tp$dir]),
+  Tasks = as.integer(n_tasks[tp$dir]),
+  check.names = FALSE), align = "llrr",
+  caption = paste("A task is one job on one shape of data: [how to read the results](/faster/index.qmd#how-to-read).", src))
+```
+
+The advice that follows from them is in the [guides](/faster/index.qmd).
+
+## Did every script run?
+
+::: {#fig-status}
+
+```{r}
+#| fig-height: !expr status_height
+#| fig-width: 8
+#| fig-alt: !expr status_alt
+cols <- c("ok" = "#0aac23", "skipped" = "#d0d0d0", "killed: memory" = "#fbb315",
+          "killed: timeout" = "#f18a59", "failed" = "#dc3c3d")
+ggplot(logs, aes(label, script, fill = result)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = cols, drop = FALSE) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "top")
+```
+
+Each script on each platform in the last full run. Some scripts hold several benchmarks, and some only check something and take no times. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. `r src`
+
+:::
+
+```{r}
+#| output: asis
+if (nrow(bad)) {
+  names(bad) <- c("Platform", "Script", "Result", "Memory used (MB)", "Limit (MB)")
+  cat(table_md(bad, "What failed or was stopped. The logs are in `latest/<platform>/ci/logs/` on the [branch with the results](https://github.com/noamross/r-cloud-pipelines/tree/bench-results/latest)."))
+}
+```
+
+## How long a run takes
+
+::: {#fig-times}
+
+```{r}
+#| fig-height: 4
+#| fig-width: 8
+#| fig-alt: !expr times_alt
+ggplot(times, aes(date, minutes, colour = label, shape = scope)) +
+  geom_point(size = 2.5) +
+  geom_line(data = times[times$scope == "full", ]) +
+  labs(x = "Date of the run", y = "Minutes", colour = NULL, shape = NULL) +
+  theme_minimal()
+```
+
+Sum of the times of all scripts, by platform. "Partial" runs repeat only some scripts. Source: bench-results branch, `runs/` and `index.csv`, last run `r max(index$date)`.
+
+:::
+
+## What changed since the run before
+
+```{r}
+#| output: asis
+ff <- Sys.getenv("CI_FLAGS")
+if (nzchar(ff) && file.exists(ff)) {
+  flags <- utils::read.csv(ff, stringsAsFactors = FALSE)
+  shared <- flags[flags$shared & flags$kind != "failed", ]
+  cat(sprintf("Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. %s changes appeared on more than half of the platforms. Another %s appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.\n\n", format(nrow(shared), big.mark = ","), format(sum(!flags$shared), big.mark = ",")))
+  if (nrow(shared)) {
+    cat("`a: x0.50` means that method a took half the time it took before; `a -> b (x1.50)` that b is now the fastest method and a takes 1.5 times as long; `all methods: x2.00` that the whole topic took twice the time. \"No time any more\" means that a method in the named results file ran before and did not run, or did not finish, this time.\n\n")
+    shared$platforms <- paste(shared$platforms, "of", shared$of)
+    print(knitr::kable(shared[c("topic", "task", "detail", "platforms")], format = "pipe", col.names = c("Topic", "Task", "Change", "Platforms"), row.names = FALSE))
+  }
+} else {
+  cat("The comparison was not made for this build.\n")
+}
+```
+
+## Package versions tested
+
+```{r}
+versions <- file.path(br, "latest", "versions.csv")
+if (file.exists(versions)) knitr::kable(utils::read.csv(versions, stringsAsFactors = FALSE), format = "pipe", row.names = FALSE)
+```
+
+## Where to find it
+
+Scripts: [`bench/`](https://github.com/noamross/r-cloud-pipelines/tree/main/bench). List of scripts with their limits: [`bench/suite.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/suite.csv). Workflow: [`benchmarks.yml`](https://github.com/noamross/r-cloud-pipelines/blob/main/.github/workflows/benchmarks.yml). Results and logs: the branch [`bench-results`](https://github.com/noamross/r-cloud-pipelines/tree/bench-results/latest).

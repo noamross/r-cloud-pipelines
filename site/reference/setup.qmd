@@ -1,0 +1,151 @@
+---
+title: "Set up a repository"
+description: "Every file of the template: lock file, setup script, hooks for agents, workflow and Dockerfile."
+---
+
+```{r}
+source("../_site.R")
+took <- function(variant, environment) {
+  row <- filter(checks, .data$variant == .env$variant, .data$environment == .env$environment)
+  stopifnot(nrow(row) == 1, row$status == "pass")
+  row
+}
+total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
+```
+
+Copy [`templates/pipeline/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline), list your packages, and `rig run make` then works on your computer, on GitHub Actions, in a container and in agents' cloud sessions. From a bare GitHub runner to the finished report took `r total("check", "github")`, and `r total("check", "claude-r")` in an [imitation](/methods.qmd#real-and-imitated) of Claude's machine with [R's hosts allowed](/agents/index.qmd#allow-the-hosts). The template's example is a small targets pipeline that ends in a Quarto report.
+
+| File | What it does |
+|---|---|
+| `rproj.toml`, `rproj.lock` | The packages you use, and the exact versions of everything for each operating system |
+| `make.R` | The script that builds everything. Here: `targets::tar_make()` |
+| `_targets.R`, `R/`, `report.qmd` | The example pipeline: replace with yours |
+| `.Renviron`, `.rvenvlib/` | Written by rig, so that R, RStudio and Positron use the project's packages |
+| `setup.sh` | Installs rig, Quarto, R and the packages, if they are missing |
+| `.github/workflows/run.yml` | Runs `setup.sh` and the workflow on GitHub Actions, and keeps the results |
+| `.claude/settings.json` | Runs `setup.sh` when a Claude cloud session starts |
+| `.github/workflows/copilot-setup-steps.yml` | The same for Copilot on GitHub Actions, with the developer tools |
+| `.github/hooks/setup.json` | The same for Copilot's cloud sandbox |
+| [`AGENTS.md`](/agents/index.qmd#agents-md), `CLAUDE.md` | What an agent cannot find out by itself. `CLAUDE.md` only points to `AGENTS.md` |
+| `Dockerfile`, `.dockerignore` | Only for platforms that run images |
+| `.gitignore`, `README.md` | What stays out of git, and the same instructions for people |
+
+: The files of the template {tbl-colwidths="[38,62]"}
+
+## Get the template
+
+```bash
+mkdir -p mypipeline && curl -fsSL https://codeload.github.com/noamross/r-cloud-pipelines/tar.gz/main | tar xz -C mypipeline --strip-components=3 r-cloud-pipelines-main/templates/pipeline
+```
+
+For a new project, start from this folder. For one that exists, take the files from it that your repository does not have.
+
+## Add it to a repository
+
+**1. List your packages.** [Install rig](https://github.com/r-lib/rig#installation) and [Quarto](https://quarto.org/docs/get-started/) on your computer. Then, in the repository, one of:
+
+```bash
+rig proj init --scan       # lists the packages that your code uses
+# rig proj renv import     # there is an renv.lock: same versions
+```
+
+Add a package later with `rig proj add <package>`, not `install.packages()`.
+
+**2. Give the workflow a name,** and name the platforms of the lock file. The last lines of the template's `rproj.toml` make `rig run make` run `make.R`, so that people, GitHub Actions and agents use one command. Add the `platforms` line and the `[[bin]]` entry to yours, then run `rig proj lock`.
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/rproj.toml", "toml")
+```
+
+`exclude-newer` fixes the date: newer versions of packages stay invisible until you move it.
+
+**3. Copy the files.** `setup.sh` needs only bash and curl. Without Quarto documents, delete its lines for Quarto. For agents, [one command copies the files](/agents/index.qmd#copy-the-setup).
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/setup.sh", "bash")
+show_file("templates/pipeline/make.R", "r")
+show_file("templates/pipeline/.github/workflows/run.yml", "yaml")
+show_file("templates/pipeline/.claude/settings.json", "json")
+show_file("templates/pipeline/.github/workflows/copilot-setup-steps.yml", "yaml")
+show_file("templates/pipeline/.github/hooks/setup.json", "json")
+show_file("templates/pipeline/Dockerfile", "dockerfile")
+show_file("templates/pipeline/.dockerignore", "default")
+show_file("templates/pipeline/.gitignore", "default")
+```
+
+The conditions in the two hooks keep them from running on your own computer, where Claude Code and Copilot's command line read the same files.
+
+**4. Fix what would break.**
+
+- **renv:** if `.Rprofile` sources `renv/activate.R`, renv hides rig's packages. Change the line to `if (!dir.exists(".rvenv") && !dir.exists(".pixi")) source("renv/activate.R")`. After a change of one lock file, update the other (`rig proj renv import --dependencies` or `rig proj renv export`).
+- **Quarto from a shell:** write `QUARTO_R="$PWD/.rvenv/bin/Rscript" quarto render report.qmd`. `quarto::quarto_render()` and `tar_quarto()` find R by themselves.
+- **A few packages** [want a setting or a system program](/reference/packages.qmd#portable-binaries-and-conda-forge). `openxlsx2`, for example, looks for a `zip` program that Claude's machine may not have: add the package `zip` to `rproj.toml`, and in `.Rprofile` set `options(openxlsx2.no_utils_zip = TRUE)`.
+
+**5. Commit all of these files,** `.Renviron` and `.rvenvlib/` too, and merge them into the default branch: Copilot reads its setup steps only there. GitHub's standard `.gitignore` for R `r cited("lists .Renviron", "rca_gitignore_renviron")`, so remove that line. **First look at `.Renviron`: lines outside the `rig rvenv` markers may be keys. Move them to `~/.Renviron` or to `.Renviron.rig`, which git ignores.**
+
+**6. [Allow the hosts](#allow-the-hosts)** for agents, and **[check it](#check-your-repository)** in every environment you care about.
+
+## Allow the hosts
+
+GitHub's runners reach any host. Claude's and Copilot's machines block R's hosts: [which to allow, and where](/agents/index.qmd#allow-the-hosts).
+
+## How long it takes
+
+```{r}
+rows <- checks |>
+  filter(variant == "check", !environment %in% c("webr-node", "webr-deno", "cloudflare-worker", "supabase-edge"))
+rows |>
+  arrange(status != "pass", setup_s + run_s) |>
+  transmute(
+    Environment = label,
+    Machine = if_else(imitated(environment), "imitated", "real"),
+    Result = if_else(status == "pass", "works", "[fails]{.no}"),
+    Setup = seconds(setup_s),
+    `Pipeline and report` = if_else(status == "pass", seconds(run_s), ""),
+    Memory = if_else(is.na(peak_mib) | status != "pass", "", sprintf("%.0f MiB", peak_mib)),
+    Note = case_when(
+      !is.na(denied) & status != "pass" ~ paste("Blocked:", str_replace_all(denied, " ", ", ")),
+      str_detect(coalesce(note, ""), "memory") ~ str_to_sentence(note) |> str_replace("mib", "MiB"),
+      environment == "alpine" ~ "Alpine's C library cannot run rig's portable packages",
+      .default = ""
+    )
+  ) |>
+  table_md(
+    paste("Setting up the template from nothing, then running it once. The newest run of each.", run_source(rows, "environments.csv")),
+    align = "lllrrrl"
+  )
+```
+
+A second run rebuilds only what changed. In a container platform, the setup happens once, when you build the image.
+
+## Keep it small
+
+[Even hundreds of packages install quickly](/github/index.qmd), so split an environment only when it helps. What does help:
+
+- Leave devtools, usethis and testthat out of `rproj.toml`. `setup.sh dev` installs them into a library of their own that every project sees.
+- Add a suggested package only when your code uses it.
+- Give a job that needs three packages [a script that lists them itself](/github/index.qmd#one-script-without-a-project). `rig run` installs them, without a project.
+
+## Check your repository
+
+This workflow tries a repository in the environments you name and fails if one of the `required` ones does. The [imitated machines](/methods.qmd#real-and-imitated) have the platform's CPU, memory and disk, and block the hosts that Claude and Copilot block. Claude's and Copilot's hooks run instead of the `setup` command, and container platforms build your `Dockerfile`, if the repository has them.
+
+```yaml
+# .github/workflows/environments.yml
+name: Environments
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  environments:
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    with:
+      environments: github claude claude-r copilot-actions copilot-r
+      required: github claude-r copilot-actions copilot-r
+      setup: bash setup.sh
+      run: rig run make
+```
+
+It starts by hand, once the file is on the default branch. [Environments](/reference/environments.qmd) lists the other names, such as `lambda` or `cloudflare-worker`; the ones that run R as WebAssembly take a script in `wasm-script`. `claude-r` is Claude and `copilot-r` Copilot's sandbox with the R hosts allowed, and `extra-domains` allows more.

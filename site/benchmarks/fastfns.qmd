@@ -1,0 +1,11 @@
+---
+title: "Fast functions"
+description: "Grouped statistics, matrix rows and columns, sorting, matching, joins and conditional columns."
+aliases: [/fastfns.html]
+---
+
+```{r}
+topic_dir <- "fastfns"
+```
+
+{{< include _topic.qmd >}}

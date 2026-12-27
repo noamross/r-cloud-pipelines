@@ -1,0 +1,198 @@
+---
+title: "Images and jobs in containers"
+description: "When an R job needs an image, how to build a small one, and what Cloud Run, Lambda and Cloudflare allow."
+---
+
+```{r}
+source("../_site.R")
+way <- \(set, way, column = "seconds") value(prebuilt, column, .data$set == .env$set, .data$way == .env$way)
+installed <- \(set) way(set, "install_r") + way(set, "install_packages")
+pulled_value <- \(image, column = "seconds") value(pulls, column, .data$image == .env$image, way == "docker pull")
+in_job <- \(image) value(pulls, "seconds", .data$image == .env$image, way != "docker pull")
+pipeline <- size_of("pipeline")
+envs <- result("environments")
+platform_runs <- envs |> filter(environment %in% c("cloud-run", "cloudflare-basic", "lambda"), variant %in% c("check", "check-script"))
+one_gib <- filter(platform_runs, environment == "cloudflare-basic", variant == "check")
+cloud_run <- filter(platform_runs, environment == "cloud-run", variant == "check")
+lambda_runs <- filter(platform_runs, environment == "lambda", variant == "check")
+machines <- result("machines")
+quarto_mb <- max(parse_number(filter(machines, fact == "quarto1_disk_mb")$value))
+known <- jsonlite::read_json(file.path(root, "check/environments.json"))
+disk <- \(size) known[[paste0("cloudflare-", size)]]$disk_mb
+huge_image <- way("huge", "image_gzip", "disk_mb") + quarto_mb
+job <- result("container_dev") |> filter(what == "targets job")
+job_time <- \(run) between(filter(job, name == run)$seconds)
+alpine_stopped <- value(result("job_times"), "seconds", job == "alpine")
+stopifnot(
+  pulled_value("rocker/r-ver:4.6.2") > c(installed("pipeline"), median(tools$total_s[tools$recipe == "rig"])),
+  pulled_value("rocker/tidyverse:4.6.2") > installed("tidy"),
+  all(str_detect(in_images$where, "2 CPUs")),
+  in_public("r_minimal") > 20 * way("small", "install_packages"),
+  mean(cloud_run$status != "pass") > 0.5,
+  all(str_detect(filter(cloud_run, status != "pass")$note, "memory")),
+  all(lambda_runs$status == "pass"), all(one_gib$status == "pass"), known[["cloudflare-basic"]]$memory_mib == 1024,
+  all(filter(platform_runs, environment == "cloudflare-basic", variant == "check-script")$status == "pass"),
+  all(filter(platform_runs, environment == "lambda", variant == "check-script")$status == "fail"),
+  huge_image > disk("basic"), huge_image < disk("standard-1"),
+  str_detect(job$result[job$name == "first"], "completed"), str_detect(job$result[job$name == "second"], "skipped")
+)
+```
+
+Build an image when the platform runs images, as Cloud Run, Cloudflare and Lambda do. Start it from `debian:trixie-slim`, let [rig](https://github.com/r-lib/rig) install R and your packages, and **give the job 1 GiB of memory or more**. Do not start from a large R image to save time: pulling `rocker/r-ver`, which has R and no packages, took `r seconds(pulled_value("rocker/r-ver:4.6.2"))` on a GitHub runner, and installing R with `r pipeline` packages took `r seconds(median(tools$total_s[tools$recipe == "rig"]))`.
+
+Nothing here ran on an account of Cloudflare, Google or AWS. Platform limits come from their documentation, and "imitated" means a container on a GitHub runner with those limits. APIs and Shiny apps have [their own page](/containers/apps.qmd).
+
+## A job in an image
+
+[`templates/pipeline/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/pipeline) is a small [\{targets\}](https://books.ropensci.org/targets/) pipeline that ends in a Quarto report. [`setup.sh`](/reference/setup.qmd) installs R, the packages of the lock file and Quarto. [Get a copy](/reference/setup.qmd#get-the-template) and build it:
+
+```{r}
+#| output: asis
+show_file("templates/pipeline/Dockerfile", "dockerfile")
+```
+
+```bash
+docker build -t myjob .
+docker run --rm --memory 1g --memory-swap 1g myjob                  # the whole pipeline
+docker run --rm --memory 1g --memory-swap 1g myjob rig run script.R # or one script of the project
+docker run --rm --memory 2g --memory-swap 2g --cpus 2 -e NPROC=2 myjob  # with two workers
+```
+
+`--memory-swap` keeps Docker from giving the container `r cited("as much swap again", "containers_docker_swap")`, which would hide that the memory is too small.
+
+The lock file is copied and installed before the code, so a change of code does not install the packages again. R does not see a container's processor limit by itself, so `NPROC` says how many workers to start.
+
+The container is gone when the job ends, and so are its files. [Keep the results elsewhere](/results/index.qmd).
+
+## Give a job 1 GiB or more
+
+Cloud Run's default is 512 MiB. In its imitation the template's pipeline passed `r sum(cloud_run$status == "pass")` of `r nrow(cloud_run)` runs and ran out of memory in the others. With 1 GiB it passed all `r nrow(one_gib)`. `{targets}` runs the pipeline in a second R process, Quarto starts more, and each worker is one more. The message then says `callr subprocess failed: could not start R`, or there is only exit code 137 or 255 with no text.
+
+```{r}
+# A job that never worked has no peak worth telling
+mib <- \(x, passed) if_else(str_starts(passed, "0 of"), "", sprintf("%.0f MiB", x))
+platform_runs |>
+  summarise(
+    passed = sprintf("%d of %d", sum(status == "pass"), n()),
+    across(peak_mib, list(median = median, highest = max), na.rm = TRUE),
+    .by = c(variant, environment)
+  ) |>
+  arrange(variant, environment) |>
+  transmute(
+    Job = c(check = "Pipeline with a Quarto report", `check-script` = "One script")[variant],
+    `Imitated platform` = c(`cloud-run` = "Cloud Run, 512 MiB", `cloudflare-basic` = "Cloudflare `basic`, 1 GiB", lambda = "Lambda, 2 GB, only `/tmp` writable")[environment],
+    Passed = passed, `Peak memory, median` = mib(peak_mib_median, passed), Highest = mib(peak_mib_highest, passed)
+  ) |>
+  table_md(paste("The template in containers with the limits of three platforms, over all runs, with the template as it was then. A process can use more memory where there is more. On Lambda the script fails because `rig run script.R` has to write outside `/tmp`.", run_source(platform_runs, "environments.csv")), align = "llrrr")
+```
+
+**Add the size of the files.** In the imitation of Cloud Run they went to a disk. On the real one they `r cited("use the job's memory", "containers_run_disk")`, so add the size of `_targets/`.
+
+## What the platforms allow
+
+| Platform | Longest run | Largest machine | Image size | Good to know |
+|---|---|---|---|---|
+| AWS Lambda | `r published("lambda_timeout_max")` | `r published("lambda_memory_max")` | `r published("lambda_image_max")` | Only `/tmp` is writable |
+| Google Cloud Run | `r published("cloudrun_job_task_timeout_max")` for jobs, `r published("cloudrun_service_request_timeout_max")` for requests | `r published("cloudrun_cpu_max")`, `r published("cloudrun_memory_max")` | no limit | A size does not `r cited("change the start time", "cloudrun_image_streaming")` |
+| Cloudflare Containers | `r published("cloudflare_max_runtime")` | `r published("cloudflare_custom_max")` | the instance's disk | A new disk after each pause |
+| Fly Machines | not collected | not collected | `r published("fly_image_max")` | Starts in `r published("fly_start_time")` once the image is there |
+| Modal | `r published("modal_sandbox_lifetime_max")` for sandboxes | not collected | not collected | Can start from a memory snapshot |
+| Vercel Sandbox | `r published("vercel_sandbox_session_max")` | `r published("vercel_sandbox_resources_max", "32 CPUs, 64 GB")` | not collected | Takes your own image |
+
+: Container platforms, as published on `r retrieved`. Fly, Modal and Vercel were not tried at all.
+
+### Cloud Run jobs
+
+```bash
+gcloud run jobs deploy myjob --source . --region us-central1 --memory 1Gi --task-timeout 30m --max-retries 0
+gcloud run jobs execute myjob --region us-central1 --wait
+```
+
+A task may run for `r cited("10 minutes unless you raise the timeout", "containers_run_task_default")`, and a failed task is tried again, with `r published("containers_run_retries")` by default, each at a cost. `--source .` `r cited("uploads the folder", "containers_run_upload")`: keep secrets and private data out with `.gcloudignore` or `.gitignore`.
+
+### AWS Lambda
+
+Lambda does not run a script. It sends events to a program in the image, which for R is the package `r cited("lambdr", "C_lambdr")`. With the function of [`templates/app/`](https://github.com/noamross/r-cloud-pipelines/tree/main/templates/app), after `rig proj add lambdr`:
+
+```r
+# lambda.R: the fields of an event become the arguments of handler()
+source("R/functions.R")
+handler <- function(species) flipper_slope(species)
+lambdr::start_lambda(lambdr::lambda_config(handler = handler))
+```
+
+- The image runs `r cited("read-only, with only /tmp writable", "containers_lambda_readonly")`, and `r cited("as another user", "lambda_user")`, who must be able to read R's folder. A pipeline has to copy the project to `/tmp` and run it there with `HOME=/tmp`.
+- Set memory and time: the defaults, `r published("containers_lambda_memory_default")` and `r published("containers_lambda_timeout_default")`, are too little for R.
+- Build with `--provenance=false`, which `r cited("Lambda needs", "containers_lambda_provenance")`, for one processor type.
+
+The [instructions for agents](https://github.com/noamross/r-cloud-pipelines/blob/main/references/container-jobs.qmd) have the whole `Dockerfile`, a test with a stand-in for Lambda and the commands to deploy.
+
+### Cloudflare Containers
+
+A job saved its `_targets/` store to R2 object storage in `wrangler dev`, Cloudflare's local platform, which imitates R2. The first request took `r job_time("first")`, and `r job_time("second")` when nothing had changed (`r nrow(job) / 2` runs). The [example](https://github.com/noamross/r-cloud-pipelines/tree/main/bench/containers/cloudflare) has the Worker and the `Dockerfile`.
+
+```{r}
+#| results: asis
+cat(run_source(job, "container_dev.csv"))
+```
+
+## When to build an image
+
+On a GitHub runner you rarely need one: [installing at the start of each job](/github/install.qmd) took less time than pulling `rocker/r-ver` without packages. Build one when
+
+- **the platform runs images.** Cloud Run and Cloudflare do, and Lambda for anything larger than `r published("lambda_unzipped_max")` unpacked.
+- **something has to compile.** One package without a binary can take longer than all the others together.
+- **you need system programs** that take long to install, such as TeX or Java.
+- **the network allows image registries but not R's hosts**, as the default rules of Claude and Copilot do for Docker Hub and GitHub's registry. This route was not tried.
+
+Build it on GitHub Actions when the lock file changes, not in every run, and store it in GitHub's registry. How long building takes and how large the images are: [Install or prebuild](/github/install.qmd).
+
+### Pulling a large image takes longer than installing
+
+```{r}
+has <- c(
+  "debian:trixie-slim" = "No R",
+  "rhub/r-minimal:4.6" = "R on Alpine, no compiler",
+  "rocker/r2u:24.04" = "R, and apt set up for all of CRAN",
+  "rocker/r-ver:4.6.2" = "R and a compiler",
+  "rocker/tidyverse:4.6.2" = "R, tidyverse, devtools, RStudio Server",
+  "rocker/verse:4.6.2" = "The same with TeX and Quarto",
+  "rocker/geospatial:4.6.2" = "The same with GDAL, sf and terra"
+)
+pulled <- pulls |> filter(way == "docker pull", image %in% names(has))
+pulled |>
+  arrange(compressed_mb) |>
+  transmute(Image = sprintf("`%s`", image), Contains = has[image], Download = megabytes(compressed_mb), `Pulled in` = seconds(seconds)) |>
+  table_md(paste("Public images pulled from Docker Hub on a GitHub runner, one pull each.", run_source(pulled, "pulls.csv")), align = "llrr")
+```
+
+As a job's `container:`, `rocker/r-ver` took `r seconds(in_job("rocker/r-ver:4.6.2"))` to start and `ghcr.io/rocker-org/tidyverse` `r seconds(in_job("ghcr.io/rocker-org/tidyverse:4.6.2"))`. Installing the `r pipeline` packages inside a public image took `r seconds(in_public("r2u"))` with r2u and `r seconds(in_public("r_ver_pak"))` with pak in `rocker/r-ver`, on two CPUs. `r run_source(in_images, "installs.csv")`
+
+A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system.
+
+## What makes an image large
+
+- **Packages.** With R, the `r size_of("large")` packages of a large set (tidyverse, tidymodels, devtools, targets and what they suggest) take `r megabytes(way("large", "image_gzip", "disk_mb"))` unpacked, and `r size_of("huge")` packages `r megabytes(way("huge", "image_gzip", "disk_mb"))`.
+- **Quarto** adds `r megabytes(quarto_mb)`. Leave it out of `setup.sh` where no report is rendered.
+- **Build tools.** A second stage, as in the [app's Dockerfile](/containers/apps.qmd), leaves `curl`, caches and `setup.sh` behind.
+
+On Cloudflare the image has to fit the instance's disk. `basic` has `r cited(megabytes(disk("basic")), "cloudflare_instance_types")`, too little for the `r size_of("huge")` packages with Quarto: take `standard-1` or larger.
+
+Build for `r published("cloudrun_arch", "x86-64")` for Cloud Run and Cloudflare. **An Apple computer cannot build that image**: rig's R crashes under Rosetta with `exited with code <signal 11>`. Build on a GitHub runner or with the platform's own build service. A Lambda image can be `r cited("arm64 or x86-64", "containers_lambda_one_arch")`.
+
+## Do not use Alpine if you need packages
+
+Alpine uses another C library, musl. Portable Linux binaries do not run there, and no package repository that was looked at has R packages for it, so everything compiles. The `r size_of("small")` packages of a small set took `r seconds(in_public("r_minimal"))` to install in `rhub/r-minimal` on two CPUs, against `r seconds(way("small", "install_packages"))` as binaries on a GitHub runner. The `r pipeline` packages had not finished when the job was stopped after `r seconds(alpine_stopped)`.
+
+The result is small: a `r megabytes(pulled_value("rhub/r-minimal:4.6", "compressed_mb"))` download, plus packages that take `r megabytes(in_public("r_minimal", "disk_mb"))` on disk. That is worth it for one image with few packages that many machines pull often. `debian:trixie-slim` is a `r megabytes(pulled_value("debian:trixie-slim", "compressed_mb"))` download too, and runs all portable binaries.
+
+Other base images, by the download size that their registry states:
+
+```{r}
+sizes <- read_csv(file.path(root, "bench/containers/results/image_sizes.csv"), show_col_types = FALSE)
+other <- sizes |> filter(arch == "amd64", !image %in% names(has))
+other |>
+  arrange(compressed_bytes) |>
+  transmute(Image = sprintf("`%s`", image), Download = megabytes(compressed_bytes / 1e6)) |>
+  table_md(sprintf("Compressed size of x86-64 images, not pulled. Read from the registries on %s; [`image_sizes.csv`](%s/blob/main/bench/containers/results/image_sizes.csv).", max(sizes$as_of), repo_url), align = "lr")
+```

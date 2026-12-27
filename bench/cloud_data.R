@@ -10,7 +10,7 @@
 #          task_cost (model fitting on the runners of a private repository, in dollars)
 # Text     seconds(), megabytes(), percent(), between() for a range, size_of(set), in_public(recipe)
 # Sources  measured(data, "installs.csv") a source line without links, run_source() one with links;
-#          published(key), source_url(key) from data/sources/*_cloud.csv
+#          published(key), limit_of(keys), source_url(key) from data/sources/
 library(dplyr)
 library(purrr)
 library(readr)
@@ -127,17 +127,16 @@ measured <- function(data, file) {
     str_flatten(dates, " to ")
   )
 }
-published_values <- read_csv(
-  file.path(root, "data/sources/values_cloud.csv"),
-  show_col_types = FALSE
-)
-published_facts <- read_csv(
-  file.path(root, "data/sources/facts_cloud.csv"),
-  show_col_types = FALSE
-)
-retrieved <- published_values$retrieved |>
+all_sources <- function(kind) {
+  Sys.glob(file.path(root, "data/sources", paste0(kind, "_*.csv"))) |>
+    map(\(file) read_csv(file, col_types = cols(.default = "c"))) |>
+    list_rbind()
+}
+published_values <- all_sources("values")
+published_facts <- all_sources("facts")
+# When the limits of the platforms were read
+retrieved <- read_csv(file.path(root, "data/sources/values_cloud.csv"), show_col_types = FALSE)$retrieved |>
   range() |>
-  format("%Y-%m-%d") |>
   unique() |>
   str_flatten(" to ")
 # 1800 seconds -> 30 min, 10240 MB -> 10 GB

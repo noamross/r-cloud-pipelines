@@ -3,8 +3,8 @@
 # `idle` seconds without tasks, or stay. Bills are whole minutes per job.
 # Run in bench/runners/: Rscript idle_model.R
 # Writes results/idle_model.csv: runner minutes and seconds for each length of the narrow part and
-# idle limit. Input: measured start-up times from results/pipeline_*.csv, through report_data.R.
-source("report_data.R")
+# idle limit. Input: measured start-up times from results/pipeline_*.csv, through ../cloud_data.R.
+source("../cloud_data.R")
 
 on_demand <- filter(
   arrivals,

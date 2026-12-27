@@ -1,9 +1,0 @@
----
-title: "Query order"
----
-
-```{r}
-topic_dir <- "remote"
-```
-
-{{< include _topic.qmd >}}

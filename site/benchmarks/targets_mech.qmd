@@ -1,0 +1,11 @@
+---
+title: "Pipeline mechanics"
+description: "Settings of targets pipelines: workers, memory, storage, branches and batches."
+aliases: [/targets_mech.html]
+---
+
+```{r}
+topic_dir <- "targets_mech"
+```
+
+{{< include _topic.qmd >}}

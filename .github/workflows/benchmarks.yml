@@ -297,57 +297,9 @@ jobs:
         run: git push origin HEAD:bench-results
 
   site:
-    # Rebuilds the results site from bench-results after every run, including
-    # months where nothing changed, and pushes it to the gh-pages branch.
+    # Renders and publishes the website after every run, also in months in which nothing changed.
     needs: store
     if: always() && needs.store.result != 'failure' && needs.store.result != 'cancelled'
-    runs-on: ubuntu-24.04
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: release
-          use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          packages: |
-            any::ggplot2
-            any::knitr
-            any::rmarkdown
-          install-quarto: false
-      - uses: quarto-dev/quarto-actions/setup@v2
-      - name: Results snapshot and change flags
-        run: |
-          git fetch --depth=1 origin bench-results:refs/remotes/origin/bench-results
-          mkdir -p "$RUNNER_TEMP/br"
-          git archive origin/bench-results | tar -x -C "$RUNNER_TEMP/br"
-          cd bench && Rscript ci_results.R fetch=FALSE "out=$RUNNER_TEMP/ci-results"
-      - name: Render
-        env:
-          BENCH_RESULTS: ${{ runner.temp }}/br
-          CI_FLAGS: ${{ runner.temp }}/ci-results/flags.csv
-        run: quarto render bench/site
-      - name: Commit to gh-pages
-        run: |
-          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
-            git fetch --depth=1 origin gh-pages
-            git worktree add "$RUNNER_TEMP/pages" FETCH_HEAD
-            git -C "$RUNNER_TEMP/pages" switch -c gh-pages
-          else
-            git worktree add --orphan -b gh-pages "$RUNNER_TEMP/pages"
-          fi
-          find "$RUNNER_TEMP/pages" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -R bench/site/_site/. "$RUNNER_TEMP/pages"/
-          touch "$RUNNER_TEMP/pages"/.nojekyll
-          cd "$RUNNER_TEMP/pages"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Results site ${GITHUB_SHA:0:7}" || true
-          git log --stat -1 | head -20
-      - name: Push
-        # act (local test runs) sets ACT; never push from there.
-        if: env.ACT == ''
-        run: git -C "$RUNNER_TEMP/pages" push origin HEAD:gh-pages
+    uses: ./.github/workflows/site.yml
