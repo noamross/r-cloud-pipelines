@@ -366,7 +366,7 @@ One step installs R and the locked packages. What it takes, compared with eight 
     <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">15</span>
     <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@v0</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;sessionInfo()&#39;</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>
@@ -455,7 +455,7 @@ The inputs of the step
 <li>It works on Linux with glibc, macOS and Windows, and on <code>ubuntu-slim</code>. It stops on Alpine. In a job with <code>container:</code>, the image needs <code>bash</code>, <code>curl</code> and <code>jq</code>.</li>
 <li>It installs neither Quarto nor Pandoc. For a <code>.qmd</code> add <code>quarto-dev/quarto-actions/setup@v2</code>, for R Markdown <code>r-lib/actions/setup-pandoc@v2</code>.</li>
 <li>It has no cache step, because <a href="install.html#install-or-prebuild">a cache saves a few seconds at most</a>.</li>
-<li>It is new and has no version tag yet. To pin it, put a commit SHA in place of <code>main</code>.</li>
+<li>It is new and still beta. The tag <code>v0</code> moves to newer releases, which may change something. To pin it, put a commit SHA in place of <code>v0</code>.</li>
 </ul>
 <p><a href="../reference/setup.html">Set up a repository</a> shows the lock file and the other files around it. To check a package, use <a href="packages.html">the workflow for package checks</a>.</p>
 </section>

@@ -62,10 +62,9 @@ Without the first or the second, the pipeline ends well and is only slow, so rea
 
 * **Lock the packages**, so that all runners have the same versions.
 
-* **Environment variables and secrets of the pipeline step are not on the extra runners**, and neither are system tools that further steps install. Put what tasks need into `crew-worker.yml`:
+* **Environment variables and secrets of the pipeline step are not on the extra runners**, and neither are system tools that further steps install. Put what tasks need into `crew-worker.yml`, for example variables under its last step:
 
   ```{.yaml .code-overflow-wrap}
-      - uses: noamross/crew.gha/worker@main
         env:
           API_KEY: ${{ secrets.API_KEY }}
   ```

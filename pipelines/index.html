@@ -386,14 +386,14 @@ A targets pipeline in GitHub Actions that builds only what changed, on a schedul
     <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">60</span> <span class="hl-comment"># up to 360</span>
     <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@v0</span>
       <span class="hl-comment"># Quarto reports need Quarto: uses: quarto-dev/quarto-actions/setup@v2</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/restore@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/restore@v0</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span> <span class="hl-comment"># what targets write outside _targets/</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">Rscript -e &#39;targets::tar_make()&#39;</span>
         <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">50</span> <span class="hl-comment"># less than the job has, so that there is time to save</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/save@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/save@v0</span>
         <span class="hl-property">if</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">always()</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">output</span>

@@ -32,7 +32,7 @@ If something fails, search [What goes wrong](reference/failures.md) for the erro
 * **Only GitHub's runners are real machines of the platform.** Those of Claude, Copilot, Cloudflare, AWS and Google were imitated on them, with the limits and network rules that the platforms publish. Nothing ran on an account there.
 * **Small differences mean little.** Runners are shared machines. The slowest run of an installation took up to 2.1 times as long as the fastest of the same kind. Many other times come from a single run, and the pages say so.
 * **Comparisons of functions are firmer.** They ran on 9 platforms with Linux, macOS and Windows, and are repeated once a month if R or a package has a new version.
-* **Some tools are young.** The projects and lock files of rig are [new since September 2026](https://github.com/r-lib/rig/releases/tag/v0.10.0). tarchive, crew.gha and the actions of this project are new as well, and may change.
+* **Some tools are young.** The projects and lock files of rig are [new since September 2026](https://github.com/r-lib/rig/releases/tag/v0.10.0). tarchive, crew.gha and the actions of this project are still beta, and may change.
 
 [How it was measured](methods.md) has the details, and what was not tested.
 
@@ -1594,10 +1594,10 @@ concurrency: # two runs at once would lose the results of one
 ```
 
 ```{.yaml .code-overflow-wrap}
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
       - run: Rscript -e 'targets::tar_make()'
         timeout-minutes: 300 # less than the job has, so that there is time to save
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
         if: always()
 ```
 
@@ -1714,7 +1714,7 @@ list(
 * A layer that you cannot use where you are (no credentials, not in GitHub Actions) is left out with a message. So one definition serves a laptop, a colleague and CI. Credentials that are there but do not work stop the pipeline; `TARCHIVE_OFFLINE=true` works without the remote layers.
 * In the cloud sessions of Claude and Copilot, the host of a store [may have to be allowed](../agents/index.md#start-with-finished-results) first.
 * **Name all layers from the start.** \{targets\} compares the definition as text, so a changed layer, path, bucket or prefix builds everything again. (Changing only `repository` to `"local"` did that in a test; the same store in another folder did not.) `upload =` and the limits of a layer can change at any time.
-* To add a layer later without that, set `cue = tar_cue(repository = FALSE)` (tarchive 0.0.0.9001 or later). The results that exist are not sent to the new layer.
+* To add a layer later without that, set `cue = tar_cue(repository = FALSE)` (tarchive 0.1.0 or later). The results that exist are not sent to the new layer.
 * Put no secret into the definition: its text is in the metadata that you share.
 
 For S3, credentials come from where Amazon's tools look (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, `~/.aws`, the machine's role). For Cloudflare R2 add `endpoint = "https://<account id>.r2.cloudflarestorage.com"`; for Tigris `endpoint = "https://t3.storage.dev", region = "auto"`.
@@ -1889,7 +1889,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript -e 'sessionInfo()'
 ```
 
@@ -1915,7 +1915,7 @@ The step installs [rig](https://github.com/r-lib/rig), then R and binary package
 * It works on Linux with glibc, macOS and Windows, and on `ubuntu-slim`. It stops on Alpine. In a job with `container:`, the image needs `bash`, `curl` and `jq`.
 * It installs neither Quarto nor Pandoc. For a `.qmd` add `quarto-dev/quarto-actions/setup@v2`, for R Markdown `r-lib/actions/setup-pandoc@v2`.
 * It has no cache step, because [a cache saves a few seconds at most](install.md#install-or-prebuild).
-* It is new and has no version tag yet. To pin it, put a commit SHA in place of `main`.
+* It is new and still beta. The tag `v0` moves to newer releases, which may change something. To pin it, put a commit SHA in place of `v0`.
 
 [Set up a repository](../reference/setup.md) shows the lock file and the other files around it. To check a package, use [the workflow for package checks](packages.md).
 
@@ -2177,7 +2177,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       - run: Rscript -e 'testthat::test_local()'
 ```
 
@@ -2333,7 +2333,7 @@ concurrency: # a new push stops the checks of the one before
 
 jobs:
   check:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0
 ```
 
 | Event                                      | What is checked                            |
@@ -2395,7 +2395,7 @@ concurrency:
 
 jobs:
   check:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0
     with:
       extent: ${{ github.event_name == 'workflow_dispatch' && 'full' || github.event.pull_request.draft && 'quick' || 'auto' }}
 ```
@@ -2420,11 +2420,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
         with:
           r-version: ${{ matrix.r }}
       - uses: r-lib/actions/setup-pandoc@v2
-      - uses: noamross/r-cloud-pipelines/actions/check-package@main
+      - uses: noamross/r-cloud-pipelines/actions/check-package@v0
         with:
           error-on: note
 ```
@@ -2484,14 +2484,14 @@ jobs:
     timeout-minutes: 60 # up to 360
     steps:
       - uses: actions/checkout@v6
-      - uses: noamross/r-cloud-pipelines/actions/setup-r@main
+      - uses: noamross/r-cloud-pipelines/actions/setup-r@v0
       # Quarto reports need Quarto: uses: quarto-dev/quarto-actions/setup@v2
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
         with:
           also: output # what targets write outside _targets/
       - run: Rscript -e 'targets::tar_make()'
         timeout-minutes: 50 # less than the job has, so that there is time to save
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
         if: always()
         with:
           also: output
@@ -2655,10 +2655,9 @@ Without the first or the second, the pipeline ends well and is only slow, so rea
 
 * **Lock the packages**, so that all runners have the same versions.
 
-* **Environment variables and secrets of the pipeline step are not on the extra runners**, and neither are system tools that further steps install. Put what tasks need into `crew-worker.yml`:
+* **Environment variables and secrets of the pipeline step are not on the extra runners**, and neither are system tools that further steps install. Put what tasks need into `crew-worker.yml`, for example variables under its last step:
 
   ```{.yaml .code-overflow-wrap}
-      - uses: noamross/crew.gha/worker@main
         env:
           API_KEY: ${{ secrets.API_KEY }}
   ```
@@ -3966,7 +3965,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash setup.sh
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
         with:
           also: | # files that targets write outside _targets/
             output
@@ -3976,7 +3975,7 @@ jobs:
         timeout-minutes: 20 # less than the job has, so that there is time to save what is finished
         env:
           NPROC: 2
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
         if: always()
         with:
           also: | # files that targets write outside _targets/
@@ -4182,7 +4181,7 @@ permissions:
   contents: read
 jobs:
   environments:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@v0
     with:
       environments: github claude claude-r copilot-actions copilot-r
       required: github claude-r copilot-actions copilot-r

@@ -380,7 +380,7 @@ Check an R package on Linux, macOS and Windows with one reusable workflow.
 
 <span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
   <span class="hl-property">check</span><span class="hl-punctuation-delimiter">:</span>
-    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main</span></code></pre></div>
+    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>
 <table class="caption-top table">
@@ -527,7 +527,7 @@ The inputs of <code>r-check.yml</code>
 
 <span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
   <span class="hl-property">check</span><span class="hl-punctuation-delimiter">:</span>
-    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@main</span>
+    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-check.yml@v0</span>
     <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-property">extent</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ github.event_name == &#39;workflow_dispatch&#39; &amp;&amp; &#39;full&#39; || github.event.pull_request.draft &amp;&amp; &#39;quick&#39; || &#39;auto&#39; }}</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
@@ -552,11 +552,11 @@ The inputs of <code>r-check.yml</code>
     <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">30</span>
     <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/setup-r@v0</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">r-version</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ matrix.r }}</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">r-lib/actions/setup-pandoc@v2</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/check-package@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/check-package@v0</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">error-on</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">note</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>

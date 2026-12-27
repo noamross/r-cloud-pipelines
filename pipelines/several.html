@@ -478,10 +478,9 @@ What the workflow of the pipeline needs
 </li>
 <li><p><strong>Lock the packages</strong>, so that all runners have the same versions.</p>
 </li>
-<li><p><strong>Environment variables and secrets of the pipeline step are not on the extra runners</strong>, and neither are system tools that further steps install. Put what tasks need into <code>crew-worker.yml</code>:</p>
+<li><p><strong>Environment variables and secrets of the pipeline step are not on the extra runners</strong>, and neither are system tools that further steps install. Put what tasks need into <code>crew-worker.yml</code>, for example variables under its last step:</p>
 <div class="code-copy-outer-scaffold">
-<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml">    <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/crew.gha/worker@main</span>
-      <span class="hl-property">env</span><span class="hl-punctuation-delimiter">:</span>
+<div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode yaml"><code class="sourceCode yaml">      <span class="hl-property">env</span><span class="hl-punctuation-delimiter">:</span>
         <span class="hl-property">API_KEY</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">${{ secrets.API_KEY }}</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>

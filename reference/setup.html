@@ -590,7 +590,7 @@ f961bd8f42d3eaf2857f233f2198af1aed51325791ef99527830ead9ffa0838d  jarl-aarch64-u
     <span class="hl-property">steps</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">actions/checkout@v6</span>
       <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">run</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">bash setup.sh</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/restore@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/restore@v0</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-delimiter">|</span><span class="hl-string"> </span><span class="hl-comment"># files that targets write outside _targets/</span><span class="hl-string">
             output
@@ -600,7 +600,7 @@ f961bd8f42d3eaf2857f233f2198af1aed51325791ef99527830ead9ffa0838d  jarl-aarch64-u
         <span class="hl-property">timeout-minutes</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">20</span> <span class="hl-comment"># less than the job has, so that there is time to save what is finished</span>
         <span class="hl-property">env</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">NPROC</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span>
-      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/save@main</span>
+      <span class="hl-punctuation-delimiter">-</span> <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/actions/targets-store/save@v0</span>
         <span class="hl-property">if</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">always()</span>
         <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
           <span class="hl-property">also</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-delimiter">|</span><span class="hl-string"> </span><span class="hl-comment"># files that targets write outside _targets/</span><span class="hl-string">
@@ -1031,7 +1031,7 @@ Setting up the template from nothing, then running it once. The newest run of ea
   <span class="hl-property">contents</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">read</span>
 <span class="hl-property">jobs</span><span class="hl-punctuation-delimiter">:</span>
   <span class="hl-property">environments</span><span class="hl-punctuation-delimiter">:</span>
-    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main</span>
+    <span class="hl-property">uses</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@v0</span>
     <span class="hl-property">with</span><span class="hl-punctuation-delimiter">:</span>
       <span class="hl-property">environments</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">github claude claude-r copilot-actions copilot-r</span>
       <span class="hl-property">required</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">github claude-r copilot-actions copilot-r</span>

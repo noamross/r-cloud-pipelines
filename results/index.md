@@ -40,10 +40,10 @@ concurrency: # two runs at once would lose the results of one
 ```
 
 ```{.yaml .code-overflow-wrap}
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
       - run: Rscript -e 'targets::tar_make()'
         timeout-minutes: 300 # less than the job has, so that there is time to save
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
         if: always()
 ```
 

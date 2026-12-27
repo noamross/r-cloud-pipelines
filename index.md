@@ -27,7 +27,7 @@ If something fails, search [What goes wrong](reference/failures.md) for the erro
 * **Only GitHub's runners are real machines of the platform.** Those of Claude, Copilot, Cloudflare, AWS and Google were imitated on them, with the limits and network rules that the platforms publish. Nothing ran on an account there.
 * **Small differences mean little.** Runners are shared machines. The slowest run of an installation took up to 2.1 times as long as the fastest of the same kind. Many other times come from a single run, and the pages say so.
 * **Comparisons of functions are firmer.** They ran on 9 platforms with Linux, macOS and Windows, and are repeated once a month if R or a package has a new version.
-* **Some tools are young.** The projects and lock files of rig are [new since September 2026](https://github.com/r-lib/rig/releases/tag/v0.10.0). tarchive, crew.gha and the actions of this project are new as well, and may change.
+* **Some tools are young.** The projects and lock files of rig are [new since September 2026](https://github.com/r-lib/rig/releases/tag/v0.10.0). tarchive, crew.gha and the actions of this project are still beta, and may change.
 
 [How it was measured](methods.md) has the details, and what was not tested.
 

@@ -170,7 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash setup.sh
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
         with:
           also: | # files that targets write outside _targets/
             output
@@ -180,7 +180,7 @@ jobs:
         timeout-minutes: 20 # less than the job has, so that there is time to save what is finished
         env:
           NPROC: 2
-      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@main
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/save@v0
         if: always()
         with:
           also: | # files that targets write outside _targets/
@@ -386,7 +386,7 @@ permissions:
   contents: read
 jobs:
   environments:
-    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@main
+    uses: noamross/r-cloud-pipelines/.github/workflows/r-env-check.yml@v0
     with:
       environments: github claude claude-r copilot-actions copilot-r
       required: github claude-r copilot-actions copilot-r
