@@ -1,30 +1,30 @@
             task    n               method wall_s sum_meta_s loads load_s
-1  1e4rows_0.5ms    1    serial one target  6.468      5.532     0      0
-2  1e4rows_0.5ms   10     serial list B=10  6.594      5.600     0      0
-3  1e4rows_0.5ms  100    serial list B=100  6.521      5.187     0      0
-4  1e4rows_0.5ms 1000   serial list B=1000 10.241      5.519     0      0
-5  1e4rows_0.5ms   10    serial group B=10  6.462      5.514     0      0
-6  1e4rows_0.5ms  100   serial group B=100  6.648      5.270     0      0
-7  1e4rows_0.5ms 1000  serial group B=1000 10.563      5.606     0      0
-8  1e4rows_0.5ms    1   nproc=4 one target  7.639      5.233     0      0
-9  1e4rows_0.5ms   10    nproc=4 list B=10  5.074      5.873     0      0
-10 1e4rows_0.5ms  100   nproc=4 list B=100  5.276      6.710     0      0
-11 1e4rows_0.5ms 1000  nproc=4 list B=1000  9.520     11.797     0      0
-12 1e4rows_0.5ms   10   nproc=4 group B=10  4.666      5.874     0      0
-13 1e4rows_0.5ms  100  nproc=4 group B=100  4.939      6.512     0      0
-14 1e4rows_0.5ms 1000 nproc=4 group B=1000  9.538     11.536     0      0
-   peak_rss_mb sys_peak_mb
-1     308.9492    140.2383
-2     309.5469    216.6055
-3     309.1406    243.5352
-4     290.7266    236.2305
-5     309.4805    276.0898
-6     309.4023    276.9375
-7     308.8711    248.1406
-8     463.0312    390.4375
-9    1059.1094    768.6133
-10   1067.2109    399.4922
-11    956.7422    294.7422
-12   1062.7383    695.3516
-13   1077.2344    465.1797
-14    965.1055    277.0117
+1  1e4rows_0.5ms    1    serial one target  6.385      5.545     0      0
+2  1e4rows_0.5ms   10     serial list B=10  6.602      5.715     0      0
+3  1e4rows_0.5ms  100    serial list B=100  6.373      5.107     0      0
+4  1e4rows_0.5ms 1000   serial list B=1000  9.742      5.965     0      0
+5  1e4rows_0.5ms   10    serial group B=10  6.386      5.506     0      0
+6  1e4rows_0.5ms  100   serial group B=100  6.408      5.172     0      0
+7  1e4rows_0.5ms 1000  serial group B=1000  9.852      5.158     0      0
+8  1e4rows_0.5ms    1   nproc=4 one target  7.519      5.243     0      0
+9  1e4rows_0.5ms   10    nproc=4 list B=10  4.703      6.124     0      0
+10 1e4rows_0.5ms  100   nproc=4 list B=100  5.029      6.833     0      0
+11 1e4rows_0.5ms 1000  nproc=4 list B=1000  9.339     11.808     0      0
+12 1e4rows_0.5ms   10   nproc=4 group B=10  4.786      6.084     0      0
+13 1e4rows_0.5ms  100  nproc=4 group B=100  5.130      6.772     0      0
+14 1e4rows_0.5ms 1000 nproc=4 group B=1000  9.328     11.554     0      0
+   peak_rss_mb pss_peak_mb
+1     308.9297    282.5322
+2     309.0781    283.1299
+3     309.1719    282.8145
+4     292.2500    265.8955
+5     309.3555    283.0127
+6     309.4102    283.0635
+7     308.8945    282.5400
+8     462.7695    419.5244
+9    1058.8438    962.4648
+10   1067.6719    971.0859
+11    956.8711    860.3701
+12   1063.7539    967.3066
+13   1078.0586    981.6074
+14    966.9180    870.4111

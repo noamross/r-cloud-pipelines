@@ -1,0 +1,7 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() per outcome",1.04906279300008,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",8.85985666438467,"gha-macos-x64",4,"4.6.2","2026-12-28"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one lm() with a matrix of outcomes",0.405263619000152,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",3.42265267588314,"gha-macos-x64",4,"4.6.2","2026-12-28"
+"models","200 outcomes, same predictors, 20,000 rows",20000,"one .lm.fit() with a matrix of outcomes",0.118406293999897,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-macos-x64",4,"4.6.2","2026-12-28"
+"models","500 refits on resampled rows, 2,000 rows",2000,"lm(formula, data[i, ])",1.32179674999998,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",17.1885489495949,"gha-macos-x64",4,"4.6.2","2026-12-28"
+"models","500 refits on resampled rows, 2,000 rows",2000,"model.matrix() once, then .lm.fit(X[i, ], y[i])",0.127040107000084,5,TRUE,0,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1.65202032591831,"gha-macos-x64",4,"4.6.2","2026-12-28"
+"models","500 refits on resampled rows, 2,000 rows",2000,"row weights and crossprod(X, w * X)",0.0768998450000709,5,TRUE,5.13478148889135e-16,"BLAS libRblas.0.dylib","RcppEigen 0.5.0.1.1; Matrix 1.7.6",1,"gha-macos-x64",4,"4.6.2","2026-12-28"

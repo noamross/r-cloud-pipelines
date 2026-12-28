@@ -6,22 +6,22 @@ The following object is masked from ‘package:base’:
     %notin%
 
          task     n          method     median_s ratio_to_fastest
- pairwise min 1e+05 fifelse_1thread 0.0003627475         1.357395
- pairwise min 1e+05 kit_iif_1thread 0.0002672380         1.000000
+ pairwise min 1e+05 fifelse_1thread 0.0006555285         1.233538
+ pairwise min 1e+05 kit_iif_1thread 0.0005314215         1.000000
  identical_to_ref
              TRUE
              TRUE
          task     n           method     median_s ratio_to_fastest
- pairwise min 1e+05 kit_iif_3threads 0.0003103905                1
+ pairwise min 1e+05 kit_iif_3threads 0.0005975135                1
  identical_to_ref
              TRUE
          task     n          method    median_s ratio_to_fastest
- pairwise min 1e+06 fifelse_1thread 0.005196607         1.644916
- pairwise min 1e+06 kit_iif_1thread 0.003159194         1.000000
+ pairwise min 1e+06 fifelse_1thread 0.007821119         1.348025
+ pairwise min 1e+06 kit_iif_1thread 0.005801910         1.000000
  identical_to_ref
              TRUE
              TRUE
          task     n           method    median_s ratio_to_fastest
- pairwise min 1e+06 kit_iif_3threads 0.004216789                1
+ pairwise min 1e+06 kit_iif_3threads 0.006017755                1
  identical_to_ref
              TRUE

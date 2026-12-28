@@ -1,18 +1,18 @@
             task  n                                        method wall_s
-1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf 15.826
-2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1 25.878
-3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf 15.299
-4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1 21.991
-5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf  4.372
-6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1 13.126
-7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  4.002
-8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1 10.176
-  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1     52.694     0      0    1296.059    937.5664
-2     65.956     0      0    1297.652    918.5977
-3     50.820     0      0    1162.121    639.2578
-4     53.618     0      0    1124.020    923.8281
-5      7.519     0      0    1278.957    627.9062
-6     18.090     0      0    1186.711    335.8359
-7      6.076     0      0    1157.277    531.5312
-8      9.036     0      0    1004.863    440.2500
+1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf 19.321
+2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1 33.216
+3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf 18.476
+4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1 28.040
+5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf  5.879
+6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1 18.857
+7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  5.243
+8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1 15.490
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1     61.192     0      0   1297.0898   1220.0801
+2     80.016     0      0   1270.5742   1260.3164
+3     56.812     0      0   1168.2930   1188.1895
+4     61.410     0      0   1129.6484   1122.3994
+5      9.772     0      0   1292.3750   1189.4268
+6     25.298     0      0   1156.3516   1130.5811
+7      7.358     0      0   1164.4023   1027.5879
+8     12.022     0      0    894.9844    995.1953

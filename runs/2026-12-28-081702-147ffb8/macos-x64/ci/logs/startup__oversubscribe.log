@@ -1,0 +1,4 @@
+             setting     wall threads workers ncpu       date
+1 default (50% each) 2.299429       2       2    4 2026-12-28
+2      1 thread each 2.855320       1       2    4 2026-12-28
+3      all cpus each 3.373347       4       2    4 2026-12-28

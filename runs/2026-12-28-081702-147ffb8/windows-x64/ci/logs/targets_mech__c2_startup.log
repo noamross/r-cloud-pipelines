@@ -1,0 +1,19 @@
+! Project is not synced. Run: rig proj sync
+            task  n                                        method wall_s
+1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf  21.19
+2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1  39.11
+3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  20.96
+4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1  33.64
+5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf   7.05
+6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1  25.28
+7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf   6.66
+8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1  26.97
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1     67.717     0      0    1192.641          NA
+2     91.515     0      0    1209.621          NA
+3     65.200     0      0    1144.727          NA
+4     72.937     0      0    1123.352          NA
+5     11.357     0      0    1201.395          NA
+6     36.361     0      0    1129.965          NA
+7      9.501     0      0    1150.988          NA
+8     23.048     0      0    1012.066          NA

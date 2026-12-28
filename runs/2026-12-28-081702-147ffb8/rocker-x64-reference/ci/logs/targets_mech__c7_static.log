@@ -1,0 +1,26 @@
+              task   n              method wall_s sum_meta_s loads load_s
+1  n_x_50ms_serial   6 static tar_map rep1  1.188      0.334     0      0
+2  n_x_50ms_serial   6    dynamic map rep1  1.204      0.331     0      0
+3  n_x_50ms_serial   6 static tar_map rep2  1.191      0.335     0      0
+4  n_x_50ms_serial   6    dynamic map rep2  1.194      0.331     0      0
+5  n_x_50ms_serial  60 static tar_map rep1  4.168      3.066     0      0
+6  n_x_50ms_serial  60    dynamic map rep1  4.141      3.112     0      0
+7  n_x_50ms_serial  60 static tar_map rep2  4.160      3.095     0      0
+8  n_x_50ms_serial  60    dynamic map rep2  4.144      3.092     0      0
+9  n_x_50ms_serial 300 static tar_map rep1 17.358     15.358     0      0
+10 n_x_50ms_serial 300    dynamic map rep1 18.520     16.648     0      0
+11 n_x_50ms_serial 300 static tar_map rep2 17.249     15.355     0      0
+12 n_x_50ms_serial 300    dynamic map rep2 18.343     16.487     0      0
+   peak_rss_mb pss_peak_mb
+1     310.0859    343.4541
+2     312.0391    287.2295
+3     310.9453    345.0605
+4     311.5352    284.1846
+5     310.9180    285.9492
+6     311.8516    287.1250
+7     310.6953    285.5146
+8     311.6016    287.1035
+9     311.4297    286.2568
+10    322.3672    408.7510
+11    310.2266    285.5410
+12    321.1016    299.1035

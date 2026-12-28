@@ -1,0 +1,22 @@
+       task   n                                         method wall_s
+1     24x2s  24                nproc=1 (serial, no controller) 49.870
+2     24x2s  24                                 nproc=2 (crew) 27.123
+3     24x2s  24                                 nproc=4 (crew) 16.241
+4     24x2s  24                          nproc=1 crew 1 worker 51.687
+5  200x20ms 200                                         serial  5.736
+6  200x20ms 200                                         serial  5.693
+7  200x20ms 200                 crew nproc=2 deployment worker  5.796
+8  200x20ms 200                 crew nproc=4 deployment worker  4.872
+9  200x20ms 200 crew nproc=4, deployment main for tiny targets  5.933
+10 200x20ms 200                crew 1 worker deployment worker  8.723
+   sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1      48.920     0      0    308.0664    281.5947
+2      49.246     0      0    691.7383    630.8525
+3      52.957     0      0   1064.8438    968.3018
+4      49.102     0      0    505.2383    461.7500
+5       3.979     0      0    308.0703    281.6064
+6       4.149     0      0    307.9766    281.4922
+7       5.046     0      0    694.2266    632.3857
+8       6.223     0      0   1063.0820    966.4941
+9       3.955     0      0    310.9961    284.5352
+10      4.954     0      0    507.3711    463.9521

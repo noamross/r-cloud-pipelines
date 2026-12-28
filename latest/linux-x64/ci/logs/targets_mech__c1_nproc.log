@@ -1,22 +1,22 @@
        task   n                                         method wall_s
-1     24x2s  24                nproc=1 (serial, no controller) 50.701
-2     24x2s  24                                 nproc=2 (crew) 27.691
-3     24x2s  24                                 nproc=4 (crew) 17.052
-4     24x2s  24                          nproc=1 crew 1 worker 52.604
-5  200x20ms 200                                         serial  5.947
-6  200x20ms 200                                         serial  5.883
-7  200x20ms 200                 crew nproc=2 deployment worker  6.304
-8  200x20ms 200                 crew nproc=4 deployment worker  5.793
-9  200x20ms 200 crew nproc=4, deployment main for tiny targets  6.148
-10 200x20ms 200                crew 1 worker deployment worker  9.264
-   sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1      49.558     0      0    311.7969   275.51953
-2      49.891     0      0    699.8672   631.63672
-3      53.407     0      0   1076.1953   951.23047
-4      49.686     0      0    511.1406   402.44141
-5       4.021     0      0    311.7422   294.71484
-6       4.147     0      0    312.0234   256.65625
-7       5.456     0      0    701.2930   492.63281
-8       7.301     0      0   1055.9609   671.05469
-9       4.178     0      0    315.1602    16.39453
-10      5.120     0      0    513.1094   241.47656
+1     24x2s  24                nproc=1 (serial, no controller) 50.768
+2     24x2s  24                                 nproc=2 (crew) 27.535
+3     24x2s  24                                 nproc=4 (crew) 17.094
+4     24x2s  24                          nproc=1 crew 1 worker 52.514
+5  200x20ms 200                                         serial  5.607
+6  200x20ms 200                                         serial  5.681
+7  200x20ms 200                 crew nproc=2 deployment worker  5.860
+8  200x20ms 200                 crew nproc=4 deployment worker  5.359
+9  200x20ms 200 crew nproc=4, deployment main for tiny targets  5.979
+10 200x20ms 200                crew 1 worker deployment worker  8.705
+   sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1      49.832     0      0    311.9883    283.1787
+2      50.026     0      0    699.8203    632.7480
+3      55.343     0      0   1077.0742   1120.3770
+4      50.025     0      0    511.0703    463.4746
+5       4.148     0      0    311.9023    283.1221
+6       4.153     0      0    311.8320    283.0391
+7       5.227     0      0    701.6094    634.6992
+8       7.085     0      0   1074.9844   1121.4551
+9       4.170     0      0    314.4688    285.6133
+10      5.005     0      0    513.2148    465.8643

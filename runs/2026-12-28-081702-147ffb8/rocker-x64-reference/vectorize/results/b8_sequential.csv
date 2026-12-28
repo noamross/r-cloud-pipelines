@@ -1,0 +1,8 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"vectorize","running total that never drops below zero",1e+06,"for loop",0.270511865615845,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",49.4318389752973,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"Reduce(accumulate = TRUE)",1.61142015457153,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",294.461987539755,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"vapply() with <<-",0.762122631072998,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",139.266065438069,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"Rcpp function",0.00547242164611816,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",1,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"for loop",0.0615320205688477,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",15.6598825891074,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"stats::filter(method = ""recursive"")",0.0274370908737183,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",6.9827322050696,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"Rcpp function",0.00392927726109823,5,TRUE,0,"compiling two functions once took 4.5 s","Rcpp 1.1.2",1,"gha-rocker-x64-reference",4,"4.6.2","2026-12-28"

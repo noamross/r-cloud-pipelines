@@ -1,0 +1,11 @@
+! Project is not synced. Run: rig proj sync
+compiling two functions took 12.3 s
+running total that never drops below zero
+  for loop                                          0.335 s  same TRUE  gap 0e+00
+  Reduce(accumulate = TRUE)                         2.407 s  same TRUE  gap 0e+00
+  vapply() with <<-                                 1.125 s  same TRUE  gap 0e+00
+  Rcpp function                                     0.003 s  same TRUE  gap 0e+00
+exponential smoothing
+  for loop                                          0.088 s  same TRUE  gap 0e+00
+  stats::filter(method = "recursive")               0.030 s  same TRUE  gap 0e+00
+  Rcpp function                                     0.003 s  same TRUE  gap 0e+00

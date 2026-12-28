@@ -1,0 +1,46 @@
+! Project is not synced. Run: rig proj sync
+        task   n             method wall_s sum_meta_s loads load_s peak_rss_mb
+1  big300_gc 300   serial gc=0 rep1  10.20      1.266     6   4.16    964.1641
+2  big300_gc 300   serial gc=1 rep1  10.67      1.235     6   4.21    965.5000
+3  big300_gc 300  serial gc=10 rep1  10.06      1.313     6   4.10    971.5469
+4  big300_gc 300  nproc=3 gc=0 rep1  11.56      1.735     6   6.26   2168.3672
+5  big300_gc 300  nproc=3 gc=1 rep1  12.53      1.746     6   6.12   2170.9219
+6  big300_gc 300 nproc=3 gc=10 rep1  11.67      1.702     6   6.25   2161.6250
+7  big300_gc 300   serial gc=0 rep2  10.05      1.327     6   4.15    985.7227
+8  big300_gc 300   serial gc=1 rep2  10.73      1.264     6   4.18    940.0430
+9  big300_gc 300  serial gc=10 rep2  10.20      1.390     6   4.12    987.1328
+10 big300_gc 300  nproc=3 gc=0 rep2  11.52      1.734     6   6.19   2092.8281
+11 big300_gc 300  nproc=3 gc=1 rep2  11.75      1.704     6   6.11   2168.4570
+12 big300_gc 300 nproc=3 gc=10 rep2  11.42      1.703     6   6.29   2158.7109
+13 big300_gc 300   serial gc=0 rep3  10.01      1.280     6   4.07    959.3125
+14 big300_gc 300   serial gc=1 rep3  10.67      1.250     6   4.11    985.4805
+15 big300_gc 300  serial gc=10 rep3  10.04      1.342     6   4.14    966.9883
+16 big300_gc 300  nproc=3 gc=0 rep3  11.24      1.642     6   6.18   2112.6289
+17 big300_gc 300  nproc=3 gc=1 rep3  12.00      1.811     6   6.13   2099.5547
+18 big300_gc 300 nproc=3 gc=10 rep3  11.42      1.718     6   6.10   2167.3867
+   pss_peak_mb
+1           NA
+2           NA
+3           NA
+4           NA
+5           NA
+6           NA
+7           NA
+8           NA
+9           NA
+10          NA
+11          NA
+12          NA
+13          NA
+14          NA
+15          NA
+16          NA
+17          NA
+18          NA
+            cfg wall_s peak_rss_mb
+1  nproc=3 gc=0  11.52   2112.6289
+2  nproc=3 gc=1  12.00   2168.4570
+3 nproc=3 gc=10  11.42   2161.6250
+4   serial gc=0  10.05    964.1641
+5   serial gc=1  10.67    965.5000
+6  serial gc=10  10.06    971.5469

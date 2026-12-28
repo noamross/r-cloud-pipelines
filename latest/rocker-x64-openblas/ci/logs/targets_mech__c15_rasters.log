@@ -1,31 +1,31 @@
 terra::wrap(), stored as qs
                         task       n                      method wall_s
-1           build everything 1.6e+07 terra::wrap(), stored as qs 10.588
-2 after editing every reader 1.6e+07 terra::wrap(), stored as qs  7.543
-  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1     15.784     0      0    2307.574    2196.676
-2     15.784     0      0    2179.781    2196.676
+1           build everything 1.6e+07 terra::wrap(), stored as qs 13.794
+2 after editing every reader 1.6e+07 terra::wrap(), stored as qs 10.048
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1     21.041     0      0    2395.051    2061.964
+2     21.041     0      0    2077.773    2061.964
 geotargets::tar_terra_rast()
                         task       n                       method wall_s
-1           build everything 1.6e+07 geotargets::tar_terra_rast() 11.701
-2 after editing every reader 1.6e+07 geotargets::tar_terra_rast()  8.345
-  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1      5.462     0      0    1647.758    417.4258
-2      5.462     0      0    1368.457    417.4258
+1           build everything 1.6e+07 geotargets::tar_terra_rast() 15.267
+2 after editing every reader 1.6e+07 geotargets::tar_terra_rast() 10.949
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1      6.676     0      0    1558.621    1334.391
+2      6.676     0      0    1408.980    1334.391
 geotargets::tar_terra_rast(), retrieval = "main"
                         task       n
 1           build everything 1.6e+07
 2 after editing every reader 1.6e+07
                                             method wall_s sum_meta_s loads
-1 geotargets::tar_terra_rast(), retrieval = "main" 14.307       5.69     0
-2 geotargets::tar_terra_rast(), retrieval = "main" 13.329       5.69     0
-  load_s peak_rss_mb sys_peak_mb
-1      0    2748.715    3337.281
-2      0    3417.156    3337.281
+1 geotargets::tar_terra_rast(), retrieval = "main" 19.045      6.857     0
+2 geotargets::tar_terra_rast(), retrieval = "main" 18.145      6.857     0
+  load_s peak_rss_mb pss_peak_mb
+1      0    3096.766    3161.431
+2      0    3367.629    3161.431
 GeoTIFF as a file target
                         task       n                   method wall_s sum_meta_s
-1           build everything 1.6e+07 GeoTIFF as a file target  9.593     14.419
-2 after editing every reader 1.6e+07 GeoTIFF as a file target  5.894     14.419
-  loads load_s peak_rss_mb sys_peak_mb
-1     0      0    1540.734    765.5742
-2     0      0    1295.125    765.5742
+1           build everything 1.6e+07 GeoTIFF as a file target 12.616     19.915
+2 after editing every reader 1.6e+07 GeoTIFF as a file target  8.159     19.915
+  loads load_s peak_rss_mb pss_peak_mb
+1     0      0    1434.637    1254.309
+2     0      0    1257.137    1254.309

@@ -1,0 +1,24 @@
+            task    n                                              method
+1  1000reps_20ms 1000                  serial tar_rep batches=1000 reps=1
+2  1000reps_20ms  100                  serial tar_rep batches=100 reps=10
+3  1000reps_20ms   40                   serial tar_rep batches=40 reps=25
+4  1000reps_20ms   10                  serial tar_rep batches=10 reps=100
+5  1000reps_20ms 1000                 nproc=4 tar_rep batches=1000 reps=1
+6  1000reps_20ms  100                 nproc=4 tar_rep batches=100 reps=10
+7  1000reps_20ms   40                  nproc=4 tar_rep batches=40 reps=25
+8  1000reps_20ms   10                 nproc=4 tar_rep batches=10 reps=100
+9  1000reps_20ms    8                  nproc=4 tar_rep batches=8 reps=125
+10 1000reps_20ms    4                  nproc=4 tar_rep batches=4 reps=250
+11 1000reps_20ms   20 nproc=4 tar_map_rep 2 values x 10 batches x 50 reps
+   wall_s sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1  25.505     21.555     0      0    331.0938    306.5527
+2  22.409     21.234     0      0    311.9844    287.1943
+3  22.181     21.229     0      0    312.1914    287.0879
+4  22.078     21.214     0      0    311.8320    287.1768
+5  13.723     30.493     0      0   1063.6641   1125.5498
+6   8.988     23.763     0      0   1062.0547   1099.8379
+7   8.710     23.243     0      0   1062.3047    963.7822
+8   9.270     22.723     0      0   1048.1328    979.7646
+9   8.752     22.944     0      0   1044.0234   1084.1895
+10  8.701     22.884     0      0   1038.8359   1059.7979
+11  8.971     24.238     0      0   1064.2344   1106.0322

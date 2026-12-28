@@ -1,0 +1,494 @@
+
+##### int 1000 
+su_order_int n=1000
+              method     median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 5.014124e-06         1.000000            FALSE
+          base_radix 1.136842e-05         2.267280             TRUE
+                base 1.192401e-05         2.378085             TRUE
+              forder 1.761346e-05         3.512770             TRUE
+         Rfast_Order 3.055058e-05         6.092905            FALSE
+  Rfast_Order_stable 3.395998e-05         6.772863             TRUE
+su_sort_int n=1000
+        method     median_s ratio_to_fastest identical_to_ref
+  collapse_idx 6.087590e-06         1.000000             TRUE
+    Rfast_Sort 1.626136e-05         2.671231             TRUE
+ DT_forder_idx 1.894409e-05         3.111920             TRUE
+          base 2.014660e-05         3.309455             TRUE
+    base_radix 2.080906e-05         3.418276             TRUE
+     kit_psort 4.244054e-05         6.971650             TRUE
+su_unique_int n=1000
+                   method     median_s ratio_to_fastest identical_to_ref
+ Rfast_sort_unique_SORTED 2.260495e-06         1.000000            FALSE
+              kit_funique 2.533605e-06         1.120819             TRUE
+         collapse_funique 2.596527e-06         1.148655             TRUE
+                     base 7.741619e-06         3.424746             TRUE
+                DT_unique 8.741464e-05        38.670581             TRUE
+su_uniqueN_int n=1000
+            method     median_s ratio_to_fastest identical_to_ref
+       kit_uniqLen 1.384993e-06         1.000000             TRUE
+ collapse_fnunique 1.666602e-06         1.203329             TRUE
+              base 7.670082e-06         5.537993             TRUE
+        DT_uniqueN 9.106530e-06         6.575145             TRUE
+su_duplicated_int n=1000
+               method     median_s ratio_to_fastest identical_to_ref
+ collapse_fduplicated 1.955079e-06         1.000000             TRUE
+      kit_fduplicated 2.197921e-06         1.124211             TRUE
+                 base 7.078634e-06         3.620638             TRUE
+su_match_int n=1000
+                 method     median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 1.582026e-06         1.000000             TRUE
+                   base 3.038032e-06         1.920343             TRUE
+ Rfast_Match_NOT_dropin 1.839455e-05        11.627212            FALSE
+su_in_int n=1000
+             method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 3.166962e-06         1.000000             TRUE
+               base 4.542060e-06         1.434201             TRUE
+su_count_int n=1000
+          method     median_s ratio_to_fastest identical_to_ref
+  kit_countOccur 3.407942e-06         1.000000             TRUE
+   collapse_qtab 1.260609e-05         3.699033             TRUE
+ collapse_fcount 1.572905e-05         4.615410             TRUE
+     Rfast_Table 4.731206e-05        13.882882             TRUE
+      base_table 6.629911e-05        19.454294             TRUE
+         DT_N_by 3.407705e-04        99.993048             TRUE
+
+##### int 1e+05 
+su_order_int n=100000
+              method     median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 0.0004269111         1.000000            FALSE
+          base_radix 0.0004403035         1.031371             TRUE
+                base 0.0004477011         1.048699             TRUE
+              forder 0.0006625770         1.552026             TRUE
+         Rfast_Order 0.0080872625        18.943671            FALSE
+  Rfast_Order_stable 0.0088973436        20.841212             TRUE
+su_sort_int n=100000
+        method     median_s ratio_to_fastest identical_to_ref
+  collapse_idx 0.0005058151         1.000000             TRUE
+          base 0.0006384760         1.262272             TRUE
+    base_radix 0.0006419730         1.269185             TRUE
+ DT_forder_idx 0.0007084336         1.400578             TRUE
+     kit_psort 0.0007626985         1.507860             TRUE
+    Rfast_Sort 0.0045855739         9.065712             TRUE
+su_unique_int n=100000
+                   method    median_s ratio_to_fastest identical_to_ref
+ Rfast_sort_unique_SORTED 0.000176799         1.000000            FALSE
+                DT_unique 0.001369586         7.746567             TRUE
+              kit_funique 0.001644143         9.299503             TRUE
+         collapse_funique 0.001648239         9.322670             TRUE
+                     base 0.002619298        14.815114             TRUE
+su_uniqueN_int n=100000
+            method     median_s ratio_to_fastest identical_to_ref
+        DT_uniqueN 0.0006734496         1.000000             TRUE
+ collapse_fnunique 0.0012854871         1.908810             TRUE
+       kit_uniqLen 0.0014688841         2.181134             TRUE
+              base 0.0026281225         3.902478             TRUE
+su_duplicated_int n=100000
+               method    median_s ratio_to_fastest identical_to_ref
+ collapse_fduplicated 0.001582516         1.000000             TRUE
+      kit_fduplicated 0.001695054         1.071114             TRUE
+                 base 0.002101395         1.327882             TRUE
+su_match_int n=100000
+                 method    median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 0.001239397         1.000000             TRUE
+                   base 0.001951052         1.574194             TRUE
+ Rfast_Match_NOT_dropin 0.006625413         5.345673            FALSE
+su_in_int n=100000
+             method    median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.001411856         1.000000             TRUE
+               base 0.002048142         1.450673             TRUE
+su_count_int n=100000
+          method     median_s ratio_to_fastest identical_to_ref
+ collapse_fcount 0.0003482540         1.000000             TRUE
+   collapse_qtab 0.0007039855         2.021471             TRUE
+  kit_countOccur 0.0017306986         4.969644             TRUE
+         DT_N_by 0.0021013431         6.033937             TRUE
+     Rfast_Table 0.0067914625        19.501460             TRUE
+      base_table 0.0079229031        22.750354             TRUE
+
+##### int 1e+07 
+su_order_int n=1e+07
+              method  median_s ratio_to_fastest identical_to_ref
+          base_radix 0.1564620         1.000000             TRUE
+ collapse_radixorder 0.1631114         1.042499            FALSE
+                base 0.1665167         1.064263             TRUE
+              forder 0.3790159         2.422416             TRUE
+  Rfast_Order_stable 1.8098463        11.567324             TRUE
+         Rfast_Order 1.8268980        11.676308            FALSE
+su_sort_int n=1e+07
+        method  median_s ratio_to_fastest identical_to_ref
+  collapse_idx 0.2478438         1.000000             TRUE
+          base 0.2946134         1.188706             TRUE
+     kit_psort 0.3054365         1.232375             TRUE
+    base_radix 0.3167642         1.278080             TRUE
+ DT_forder_idx 0.4760303         1.920687             TRUE
+    Rfast_Sort 0.6501703         2.623306             TRUE
+su_unique_int n=1e+07
+                   method   median_s ratio_to_fastest identical_to_ref
+ Rfast_sort_unique_SORTED 0.06617869         1.000000            FALSE
+         collapse_funique 0.21932086         3.314071             TRUE
+              kit_funique 0.22092782         3.338353             TRUE
+                     base 0.41396431         6.255251             TRUE
+                DT_unique 0.44846477         6.776574             TRUE
+su_uniqueN_int n=1e+07
+            method  median_s ratio_to_fastest identical_to_ref
+       kit_uniqLen 0.1840548         1.000000             TRUE
+ collapse_fnunique 0.1915126         1.040519             TRUE
+        DT_uniqueN 0.4107411         2.231624             TRUE
+              base 0.4369834         2.374202             TRUE
+su_duplicated_int n=1e+07
+               method  median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 0.2105414         1.000000             TRUE
+ collapse_fduplicated 0.2154676         1.023398             TRUE
+                 base 0.4136075         1.964495             TRUE
+su_match_int n=1e+07
+                 method  median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 0.1094109         1.000000             TRUE
+                   base 0.1752274         1.601553             TRUE
+ Rfast_Match_NOT_dropin 1.5131191        13.829687            FALSE
+su_in_int n=1e+07
+             method  median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.1449040         1.000000             TRUE
+               base 0.2187575         1.509672             TRUE
+su_count_int n=1e+07
+          method  median_s ratio_to_fastest identical_to_ref
+ collapse_fcount 0.1586672         1.000000             TRUE
+  kit_countOccur 0.2562857         1.615241             TRUE
+   collapse_qtab 0.2815793         1.774654             TRUE
+         DT_N_by 0.7318373         4.612405             TRUE
+      base_table 1.1611976         7.318449             TRUE
+     Rfast_Table 2.3113888        14.567529             TRUE
+
+##### dbl 1000 
+su_order_dbl n=1000
+              method     median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 2.401712e-05         1.000000            FALSE
+          base_radix 2.424361e-05         1.009430             TRUE
+                base 2.562563e-05         1.066973             TRUE
+         Rfast_Order 3.150449e-05         1.311751            FALSE
+  Rfast_Order_stable 3.345159e-05         1.392823             TRUE
+              forder 7.532409e-05         3.136266             TRUE
+su_sort_dbl n=1000
+        method     median_s ratio_to_fastest identical_to_ref
+    Rfast_Sort 1.504051e-05         1.000000             TRUE
+  collapse_idx 2.214900e-05         1.472623             TRUE
+          base 3.781740e-05         2.514370             TRUE
+    base_radix 3.810553e-05         2.533526             TRUE
+     kit_psort 6.616552e-05         4.399154             TRUE
+ DT_forder_idx 7.275550e-05         4.837303             TRUE
+su_unique_dbl n=1000
+                   method     median_s ratio_to_fastest identical_to_ref
+         collapse_funique 8.480391e-06         1.000000             TRUE
+              kit_funique 8.625502e-06         1.017111             TRUE
+ Rfast_sort_unique_SORTED 1.250557e-05         1.474645            FALSE
+                     base 1.294696e-05         1.526693             TRUE
+                DT_unique 1.761065e-04        20.766315             TRUE
+su_uniqueN_dbl n=1000
+            method     median_s ratio_to_fastest identical_to_ref
+ collapse_fnunique 3.279536e-06         1.000000             TRUE
+       kit_uniqLen 6.519549e-06         1.987949             TRUE
+              base 1.351454e-05         4.120869             TRUE
+        DT_uniqueN 7.056945e-05        21.518121             TRUE
+su_duplicated_dbl n=1000
+               method     median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 6.410526e-06         1.000000             TRUE
+ collapse_fduplicated 7.082475e-06         1.104820             TRUE
+                 base 1.227745e-05         1.915202             TRUE
+su_match_dbl n=1000
+                 method     median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 6.649992e-06         1.000000             TRUE
+ Rfast_Match_NOT_dropin 1.895597e-05         2.850524            FALSE
+                   base 2.104300e-05         3.164365             TRUE
+su_in_dbl n=1000
+             method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 8.177594e-06         1.000000             TRUE
+               base 2.220599e-05         2.715467             TRUE
+su_count_dbl n=1000
+          method     median_s ratio_to_fastest identical_to_ref
+  kit_countOccur 9.614567e-06         1.000000             TRUE
+ collapse_fcount 1.831556e-05         1.904981             TRUE
+   collapse_qtab 3.859255e-05         4.013967             TRUE
+     Rfast_Table 3.184140e-04        33.117874             TRUE
+         DT_N_by 4.338445e-04        45.123661             TRUE
+      base_table 8.480520e-04        88.204907             TRUE
+
+##### dbl 1e+05 
+su_order_dbl n=100000
+              method    median_s ratio_to_fastest identical_to_ref
+                base 0.001872701         1.000000             TRUE
+          base_radix 0.001874400         1.000907             TRUE
+ collapse_radixorder 0.001949485         1.041002            FALSE
+              forder 0.004966160         2.651870             TRUE
+         Rfast_Order 0.007163798         3.825383            FALSE
+  Rfast_Order_stable 0.007978025         4.260170             TRUE
+su_sort_dbl n=100000
+        method    median_s ratio_to_fastest identical_to_ref
+  collapse_idx 0.002158900         1.000000             TRUE
+    base_radix 0.002366386         1.096107             TRUE
+          base 0.002384437         1.104468             TRUE
+     kit_psort 0.002422276         1.121995             TRUE
+    Rfast_Sort 0.004673201         2.164621             TRUE
+ DT_forder_idx 0.005170473         2.394957             TRUE
+su_unique_dbl n=100000
+                   method     median_s ratio_to_fastest identical_to_ref
+              kit_funique 0.0005834585         1.000000            FALSE
+         collapse_funique 0.0005922376         1.015047            FALSE
+                     base 0.0010365555         1.776571             TRUE
+ Rfast_sort_unique_SORTED 0.0047615475         8.160902            FALSE
+                DT_unique 0.0056457640         9.676376             TRUE
+su_uniqueN_dbl n=100000
+            method     median_s ratio_to_fastest identical_to_ref
+ collapse_fnunique 0.0003565895         1.000000             TRUE
+       kit_uniqLen 0.0004907850         1.376330            FALSE
+              base 0.0010255582         2.876019             TRUE
+        DT_uniqueN 0.0051531516        14.451215             TRUE
+su_duplicated_dbl n=100000
+               method     median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 0.0005133525         1.000000            FALSE
+ collapse_fduplicated 0.0005223856         1.017596            FALSE
+                 base 0.0009207941         1.793688             TRUE
+su_match_dbl n=100000
+                 method     median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 0.0006221706         1.000000             TRUE
+                   base 0.0017369736         2.791796             TRUE
+ Rfast_Match_NOT_dropin 0.0066814051        10.738864            FALSE
+su_in_dbl n=100000
+             method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.0007548021         1.000000             TRUE
+               base 0.0018522650         2.453974             TRUE
+su_count_dbl n=100000
+          method     median_s ratio_to_fastest identical_to_ref
+ collapse_fcount 0.0005636230         1.000000             TRUE
+  kit_countOccur 0.0006749915         1.197594            FALSE
+   collapse_qtab 0.0023867301         4.234621            FALSE
+     Rfast_Table 0.0040333565         7.156124             TRUE
+         DT_N_by 0.0065300161        11.585786             TRUE
+      base_table 0.0421940261        74.862139             TRUE
+
+##### dbl 1e+07 
+su_order_dbl n=1e+07
+              method  median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 0.3932537         1.000000            FALSE
+          base_radix 0.4064578         1.033576             TRUE
+                base 0.4079080         1.037264             TRUE
+              forder 0.5322843         1.353539             TRUE
+         Rfast_Order 1.3973779         3.553375            FALSE
+  Rfast_Order_stable 1.4036488         3.569321             TRUE
+su_sort_dbl n=1e+07
+        method  median_s ratio_to_fastest identical_to_ref
+    Rfast_Sort 0.5004947         1.000000             TRUE
+  collapse_idx 0.5138792         1.026743             TRUE
+          base 0.6419862         1.282703             TRUE
+    base_radix 0.6529107         1.304531             TRUE
+     kit_psort 0.6562251         1.311153             TRUE
+ DT_forder_idx 0.6763848         1.351433             TRUE
+su_unique_dbl n=1e+07
+                   method   median_s ratio_to_fastest identical_to_ref
+              kit_funique 0.08291437         1.000000            FALSE
+         collapse_funique 0.08347391         1.006748            FALSE
+                     base 0.15069525         1.817480             TRUE
+ Rfast_sort_unique_SORTED 0.52119312         6.285920            FALSE
+                DT_unique 0.57039306         6.879303             TRUE
+su_uniqueN_dbl n=1e+07
+            method   median_s ratio_to_fastest identical_to_ref
+ collapse_fnunique 0.05013428         1.000000             TRUE
+       kit_uniqLen 0.06346166         1.265834            FALSE
+              base 0.11752063         2.344117             TRUE
+        DT_uniqueN 0.53578321        10.686964             TRUE
+su_duplicated_dbl n=1e+07
+               method   median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 0.07913540         1.000000            FALSE
+ collapse_fduplicated 0.08605887         1.087489            FALSE
+                 base 0.11304175         1.428460             TRUE
+su_match_dbl n=1e+07
+                 method   median_s ratio_to_fastest identical_to_ref
+        collapse_fmatch 0.03353644         1.000000             TRUE
+                   base 0.08891825         2.651392             TRUE
+ Rfast_Match_NOT_dropin 1.38708510        41.360539            FALSE
+su_in_dbl n=1e+07
+             method   median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.05709320         1.000000             TRUE
+               base 0.08739207         1.530691             TRUE
+su_count_dbl n=1e+07
+          method   median_s ratio_to_fastest identical_to_ref
+  kit_countOccur 0.08997335         1.000000            FALSE
+ collapse_fcount 0.09056344         1.006559             TRUE
+     Rfast_Table 0.21372413         2.375416             TRUE
+   collapse_qtab 0.57292376         6.367705            FALSE
+         DT_N_by 0.67156192         7.464010             TRUE
+      base_table 4.15185166        46.145351             TRUE
+
+##### chr 1000 
+su_order_chr n=1000
+              method     median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 1.142308e-05         1.000000            FALSE
+          base_radix 1.755258e-05         1.536589            FALSE
+              forder 4.330411e-05         3.790932            FALSE
+         Rfast_Order 6.538705e-05         5.724118            FALSE
+  Rfast_Order_stable 6.555952e-05         5.739216            FALSE
+                base 1.076412e-03        94.231341             TRUE
+su_sort_chr n=1000
+        method     median_s ratio_to_fastest identical_to_ref
+  collapse_idx 1.680799e-05         1.000000            FALSE
+     kit_psort 1.721055e-05         1.023951            FALSE
+    base_radix 3.743963e-05         2.227491            FALSE
+ DT_forder_idx 4.634255e-05         2.757175            FALSE
+    Rfast_Sort 1.294876e-04         7.703933            FALSE
+          base 8.496401e-04        50.549787             TRUE
+FAILED: Rfast_sort_unique_SORTED Not compatible with requested type: [type=character; target=integer].
+su_unique_chr n=1000
+           method     median_s ratio_to_fastest identical_to_ref
+ collapse_funique 2.247572e-06         1.000000             TRUE
+      kit_funique 2.324465e-06         1.034211             TRUE
+             base 9.692449e-06         4.312408             TRUE
+        DT_unique 1.171521e-04        52.123818             TRUE
+su_uniqueN_chr n=1000
+            method     median_s ratio_to_fastest identical_to_ref
+       kit_uniqLen 1.353968e-06         1.000000             TRUE
+ collapse_fnunique 1.502864e-06         1.109969             TRUE
+              base 9.323994e-06         6.886419             TRUE
+        DT_uniqueN 3.475900e-05        25.671940             TRUE
+su_duplicated_chr n=1000
+               method     median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 1.463108e-06         1.000000             TRUE
+ collapse_fduplicated 1.500070e-06         1.025263             TRUE
+                 base 8.503906e-06         5.812222             TRUE
+su_match_chr n=1000
+          method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch 1.969514e-06         1.000000             TRUE
+      DT_chmatch 5.595502e-06         2.841057             TRUE
+            base 1.012010e-05         5.138373             TRUE
+su_in_chr n=1000
+             method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 3.127032e-06         1.000000             TRUE
+            DT_chin 5.341601e-06         1.708201             TRUE
+               base 1.085404e-05         3.471036             TRUE
+su_count_chr n=1000
+          method     median_s ratio_to_fastest identical_to_ref
+  kit_countOccur 2.909044e-06         1.000000             TRUE
+ collapse_fcount 1.498399e-05         5.150829             TRUE
+   collapse_qtab 2.233655e-05         7.678312             TRUE
+      base_table 1.306155e-04        44.899794             TRUE
+         DT_N_by 3.846706e-04       132.232627             TRUE
+
+##### chr 1e+05 
+su_order_chr n=100000
+              method    median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder 0.001350292         1.000000            FALSE
+          base_radix 0.001357107         1.005047            FALSE
+              forder 0.002890754         2.140837            FALSE
+  Rfast_Order_stable 0.005645150         4.180690            FALSE
+         Rfast_Order 0.006052151         4.482107            FALSE
+                base 0.229439244       169.918293             TRUE
+su_sort_chr n=100000
+        method    median_s ratio_to_fastest identical_to_ref
+  collapse_idx 0.001964765         1.000000            FALSE
+    base_radix 0.002086204         1.061808            FALSE
+     kit_psort 0.002462846         1.253507            FALSE
+ DT_forder_idx 0.003518470         1.790784            FALSE
+    Rfast_Sort 0.021923017        11.158085            FALSE
+          base 0.204157735       103.909489             TRUE
+FAILED: Rfast_sort_unique_SORTED Not compatible with requested type: [type=character; target=integer].
+su_unique_chr n=100000
+           method     median_s ratio_to_fastest identical_to_ref
+ collapse_funique 0.0004549886         1.000000             TRUE
+      kit_funique 0.0004580886         1.006813             TRUE
+             base 0.0013161620         2.892736             TRUE
+        DT_unique 0.0026550706         5.835467             TRUE
+su_uniqueN_chr n=100000
+            method     median_s ratio_to_fastest identical_to_ref
+       kit_uniqLen 0.0002987835         1.000000             TRUE
+ collapse_fnunique 0.0003031855         1.014733             TRUE
+              base 0.0013368821         4.474417             TRUE
+        DT_uniqueN 0.0028944436         9.687427             TRUE
+su_duplicated_chr n=100000
+               method     median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 0.0003039479         1.000000             TRUE
+ collapse_fduplicated 0.0003198816         1.052422             TRUE
+                 base 0.0011471601         3.774199             TRUE
+su_match_chr n=100000
+          method     median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch 0.0005091825         1.000000             TRUE
+      DT_chmatch 0.0010667551         2.095035             TRUE
+            base 0.0013625810         2.676017             TRUE
+su_in_chr n=100000
+             method    median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.000633067         1.000000             TRUE
+            DT_chin 0.001059481         1.673569             TRUE
+               base 0.001519669         2.400486             TRUE
+su_count_chr n=100000
+          method     median_s ratio_to_fastest identical_to_ref
+  kit_countOccur 0.0005202076         1.000000             TRUE
+ collapse_fcount 0.0005647399         1.085605             TRUE
+   collapse_qtab 0.0017228041         3.311763             TRUE
+         DT_N_by 0.0037527289         7.213907             TRUE
+      base_table 0.0214296400        41.194402             TRUE
+
+##### chr 2e+06 
+su_order_chr n=2e+06
+              method    median_s ratio_to_fastest identical_to_ref
+ collapse_radixorder  0.06137210         1.000000            FALSE
+          base_radix  0.06291138         1.025081            FALSE
+  Rfast_Order_stable  0.13411100         2.185211            FALSE
+         Rfast_Order  0.13685899         2.229987            FALSE
+              forder  0.15143854         2.467547            FALSE
+                base 10.68916839       174.169824             TRUE
+su_sort_chr n=2e+06
+        method   median_s ratio_to_fastest identical_to_ref
+  collapse_idx 0.08581770         1.000000            FALSE
+    base_radix 0.09624304         1.121482            FALSE
+     kit_psort 0.12391109         1.443887            FALSE
+ DT_forder_idx 0.17724059         2.065315            FALSE
+    Rfast_Sort 0.51773537         6.032967            FALSE
+          base 7.11312500        82.886452             TRUE
+FAILED: Rfast_sort_unique_SORTED Not compatible with requested type: [type=character; target=integer].
+su_unique_chr n=2e+06
+           method   median_s ratio_to_fastest identical_to_ref
+ collapse_funique 0.02299035         1.000000             TRUE
+      kit_funique 0.02316108         1.007426             TRUE
+             base 0.05802923         2.524069             TRUE
+        DT_unique 0.14782071         6.429685             TRUE
+su_uniqueN_chr n=2e+06
+            method   median_s ratio_to_fastest identical_to_ref
+       kit_uniqLen 0.01715280         1.000000             TRUE
+ collapse_fnunique 0.02028116         1.182382             TRUE
+              base 0.05973627         3.482596             TRUE
+        DT_uniqueN 0.15299093         8.919297             TRUE
+su_duplicated_chr n=2e+06
+               method   median_s ratio_to_fastest identical_to_ref
+      kit_fduplicated 0.01808353         1.000000             TRUE
+ collapse_fduplicated 0.01913216         1.057988             TRUE
+                 base 0.05343618         2.954964             TRUE
+su_match_chr n=2e+06
+          method   median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch 0.03095613         1.000000             TRUE
+      DT_chmatch 0.04893094         1.580654             TRUE
+            base 0.08747064         2.825632             TRUE
+su_in_chr n=2e+06
+             method   median_s ratio_to_fastest identical_to_ref
+ collapse_fmatch_in 0.03190991         1.000000             TRUE
+            DT_chin 0.04913993         1.539958             TRUE
+               base 0.09070519         2.842540             TRUE
+su_count_chr n=2e+06
+          method   median_s ratio_to_fastest identical_to_ref
+ collapse_fcount 0.02778136         1.000000             TRUE
+  kit_countOccur 0.02976470         1.071391             TRUE
+   collapse_qtab 0.06170151         2.220968             TRUE
+         DT_N_by 0.17200064         6.191224             TRUE
+      base_table 0.92322247        33.231721             TRUE
+There were 50 or more warnings (use warnings() to see the first 50)
+[1] "en_US.UTF-8"
+$base
+ [1] "_x" "10" "9"  "a"  "A"  "b"  "B"  "e"  "é"  "z"  "Z" 
+
+$radix_C
+ [1] "10" "9"  "A"  "B"  "Z"  "_x" "a"  "b"  "e"  "z"  "é" 
+
+$forder
+ [1] "10" "9"  "A"  "B"  "Z"  "_x" "a"  "b"  "e"  "z"  "é" 
+
+$radixorder
+ [1] "10" "9"  "A"  "B"  "Z"  "_x" "a"  "b"  "e"  "z"  "é" 
+
+$fsort_dplyr
+ [1] "10" "9"  "A"  "B"  "Z"  "_x" "a"  "b"  "e"  "z"  "é" 
+

@@ -1,0 +1,14 @@
+crossprod          libblas.so.3.12.1    2.528 s
+matmul             libblas.so.3.12.1    2.746 s
+solve              libblas.so.3.12.1    4.016 s
+chol               libblas.so.3.12.1    0.812 s
+svd_1000           libblas.so.3.12.1    1.693 s
+qr                 libblas.so.3.12.1    2.361 s
+lm_fit_2e5x51      libblas.so.3.12.1    0.447 s
+glm_logit_2e5x51   libblas.so.3.12.1    4.929 s
+Warning messages:
+1: glm.fit: fitted probabilities numerically 0 or 1 occurred 
+2: glm.fit: fitted probabilities numerically 0 or 1 occurred 
+3: glm.fit: fitted probabilities numerically 0 or 1 occurred 
+4: glm.fit: fitted probabilities numerically 0 or 1 occurred 
+5: Some expressions had a GC in every iteration; so filtering is disabled. 

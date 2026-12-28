@@ -1,0 +1,21 @@
+whole table, default retrieval
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                          method wall_s sum_meta_s loads load_s peak_rss_mb
+1 whole table, default retrieval 24.884      5.505    12      0     1714.75
+  pss_peak_mb
+1    1640.854
+whole table, retrieval = "worker"
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                             method wall_s sum_meta_s loads load_s peak_rss_mb
+1 whole table, retrieval = "worker"  9.734      4.937    12      0    1235.457
+  pss_peak_mb
+1    1152.417
+one parquet file, each branch reads its key
+                                            task       n
+1 12 branches, each filters one big table by key 1200000
+                                       method wall_s sum_meta_s loads load_s
+1 one parquet file, each branch reads its key  3.843      6.774     0      0
+  peak_rss_mb pss_peak_mb
+1    907.1406    763.6641

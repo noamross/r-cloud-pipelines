@@ -1,0 +1,23 @@
+! Project is not synced. Run: rig proj sync
+       task   n                                         method wall_s
+1     24x2s  24                nproc=1 (serial, no controller)  50.85
+2     24x2s  24                                 nproc=2 (crew)  28.47
+3     24x2s  24                                 nproc=4 (crew)  20.51
+4     24x2s  24                          nproc=1 crew 1 worker  53.01
+5  200x20ms 200                                         serial   7.72
+6  200x20ms 200                                         serial   7.73
+7  200x20ms 200                 crew nproc=2 deployment worker   7.70
+8  200x20ms 200                 crew nproc=4 deployment worker   7.34
+9  200x20ms 200 crew nproc=4, deployment main for tiny targets   7.92
+10 200x20ms 200                crew 1 worker deployment worker  10.68
+   sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1      49.153     0      0    335.0039          NA
+2      49.998     0      0    710.5898          NA
+3      64.815     0      0   1107.7617          NA
+4      49.600     0      0    527.3906          NA
+5       2.869     0      0    334.0391          NA
+6       2.882     0      0    334.7969          NA
+7       4.843     0      0    725.8516          NA
+8       7.030     0      0   1106.0508          NA
+9       2.720     0      0    330.4844          NA
+10      4.124     0      0    530.6211          NA

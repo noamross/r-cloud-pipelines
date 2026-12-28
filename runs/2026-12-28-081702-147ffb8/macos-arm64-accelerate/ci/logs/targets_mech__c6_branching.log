@@ -1,0 +1,30 @@
+            task    n               method wall_s sum_meta_s loads load_s
+1  1e4rows_0.5ms    1    serial one target  6.179      5.343     0      0
+2  1e4rows_0.5ms   10     serial list B=10  7.311      6.176     0      0
+3  1e4rows_0.5ms  100    serial list B=100  6.535      5.396     0      0
+4  1e4rows_0.5ms 1000   serial list B=1000  9.967      5.667     0      0
+5  1e4rows_0.5ms   10    serial group B=10  6.644      5.777     0      0
+6  1e4rows_0.5ms  100   serial group B=100  6.988      5.631     0      0
+7  1e4rows_0.5ms 1000  serial group B=1000  9.730      5.635     0      0
+8  1e4rows_0.5ms    1   nproc=3 one target  7.705      5.455     0      0
+9  1e4rows_0.5ms   10    nproc=3 list B=10  5.768      6.426     0      0
+10 1e4rows_0.5ms  100   nproc=3 list B=100  6.302      6.799     0      0
+11 1e4rows_0.5ms 1000  nproc=3 list B=1000 10.924     11.874     0      0
+12 1e4rows_0.5ms   10   nproc=3 group B=10  5.470      6.396     0      0
+13 1e4rows_0.5ms  100  nproc=3 group B=100  6.673      7.261     0      0
+14 1e4rows_0.5ms 1000 nproc=3 group B=1000 11.327     10.990     0      0
+   peak_rss_mb pss_peak_mb
+1     343.4688          NA
+2     337.1250          NA
+3     339.1250          NA
+4     345.9844          NA
+5     332.4844          NA
+6     347.5938          NA
+7     418.8750          NA
+8     503.9219          NA
+9     916.2031          NA
+10    908.6094          NA
+11    900.6719          NA
+12    932.7656          NA
+13    939.2656          NA
+14    972.0156          NA

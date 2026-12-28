@@ -24,12 +24,12 @@ D chunks produced per branch (dynamic chunk target) 3
 6  nproc=3 [retrieval=auto]: C branches use the whole table as static dependency
 7   serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
 8  nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target)
-  wall_s sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1  7.819      3.831     0  0.000    864.1328    655.5938
-2  9.014      4.292     1  0.566   1841.5781   1826.0508
-3  7.476      4.169     0  0.000    757.1602    519.8633
-4  8.636      4.550     1  0.632   1480.8281   1355.0586
-5  9.471      3.986     6  2.390    761.5625    541.3164
-6  9.183      4.323     6  2.694   2073.2891   2738.5273
-7  7.242      3.806     6  0.329    393.7969    173.9414
-8  5.777      4.113     6  0.421   1045.2383    658.2656
+  wall_s sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1  7.345      3.764     0  0.000    862.4883    836.1338
+2  8.544      4.293     1  0.541   1847.5352   1800.4668
+3  7.220      4.075     0  0.000    757.0781    730.7188
+4  8.262      4.468     1  0.608   1462.3789   1393.9629
+5  9.093      3.954     6  2.313    761.1289    734.7764
+6  9.017      4.308     6  2.617   2152.5195   2044.3740
+7  7.088      3.735     6  0.321    393.7773    367.4209
+8  5.482      4.089     6  0.427   1077.3828    994.2598

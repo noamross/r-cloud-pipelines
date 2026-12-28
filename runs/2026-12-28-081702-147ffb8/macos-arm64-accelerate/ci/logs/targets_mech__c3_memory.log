@@ -1,0 +1,101 @@
+running 300 1 transient worker
+running 300 1 transient main
+running 300 1 transient auto
+running 300 3 transient worker
+running 300 3 transient auto
+running 300 1 persistent worker
+running 300 1 persistent main
+running 300 1 persistent auto
+running 300 3 persistent worker
+running 300 3 persistent auto
+running 300 1 auto worker
+running 300 1 auto main
+running 300 1 auto auto
+running 300 3 auto worker
+running 300 3 auto auto
+running 100 1 transient worker
+running 100 1 transient main
+running 100 1 transient auto
+running 100 3 transient worker
+running 100 3 transient main
+running 100 3 transient auto
+running 100 1 persistent worker
+running 100 1 persistent main
+running 100 1 persistent auto
+running 100 3 persistent worker
+running 100 3 persistent main
+running 100 3 persistent auto
+running 100 1 auto worker
+running 100 1 auto main
+running 100 1 auto auto
+running 100 3 auto worker
+running 100 3 auto main
+running 100 3 auto auto
+                task   n                                             method
+1  big300_6consumers 300   serial memory=transient storage/retrieval=worker
+2  big300_6consumers 300     serial memory=transient storage/retrieval=main
+3  big300_6consumers 300     serial memory=transient storage/retrieval=auto
+4  big300_6consumers 300  nproc=3 memory=transient storage/retrieval=worker
+5  big300_6consumers 300    nproc=3 memory=transient storage/retrieval=auto
+6  big300_6consumers 300  serial memory=persistent storage/retrieval=worker
+7  big300_6consumers 300    serial memory=persistent storage/retrieval=main
+8  big300_6consumers 300    serial memory=persistent storage/retrieval=auto
+9  big300_6consumers 300 nproc=3 memory=persistent storage/retrieval=worker
+10 big300_6consumers 300   nproc=3 memory=persistent storage/retrieval=auto
+11 big300_6consumers 300        serial memory=auto storage/retrieval=worker
+12 big300_6consumers 300          serial memory=auto storage/retrieval=main
+13 big300_6consumers 300          serial memory=auto storage/retrieval=auto
+14 big300_6consumers 300       nproc=3 memory=auto storage/retrieval=worker
+15 big300_6consumers 300         nproc=3 memory=auto storage/retrieval=auto
+16 big100_6consumers 100   serial memory=transient storage/retrieval=worker
+17 big100_6consumers 100     serial memory=transient storage/retrieval=main
+18 big100_6consumers 100     serial memory=transient storage/retrieval=auto
+19 big100_6consumers 100  nproc=3 memory=transient storage/retrieval=worker
+20 big100_6consumers 100    nproc=3 memory=transient storage/retrieval=main
+21 big100_6consumers 100    nproc=3 memory=transient storage/retrieval=auto
+22 big100_6consumers 100  serial memory=persistent storage/retrieval=worker
+23 big100_6consumers 100    serial memory=persistent storage/retrieval=main
+24 big100_6consumers 100    serial memory=persistent storage/retrieval=auto
+25 big100_6consumers 100 nproc=3 memory=persistent storage/retrieval=worker
+26 big100_6consumers 100   nproc=3 memory=persistent storage/retrieval=main
+27 big100_6consumers 100   nproc=3 memory=persistent storage/retrieval=auto
+28 big100_6consumers 100        serial memory=auto storage/retrieval=worker
+29 big100_6consumers 100          serial memory=auto storage/retrieval=main
+30 big100_6consumers 100          serial memory=auto storage/retrieval=auto
+31 big100_6consumers 100       nproc=3 memory=auto storage/retrieval=worker
+32 big100_6consumers 100         nproc=3 memory=auto storage/retrieval=main
+33 big100_6consumers 100         nproc=3 memory=auto storage/retrieval=auto
+   wall_s sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1  10.580      1.494     6  5.050   1062.3594          NA
+2   9.688      1.245     6  4.684   1086.5469          NA
+3   9.317      1.328     6  4.170   1083.2344          NA
+4  11.927      4.117     6 10.807   2115.4375          NA
+5  11.296      2.811     6  7.566   2605.5312          NA
+6  10.621      1.990     6  4.521   1410.3906          NA
+7   5.365      1.556     0  0.000   1025.2656          NA
+8   9.355      1.522     6  4.220   1369.7188          NA
+9  12.822      5.493     6 10.113   1861.6250          NA
+10 12.452      2.069     6  9.078   2604.0625          NA
+11  9.399      1.524     6  4.613   1065.5000          NA
+12  8.570      1.174     6  3.969   1076.0781          NA
+13  7.878      0.932     6  3.795   1058.3750          NA
+14  9.321      1.549     6  5.471   2613.6562          NA
+15  7.946      1.138     6  4.880   2602.0469          NA
+16  3.378      0.613     6  1.135    747.0156          NA
+17  3.749      0.731     6  1.382    774.9531          NA
+18  3.765      0.771     6  1.247    770.1719          NA
+19  7.599      1.489     6  3.530   1457.0938          NA
+20  6.220      0.885     5  1.480   1431.0625          NA
+21  5.786      0.904     6  2.009   1486.4688          NA
+22  4.424      0.920     6  1.501    976.1406          NA
+23  3.426      0.936     0  0.000    722.3594          NA
+24  4.127      0.805     6  1.366    902.6250          NA
+25  6.181      0.961     6  2.268   1518.2812          NA
+26  4.791      0.924     0  0.000   1691.7656          NA
+27  5.690      0.846     6  1.870   1430.1406          NA
+28  3.713      0.774     6  1.219    763.8125          NA
+29  4.085      0.921     6  1.391    766.1719          NA
+30  3.324      0.636     6  1.139    750.7656          NA
+31  5.715      0.974     6  2.463   1507.0938          NA
+32  5.668      0.920     5  1.654   1738.5781          NA
+33  6.232      1.143     6  2.447   1302.9375          NA

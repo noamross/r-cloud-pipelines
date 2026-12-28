@@ -140,11 +140,11 @@
  is.data.frame(df) is not TRUE                                                                                                                                      
  Object must be coercible to an Arrow Table using `as_arrow_table()` Caused by error in `as_arrow_tab                                                               
  cannot coerce class ‘"environment"’ to a data.frame                                                                                                                
-qd_read text ALTREP (inspect line 1): @55c2447c6e78 16 STRSXP g0c0 [REF(1)] charport charvec (len=200000, ptr=0x7f1b6c007c10, not materialized)
-use_alt_rep=FALSE (inspect line 1): @55c2589962d0 16 STRSXP g0c7 [REF(1)] (len=200000, tl=0)
+qd_read text ALTREP (inspect line 1): @5601182c2438 16 STRSXP g0c0 [REF(1)] charport charvec (len=200000, ptr=0x7ff3dc007c10, not materialized)
+use_alt_rep=FALSE (inspect line 1): @56012c503ac0 16 STRSXP g0c7 [REF(1)] (len=200000, tl=0)
                     method  median_s ratio_to_fastest
-1              qd_alt_read 0.2520641         1.385386
-2            qd_noalt_read 0.4441399         2.441066
-3   qd_alt_read_then_touch 0.6004228         3.300023
-4 qd_noalt_read_then_touch 0.6052643         3.326632
-5   qd_alt_read_touch_1pct 0.1819451         1.000000
+1              qd_alt_read 0.1488594         1.453237
+2            qd_noalt_read 0.2672017         2.608551
+3   qd_alt_read_then_touch 0.3478651         3.396026
+4 qd_noalt_read_then_touch 0.3537242         3.453224
+5   qd_alt_read_touch_1pct 0.1024330         1.000000

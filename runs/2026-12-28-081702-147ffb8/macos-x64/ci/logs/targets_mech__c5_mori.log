@@ -1,0 +1,36 @@
+a: 100 default 3
+a: 100 nomori_main 3
+a: 100 mori_main 3
+a: 300 default 3
+a: 300 nomori_main 3
+a: 300 mori_main 3
+a: 300 default 4
+a: 300 mori_main 4
+              task   n                                       method wall_s
+1  a_big100_nproc3 100                    no mori, worker retrieval  9.202
+2  a_big100_nproc3 100                no mori, main retrieval (qs2)  8.136
+3  a_big100_nproc3 100        mori format_qs_shared, main retrieval  7.849
+4   b_rerun_big100 100          mori format_qs_shared: 2nd tar_make  1.353
+5  a_big300_nproc3 300                    no mori, worker retrieval 13.254
+6  a_big300_nproc3 300                no mori, main retrieval (qs2) 14.232
+7  a_big300_nproc3 300        mori format_qs_shared, main retrieval 11.064
+8   b_rerun_big300 300          mori format_qs_shared: 2nd tar_make  1.404
+9  a_big300_nproc4 300                    no mori, worker retrieval 13.910
+10 a_big300_nproc4 300        mori format_qs_shared, main retrieval 12.368
+11         c_guard  20 mutate(big,z=1) result read in fresh session  3.828
+12   d_antipattern  20 share() target cue always, memory=persistent  5.496
+13       e_parquet  20             format_parquet_shared / unshared  3.968
+   sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1       7.820     0      0   1637.1328          NA
+2       8.306     0      0   2799.8984          NA
+3       9.508     0      0   1397.9688          NA
+4       9.508     0      0   1397.9688          NA
+5       8.887     0      0   2999.6016          NA
+6      10.192     0      0   4841.1016          NA
+7      10.843     0      0   2703.0898          NA
+8      10.843     0      0   2703.0898          NA
+9      11.973     0      0   3963.8359          NA
+10     18.321     0      0   3331.1367          NA
+11      0.583     0      0    801.6719          NA
+12      0.713     0      0    756.3945          NA
+13      0.408     0      0    669.5469          NA

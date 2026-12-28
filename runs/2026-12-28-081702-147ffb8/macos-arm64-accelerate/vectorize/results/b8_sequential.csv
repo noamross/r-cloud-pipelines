@@ -1,0 +1,8 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"vectorize","running total that never drops below zero",1e+06,"for loop",0.237104844999976,5,TRUE,0,"compiling two functions once took 6.0 s","Rcpp 1.1.2",76.7646768801332,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"Reduce(accumulate = TRUE)",1.36414433300001,5,TRUE,0,"compiling two functions once took 6.0 s","Rcpp 1.1.2",441.653138469698,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"vapply() with <<-",0.499020839999957,5,TRUE,0,"compiling two functions once took 6.0 s","Rcpp 1.1.2",161.562171110646,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","running total that never drops below zero",1e+06,"Rcpp function",0.00308872328571397,5,TRUE,0,"compiling two functions once took 6.0 s","Rcpp 1.1.2",1,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"for loop",0.0782340270000077,5,TRUE,0,"compiling two functions once took 6.0 s","Rcpp 1.1.2",22.4462287558006,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"stats::filter(method = ""recursive"")",0.0221620477499869,5,TRUE,4.44089209850063e-16,"compiling two functions once took 6.0 s","Rcpp 1.1.2",6.35854260056347,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"
+"vectorize","exponential smoothing",1e+06,"Rcpp function",0.00348539738461813,5,TRUE,3.60822483003176e-16,"compiling two functions once took 6.0 s","Rcpp 1.1.2",1,"gha-macos-arm64-accelerate",3,"4.6.2","2026-12-28"

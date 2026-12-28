@@ -1,4 +1,4 @@
-duckdb: row order of GROUP BY, 100,000 groups | no ORDER BY: 8 distinct in 8 runs
+duckdb: row order of GROUP BY, 100,000 groups | no ORDER BY: 7 distinct in 8 runs
 duckdb: row order of GROUP BY, 100,000 groups | ORDER BY k: 1 distinct in 8 runs
 duckdb: aggregates of decimal numbers, with ORDER BY | sum(x): 8 distinct in 8 runs
 duckdb: aggregates of decimal numbers, with ORDER BY | avg(x): 8 distinct in 8 runs

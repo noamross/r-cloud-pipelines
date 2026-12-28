@@ -1,82 +1,82 @@
 ! Project is not synced. Run: rig proj sync
 DT_groupby_sum n=1e+07
-    method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.0666663         1.000000             TRUE
- threads_2 0.0871725         1.307595             TRUE
- threads_1 0.1169454         1.754190             TRUE
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.04765015         1.000000             TRUE
+ threads_2 0.05376680         1.128366             TRUE
+ threads_1 0.08034340         1.686110             TRUE
 DT_groupby_mean n=1e+07
-    method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.0677449         1.000000             TRUE
- threads_2 0.0771323         1.138570             TRUE
- threads_1 0.1184686         1.748745             TRUE
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.04713280         1.000000             TRUE
+ threads_2 0.05595660         1.187211             TRUE
+ threads_1 0.07995235         1.696321             TRUE
 DT_forder_dbl n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.6598855         1.000000             TRUE
- threads_2 0.7278543         1.103001             TRUE
- threads_1 0.9115041         1.381306             TRUE
+ threads_4 0.5506873         1.000000             TRUE
+ threads_2 0.5613547         1.019371             TRUE
+ threads_1 0.7246628         1.315924             TRUE
 DT_forder_int n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.1956677         1.000000             TRUE
- threads_2 0.2261508         1.155790             TRUE
- threads_1 0.4002934         2.045782             TRUE
+ threads_4 0.1582240         1.000000             TRUE
+ threads_2 0.1903475         1.203026             TRUE
+ threads_1 0.3547506         2.242079             TRUE
 DT_uniqueN_int n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.1949145         1.000000             TRUE
- threads_2 0.2427246         1.245288             TRUE
- threads_1 0.4179700         2.144376             TRUE
+ threads_4 0.1825194         1.000000             TRUE
+ threads_2 0.1907815         1.045267             TRUE
+ threads_1 0.3634547         1.991321             TRUE
 collapse_fsum_matrix_cols n=1e+07
-    method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.0017331         1.000000             TRUE
- threads_2 0.0017394         1.003635             TRUE
- threads_1 0.0024113         1.391322             TRUE
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.00127370         1.000000             TRUE
+ threads_2 0.00135540         1.064144             TRUE
+ threads_1 0.00223205         1.752414             TRUE
 collapse_fmean_matrix_cols n=1e+07
     method   median_s ratio_to_fastest identical_to_ref
- threads_4 0.00161500         1.000000             TRUE
- threads_2 0.00162640         1.007059             TRUE
- threads_1 0.00245055         1.517368             TRUE
+ threads_4 0.00128395         1.000000             TRUE
+ threads_2 0.00142215         1.107637             TRUE
+ threads_1 0.00265420         2.067214             TRUE
 collapse_fsum_grouped_vec n=1e+07
-    method  median_s ratio_to_fastest identical_to_ref
- threads_2 0.0397128         1.000000             TRUE
- threads_1 0.0398192         1.002679             TRUE
- threads_4 0.0413160         1.040370             TRUE
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.02360190         1.000000             TRUE
+ threads_2 0.02400335         1.017009             TRUE
+ threads_1 0.02432770         1.030752             TRUE
 collapse_fmedian_grouped n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.1789786         1.000000             TRUE
- threads_2 0.1992916         1.113494             TRUE
- threads_1 0.2892113         1.615899             TRUE
+ threads_4 0.1249120         1.000000             TRUE
+ threads_2 0.1458628         1.167725             TRUE
+ threads_1 0.2105819         1.685842             TRUE
 collapse_fnth90_grouped n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.1610874         1.000000             TRUE
- threads_2 0.1905329         1.182792             TRUE
- threads_1 0.2705706         1.679651             TRUE
+ threads_4 0.1304955         1.000000             TRUE
+ threads_2 0.1332392         1.021025             TRUE
+ threads_1 0.1998432         1.531418             TRUE
 collapse_fmedian_matrix_cols n=1e+07
-    method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.0314489          1.00000             TRUE
- threads_2 0.0586412          1.86465             TRUE
- threads_1 0.1153228          3.66699             TRUE
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.02763350         1.000000             TRUE
+ threads_2 0.04899145         1.772901             TRUE
+ threads_1 0.09424400         3.410498             TRUE
 kit_iif n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_4 0.0133749         1.000000             TRUE
- threads_2 0.0234500         1.753284             TRUE
- threads_1 0.0464924         3.476093             TRUE
+ threads_4 0.0119337         1.000000             TRUE
+ threads_2 0.0205571         1.722609             TRUE
+ threads_1 0.0396872         3.325641             TRUE
 kit_psort_dbl n=1e+07
     method  median_s ratio_to_fastest identical_to_ref
- threads_1 0.6869791         1.000000             TRUE
- threads_4 0.6905147         1.005147             TRUE
- threads_2 0.6935178         1.009518             TRUE
+ threads_4 0.5697864         1.000000             TRUE
+ threads_1 0.5763347         1.011493             TRUE
+ threads_2 0.5784662         1.015233             TRUE
 There were 15 warnings (use warnings() to see them)
 Rfast_colMedians n=1e+07
     method   median_s ratio_to_fastest identical_to_ref
- threads_4 0.03935355         1.000000             TRUE
- threads_2 0.05698380         1.447996             TRUE
- threads_1 0.11541880         2.932869             TRUE
+ threads_4 0.02738705         1.000000             TRUE
+ threads_2 0.05169670         1.887633             TRUE
+ threads_1 0.10100740         3.688145             TRUE
 Rfast_colVars n=1e+07
     method   median_s ratio_to_fastest identical_to_ref
- threads_4 0.00338910         1.000000             TRUE
- threads_2 0.00589340         1.738928             TRUE
- threads_1 0.01156465         3.412307             TRUE
+ threads_4 0.00229165         1.000000             TRUE
+ threads_2 0.00367560         1.603910             TRUE
+ threads_1 0.00677985         2.958502             TRUE
 Rfast_colsums n=1e+07
-    method   median_s ratio_to_fastest identical_to_ref
- threads_4 0.00151795         1.000000             TRUE
- threads_2 0.00217155         1.430581             TRUE
- threads_1 0.00417255         2.748806             TRUE
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.0012608         1.000000             TRUE
+ threads_2 0.0013870         1.100095             TRUE
+ threads_1 0.0026134         2.072811             TRUE

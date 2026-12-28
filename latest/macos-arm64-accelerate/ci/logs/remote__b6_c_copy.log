@@ -1,14 +1,14 @@
 filter and compute, half of 5,000,000 rows
-  dbGetQuery(), then nanoparquet::write_parquet()    0.760 s  same TRUE  gap 0e+00
-  dbGetQuery(), then arrow::write_parquet()         0.740 s  same TRUE  gap 0e+00
-  dbGetQuery(), then qs2::qs_save()                 0.583 s  same TRUE  gap 5e-07
-  COPY (...) TO, duckdb writes the file             0.255 s  same TRUE  gap 0e+00
-  COPY (...) TO, all on 1 thread                    0.609 s  same TRUE  gap 0e+00
-  dbGetQuery(), then nanoparquet, all on 1 thread    0.733 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet::write_parquet()    0.713 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         0.677 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.567 s  same TRUE  gap 5e-07
+  COPY (...) TO, duckdb writes the file             0.293 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.602 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.693 s  same TRUE  gap 0e+00
 aggregate 5,000,000 rows to 50,000 groups
-  dbGetQuery(), then nanoparquet::write_parquet()    0.120 s  same TRUE  gap 0e+00
-  dbGetQuery(), then arrow::write_parquet()         0.140 s  same TRUE  gap 0e+00
-  dbGetQuery(), then qs2::qs_save()                 0.113 s  same TRUE  gap 3e-05
-  COPY (...) TO, duckdb writes the file             0.118 s  same TRUE  gap 0e+00
-  COPY (...) TO, all on 1 thread                    0.248 s  same TRUE  gap 0e+00
-  dbGetQuery(), then nanoparquet, all on 1 thread    0.275 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet::write_parquet()    0.150 s  same TRUE  gap 0e+00
+  dbGetQuery(), then arrow::write_parquet()         0.121 s  same TRUE  gap 0e+00
+  dbGetQuery(), then qs2::qs_save()                 0.167 s  same TRUE  gap 3e-05
+  COPY (...) TO, duckdb writes the file             0.114 s  same TRUE  gap 0e+00
+  COPY (...) TO, all on 1 thread                    0.221 s  same TRUE  gap 0e+00
+  dbGetQuery(), then nanoparquet, all on 1 thread    0.220 s  same TRUE  gap 0e+00

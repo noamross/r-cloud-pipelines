@@ -1,0 +1,81 @@
+DT_groupby_sum n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.06157202         1.000000             TRUE
+ threads_2 0.08817737         1.432101             TRUE
+ threads_1 0.14105410         2.290880             TRUE
+DT_groupby_mean n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.06193403         1.000000             TRUE
+ threads_2 0.08728861         1.409380             TRUE
+ threads_1 0.14001591         2.260726             TRUE
+DT_forder_dbl n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.4500192         1.000000             TRUE
+ threads_2 0.5733468         1.274050             TRUE
+ threads_1 0.8050272         1.788873             TRUE
+DT_forder_int n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.1089947         1.000000             TRUE
+ threads_2 0.2030002         1.862478             TRUE
+ threads_1 0.3889255         3.568297             TRUE
+DT_uniqueN_int n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.1153685         1.000000             TRUE
+ threads_2 0.2127931         1.844465             TRUE
+ threads_1 0.4043936         3.505236             TRUE
+collapse_fsum_matrix_cols n=1e+07
+    method    median_s ratio_to_fastest identical_to_ref
+ threads_4 0.000903051         1.000000             TRUE
+ threads_2 0.001847596         2.045949             TRUE
+ threads_1 0.004109352         4.550520             TRUE
+collapse_fmean_matrix_cols n=1e+07
+    method    median_s ratio_to_fastest identical_to_ref
+ threads_4 0.001207222         1.000000             TRUE
+ threads_2 0.002412937         1.998752             TRUE
+ threads_1 0.004834021         4.004252             TRUE
+collapse_fsum_grouped_vec n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.05556385         1.000000             TRUE
+ threads_1 0.05633425         1.013865             TRUE
+ threads_2 0.05639592         1.014975             TRUE
+collapse_fmedian_grouped n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.1693631         1.000000             TRUE
+ threads_2 0.2170923         1.281816             TRUE
+ threads_1 0.2999444         1.771014             TRUE
+collapse_fnth90_grouped n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.1673343         1.000000             TRUE
+ threads_2 0.2105479         1.258247             TRUE
+ threads_1 0.2879841         1.721010             TRUE
+collapse_fmedian_matrix_cols n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.01846952         1.000000             TRUE
+ threads_2 0.03600848         1.949616             TRUE
+ threads_1 0.07121963         3.856062             TRUE
+kit_iif n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.01363687         1.000000             TRUE
+ threads_2 0.02735804         2.006182             TRUE
+ threads_1 0.05119450         3.754125             TRUE
+kit_psort_dbl n=1e+07
+    method  median_s ratio_to_fastest identical_to_ref
+ threads_4 0.9452911         1.000000             TRUE
+ threads_1 0.9519689         1.007064             TRUE
+ threads_2 0.9628874         1.018615             TRUE
+There were 15 warnings (use warnings() to see them)
+Rfast_colMedians n=1e+07
+    method   median_s ratio_to_fastest identical_to_ref
+ threads_4 0.01702964         1.000000             TRUE
+ threads_2 0.03367067         1.977181             TRUE
+ threads_1 0.06782681         3.982869             TRUE
+Rfast_colVars n=1e+07
+    method    median_s ratio_to_fastest identical_to_ref
+ threads_4 0.002712604         1.000000             TRUE
+ threads_2 0.005365943         1.978152             TRUE
+ threads_1 0.010651142         3.926538             TRUE
+Rfast_colsums n=1e+07
+    method     median_s ratio_to_fastest identical_to_ref
+ threads_4 0.0009929555         1.000000             TRUE
+ threads_2 0.0020817060         2.096475             TRUE
+ threads_1 0.0042841955         4.314590             TRUE

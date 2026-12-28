@@ -1,0 +1,94 @@
+                    task    n           method     median_s ratio_to_fastest
+ rbind 100 dfs x 10 rows 1000    do_call_rbind 3.112605e-03        63.944547
+ rbind 100 dfs x 10 rows 1000       list_rbind 3.105766e-04         6.380405
+ rbind 100 dfs x 10 rows 1000        rbindlist 1.693641e-04         3.479372
+ rbind 100 dfs x 10 rows 1000 collapse_rowbind 4.999910e-05         1.027169
+ rbind 100 dfs x 10 rows 1000   collapse_rbind 4.867662e-05         1.000000
+ rbind 100 dfs x 10 rows 1000     Reduce_rbind 8.022723e-03       164.816756
+ rbind 100 dfs x 10 rows 1000        vec_rbind 3.445972e-04         7.079315
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                     task     n           method     median_s ratio_to_fastest
+ rbind 1000 dfs x 10 rows 10000    do_call_rbind 0.0336225050        85.509040
+ rbind 1000 dfs x 10 rows 10000       list_rbind 0.0034035421         8.655917
+ rbind 1000 dfs x 10 rows 10000        rbindlist 0.0007536841         1.916776
+ rbind 1000 dfs x 10 rows 10000 collapse_rowbind 0.0003932041         1.000000
+ rbind 1000 dfs x 10 rows 10000   collapse_rbind 0.0003937091         1.001284
+ rbind 1000 dfs x 10 rows 10000     Reduce_rbind 0.2103510081       534.966467
+ rbind 1000 dfs x 10 rows 10000        vec_rbind 0.0100190574        25.480552
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                      task     n           method   median_s ratio_to_fastest
+ rbind 10000 dfs x 10 rows 1e+05    do_call_rbind 0.36891580        51.013986
+ rbind 10000 dfs x 10 rows 1e+05       list_rbind 0.05226187         7.226815
+ rbind 10000 dfs x 10 rows 1e+05        rbindlist 0.02039652         2.820448
+ rbind 10000 dfs x 10 rows 1e+05 collapse_rowbind 0.00723166         1.000000
+ rbind 10000 dfs x 10 rows 1e+05   collapse_rbind 0.01923253         2.659490
+ rbind 10000 dfs x 10 rows 1e+05        vec_rbind 0.77784036       107.560415
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                      task     n           method     median_s ratio_to_fastest
+ rbind 100 dfs x 1000 rows 1e+05    do_call_rbind 0.0137666180        67.004832
+ rbind 100 dfs x 1000 rows 1e+05       list_rbind 0.0011673831         5.681883
+ rbind 100 dfs x 1000 rows 1e+05        rbindlist 0.0008976661         4.369117
+ rbind 100 dfs x 1000 rows 1e+05 collapse_rowbind 0.0002111011         1.027470
+ rbind 100 dfs x 1000 rows 1e+05   collapse_rbind 0.0002054571         1.000000
+ rbind 100 dfs x 1000 rows 1e+05     Reduce_rbind 0.1834714331       892.991473
+ rbind 100 dfs x 1000 rows 1e+05        vec_rbind 0.0017478961         8.507353
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                       task     n           method    median_s ratio_to_fastest
+ rbind 10 dfs x 100000 rows 1e+06    do_call_rbind 0.043583880        28.312250
+ rbind 10 dfs x 100000 rows 1e+06       list_rbind 0.007832328         5.087909
+ rbind 10 dfs x 100000 rows 1e+06        rbindlist 0.008410854         5.463722
+ rbind 10 dfs x 100000 rows 1e+06 collapse_rowbind 0.001797675         1.167776
+ rbind 10 dfs x 100000 rows 1e+06   collapse_rbind 0.001539400         1.000000
+ rbind 10 dfs x 100000 rows 1e+06     Reduce_rbind 0.138681238        90.087846
+ rbind 10 dfs x 100000 rows 1e+06        vec_rbind 0.011898971         7.729615
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+                     task     n           method    median_s ratio_to_fastest
+ rbind 5 dfs x 1e+06 rows 5e+06    do_call_rbind 0.153765721        17.579841
+ rbind 5 dfs x 1e+06 rows 5e+06       list_rbind 0.067825206         7.754370
+ rbind 5 dfs x 1e+06 rows 5e+06        rbindlist 0.102502759        11.719011
+ rbind 5 dfs x 1e+06 rows 5e+06 collapse_rowbind 0.008746707         1.000000
+ rbind 5 dfs x 1e+06 rows 5e+06   collapse_rbind 0.009351287         1.069121
+ rbind 5 dfs x 1e+06 rows 5e+06     Reduce_rbind 0.274794613        31.416922
+ rbind 5 dfs x 1e+06 rows 5e+06        vec_rbind 0.063898830         7.305473
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE

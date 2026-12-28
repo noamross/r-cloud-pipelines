@@ -1,0 +1,89 @@
+c list: 168.6 Mb
+      method size_mb write_s read_s identical equal_ignoring_attrs
+    rds_gzip    11.3    2.69   1.30      TRUE                 TRUE
+    rds_none    33.1    0.98   1.37      TRUE                 TRUE
+      qs2_t1    10.4    0.68   0.41      TRUE                 TRUE
+      qs2_t4    10.4    0.49   0.84      TRUE                 TRUE
+   qs2_t1_l1    10.5    0.57   0.40      TRUE                 TRUE
+   qs2_t4_l1    10.5    0.44   0.85      TRUE                 TRUE
+       qd_t1     9.0    0.34   0.39      TRUE                 TRUE
+       qd_t4     9.0    0.27   0.42      TRUE                 TRUE
+         rws     8.3    0.46   0.64      TRUE                 TRUE
+    rws_fast    10.1    0.35   0.18      TRUE                 TRUE
+ rws_compact     8.3    0.49   0.65      TRUE                 TRUE
+    rws_none    15.4    0.28   0.14      TRUE                 TRUE
+Warning message:
+Some expressions had a GC in every iteration; so filtering is disabled. 
+WRITE FAIL c_listcol np_zstd: Cannot write a list as a Parquet BYTE_ARRAY element when writing a list column of RAW vectors.
+      method size_mb write_s read_s identical equal_ignoring_attrs
+    rds_gzip    11.3    2.59   1.35      TRUE                 TRUE
+    rds_none    33.1    1.02   1.57      TRUE                 TRUE
+      qs2_t1    10.4    0.63   0.39      TRUE                 TRUE
+      qs2_t4    10.4    0.41   0.85      TRUE                 TRUE
+   qs2_t1_l1    10.5    0.52   0.39      TRUE                 TRUE
+   qs2_t4_l1    10.5    0.39   0.73      TRUE                 TRUE
+       qd_t1     9.2    0.34   0.45      TRUE                 TRUE
+       qd_t4     9.2    0.26   0.37      TRUE                 TRUE
+         rws     8.3    0.54   0.77      TRUE                 TRUE
+    rws_fast    10.1    0.42   0.16      TRUE                 TRUE
+ rws_compact     8.3    0.57   0.62      TRUE                 TRUE
+    rws_none    15.4    0.29   0.14      TRUE                 TRUE
+  arrow_zstd     9.4    0.85   3.76     FALSE                 TRUE
+   duck_zstd     9.0    6.74   2.29     FALSE                 TRUE
+Warning message:
+Some expressions had a GC in every iteration; so filtering is disabled. 
+          used (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 1179069 63.0    7460876 398.5         NA  9326094 498.1
+Vcells 2034507 15.6   24003852 183.2      16384 26912323 205.4
+        method size_mb write_s read_s identical equal_ignoring_attrs
+      rds_gzip   183.1   10.91   1.31      TRUE                 TRUE
+      rds_none   190.7    0.37   0.36      TRUE                 TRUE
+        qs2_t1   168.1    0.98   0.36      TRUE                 TRUE
+        qs2_t4   168.1    0.99   0.17      TRUE                 TRUE
+     qs2_t1_l1   168.2    0.70   0.45      TRUE                 TRUE
+     qs2_t4_l1   168.2    0.58   0.23      TRUE                 TRUE
+         qd_t1   168.1    1.11   0.54      TRUE                 TRUE
+         qd_t4   168.1    0.96   0.50      TRUE                 TRUE
+           rws   168.3    0.41   0.38      TRUE                 TRUE
+      rws_fast   168.3    0.41   0.34      TRUE                 TRUE
+   rws_compact   168.3    0.98   0.82      TRUE                 TRUE
+      rws_none   190.7    0.22   0.19      TRUE                 TRUE
+    np_zstd_df   191.5    6.49   0.62     FALSE                 TRUE
+ arrow_zstd_df   222.4    3.87   1.58     FALSE                 TRUE
+          used (Mb) gc trigger   (Mb) limit (Mb)  max used   (Mb)
+Ncells 1219330 65.2    3819969  204.1         NA   9326094  498.1
+Vcells 2080565 15.9  153321792 1169.8      16384 191650501 1462.2
+Warning message:
+Some expressions had a GC in every iteration; so filtering is disabled. 
+function (x, p) 
+qs2::qd_save(x, p, nthreads = 1)
+<bytecode: 0x7f92c862d858>
+Objects of type language are not supported in qdata format; further warnings for this type are suppressed for the session
+Objects of type closure are not supported in qdata format; further warnings for this type are suppressed for the session
+Objects of type environment are not supported in qdata format; further warnings for this type are suppressed for the session
+WRITE FAIL e_model np_zstd: is.data.frame(df) is not TRUE
+WRITE FAIL e_model arrow_zstd: Object must be coercible to an Arrow Table using `as_arrow_table()`
+Caused by error in `as_arrow_table()`:
+! No method for `as_arrow_table()` for object of class list
+   method size_mb write_s read_s identical equal_ignoring_attrs
+ rds_gzip    94.7    8.77   3.65      TRUE                 TRUE
+ rds_none   114.4    1.61   1.81      TRUE                 TRUE
+   qs2_t1    86.7    1.44   0.96      TRUE                 TRUE
+   qs2_t4    86.7    0.73   0.83      TRUE                 TRUE
+    qd_t1    33.8    0.37   0.16     FALSE                FALSE
+      rws    33.2    0.50   0.17      TRUE                 TRUE
+qd_t1: classes = fit=lm, fn=NULL, e=NULL; fit$terms env: environment
+zap ERR: there is no package called ‘zap’
+zap READ ERR: there is no package called ‘zap’
+qs2_t1: classes = fit=lm, fn=function, e=environment; fit$terms env: environment
+   method size_mb write_s read_s identical equal_ignoring_attrs
+ rds_none   267.0    0.49   0.46      TRUE                 TRUE
+   qs2_t1   210.4    1.63   0.46      TRUE                 TRUE
+   qs2_t4   210.4    0.86   0.24      TRUE                 TRUE
+    qd_t1   209.7    2.09   0.49      TRUE                 TRUE
+      rws    21.0    0.06   0.05      TRUE                 TRUE
+ rws_fast    21.0    0.06   0.03      TRUE                 TRUE
+ rws_none    26.7    0.02   0.02      TRUE                 TRUE
+           used  (Mb) gc trigger  (Mb) limit (Mb)  max used   (Mb)
+Ncells  1745020  93.2    3819969 204.1         NA   9326094  498.1
+Vcells 28835237 220.0  118285174 902.5      16384 191650501 1462.2

@@ -1,18 +1,18 @@
             task  n                                        method wall_s
-1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf 27.733
-2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1 44.781
-3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf 21.940
-4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1 36.248
-5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf  8.833
-6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1 30.245
-7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  7.152
-8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1 23.024
-  sum_meta_s loads load_s peak_rss_mb sys_peak_mb
-1     79.860     0      0   1198.4922   1275.5391
-2    105.683     0      0   1201.6836   1131.8008
-3     64.908     0      0   1149.8086   1096.6133
-4     73.221     0      0   1130.2070   1096.7188
-5     11.444     0      0   1190.1914   1124.2852
-6     41.413     0      0   1074.5469   1011.3867
-7      8.646     0      0   1133.9727   1087.0430
-8     17.717     0      0    943.5391    916.7969
+1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf 38.798
+2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1 42.308
+3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf 21.713
+4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1 33.334
+5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf  9.782
+6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1 23.856
+7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  5.655
+8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1 13.477
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1    128.287     0      0    1188.668          NA
+2    101.021     0      0    1210.555          NA
+3     64.298     0      0    1161.434          NA
+4     70.860     0      0    1140.188          NA
+5     14.042     0      0    1171.797          NA
+6     34.011     0      0    1106.688          NA
+7      8.436     0      0    1130.859          NA
+8     11.716     0      0    1037.352          NA

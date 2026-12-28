@@ -1,0 +1,18 @@
+            task  n                                        method wall_s
+1   24x2s_nproc4 24       packages global(6 heavy); tasks_max Inf 38.798
+2   24x2s_nproc4 24         packages global(6 heavy); tasks_max 1 42.308
+3   24x2s_nproc4 24 packages per-target(2 targets); tasks_max Inf 21.713
+4   24x2s_nproc4 24   packages per-target(2 targets); tasks_max 1 33.334
+5 24x0.2s_nproc4 24       packages global(6 heavy); tasks_max Inf  9.782
+6 24x0.2s_nproc4 24         packages global(6 heavy); tasks_max 1 23.856
+7 24x0.2s_nproc4 24 packages per-target(2 targets); tasks_max Inf  5.655
+8 24x0.2s_nproc4 24   packages per-target(2 targets); tasks_max 1 13.477
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1    128.287     0      0    1188.668          NA
+2    101.021     0      0    1210.555          NA
+3     64.298     0      0    1161.434          NA
+4     70.860     0      0    1140.188          NA
+5     14.042     0      0    1171.797          NA
+6     34.011     0      0    1106.688          NA
+7      8.436     0      0    1130.859          NA
+8     11.716     0      0    1037.352          NA

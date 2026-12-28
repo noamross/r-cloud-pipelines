@@ -1,0 +1,45 @@
+        task   n             method wall_s sum_meta_s loads load_s peak_rss_mb
+1  big300_gc 300   serial gc=0 rep1  7.721      0.948     6  3.818    1062.906
+2  big300_gc 300   serial gc=1 rep1  7.957      0.878     6  3.687    1064.016
+3  big300_gc 300  serial gc=10 rep1  8.232      1.010     6  3.817    1084.750
+4  big300_gc 300  nproc=3 gc=0 rep1 10.050      2.240     6  6.618    2612.375
+5  big300_gc 300  nproc=3 gc=1 rep1 10.592      2.220     6  5.914    2622.172
+6  big300_gc 300 nproc=3 gc=10 rep1  9.759      1.810     6  5.662    2617.156
+7  big300_gc 300   serial gc=0 rep2  8.397      1.118     6  3.961    1059.594
+8  big300_gc 300   serial gc=1 rep2  8.953      1.120     6  4.041    1059.375
+9  big300_gc 300  serial gc=10 rep2  9.096      1.341     6  4.205    1067.672
+10 big300_gc 300  nproc=3 gc=0 rep2  9.375      1.690     6  5.570    2435.672
+11 big300_gc 300  nproc=3 gc=1 rep2  9.395      1.496     6  5.880    2609.719
+12 big300_gc 300 nproc=3 gc=10 rep2 10.463      2.039     6  6.650    2603.469
+13 big300_gc 300   serial gc=0 rep3  9.846      1.449     6  4.659    1089.281
+14 big300_gc 300   serial gc=1 rep3 11.044      2.036     6  4.621    1055.250
+15 big300_gc 300  serial gc=10 rep3 10.306      2.124     6  4.171    1059.781
+16 big300_gc 300  nproc=3 gc=0 rep3 10.602      2.410     6  6.590    2604.156
+17 big300_gc 300  nproc=3 gc=1 rep3 12.539      3.015     6  8.408    2607.844
+18 big300_gc 300 nproc=3 gc=10 rep3 10.603      2.064     6  5.704    2607.922
+   pss_peak_mb
+1           NA
+2           NA
+3           NA
+4           NA
+5           NA
+6           NA
+7           NA
+8           NA
+9           NA
+10          NA
+11          NA
+12          NA
+13          NA
+14          NA
+15          NA
+16          NA
+17          NA
+18          NA
+            cfg wall_s peak_rss_mb
+1  nproc=3 gc=0 10.050    2604.156
+2  nproc=3 gc=1 10.592    2609.719
+3 nproc=3 gc=10 10.463    2607.922
+4   serial gc=0  8.397    1062.906
+5   serial gc=1  8.953    1059.375
+6  serial gc=10  9.096    1067.672

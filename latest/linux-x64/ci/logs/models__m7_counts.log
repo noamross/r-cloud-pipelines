@@ -1,9 +1,9 @@
 glm(family = binomial)                         rows   40  max diff 1.1e-13  shift 1.9e-12 se  se ratio 1.000 to 1.000
-glm(family = poisson)                          rows  136  max diff 8.8e-16  shift 2.3e-14 se  se ratio 1.000 to 1.000
-glm(family = quasipoisson)                     rows  136  max diff 8.8e-16  shift 2.3e-14 se  se ratio 6.130 to 6.130
-lm()                                           rows  132  max diff 3.4e-15  shift 7.1e-14 se  se ratio 6.224 to 6.224
-nls()                                          rows  132  max diff 1.1e-15  shift 2.3e-14 se  se ratio 6.224 to 6.224
-loess()                                        rows   41  max diff 4.4e-15  shift 1.3e-13 se  se ratio 11.531 to 11.531
+glm(family = poisson)                          rows  136  max diff 1.4e-15  shift 3.6e-14 se  se ratio 1.000 to 1.000
+glm(family = quasipoisson)                     rows  136  max diff 1.4e-15  shift 3.7e-14 se  se ratio 6.130 to 6.130
+lm()                                           rows  132  max diff 4.0e-15  shift 8.5e-14 se  se ratio 6.224 to 6.224
+nls()                                          rows  132  max diff 9.6e-16  shift 5.6e-14 se  se ratio 6.224 to 6.224
+loess()                                        rows   41  max diff 1.8e-15  shift 7.0e-14 se  se ratio 11.531 to 11.531
 glmnet::glmnet(family = "binomial")            rows   40  max diff 3.1e-15  shift NA se  se ratio NA to NA
 mgcv::gam(family = binomial)                   rows   40  max diff 1.2e-04  shift 3.0e-03 se  se ratio 0.998 to 1.000
 mgcv::gam(family = gaussian)                   rows  248  max diff 2.8e-01  shift 5.7e+00 se  se ratio 1.909 to 3.196

@@ -1,0 +1,31 @@
+terra::wrap(), stored as qs
+                        task       n                      method wall_s
+1           build everything 1.6e+07 terra::wrap(), stored as qs 10.173
+2 after editing every reader 1.6e+07 terra::wrap(), stored as qs  7.116
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1     12.536     0      0    2948.156          NA
+2     12.536     0      0    2542.969          NA
+geotargets::tar_terra_rast()
+                        task       n                       method wall_s
+1           build everything 1.6e+07 geotargets::tar_terra_rast()  9.466
+2 after editing every reader 1.6e+07 geotargets::tar_terra_rast()  6.892
+  sum_meta_s loads load_s peak_rss_mb pss_peak_mb
+1      4.785     0      0    2141.047          NA
+2      4.785     0      0    1360.203          NA
+geotargets::tar_terra_rast(), retrieval = "main"
+                        task       n
+1           build everything 1.6e+07
+2 after editing every reader 1.6e+07
+                                            method wall_s sum_meta_s loads
+1 geotargets::tar_terra_rast(), retrieval = "main" 10.663      5.641     0
+2 geotargets::tar_terra_rast(), retrieval = "main" 11.077      5.641     0
+  load_s peak_rss_mb pss_peak_mb
+1      0    3283.109          NA
+2      0    3605.688          NA
+GeoTIFF as a file target
+                        task       n                   method wall_s sum_meta_s
+1           build everything 1.6e+07 GeoTIFF as a file target  7.613     10.552
+2 after editing every reader 1.6e+07 GeoTIFF as a file target  5.032     10.552
+  loads load_s peak_rss_mb pss_peak_mb
+1     0      0    2138.453          NA
+2     0      0    1285.688          NA
