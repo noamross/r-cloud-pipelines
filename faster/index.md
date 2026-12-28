@@ -1,6 +1,6 @@
 # Faster pipelines
 
-The way that you write a step often decides how long it takes. We timed several ways to do the same job for 229 jobs. In 97 of them the slowest way took at least ten times as long as the fastest, and in 187 at least twice as long. These pages say which way to take, and whether it gives the same result.
+The way that you write a step often decides how long it takes. We timed several ways to do the same job for 230 jobs. In 99 of them the slowest way took at least ten times as long as the fastest, and in 186 at least twice as long. These pages say which way to take, and whether it gives the same result.
 
 ## Guides
 
@@ -36,23 +36,23 @@ The names of tasks and methods are those in the scripts. The page of each topic 
 
 | Topic                                       | Task                                        | Ratio  | Fastest                                      | Slowest                         |
 | :------------------------------------------ | :------------------------------------------ | -----: | :------------------------------------------- | :------------------------------ |
-| [Vectorization](../benchmarks/vectorize.md) | combine 5 tables x 100000 keys              | 4,138x | cbind\_cols                                  | reduce\_merge                   |
-| [Storage formats](../benchmarks/storage.md) | ggmeans\_read                               | 1,594x | plot\_built\_by\_small\_function             | plot\_built\_in\_data\_function |
-| [Fast functions](../benchmarks/fastfns.md)  | grouped\_quantile90\_chr\_many              | 911x   | collapse\_fnth\_GRP †                        | dplyr                           |
-| [Fast functions](../benchmarks/fastfns.md)  | grouped\_sum\_chr\_many                     | 800x   | collapse\_GRP                                | base\_aggregate †               |
-| [Vectorization](../benchmarks/vectorize.md) | rbind 100 dfs x 1000 rows                   | 746x   | collapse\_rbind                              | Reduce\_rbind                   |
-| [Model fitting](../benchmarks/models.md)    | lasso logistic path, same data              | 705x   | glmnet::glmnet(weights = n) on distinct rows | glmnet::glmnet() on all rows    |
-| [Model fitting](../benchmarks/models.md)    | one factor with 200 levels, 100,000 rows    | 536x   | collapse::fwithin() + flm()                  | lm()                            |
-| [Fast functions](../benchmarks/fastfns.md)  | grouped\_mean\_chr\_many                    | 522x   | collapse\_GRP †                              | base\_tapply                    |
-| [Vectorization](../benchmarks/vectorize.md) | row mean/sum of 10-col matrix               | 488x   | Rfast\_rowmeans                              | apply\_mean                     |
-| [Vectorization](../benchmarks/vectorize.md) | running total that never drops below zero   | 465x   | Rcpp function                                | Reduce(accumulate = TRUE)       |
-| [Vectorization](../benchmarks/vectorize.md) | rbind 1000 dfs x 10 rows                    | 454x   | collapse\_rbind                              | Reduce\_rbind                   |
-| [Model fitting](../benchmarks/models.md)    | 2,000 separate fits of 100 rows x 5 columns | 396x   | .lm.fit()                                    | fixest::feols.fit()             |
-| [Fast functions](../benchmarks/fastfns.md)  | grouped\_sum\_int\_few                      | 361x   | collapse\_GRP                                | base\_aggregate †               |
-| [Vectorization](../benchmarks/vectorize.md) | row var of 10-col matrix                    | 341x   | Rfast\_rowVars                               | apply\_var                      |
-| [Vectorization](../benchmarks/vectorize.md) | combine 20 tables x 10000 keys              | 322x   | cbind\_cols                                  | reduce\_merge                   |
+| [Vectorization](../benchmarks/vectorize.md) | combine 5 tables x 100000 keys              | 3,634x | cbind\_cols                                  | reduce\_merge                   |
+| [Storage formats](../benchmarks/storage.md) | ggmeans\_read                               | 1,647x | plot\_built\_by\_small\_function             | plot\_built\_in\_data\_function |
+| [Fast functions](../benchmarks/fastfns.md)  | grouped\_quantile90\_chr\_many              | 927x   | collapse\_fnth\_GRP †                        | dplyr                           |
+| [Fast functions](../benchmarks/fastfns.md)  | grouped\_sum\_chr\_many                     | 892x   | collapse\_GRP                                | base\_aggregate †               |
+| [Vectorization](../benchmarks/vectorize.md) | rbind 100 dfs x 1000 rows                   | 746x   | collapse\_rowbind                            | Reduce\_rbind                   |
+| [Model fitting](../benchmarks/models.md)    | lasso logistic path, same data              | 693x   | glmnet::glmnet(weights = n) on distinct rows | glmnet::glmnet() on all rows    |
+| [Fast functions](../benchmarks/fastfns.md)  | grouped\_mean\_chr\_many                    | 598x   | collapse\_GRP †                              | dplyr                           |
+| [Vectorization](../benchmarks/vectorize.md) | rbind 1000 dfs x 10 rows                    | 535x   | collapse\_rbind                              | Reduce\_rbind                   |
+| [Model fitting](../benchmarks/models.md)    | one factor with 200 levels, 100,000 rows    | 488x   | collapse::fwithin() + flm()                  | lm()                            |
+| [Vectorization](../benchmarks/vectorize.md) | running total that never drops below zero   | 445x   | Rcpp function                                | Reduce(accumulate = TRUE)       |
+| [Vectorization](../benchmarks/vectorize.md) | row mean/sum of 10-col matrix               | 442x   | Rfast\_rowmeans                              | apply\_mean                     |
+| [Vectorization](../benchmarks/vectorize.md) | row var of 10-col matrix                    | 421x   | Rfast\_rowVars                               | apply\_var                      |
+| [Model fitting](../benchmarks/models.md)    | 2,000 separate fits of 100 rows x 5 columns | 374x   | .lm.fit()                                    | fixest::feols.fit()             |
+| [Fast functions](../benchmarks/fastfns.md)  | grouped\_sum\_int\_few                      | 353x   | collapse\_GRP                                | base\_aggregate †               |
+| [Storage formats](../benchmarks/storage.md) | ggmeans\_write                              | 311x   | plot\_built\_by\_small\_function             | plot\_built\_in\_data\_function |
 
-: The 15 tasks with the largest ratio of the slowest to the fastest method. Medians over the platforms. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389). {.caption-top .table}
+: The 15 tasks with the largest ratio of the slowest to the fastest method. Medians over the platforms. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389). {.caption-top .table}
 
 :::
 

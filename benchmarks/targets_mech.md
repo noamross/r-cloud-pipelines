@@ -4,7 +4,7 @@ Small targets pipelines built end to end, where the methods are mostly pipeline 
 
 **How to read the charts.** Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method's time divided by the fastest method's time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.
 
-Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 
 ## Worker count and per-target overhead
 
@@ -16,12 +16,12 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task     | n   | Fastest                                            | Next                                 | Slowest                               |
-| :------- | :-- | :------------------------------------------------- | :----------------------------------- | :------------------------------------ |
-| 24x2s    | 24  | nproc=4 (crew) (fastest on 7 of 9)                 | nproc=3 (crew), 1.0x                 | nproc=1 crew 1 worker, 3.1x           |
-| 200x20ms | 200 | crew nproc=4 deployment worker (fastest on 6 of 9) | crew nproc=3 deployment worker, 1.0x | crew 1 worker deployment worker, 1.8x |
+| Task     | n   | Fastest                                            | Next                 | Slowest                               |
+| :------- | :-- | :------------------------------------------------- | :------------------- | :------------------------------------ |
+| 24x2s    | 24  | nproc=4 (crew) (fastest on 7 of 9)                 | nproc=3 (crew), 1.0x | nproc=1 crew 1 worker, 3.1x           |
+| 200x20ms | 200 | crew nproc=4 deployment worker (fastest on 6 of 9) | serial, 1.1x         | crew 1 worker deployment worker, 1.7x |
 
-![Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c1_nproc-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv"}
+![Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c1_nproc-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv"}
 
 ## Parallel maps inside one target with mizu
 
@@ -35,15 +35,15 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                     | n       | Fastest                                    | Next                                    | Slowest                                |
 | :----------------------- | :------ | :----------------------------------------- | :-------------------------------------- | :------------------------------------- |
-| pool\_start              | 3 to 4  | parallel PSOCK cluster (fastest on 9 of 9) | mizu\_pool, 1.3x                        | mirai daemons, 2.4x                    |
-| map\_medium              | 240     | mizu\_map .template (fastest on 8 of 9)    | parLapply (PSOCK, chunked), 1.0x        | lapply (serial), 2.5x                  |
-| map\_skewed              | 240     | mizu\_map .template (fastest on 5 of 9)    | mirai\_map, 1.0x                        | lapply (serial), 2.3x                  |
-| map\_bigconst            | 19      | mizu\_map constant (fastest on 7 of 9)     | mori::share + mirai\_map, 1.1x          | mirai\_map .args (copy per task), 2.6x |
-| map\_tiny                | 100,000 | mizu\_map .template (fastest on 9 of 9)    | parLapply (PSOCK, chunked), 1.2x        | mirai\_map, 88x                        |
-| in\_target\_main         | 500,000 | mizu pool in target (fastest on 9 of 9)    | mirai daemons in target, W chunks, 1.3x | lapply (serial), 1.7x                  |
-| in\_target\_crew\_worker | 500,000 | mizu pool in target (fastest on 9 of 9)    | mirai daemons in target, W chunks, 1.3x | lapply (serial), 1.8x                  |
+| pool\_start              | 3 to 4  | parallel PSOCK cluster (fastest on 9 of 9) | mizu\_pool, 1.2x                        | mirai daemons, 2.2x                    |
+| map\_medium              | 240     | mizu\_map .template (fastest on 6 of 9)    | parLapply (PSOCK, chunked), 1.0x        | lapply (serial), 2.5x                  |
+| map\_skewed              | 240     | mizu\_map .template (fastest on 7 of 9)    | mirai\_map, 1.0x                        | lapply (serial), 2.4x                  |
+| map\_bigconst            | 19      | mizu\_map constant (fastest on 6 of 9)     | mclapply (fork), 1.1x                   | mirai\_map .args (copy per task), 2.5x |
+| map\_tiny                | 100,000 | mizu\_map .template (fastest on 9 of 9)    | mirai\_map over W chunks, 1.2x          | mirai\_map, 86x                        |
+| in\_target\_main         | 500,000 | mizu pool in target (fastest on 9 of 9)    | mirai daemons in target, W chunks, 1.3x | lapply (serial), 1.8x                  |
+| in\_target\_crew\_worker | 500,000 | mizu pool in target (fastest on 9 of 9)    | mirai daemons in target, W chunks, 1.3x | lapply (serial), 1.9x                  |
 
-![Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c10_mizu-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv"}
+![Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c10_mizu-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv"}
 
 ## One big table and eight partial readers
 
@@ -57,12 +57,12 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                       | n         | Fastest                                                  | Next                                            | Slowest                             |
 | :------------------------- | :-------- | :------------------------------------------------------- | :---------------------------------------------- | :---------------------------------- |
-| build everything           | 1,200,000 | one parquet file, readers use duckdb (fastest on 4 of 9) | one parquet file, readers use nanoparquet, 1.0x | whole object, qs format, 1.7x       |
-| after editing every reader | 1,200,000 | one parquet file per key (fastest on 8 of 9)             | one parquet file, readers use duckdb, 1.1x      | whole object, qs format, 2.3x       |
-| after editing one reader   | 1,200,000 | one parquet file per key (fastest on 7 of 9)             | one parquet file, readers use duckdb, 1.0x      | one target, inner pool (mizu), 2.3x |
-| after new data for one key | 1,200,000 | one parquet file per key (fastest on 8 of 9)             | one parquet file, readers use nanoparquet, 1.1x | whole object, qs format, 1.8x       |
+| build everything           | 1,200,000 | one parquet file, readers use duckdb (fastest on 8 of 9) | one parquet file, readers use nanoparquet, 1.0x | whole object, qs format, 1.7x       |
+| after editing every reader | 1,200,000 | one parquet file per key (fastest on 9 of 9)             | one parquet file, readers use duckdb, 1.1x      | whole object, qs format, 2.4x       |
+| after editing one reader   | 1,200,000 | one parquet file per key (fastest on 7 of 9)             | one parquet file, readers use duckdb, 1.0x      | one target, inner pool (mizu), 2.4x |
+| after new data for one key | 1,200,000 | one parquet file per key (fastest on 8 of 9)             | one parquet file, readers use duckdb, 1.1x      | whole object, qs format, 1.8x       |
 
-![One big table and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c11_partial_readers-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c11_partial_readers.csv"}
+![One big table and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c11_partial_readers-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c11_partial_readers.csv"}
 
 ## Branches that filter one big table
 
@@ -76,9 +76,9 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                                           | n         | Fastest                                                         | Next                                      | Slowest                              |
 | :--------------------------------------------- | :-------- | :-------------------------------------------------------------- | :---------------------------------------- | :----------------------------------- |
-| 12 branches, each filters one big table by key | 1,200,000 | one parquet file, each branch reads its key (fastest on 9 of 9) | whole table, retrieval = \"worker\", 2.6x | whole table, default retrieval, 5.9x |
+| 12 branches, each filters one big table by key | 1,200,000 | one parquet file, each branch reads its key (fastest on 9 of 9) | whole table, retrieval = \"worker\", 2.7x | whole table, default retrieval, 6.2x |
 
-![Branches that filter one big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c12_keys_filter-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c12_keys_filter.csv"}
+![Branches that filter one big table. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c12_keys_filter-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c12_keys_filter.csv"}
 
 ## The cost of a small edit
 
@@ -92,9 +92,9 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                         | n   | Fastest                                                                  | Next                                                      | Slowest                                  |
 | :--------------------------- | :-- | :----------------------------------------------------------------------- | :-------------------------------------------------------- | :--------------------------------------- |
-| one changed target among 940 | 942 | tar\_make(use\_crew = FALSE, callr\_function = NULL) (fastest on 9 of 9) | tar\_make(last, use\_crew = FALSE, shortcut = TRUE), 2.2x | tar\_make() with a crew controller, 4.5x |
+| one changed target among 940 | 942 | tar\_make(use\_crew = FALSE, callr\_function = NULL) (fastest on 9 of 9) | tar\_make(last, use\_crew = FALSE, shortcut = TRUE), 2.5x | tar\_make() with a crew controller, 4.9x |
 
-![The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c13_edit_loop-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c13_edit_loop.csv"}
+![The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c13_edit_loop-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c13_edit_loop.csv"}
 
 ## What reruns after an edit or a change of version
 
@@ -106,16 +106,16 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task                                            | n   | Fastest                                                  | Next                         | Slowest                          |
-| :---------------------------------------------- | :-- | :------------------------------------------------------- | :--------------------------- | :------------------------------- |
-| switch back to an earlier version               | 4   | CAS + metadata in git (fastest on 9 of 9)                | CAS, 3.2x                    | default store, 3.5x              |
-| first build in a second checkout                | 4   | shared CAS + metadata in git (fastest on 6 of 9)         | copied store, 1.0x           | empty store, 4.0x                |
-| switch back, one parquet file with 12 readers   | 13  | local file, content hash in its name (fastest on 5 of 9) | file target in the CAS, 1.0x | local file, one fixed name, 2.9x |
-| a step is edited, its result stays the same     | 4   | 4 steps in a row, edit the second (fastest on 9 of 9)    |                              |                                  |
-| a column that no step uses changes              | 5   | a small step picks the column first (fastest on 9 of 9)  |                              |                                  |
-| a comment is added to the file of the functions | 3   | each function on its own (fastest on 8 of 9)             | functions in a list, 1.0x    | functions in an R6 class, 1.1x   |
+| Task                                            | n   | Fastest                                                  | Next                         | Slowest                               |
+| :---------------------------------------------- | :-- | :------------------------------------------------------- | :--------------------------- | :------------------------------------ |
+| switch back to an earlier version               | 4   | CAS + metadata in git (fastest on 9 of 9)                | default store, 3.3x          | default store + metadata in git, 3.4x |
+| first build in a second checkout                | 4   | shared CAS + metadata in git (fastest on 5 of 9)         | copied store, 1.0x           | empty store, 4.1x                     |
+| switch back, one parquet file with 12 readers   | 13  | local file, content hash in its name (fastest on 6 of 9) | file target in the CAS, 1.0x | local file, one fixed name, 2.6x      |
+| a step is edited, its result stays the same     | 4   | 4 steps in a row, edit the second (fastest on 9 of 9)    |                              |                                       |
+| a column that no step uses changes              | 5   | a small step picks the column first (fastest on 9 of 9)  |                              |                                       |
+| a comment is added to the file of the functions | 3   | each function on its own (fastest on 7 of 9)             | functions in a list, 1.1x    | functions in an R6 class, 1.1x        |
 
-![What reruns after an edit or a change of version. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c14_versions-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c14_versions.csv"}
+![What reruns after an edit or a change of version. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c14_versions-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c14_versions.csv"}
 
 ## One big raster and eight partial readers
 
@@ -129,10 +129,10 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                       | n          | Fastest                                      | Next                              | Slowest                                                    |
 | :------------------------- | :--------- | :------------------------------------------- | :-------------------------------- | :--------------------------------------------------------- |
-| build everything           | 16,000,000 | GeoTIFF as a file target (fastest on 9 of 9) | terra::wrap(), stored as qs, 1.1x | geotargets::tar\_terra\_rast(), retrieval = \"main\", 1.4x |
+| build everything           | 16,000,000 | GeoTIFF as a file target (fastest on 8 of 9) | terra::wrap(), stored as qs, 1.1x | geotargets::tar\_terra\_rast(), retrieval = \"main\", 1.5x |
 | after editing every reader | 16,000,000 | GeoTIFF as a file target (fastest on 9 of 9) | terra::wrap(), stored as qs, 1.2x | geotargets::tar\_terra\_rast(), retrieval = \"main\", 2.2x |
 
-![One big raster and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c15_rasters-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c15_rasters.csv"}
+![One big raster and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c15_rasters-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c15_rasters.csv"}
 
 ## Worker start-up and package loading
 
@@ -144,14 +144,14 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task            | n   | Fastest                                                            | Next                                           | Slowest                                      |
-| :-------------- | :-- | :----------------------------------------------------------------- | :--------------------------------------------- | :------------------------------------------- |
-| 24x2s\_nproc4   | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 7 of 7) | packages global(6 heavy); tasks\_max Inf, 1.1x | packages global(6 heavy); tasks\_max 1, 1.7x |
-| 24x0.2s\_nproc4 | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 7 of 7) | packages global(6 heavy); tasks\_max Inf, 1.1x | packages global(6 heavy); tasks\_max 1, 3.3x |
-| 24x2s\_nproc3   | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 2 of 2) | packages global(6 heavy); tasks\_max Inf, 1.0x | packages global(6 heavy); tasks\_max 1, 1.6x |
-| 24x0.2s\_nproc3 | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 1 of 2) | packages global(6 heavy); tasks\_max Inf, 1.2x | packages global(6 heavy); tasks\_max 1, 3.3x |
+| Task            | n   | Fastest                                                            | Next                                                 | Slowest                                      |
+| :-------------- | :-- | :----------------------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------- |
+| 24x2s\_nproc4   | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 7 of 7) | packages global(6 heavy); tasks\_max Inf, 1.0x       | packages global(6 heavy); tasks\_max 1, 1.7x |
+| 24x0.2s\_nproc4 | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 7 of 7) | packages global(6 heavy); tasks\_max Inf, 1.1x       | packages global(6 heavy); tasks\_max 1, 3.6x |
+| 24x2s\_nproc3   | 24  | packages per-target(2 targets); tasks\_max Inf (fastest on 1 of 2) | packages global(6 heavy); tasks\_max Inf, 1.0x       | packages global(6 heavy); tasks\_max 1, 1.5x |
+| 24x0.2s\_nproc3 | 24  | packages global(6 heavy); tasks\_max Inf (fastest on 1 of 2)       | packages per-target(2 targets); tasks\_max Inf, 1.1x | packages global(6 heavy); tasks\_max 1, 3.3x |
 
-![Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c2_startup-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv"}
+![Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c2_startup-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv"}
 
 ## Memory settings and where data is loaded
 
@@ -163,12 +163,12 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task               | n   | Fastest                                                             | Next                                                 | Slowest                                                 |
-| :----------------- | :-- | :------------------------------------------------------------------ | :--------------------------------------------------- | :------------------------------------------------------ |
-| big300\_6consumers | 300 | serial memory=persistent storage/retrieval=main (fastest on 9 of 9) | serial memory=transient storage/retrieval=main, 1.6x | nproc=3 memory=transient storage/retrieval=worker, 1.8x |
-| big100\_6consumers | 100 | serial memory=persistent storage/retrieval=main (fastest on 9 of 9) | serial memory=auto storage/retrieval=main, 1.5x      | nproc=3 memory=transient storage/retrieval=main, 2.5x   |
+| Task               | n   | Fastest                                                             | Next                                                    | Slowest                                                 |
+| :----------------- | :-- | :------------------------------------------------------------------ | :------------------------------------------------------ | :------------------------------------------------------ |
+| big300\_6consumers | 300 | serial memory=persistent storage/retrieval=main (fastest on 9 of 9) | serial memory=auto storage/retrieval=main, 1.6x         | nproc=3 memory=transient storage/retrieval=worker, 1.9x |
+| big100\_6consumers | 100 | serial memory=persistent storage/retrieval=main (fastest on 8 of 9) | serial memory=persistent storage/retrieval=worker, 1.5x | nproc=3 memory=transient storage/retrieval=main, 2.5x   |
 
-![Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c3_memory-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv"}
+![Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c3_memory-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv"}
 
 ## Garbage collection frequency in targets
 
@@ -180,11 +180,11 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task       | n   | Fastest                              | Next                    | Slowest                 |
-| :--------- | :-- | :----------------------------------- | :---------------------- | :---------------------- |
-| big300\_gc | 300 | serial gc=0 rep3 (fastest on 3 of 9) | serial gc=10 rep2, 1.0x | nproc=3 gc=1 rep1, 1.2x |
+| Task       | n   | Fastest                              | Next                   | Slowest                 |
+| :--------- | :-- | :----------------------------------- | :--------------------- | :---------------------- |
+| big300\_gc | 300 | serial gc=0 rep3 (fastest on 3 of 9) | serial gc=0 rep2, 1.0x | nproc=3 gc=1 rep1, 1.1x |
 
-![Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c4_gc-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv"}
+![Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c4_gc-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv"}
 
 ## Sharing big targets between workers with mori
 
@@ -198,15 +198,16 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task              | n   | Fastest                                                          | Next                                | Slowest                             |
 | :---------------- | :-- | :--------------------------------------------------------------- | :---------------------------------- | :---------------------------------- |
-| a\_big100\_nproc3 | 100 | mori format\_qs\_shared, main retrieval (fastest on 8 of 8)      | no mori, main retrieval (qs2), 1.1x | no mori, worker retrieval, 1.2x     |
+| a\_big100\_nproc3 | 100 | mori format\_qs\_shared, main retrieval (fastest on 7 of 8)      | no mori, main retrieval (qs2), 1.1x | no mori, worker retrieval, 1.2x     |
 | b\_rerun\_big100  | 100 | mori format\_qs\_shared: 2nd tar\_make (fastest on 8 of 8)       |                                     |                                     |
 | a\_big300\_nproc3 | 300 | mori format\_qs\_shared, main retrieval (fastest on 8 of 8)      | no mori, worker retrieval, 1.2x     | no mori, main retrieval (qs2), 1.2x |
 | b\_rerun\_big300  | 300 | mori format\_qs\_shared: 2nd tar\_make (fastest on 8 of 8)       |                                     |                                     |
+| a\_big300\_nproc4 | 300 | mori format\_qs\_shared, main retrieval (fastest on 5 of 5)      | no mori, worker retrieval, 1.2x     |                                     |
 | c\_guard          | 20  | mutate(big,z=1) result read in fresh session (fastest on 8 of 8) |                                     |                                     |
 | d\_antipattern    | 20  | share() target cue always, memory=persistent (fastest on 8 of 8) |                                     |                                     |
 | e\_parquet        | 20  | format\_parquet\_shared / unshared (fastest on 8 of 8)           |                                     |                                     |
 
-![Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c5_mori-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c5_mori.csv"}
+![Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c5_mori-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from targets_mech/results/c5_mori.csv"}
 
 ## Cost of dynamic branching
 
@@ -218,11 +219,11 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task           | n     | Fastest                                 | Next                     | Slowest                   |
-| :------------- | :---- | :-------------------------------------- | :----------------------- | :------------------------ |
-| 1e4rows\_0.5ms | 1,000 | nproc=4 list B=1000 (fastest on 4 of 9) | serial list B=1000, 1.0x | nproc=3 list B=1000, 1.1x |
+| Task           | n     | Fastest                                | Next                      | Slowest                    |
+| :------------- | :---- | :------------------------------------- | :------------------------ | :------------------------- |
+| 1e4rows\_0.5ms | 1,000 | serial list B=1000 (fastest on 4 of 9) | serial group B=1000, 1.0x | nproc=3 group B=1000, 1.2x |
 
-![Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c6_branching-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv"}
+![Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c6_branching-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv"}
 
 ## Batching simulations with tar\_rep
 
@@ -236,9 +237,9 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task           | n     | Fastest                                                  | Next                                       | Slowest                                   |
 | :------------- | :---- | :------------------------------------------------------- | :----------------------------------------- | :---------------------------------------- |
-| 1000reps\_20ms | 1,000 | nproc=4 tar\_rep batches=1000 reps=1 (fastest on 7 of 9) | nproc=3 tar\_rep batches=1000 reps=1, 1.0x | serial tar\_rep batches=1000 reps=1, 1.8x |
+| 1000reps\_20ms | 1,000 | nproc=4 tar\_rep batches=1000 reps=1 (fastest on 7 of 9) | nproc=3 tar\_rep batches=1000 reps=1, 1.0x | serial tar\_rep batches=1000 reps=1, 1.7x |
 
-![Batching simulations with tar\_rep. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c6b_tar_rep-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv"}
+![Batching simulations with tar\_rep. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c6b_tar_rep-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv"}
 
 ## Mapping over a big table
 
@@ -250,11 +251,11 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task             | n   | Fastest                                                                                             | Next                                                                                  | Slowest                                                                               |
-| :--------------- | :-- | :-------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
-| 6branches\_200MB | 6   | nproc=3 \[retrieval=auto\]: D chunks produced per branch (dynamic chunk target) (fastest on 6 of 9) | serial \[retrieval=auto\]: B map over list-of-chunks target (one stored object), 1.1x | nproc=3 \[retrieval=auto\]: C branches use the whole table as static dependency, 1.7x |
+| Task             | n   | Fastest                                                                                             | Next                                                                                 | Slowest                                                                               |
+| :--------------- | :-- | :-------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| 6branches\_200MB | 6   | nproc=3 \[retrieval=auto\]: D chunks produced per branch (dynamic chunk target) (fastest on 8 of 9) | serial \[retrieval=auto\]: D chunks produced per branch (dynamic chunk target), 1.1x | nproc=3 \[retrieval=auto\]: C branches use the whole table as static dependency, 1.7x |
 
-![Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c6c_bigmap-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv"}
+![Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c6c_bigmap-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv"}
 
 ## Static versus dynamic branching overhead
 
@@ -266,11 +267,11 @@ Time is the wall time of one `tar_make()` on 9 platforms. Scripts: [`bench/targe
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task               | n   | Fastest                              | Next                   | Slowest                    |
-| :----------------- | :-- | :----------------------------------- | :--------------------- | :------------------------- |
-| n\_x\_50ms\_serial | 300 | dynamic map rep2 (fastest on 4 of 9) | dynamic map rep1, 1.0x | static tar\_map rep1, 1.0x |
+| Task               | n   | Fastest                              | Next                       | Slowest                |
+| :----------------- | :-- | :----------------------------------- | :------------------------- | :--------------------- |
+| n\_x\_50ms\_serial | 300 | dynamic map rep2 (fastest on 3 of 9) | static tar\_map rep1, 1.0x | dynamic map rep1, 1.0x |
 
-![Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c7_static-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv"}
+![Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c7_static-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv"}
 
 ## Threads inside a target versus branches
 
@@ -284,9 +285,9 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task      | n      | Fastest                                                               | Next                                                    | Slowest                                                 |
 | :-------- | :----- | :-------------------------------------------------------------------- | :------------------------------------------------------ | :------------------------------------------------------ |
-| dt\_6jobs | 6 to 8 | 6 branches x 8 threads, NPROC=4 (32 threads) rep1 (fastest on 5 of 9) | 6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.0x | 6 branches x 6 threads, NPROC=3 (18 threads) rep2, 1.0x |
+| dt\_6jobs | 6 to 8 | 6 branches x 8 threads, NPROC=4 (32 threads) rep1 (fastest on 4 of 9) | 6 branches x 8 threads, NPROC=4 (32 threads) rep2, 1.0x | 6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.1x |
 
-![Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c8_level-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv"}
+![Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c8_level-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv"}
 
 ## Loading only part of a stored target
 
@@ -300,15 +301,11 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                             | n   | Fastest                                                                                      | Next                                                                 | Slowest                                                                |
 | :------------------------------- | :-- | :------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- | :--------------------------------------------------------------------- |
-| a\_dependency                    | 5   | if (FALSE) big (fastest on 4 of 9)                                                           | tar\_target\_raw(deps = \'big\'), 1.0x                               | path via tar\_path\_target(big) symbol, 1.0x                           |
-| b\_serial\_300MB                 | 300 | retrieval none + duckdb filter x1 \< 0.01 (fastest on 5 of 9)                                | retrieval none + duckdb sum(x1),sum(x2), 1.0x                        | qs2 format big: retrieval none + qs2::qs\_read whole then subset, 1.8x |
+| a\_dependency                    | 5   | tar\_target\_raw(deps = \'big\') (fastest on 5 of 9)                                         | if (FALSE) big, 1.0x                                                 | path via tar\_path\_target(big) symbol, 1.0x                           |
+| b\_serial\_300MB                 | 300 | retrieval none + duckdb filter x1 \< 0.01 (fastest on 6 of 9)                                | retrieval none + duckdb sum(x1),sum(x2), 1.0x                        | qs2 format big: retrieval none + qs2::qs\_read whole then subset, 1.8x |
 | c\_nproc3\_300MB                 | 300 | nproc=3 retrieval=none storage=main, nanoparquet col\_select (fastest on 6 of 9)             | nproc=3 retrieval=none storage=worker, nanoparquet col\_select, 1.0x | nproc=3 normal retrieval=main (big shipped by main), 1.8x              |
 | d\_file\_target\_300MB           | 300 | format = file parquet target; consumer reads path with col\_select (fastest on 9 of 9)       |                                                                      |                                                                        |
-| d\_file\_target\_300MB\_uptodate | 300 | format parquet (nanoparquet) store target: up-to-date make (fastest on 6 of 9)               | format = file: up-to-date make (rehashes file), 1.0x                 |                                                                        |
+| d\_file\_target\_300MB\_uptodate | 300 | format = file: up-to-date make (rehashes file) (fastest on 5 of 9)                           | format parquet (nanoparquet) store target: up-to-date make, 1.0x     |                                                                        |
 | t\_store\_arg                    | 5   | tar\_make(store = \'alt\_store\'): tar\_path\_target(big) inside command (fastest on 9 of 9) |                                                                      |                                                                        |
 
-Stopped because it used too much memory, so missing from the table and the chart on the platforms named:
-
-* c\_nproc3\_300MB, nproc=3 normal retrieval=main (big shipped by main): linux-arm64
-
-![Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/targets_mech-results-c9_partial-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv"}
+![Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/targets_mech-results-c9_partial-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv"}

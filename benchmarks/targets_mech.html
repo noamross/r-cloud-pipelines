@@ -415,7 +415,7 @@ Settings of targets pipelines: workers, memory, storage, branches and batches.
 
 <p>Small targets pipelines built end to end, where the methods are mostly pipeline settings (worker counts, memory and storage options, branching and batching) and the time is the wall time of one build; plus parallel loops inside a single target.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).</p>
 <section id="worker-count-and-per-target-overhead" class="section level2">
 <h2 class="anchored" data-anchor-id="worker-count-and-per-target-overhead">Worker count and per-target overhead</h2>
 <p>Times a whole tar_make() on pipelines of many targets: 24 targets of 2 s of CPU each (24x2s) and 200 targets of 20 ms each (200x20ms), both ending in a combine target. Methods vary the number of workers (nproc, using crew) against a serial run, and for the tiny targets whether targets run on a worker or in the main process (deployment).</p>
@@ -464,9 +464,9 @@ Settings of targets pipelines: workers, memory, storage, branches and batches.
 </td>
 <td style="text-align: left;">crew nproc=4 deployment worker (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">crew nproc=3 deployment worker, 1.0x
+<td style="text-align: left;">serial, 1.1x
 </td>
-<td style="text-align: left;">crew 1 worker deployment worker, 1.8x
+<td style="text-align: left;">crew 1 worker deployment worker, 1.7x
 </td>
 </tr>
 </tbody>
@@ -475,7 +475,7 @@ Settings of targets pipelines: workers, memory, storage, branches and batches.
 <figure>
 <p><img src="figures/targets_mech-results-c1_nproc-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c1_nproc.csv" class="img-fluid" /></p>
 <figcaption>
-Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Worker count and per-target overhead. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -516,9 +516,9 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">parallel PSOCK cluster (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">mizu_pool, 1.3x
+<td style="text-align: left;">mizu_pool, 1.2x
 </td>
-<td style="text-align: left;">mirai daemons, 2.4x
+<td style="text-align: left;">mirai daemons, 2.2x
 </td>
 </tr>
 <tr class="even">
@@ -526,7 +526,7 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">240
 </td>
-<td style="text-align: left;">mizu_map .template (fastest on 8 of 9)
+<td style="text-align: left;">mizu_map .template (fastest on 6 of 9)
 </td>
 <td style="text-align: left;">parLapply (PSOCK, chunked), 1.0x
 </td>
@@ -538,11 +538,11 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">240
 </td>
-<td style="text-align: left;">mizu_map .template (fastest on 5 of 9)
+<td style="text-align: left;">mizu_map .template (fastest on 7 of 9)
 </td>
 <td style="text-align: left;">mirai_map, 1.0x
 </td>
-<td style="text-align: left;">lapply (serial), 2.3x
+<td style="text-align: left;">lapply (serial), 2.4x
 </td>
 </tr>
 <tr class="even">
@@ -550,11 +550,11 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">19
 </td>
-<td style="text-align: left;">mizu_map constant (fastest on 7 of 9)
+<td style="text-align: left;">mizu_map constant (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">mori::share + mirai_map, 1.1x
+<td style="text-align: left;">mclapply (fork), 1.1x
 </td>
-<td style="text-align: left;">mirai_map .args (copy per task), 2.6x
+<td style="text-align: left;">mirai_map .args (copy per task), 2.5x
 </td>
 </tr>
 <tr class="odd">
@@ -564,9 +564,9 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">mizu_map .template (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">parLapply (PSOCK, chunked), 1.2x
+<td style="text-align: left;">mirai_map over W chunks, 1.2x
 </td>
-<td style="text-align: left;">mirai_map, 88x
+<td style="text-align: left;">mirai_map, 86x
 </td>
 </tr>
 <tr class="even">
@@ -578,7 +578,7 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">mirai daemons in target, W chunks, 1.3x
 </td>
-<td style="text-align: left;">lapply (serial), 1.7x
+<td style="text-align: left;">lapply (serial), 1.8x
 </td>
 </tr>
 <tr class="odd">
@@ -590,7 +590,7 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">mirai daemons in target, W chunks, 1.3x
 </td>
-<td style="text-align: left;">lapply (serial), 1.8x
+<td style="text-align: left;">lapply (serial), 1.9x
 </td>
 </tr>
 </tbody>
@@ -599,7 +599,7 @@ Worker count and per-target overhead. Source: bench-results branch, latest/ (run
 <figure>
 <p><img src="figures/targets_mech-results-c10_mizu-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c10_mizu.csv" class="img-fluid" /></p>
 <figcaption>
-Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Parallel maps inside one target with mizu. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -638,7 +638,7 @@ Parallel maps inside one target with mizu. Source: bench-results branch, latest/
 </td>
 <td style="text-align: left;">1,200,000
 </td>
-<td style="text-align: left;">one parquet file, readers use duckdb (fastest on 4 of 9)
+<td style="text-align: left;">one parquet file, readers use duckdb (fastest on 8 of 9)
 </td>
 <td style="text-align: left;">one parquet file, readers use nanoparquet, 1.0x
 </td>
@@ -650,11 +650,11 @@ Parallel maps inside one target with mizu. Source: bench-results branch, latest/
 </td>
 <td style="text-align: left;">1,200,000
 </td>
-<td style="text-align: left;">one parquet file per key (fastest on 8 of 9)
+<td style="text-align: left;">one parquet file per key (fastest on 9 of 9)
 </td>
 <td style="text-align: left;">one parquet file, readers use duckdb, 1.1x
 </td>
-<td style="text-align: left;">whole object, qs format, 2.3x
+<td style="text-align: left;">whole object, qs format, 2.4x
 </td>
 </tr>
 <tr class="odd">
@@ -666,7 +666,7 @@ Parallel maps inside one target with mizu. Source: bench-results branch, latest/
 </td>
 <td style="text-align: left;">one parquet file, readers use duckdb, 1.0x
 </td>
-<td style="text-align: left;">one target, inner pool (mizu), 2.3x
+<td style="text-align: left;">one target, inner pool (mizu), 2.4x
 </td>
 </tr>
 <tr class="even">
@@ -676,7 +676,7 @@ Parallel maps inside one target with mizu. Source: bench-results branch, latest/
 </td>
 <td style="text-align: left;">one parquet file per key (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">one parquet file, readers use nanoparquet, 1.1x
+<td style="text-align: left;">one parquet file, readers use duckdb, 1.1x
 </td>
 <td style="text-align: left;">whole object, qs format, 1.8x
 </td>
@@ -687,7 +687,7 @@ Parallel maps inside one target with mizu. Source: bench-results branch, latest/
 <figure>
 <p><img src="figures/targets_mech-results-c11_partial_readers-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c11_partial_readers.csv" class="img-fluid" /></p>
 <figcaption>
-One big table and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+One big table and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -728,9 +728,9 @@ One big table and eight partial readers. Source: bench-results branch, latest/ (
 </td>
 <td style="text-align: left;">one parquet file, each branch reads its key (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">whole table, retrieval = &quot;worker&quot;, 2.6x
+<td style="text-align: left;">whole table, retrieval = &quot;worker&quot;, 2.7x
 </td>
-<td style="text-align: left;">whole table, default retrieval, 5.9x
+<td style="text-align: left;">whole table, default retrieval, 6.2x
 </td>
 </tr>
 </tbody>
@@ -739,7 +739,7 @@ One big table and eight partial readers. Source: bench-results branch, latest/ (
 <figure>
 <p><img src="figures/targets_mech-results-c12_keys_filter-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c12_keys_filter.csv" class="img-fluid" /></p>
 <figcaption>
-Branches that filter one big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Branches that filter one big table. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -780,9 +780,9 @@ Branches that filter one big table. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">tar_make(use_crew = FALSE, callr_function = NULL) (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE), 2.2x
+<td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE), 2.5x
 </td>
-<td style="text-align: left;">tar_make() with a crew controller, 4.5x
+<td style="text-align: left;">tar_make() with a crew controller, 4.9x
 </td>
 </tr>
 </tbody>
@@ -791,7 +791,7 @@ Branches that filter one big table. Source: bench-results branch, latest/ (runs 
 <figure>
 <p><img src="figures/targets_mech-results-c13_edit_loop-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c13_edit_loop.csv" class="img-fluid" /></p>
 <figcaption>
-The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -832,9 +832,9 @@ The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23
 </td>
 <td style="text-align: left;">CAS + metadata in git (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">CAS, 3.2x
+<td style="text-align: left;">default store, 3.3x
 </td>
-<td style="text-align: left;">default store, 3.5x
+<td style="text-align: left;">default store + metadata in git, 3.4x
 </td>
 </tr>
 <tr class="even">
@@ -842,11 +842,11 @@ The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23
 </td>
 <td style="text-align: left;">4
 </td>
-<td style="text-align: left;">shared CAS + metadata in git (fastest on 6 of 9)
+<td style="text-align: left;">shared CAS + metadata in git (fastest on 5 of 9)
 </td>
 <td style="text-align: left;">copied store, 1.0x
 </td>
-<td style="text-align: left;">empty store, 4.0x
+<td style="text-align: left;">empty store, 4.1x
 </td>
 </tr>
 <tr class="odd">
@@ -854,11 +854,11 @@ The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23
 </td>
 <td style="text-align: left;">13
 </td>
-<td style="text-align: left;">local file, content hash in its name (fastest on 5 of 9)
+<td style="text-align: left;">local file, content hash in its name (fastest on 6 of 9)
 </td>
 <td style="text-align: left;">file target in the CAS, 1.0x
 </td>
-<td style="text-align: left;">local file, one fixed name, 2.9x
+<td style="text-align: left;">local file, one fixed name, 2.6x
 </td>
 </tr>
 <tr class="even">
@@ -890,9 +890,9 @@ The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23
 </td>
 <td style="text-align: left;">3
 </td>
-<td style="text-align: left;">each function on its own (fastest on 8 of 9)
+<td style="text-align: left;">each function on its own (fastest on 7 of 9)
 </td>
-<td style="text-align: left;">functions in a list, 1.0x
+<td style="text-align: left;">functions in a list, 1.1x
 </td>
 <td style="text-align: left;">functions in an R6 class, 1.1x
 </td>
@@ -903,7 +903,7 @@ The cost of a small edit. Source: bench-results branch, latest/ (runs 2026-12-23
 <figure>
 <p><img src="figures/targets_mech-results-c14_versions-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c14_versions.csv" class="img-fluid" /></p>
 <figcaption>
-What reruns after an edit or a change of version. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+What reruns after an edit or a change of version. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -942,11 +942,11 @@ What reruns after an edit or a change of version. Source: bench-results branch, 
 </td>
 <td style="text-align: left;">16,000,000
 </td>
-<td style="text-align: left;">GeoTIFF as a file target (fastest on 9 of 9)
+<td style="text-align: left;">GeoTIFF as a file target (fastest on 8 of 9)
 </td>
 <td style="text-align: left;">terra::wrap(), stored as qs, 1.1x
 </td>
-<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = &quot;main&quot;, 1.4x
+<td style="text-align: left;">geotargets::tar_terra_rast(), retrieval = &quot;main&quot;, 1.5x
 </td>
 </tr>
 <tr class="even">
@@ -967,7 +967,7 @@ What reruns after an edit or a change of version. Source: bench-results branch, 
 <figure>
 <p><img src="figures/targets_mech-results-c15_rasters-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c15_rasters.csv" class="img-fluid" /></p>
 <figcaption>
-One big raster and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+One big raster and eight partial readers. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1008,7 +1008,7 @@ One big raster and eight partial readers. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 7 of 7)
 </td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x
 </td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.7x
 </td>
@@ -1022,7 +1022,7 @@ One big raster and eight partial readers. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.1x
 </td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.3x
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.6x
 </td>
 </tr>
 <tr class="odd">
@@ -1030,11 +1030,11 @@ One big raster and eight partial readers. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">24
 </td>
-<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 2 of 2)
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 1 of 2)
 </td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.0x
 </td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.6x
+<td style="text-align: left;">packages global(6 heavy); tasks_max 1, 1.5x
 </td>
 </tr>
 <tr class="even">
@@ -1042,9 +1042,9 @@ One big raster and eight partial readers. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">24
 </td>
-<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf (fastest on 1 of 2)
+<td style="text-align: left;">packages global(6 heavy); tasks_max Inf (fastest on 1 of 2)
 </td>
-<td style="text-align: left;">packages global(6 heavy); tasks_max Inf, 1.2x
+<td style="text-align: left;">packages per-target(2 targets); tasks_max Inf, 1.1x
 </td>
 <td style="text-align: left;">packages global(6 heavy); tasks_max 1, 3.3x
 </td>
@@ -1055,7 +1055,7 @@ One big raster and eight partial readers. Source: bench-results branch, latest/ 
 <figure>
 <p><img src="figures/targets_mech-results-c2_startup-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from targets_mech/results/c2_startup.csv" class="img-fluid" /></p>
 <figcaption>
-Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Worker start-up and package loading. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1096,9 +1096,9 @@ Worker start-up and package loading. Source: bench-results branch, latest/ (runs
 </td>
 <td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">serial memory=transient storage/retrieval=main, 1.6x
+<td style="text-align: left;">serial memory=auto storage/retrieval=main, 1.6x
 </td>
-<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=worker, 1.8x
+<td style="text-align: left;">nproc=3 memory=transient storage/retrieval=worker, 1.9x
 </td>
 </tr>
 <tr class="even">
@@ -1106,9 +1106,9 @@ Worker start-up and package loading. Source: bench-results branch, latest/ (runs
 </td>
 <td style="text-align: left;">100
 </td>
-<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 9 of 9)
+<td style="text-align: left;">serial memory=persistent storage/retrieval=main (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">serial memory=auto storage/retrieval=main, 1.5x
+<td style="text-align: left;">serial memory=persistent storage/retrieval=worker, 1.5x
 </td>
 <td style="text-align: left;">nproc=3 memory=transient storage/retrieval=main, 2.5x
 </td>
@@ -1119,7 +1119,7 @@ Worker start-up and package loading. Source: bench-results branch, latest/ (runs
 <figure>
 <p><img src="figures/targets_mech-results-c3_memory-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from targets_mech/results/c3_memory.csv" class="img-fluid" /></p>
 <figcaption>
-Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Memory settings and where data is loaded. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1160,9 +1160,9 @@ Memory settings and where data is loaded. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">serial gc=0 rep3 (fastest on 3 of 9)
 </td>
-<td style="text-align: left;">serial gc=10 rep2, 1.0x
+<td style="text-align: left;">serial gc=0 rep2, 1.0x
 </td>
-<td style="text-align: left;">nproc=3 gc=1 rep1, 1.2x
+<td style="text-align: left;">nproc=3 gc=1 rep1, 1.1x
 </td>
 </tr>
 </tbody>
@@ -1171,7 +1171,7 @@ Memory settings and where data is loaded. Source: bench-results branch, latest/ 
 <figure>
 <p><img src="figures/targets_mech-results-c4_gc-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c4_gc.csv" class="img-fluid" /></p>
 <figcaption>
-Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Garbage collection frequency in targets. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1210,7 +1210,7 @@ Garbage collection frequency in targets. Source: bench-results branch, latest/ (
 </td>
 <td style="text-align: left;">100
 </td>
-<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 8 of 8)
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 7 of 8)
 </td>
 <td style="text-align: left;">no mori, main retrieval (qs2), 1.1x
 </td>
@@ -1254,6 +1254,18 @@ Garbage collection frequency in targets. Source: bench-results branch, latest/ (
 </td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">a_big300_nproc4
+</td>
+<td style="text-align: left;">300
+</td>
+<td style="text-align: left;">mori format_qs_shared, main retrieval (fastest on 5 of 5)
+</td>
+<td style="text-align: left;">no mori, worker retrieval, 1.2x
+</td>
+<td style="text-align: left;">
+</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">c_guard
 </td>
 <td style="text-align: left;">20
@@ -1265,7 +1277,7 @@ Garbage collection frequency in targets. Source: bench-results branch, latest/ (
 <td style="text-align: left;">
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">d_antipattern
 </td>
 <td style="text-align: left;">20
@@ -1277,7 +1289,7 @@ Garbage collection frequency in targets. Source: bench-results branch, latest/ (
 <td style="text-align: left;">
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">e_parquet
 </td>
 <td style="text-align: left;">20
@@ -1293,9 +1305,9 @@ Garbage collection frequency in targets. Source: bench-results branch, latest/ (
 </table>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img src="figures/targets_mech-results-c5_mori-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 7 tasks from targets_mech/results/c5_mori.csv" class="img-fluid" /></p>
+<p><img src="figures/targets_mech-results-c5_mori-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from targets_mech/results/c5_mori.csv" class="img-fluid" /></p>
 <figcaption>
-Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Sharing big targets between workers with mori. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1334,11 +1346,11 @@ Sharing big targets between workers with mori. Source: bench-results branch, lat
 </td>
 <td style="text-align: left;">1,000
 </td>
-<td style="text-align: left;">nproc=4 list B=1000 (fastest on 4 of 9)
+<td style="text-align: left;">serial list B=1000 (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">serial list B=1000, 1.0x
+<td style="text-align: left;">serial group B=1000, 1.0x
 </td>
-<td style="text-align: left;">nproc=3 list B=1000, 1.1x
+<td style="text-align: left;">nproc=3 group B=1000, 1.2x
 </td>
 </tr>
 </tbody>
@@ -1347,7 +1359,7 @@ Sharing big targets between workers with mori. Source: bench-results branch, lat
 <figure>
 <p><img src="figures/targets_mech-results-c6_branching-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6_branching.csv" class="img-fluid" /></p>
 <figcaption>
-Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1390,7 +1402,7 @@ Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">nproc=3 tar_rep batches=1000 reps=1, 1.0x
 </td>
-<td style="text-align: left;">serial tar_rep batches=1000 reps=1, 1.8x
+<td style="text-align: left;">serial tar_rep batches=1000 reps=1, 1.7x
 </td>
 </tr>
 </tbody>
@@ -1399,7 +1411,7 @@ Cost of dynamic branching. Source: bench-results branch, latest/ (runs 2026-12-2
 <figure>
 <p><img src="figures/targets_mech-results-c6b_tar_rep-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6b_tar_rep.csv" class="img-fluid" /></p>
 <figcaption>
-Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1438,9 +1450,9 @@ Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2
 </td>
 <td style="text-align: left;">6
 </td>
-<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 6 of 9)
+<td style="text-align: left;">nproc=3 [retrieval=auto]: D chunks produced per branch (dynamic chunk target) (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">serial [retrieval=auto]: B map over list-of-chunks target (one stored object), 1.1x
+<td style="text-align: left;">serial [retrieval=auto]: D chunks produced per branch (dynamic chunk target), 1.1x
 </td>
 <td style="text-align: left;">nproc=3 [retrieval=auto]: C branches use the whole table as static dependency, 1.7x
 </td>
@@ -1451,7 +1463,7 @@ Batching simulations with tar_rep. Source: bench-results branch, latest/ (runs 2
 <figure>
 <p><img src="figures/targets_mech-results-c6c_bigmap-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c6c_bigmap.csv" class="img-fluid" /></p>
 <figcaption>
-Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1490,11 +1502,11 @@ Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-23
 </td>
 <td style="text-align: left;">300
 </td>
-<td style="text-align: left;">dynamic map rep2 (fastest on 4 of 9)
-</td>
-<td style="text-align: left;">dynamic map rep1, 1.0x
+<td style="text-align: left;">dynamic map rep2 (fastest on 3 of 9)
 </td>
 <td style="text-align: left;">static tar_map rep1, 1.0x
+</td>
+<td style="text-align: left;">dynamic map rep1, 1.0x
 </td>
 </tr>
 </tbody>
@@ -1503,7 +1515,7 @@ Mapping over a big table. Source: bench-results branch, latest/ (runs 2026-12-23
 <figure>
 <p><img src="figures/targets_mech-results-c7_static-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c7_static.csv" class="img-fluid" /></p>
 <figcaption>
-Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Static versus dynamic branching overhead. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1542,11 +1554,11 @@ Static versus dynamic branching overhead. Source: bench-results branch, latest/ 
 </td>
 <td style="text-align: left;">6 to 8
 </td>
-<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep1 (fastest on 5 of 9)
+<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep1 (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.0x
+<td style="text-align: left;">6 branches x 8 threads, NPROC=4 (32 threads) rep2, 1.0x
 </td>
-<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep2, 1.0x
+<td style="text-align: left;">6 branches x 6 threads, NPROC=3 (18 threads) rep1, 1.1x
 </td>
 </tr>
 </tbody>
@@ -1555,7 +1567,7 @@ Static versus dynamic branching overhead. Source: bench-results branch, latest/ 
 <figure>
 <p><img src="figures/targets_mech-results-c8_level-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from targets_mech/results/c8_level.csv" class="img-fluid" /></p>
 <figcaption>
-Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Threads inside a target versus branches. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1594,9 +1606,9 @@ Threads inside a target versus branches. Source: bench-results branch, latest/ (
 </td>
 <td style="text-align: left;">5
 </td>
-<td style="text-align: left;">if (FALSE) big (fastest on 4 of 9)
+<td style="text-align: left;">tar_target_raw(deps = &#39;big&#39;) (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">tar_target_raw(deps = &#39;big&#39;), 1.0x
+<td style="text-align: left;">if (FALSE) big, 1.0x
 </td>
 <td style="text-align: left;">path via tar_path_target(big) symbol, 1.0x
 </td>
@@ -1606,7 +1618,7 @@ Threads inside a target versus branches. Source: bench-results branch, latest/ (
 </td>
 <td style="text-align: left;">300
 </td>
-<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 5 of 9)
+<td style="text-align: left;">retrieval none + duckdb filter x1 &lt; 0.01 (fastest on 6 of 9)
 </td>
 <td style="text-align: left;">retrieval none + duckdb sum(x1),sum(x2), 1.0x
 </td>
@@ -1642,9 +1654,9 @@ Threads inside a target versus branches. Source: bench-results branch, latest/ (
 </td>
 <td style="text-align: left;">300
 </td>
-<td style="text-align: left;">format parquet (nanoparquet) store target: up-to-date make (fastest on 6 of 9)
+<td style="text-align: left;">format = file: up-to-date make (rehashes file) (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">format = file: up-to-date make (rehashes file), 1.0x
+<td style="text-align: left;">format parquet (nanoparquet) store target: up-to-date make, 1.0x
 </td>
 <td style="text-align: left;">
 </td>
@@ -1663,15 +1675,11 @@ Threads inside a target versus branches. Source: bench-results branch, latest/ (
 </tr>
 </tbody>
 </table>
-<p>Stopped because it used too much memory, so missing from the table and the chart on the platforms named:</p>
-<ul>
-<li>c_nproc3_300MB, nproc=3 normal retrieval=main (big shipped by main): linux-arm64</li>
-</ul>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img src="figures/targets_mech-results-c9_partial-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from targets_mech/results/c9_partial.csv" class="img-fluid" /></p>
 <figcaption>
-Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Loading only part of a stored target. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>

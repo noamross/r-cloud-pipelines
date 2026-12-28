@@ -340,7 +340,7 @@ The same query with its steps in another order, on several back ends.
 
 <p>The same query written in different orders, such as filtering before or after a join, on several back ends.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).</p>
 <section id="storing-the-result-of-an-sql-query" class="section level2">
 <h2 class="anchored" data-anchor-id="storing-the-result-of-an-sql-query">Storing the result of an SQL query</h2>
 <p>Times a duckdb query on a parquet file of 5,000,000 rows whose result is stored: fetched into R and then written, or written by duckdb itself.</p>
@@ -379,7 +379,7 @@ The same query with its steps in another order, on several back ends.
 </td>
 <td style="text-align: left;">COPY (…) TO, all on 1 thread, 2.3x
 </td>
-<td style="text-align: left;">dbGetQuery(), then arrow::write_parquet(), 3.2x
+<td style="text-align: left;">dbGetQuery(), then arrow::write_parquet(), 3.6x
 </td>
 </tr>
 <tr class="even">
@@ -387,9 +387,9 @@ The same query with its steps in another order, on several back ends.
 </td>
 <td style="text-align: left;">5,000,000
 </td>
-<td style="text-align: left;">dbGetQuery(), then qs2::qs_save() (fastest on 5 of 9)
+<td style="text-align: left;">COPY (…) TO, duckdb writes the file (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">COPY (…) TO, duckdb writes the file, 1.0x
+<td style="text-align: left;">dbGetQuery(), then qs2::qs_save(), 1.0x
 </td>
 <td style="text-align: left;">dbGetQuery(), then nanoparquet, all on 1 thread, 2.4x
 </td>
@@ -400,7 +400,7 @@ The same query with its steps in another order, on several back ends.
 <figure>
 <p><img src="figures/remote-results-copy-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from remote/results/copy.csv" class="img-fluid" /></p>
 <figcaption>
-Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -439,11 +439,11 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">2,000,000
 </td>
-<td style="text-align: left;">dt_good (fastest on 4 of 9)
+<td style="text-align: left;">duckplyr_bad (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">duckplyr_good, 1.0x
+<td style="text-align: left;">duckplyr_good, 1.1x
 </td>
-<td style="text-align: left;">dt_bad, 14x
+<td style="text-align: left;">dt_bad, 16x
 </td>
 </tr>
 <tr class="even">
@@ -453,7 +453,7 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">dt_good (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">dplyr_good, 1.8x
+<td style="text-align: left;">dplyr_good, 1.6x
 </td>
 <td style="text-align: left;">dt_bad, 20x
 </td>
@@ -463,11 +463,11 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">2,000,000
 </td>
-<td style="text-align: left;">duckplyr_good (fastest on 3 of 9)
+<td style="text-align: left;">dt_good (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">dt_good, 1.1x
+<td style="text-align: left;">duckplyr_good, 1.2x
 </td>
-<td style="text-align: left;">dt_bad, 8.2x
+<td style="text-align: left;">dt_bad, 7.9x
 </td>
 </tr>
 <tr class="even">
@@ -475,11 +475,11 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">2,000,000
 </td>
-<td style="text-align: left;">dt_good (fastest on 7 of 9)
+<td style="text-align: left;">dt_good (fastest on 5 of 9)
 </td>
 <td style="text-align: left;">duckplyr_good, 1.1x
 </td>
-<td style="text-align: left;">dt_bad, 7.0x
+<td style="text-align: left;">dt_bad, 8.2x
 </td>
 </tr>
 <tr class="odd">
@@ -487,11 +487,11 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">2,000,000
 </td>
-<td style="text-align: left;">duckplyr_good (fastest on 5 of 9)
+<td style="text-align: left;">dt_good (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">dt_good, 1.0x
+<td style="text-align: left;">duckplyr_good, 1.1x
 </td>
-<td style="text-align: left;">dplyr_bad, 4.8x
+<td style="text-align: left;">dplyr_bad, 5.1x
 </td>
 </tr>
 <tr class="even">
@@ -501,9 +501,9 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 </td>
 <td style="text-align: left;">dplyr_good (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">dt_good, 1.8x
+<td style="text-align: left;">dt_good, 2.1x
 </td>
-<td style="text-align: left;">dt_bad, 18x
+<td style="text-align: left;">dt_bad, 19x
 </td>
 </tr>
 </tbody>
@@ -512,7 +512,7 @@ Storing the result of an SQL query. Source: bench-results branch, latest/ (runs 
 <figure>
 <p><img src="figures/remote-results-ordering-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from remote/results/ordering.csv" class="img-fluid" /></p>
 <figcaption>
-Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Filter, join and aggregate order in pipelines. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>

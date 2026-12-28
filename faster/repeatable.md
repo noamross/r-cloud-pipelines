@@ -19,7 +19,7 @@ A query without `ORDER BY` may return its rows in any order^1^. How often the or
 
 :::
 
-Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23.
+Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23, 2026-12-28.
 
 End every query whose result you keep with `ORDER BY` over columns that identify a row.
 
@@ -33,13 +33,13 @@ Adding decimal numbers in a different order changes the last digits. Several thr
 
 | Code                    | Different results (worst platform) | Largest difference |
 | :---------------------- | :--------------------------------- | :----------------- |
-| `sum(x)`                | 8 in 8 runs                        | 5e-09              |
-| `avg(x)`                | 8 in 8 runs                        | 1e-12              |
+| `sum(x)`                | 8 in 8 runs                        | 6e-09              |
+| `avg(x)`                | 8 in 8 runs                        | 2e-12              |
 | `round(sum(x), 6)`      | 7 in 8 runs                        | 1e-06              |
 | `fsum(x)`               | none in 8 runs                     |                    |
 | `favg(x)`               | none in 8 runs                     |                    |
 | `sum(x::DECIMAL(18,6))` | none in 8 runs                     |                    |
-| `stddev(x)`             | 8 in 8 runs                        | 5e-13              |
+| `stddev(x)`             | 8 in 8 runs                        | 7e-13              |
 | `count(*)`              | none in 8 runs                     |                    |
 | `sum(x), 1 thread`      | none in 8 runs                     |                    |
 | `stddev(x), 1 thread`   | none in 8 runs                     |                    |
@@ -87,7 +87,7 @@ Then one sum over 4,000,000 numbers:
 
 A function that shares one sum between threads adds in an order that depends on their number. Set the number of threads yourself where the last digits matter.
 
-Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23.
+Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23, 2026-12-28.
 
 ## Random numbers in parallel code
 
@@ -107,7 +107,7 @@ Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipe
 
 :::
 
-Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23.
+Source: [`repeatable/results/runs.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv): 9 platforms, run 2026-12-23, 2026-12-28.
 
 Cut the work into a fixed number of chunks, not into one chunk per worker. The result is then the same with 2 workers or 20:
 
@@ -140,8 +140,8 @@ In a \{targets\} pipeline each target already has its own fixed seed. Workers th
 | exponential and logarithm        | `exp(x / 50)`                 | **no**           | macos-arm64, macos-arm64-accelerate; windows-x64; macos-x64                                       |
 | exponential and logarithm        | `log(x + 1)`                  | **no**           | macos-arm64, macos-arm64-accelerate, macos-x64; windows-x64                                       |
 | exponential and logarithm        | `sqrt(x)`                     | yes              |                                                                                                   |
-| linear model                     | `coef(lm(y ~ m))`             | **no**           | linux-x64, linux-x64-devel; linux-arm64; rocker-x64-openblas; macos-arm64-accelerate; macos-arm64 |
-| linear model                     | `crossprod(m)`                | **no**           | macos-x64, rocker-x64-reference, windows-x64; macos-arm64-accelerate; macos-arm64; linux-arm64    |
+| linear model                     | `coef(lm(y ~ m))`             | **no**           | linux-arm64; rocker-x64-openblas; macos-arm64-accelerate; linux-x64; macos-arm64; linux-x64-devel |
+| linear model                     | `crossprod(m)`                | **no**           | linux-x64-devel, rocker-x64-openblas; macos-arm64-accelerate; macos-arm64; linux-arm64; linux-x64 |
 | quantiles                        | `quantile(x)`                 | yes              |                                                                                                   |
 | sort text                        | `sort(txt)`                   | yes              |                                                                                                   |
 | sort text                        | `sort(txt, method = "radix")` | yes              |                                                                                                   |
@@ -152,7 +152,7 @@ In a \{targets\} pipeline each target already has its own fixed seed. Workers th
 | row sums                         | `signif(rowSums(m), 10)`      | yes              |                                                                                                   |
 | linear model                     | `signif(coef(lm(y ~ m)), 10)` | yes              |                                                                                                   |
 
-Source: [`repeatable/results/platforms.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv): 9 platforms, run 2026-12-23.
+Source: [`repeatable/results/platforms.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv): 9 platforms, run 2026-12-23, 2026-12-28.
 
 Typical causes are the type R uses to add up numbers in `sum()`, `rowSums()` and similar functions (it holds more digits on some processors^5^), the system's own code for `exp()` and `log()`, and the linear algebra library. The sort order of text can differ as well, because it depends on the language settings of the machine.
 

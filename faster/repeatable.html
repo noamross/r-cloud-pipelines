@@ -380,7 +380,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>End every query whose result you keep with <code>ORDER BY</code> over columns that identify a row.</p>
 </section>
 <section id="sums-and-averages-of-decimal-numbers" class="section level2">
@@ -410,7 +410,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </td>
 <td style="text-align: left;">8 in 8 runs
 </td>
-<td style="text-align: left;">5e-09
+<td style="text-align: left;">6e-09
 </td>
 </tr>
 <tr class="even">
@@ -418,7 +418,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </td>
 <td style="text-align: left;">8 in 8 runs
 </td>
-<td style="text-align: left;">1e-12
+<td style="text-align: left;">2e-12
 </td>
 </tr>
 <tr class="odd">
@@ -458,7 +458,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </td>
 <td style="text-align: left;">8 in 8 runs
 </td>
-<td style="text-align: left;">5e-13
+<td style="text-align: left;">7e-13
 </td>
 </tr>
 <tr class="even">
@@ -583,7 +583,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </div>
 </div>
 <p>A function that shares one sum between threads adds in an order that depends on their number. Set the number of threads yourself where the last digits matter.</p>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 </section>
 <section id="random-numbers-in-parallel-code" class="section level2">
 <h2 class="anchored" data-anchor-id="random-numbers-in-parallel-code">Random numbers in parallel code</h2>
@@ -622,7 +622,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/runs.csv"><code>repeatable/results/runs.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>Cut the work into a fixed number of chunks, not into one chunk per worker. The result is then the same with 2 workers or 20:</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">chunks</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">split</span><span class="hl-punctuation-bracket">(</span><span class="hl-number">1</span><span class="hl-operator">:</span><span class="hl-number">1000</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">rep</span><span class="hl-punctuation-bracket">(</span><span class="hl-number">1</span><span class="hl-operator">:</span><span class="hl-number">20</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">each</span> <span class="hl-operator">=</span> <span class="hl-number">50</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>  <span class="hl-comment"># always 20 tasks</span>
@@ -803,7 +803,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </td>
 <td style="text-align: left;"><strong>no</strong>
 </td>
-<td style="text-align: left;">linux-x64, linux-x64-devel; linux-arm64; rocker-x64-openblas; macos-arm64-accelerate; macos-arm64
+<td style="text-align: left;">linux-arm64; rocker-x64-openblas; macos-arm64-accelerate; linux-x64; macos-arm64; linux-x64-devel
 </td>
 </tr>
 <tr class="even">
@@ -813,7 +813,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </td>
 <td style="text-align: left;"><strong>no</strong>
 </td>
-<td style="text-align: left;">macos-x64, rocker-x64-reference, windows-x64; macos-arm64-accelerate; macos-arm64; linux-arm64
+<td style="text-align: left;">linux-x64-devel, rocker-x64-openblas; macos-arm64-accelerate; macos-arm64; linux-arm64; linux-x64
 </td>
 </tr>
 <tr class="odd">
@@ -908,7 +908,7 @@ Row order in SQL, sums of decimal numbers, random numbers in parallel code, and 
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv"><code>repeatable/results/platforms.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/repeatable/results/platforms.csv"><code>repeatable/results/platforms.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>Typical causes are the type R uses to add up numbers in <code>sum()</code>, <code>rowSums()</code> and similar functions (it holds more digits on some processors<span id="fnref5"><sup><a href="#fn5" class="footnote-ref" role="doc-noteref">5</a></sup></span>), the system’s own code for <code>exp()</code> and <code>log()</code>, and the linear algebra library. The sort order of text can differ as well, because it depends on the language settings of the machine.</p>
 <ul>
 <li>Compare numbers from two machines with a tolerance, <code>all.equal(a, b)</code>, not with <code>identical(a, b)</code>.</li>

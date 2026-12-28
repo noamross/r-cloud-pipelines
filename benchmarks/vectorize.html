@@ -371,7 +371,7 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 <p>R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized equivalents, plus text-processing shortcuts.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).</p>
 <section id="stacking-many-data-frames" class="section level2">
 <h2 class="anchored" data-anchor-id="stacking-many-data-frames">Stacking many data frames</h2>
 <p>Times combining a list of data frames with the same three columns into one, in several shapes: 100, 1000 or 10000 frames of 10 rows, 100 frames of 1000 rows, 10 of 1e5 rows and 5 of 1e6 rows (task names read rbind &lt;frames&gt; dfs x &lt;rows&gt; rows). Methods compare do.call(rbind), Reduce(rbind), purrr list_rbind, vctrs vec_rbind, data.table rbindlist and collapse rowbind or unlist2d; _1thread rows run on one thread.</p>
@@ -409,7 +409,7 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">collapse_rowbind, 1.1x
 </td>
-<td style="text-align: left;">Reduce_rbind, 159x
+<td style="text-align: left;">Reduce_rbind, 157x
 </td>
 </tr>
 <tr class="even">
@@ -417,11 +417,11 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">10,000
 </td>
-<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+<td style="text-align: left;">collapse_rbind (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">collapse_rowbind, 1.0x
+<td style="text-align: left;">collapse_rowbind_1thread, 1.1x
 </td>
-<td style="text-align: left;">Reduce_rbind, 454x
+<td style="text-align: left;">Reduce_rbind, 535x
 </td>
 </tr>
 <tr class="odd">
@@ -429,11 +429,11 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">collapse_rowbind (fastest on 5 of 9)
+<td style="text-align: left;">collapse_rowbind (fastest on 4 of 9)
 </td>
 <td style="text-align: left;">collapse_rbind, 1.0x
 </td>
-<td style="text-align: left;">vec_rbind, 96x
+<td style="text-align: left;">vec_rbind, 104x
 </td>
 </tr>
 <tr class="even">
@@ -441,9 +441,9 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+<td style="text-align: left;">collapse_rowbind (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">collapse_rowbind, 1.0x
+<td style="text-align: left;">collapse_rbind, 1.0x
 </td>
 <td style="text-align: left;">Reduce_rbind, 746x
 </td>
@@ -457,7 +457,7 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">collapse_rowbind, 1.0x
 </td>
-<td style="text-align: left;">Reduce_rbind, 79x
+<td style="text-align: left;">Reduce_rbind, 66x
 </td>
 </tr>
 <tr class="even">
@@ -465,11 +465,11 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 </td>
 <td style="text-align: left;">5,000,000
 </td>
-<td style="text-align: left;">collapse_rbind (fastest on 5 of 9)
+<td style="text-align: left;">collapse_rbind (fastest on 6 of 9)
 </td>
 <td style="text-align: left;">collapse_rowbind, 1.0x
 </td>
-<td style="text-align: left;">Reduce_rbind, 26x
+<td style="text-align: left;">Reduce_rbind, 21x
 </td>
 </tr>
 </tbody>
@@ -478,7 +478,7 @@ Loops over rows and lists against vectorized code, and shortcuts for text.
 <figure>
 <p><img src="figures/vectorize-results-b1_rbind-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv" class="img-fluid" /></p>
 <figcaption>
-Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -518,9 +518,9 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">collapse_fmean (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">collapse_fmean_3threads, 1.0x
+<td style="text-align: left;">collapse_fmean_4threads, 1.0x
 </td>
-<td style="text-align: left;">dplyr_by, 182x
+<td style="text-align: left;">dplyr_by, 179x
 </td>
 </tr>
 <tr class="even">
@@ -528,11 +528,11 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">1,000
 </td>
-<td style="text-align: left;">collapse_fmean_1thread (fastest on 4 of 9)
+<td style="text-align: left;">collapse_fmean_3threads (fastest on 1 of 9)
 </td>
-<td style="text-align: left;">collapse_fmean, 1.0x
+<td style="text-align: left;">collapse_fmean_1thread, 1.0x
 </td>
-<td style="text-align: left;">dplyr_by, 205x
+<td style="text-align: left;">dplyr_by, 206x
 </td>
 </tr>
 <tr class="odd">
@@ -540,11 +540,11 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">collapse_fmean_3threads (fastest on 2 of 9)
+<td style="text-align: left;">collapse_fmean_1thread (fastest on 3 of 9)
 </td>
 <td style="text-align: left;">collapse_fmean, 1.0x
 </td>
-<td style="text-align: left;">split_df_map, 22x
+<td style="text-align: left;">split_df_map, 16x
 </td>
 </tr>
 <tr class="even">
@@ -552,11 +552,11 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)
+<td style="text-align: left;">collapse_fmean_4threads (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">collapse_fmean, 1.0x
+<td style="text-align: left;">collapse_fmean_3threads, 1.0x
 </td>
-<td style="text-align: left;">dplyr_by, 106x
+<td style="text-align: left;">dplyr_by, 107x
 </td>
 </tr>
 <tr class="odd">
@@ -566,9 +566,9 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">collapse_fmean_4threads (fastest on 3 of 9)
 </td>
-<td style="text-align: left;">collapse_fmean, 1.0x
+<td style="text-align: left;">collapse_fmean_1thread, 1.0x
 </td>
-<td style="text-align: left;">split_df_map, 18x
+<td style="text-align: left;">split_df_map, 15x
 </td>
 </tr>
 <tr class="even">
@@ -576,11 +576,11 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">1,000,000
 </td>
-<td style="text-align: left;">collapse_fmean_GRP (fastest on 4 of 9)
+<td style="text-align: left;">collapse_fmean_GRP (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">collapse_fmean_4threads, 1.1x
+<td style="text-align: left;">collapse_fmean_3threads, 1.1x
 </td>
-<td style="text-align: left;">dplyr_by, 69x
+<td style="text-align: left;">dplyr_by, 64x
 </td>
 </tr>
 </tbody>
@@ -589,7 +589,7 @@ Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-2
 <figure>
 <p><img src="figures/vectorize-results-b2_groups-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv" class="img-fluid" /></p>
 <figcaption>
-Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -629,9 +629,9 @@ Group means by splitting or grouping. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">vec_fifelse (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">vec_arith, 3.7x
+<td style="text-align: left;">vec_arith, 3.6x
 </td>
-<td style="text-align: left;">sapply, 104x
+<td style="text-align: left;">sapply, 115x
 </td>
 </tr>
 <tr class="even">
@@ -641,9 +641,9 @@ Group means by splitting or grouping. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">vectorized (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">map_dbl, 19x
+<td style="text-align: left;">map_dbl, 17x
 </td>
-<td style="text-align: left;">lapply_unlist, 42x
+<td style="text-align: left;">lapply_unlist, 49x
 </td>
 </tr>
 <tr class="odd">
@@ -653,9 +653,9 @@ Group means by splitting or grouping. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">Rfast_rowmeans (fastest on 7 of 9)
 </td>
-<td style="text-align: left;">rowMeans, 2.7x
+<td style="text-align: left;">rowMeans, 2.6x
 </td>
-<td style="text-align: left;">apply_mean, 488x
+<td style="text-align: left;">apply_mean, 442x
 </td>
 </tr>
 <tr class="even">
@@ -665,9 +665,9 @@ Group means by splitting or grouping. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">Rfast_rowVars (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">vector_formula, 5.9x
+<td style="text-align: left;">vector_formula, 4.6x
 </td>
-<td style="text-align: left;">apply_var, 341x
+<td style="text-align: left;">apply_var, 421x
 </td>
 </tr>
 </tbody>
@@ -676,7 +676,7 @@ Group means by splitting or grouping. Source: bench-results branch, latest/ (run
 <figure>
 <p><img src="figures/vectorize-results-b3_elementwise-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv" class="img-fluid" /></p>
 <figcaption>
-Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -716,9 +716,9 @@ Loops over elements versus vector operations. Source: bench-results branch, late
 </td>
 <td style="text-align: left;">kit_iif_4threads (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">fifelse, 1.1x
+<td style="text-align: left;">fifelse, 1.3x
 </td>
-<td style="text-align: left;">ifelse, 6.7x
+<td style="text-align: left;">ifelse, 6.2x
 </td>
 </tr>
 <tr class="even">
@@ -728,7 +728,7 @@ Loops over elements versus vector operations. Source: bench-results branch, late
 </td>
 <td style="text-align: left;">pmin (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">map2_dbl, 36x
+<td style="text-align: left;">map2_dbl, 38x
 </td>
 <td style="text-align: left;">
 </td>
@@ -740,9 +740,9 @@ Loops over elements versus vector operations. Source: bench-results branch, late
 </td>
 <td style="text-align: left;">unlist (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">do_call_c, 6.1x
+<td style="text-align: left;">do_call_c, 5.7x
 </td>
-<td style="text-align: left;">sapply_identity, 24x
+<td style="text-align: left;">sapply_identity, 23x
 </td>
 </tr>
 <tr class="even">
@@ -752,7 +752,7 @@ Loops over elements versus vector operations. Source: bench-results branch, late
 </td>
 <td style="text-align: left;">match_idx (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">lookup, 1.4x
+<td style="text-align: left;">lookup, 1.2x
 </td>
 <td style="text-align: left;">sapply_switch, 18x
 </td>
@@ -763,7 +763,7 @@ Loops over elements versus vector operations. Source: bench-results branch, late
 <figure>
 <p><img src="figures/vectorize-results-b4_pairs-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv" class="img-fluid" /></p>
 <figcaption>
-Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -803,9 +803,9 @@ Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (ru
 </td>
 <td style="text-align: left;">vectorize_all_FALSE (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">base_gsub_fixed_loop, 1.3x
+<td style="text-align: left;">base_gsub_fixed_loop, 1.2x
 </td>
-<td style="text-align: left;">loop, 1.4x
+<td style="text-align: left;">purrr_reduce, 1.4x
 </td>
 </tr>
 <tr class="even">
@@ -813,11 +813,11 @@ Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (ru
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">base_grepl_fixed_loop (fastest on 8 of 9)
+<td style="text-align: left;">base_grepl_fixed_loop (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">stri_fixed_outer_loop, 1.1x
+<td style="text-align: left;">stri_fixed_outer, 1.1x
 </td>
-<td style="text-align: left;">alternation_regex, 8.0x
+<td style="text-align: left;">alternation_regex, 7.0x
 </td>
 </tr>
 <tr class="odd">
@@ -827,7 +827,7 @@ Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (ru
 </td>
 <td style="text-align: left;">one_collapsed_text (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">loop_count, 2.9x
+<td style="text-align: left;">loop_count, 3.4x
 </td>
 <td style="text-align: left;">
 </td>
@@ -838,7 +838,7 @@ Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (ru
 <figure>
 <p><img src="figures/vectorize-results-b5_text-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv" class="img-fluid" /></p>
 <figcaption>
-Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -879,7 +879,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">fixed_prefilter (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">regex_only, 9.3x
+<td style="text-align: left;">regex_only, 8.6x
 </td>
 <td style="text-align: left;">
 </td>
@@ -889,7 +889,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">10,000
 </td>
-<td style="text-align: left;">fixed_prefilter (fastest on 8 of 9)
+<td style="text-align: left;">fixed_prefilter (fastest on 7 of 9)
 </td>
 <td style="text-align: left;">regex_only, 1.0x
 </td>
@@ -903,7 +903,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">windowed (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">full_regex, 6.7x
+<td style="text-align: left;">full_regex, 6.5x
 </td>
 <td style="text-align: left;">
 </td>
@@ -987,7 +987,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">unique_match (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">direct, 8.8x
+<td style="text-align: left;">direct, 8.9x
 </td>
 <td style="text-align: left;">
 </td>
@@ -999,7 +999,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">charclass (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">regex_posix, 1.9x
+<td style="text-align: left;">regex_posix, 1.8x
 </td>
 <td style="text-align: left;">regex, 1.9x
 </td>
@@ -1011,9 +1011,9 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">fixed (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">base_gsub, 1.5x
+<td style="text-align: left;">base_gsub, 1.6x
 </td>
-<td style="text-align: left;">regex, 3.4x
+<td style="text-align: left;">regex, 3.3x
 </td>
 </tr>
 <tr class="odd">
@@ -1025,7 +1025,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">regex_trim, 1.9x
 </td>
-<td style="text-align: left;">regex, 2.6x
+<td style="text-align: left;">regex, 2.9x
 </td>
 </tr>
 <tr class="even">
@@ -1035,7 +1035,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">fixed_then_trans_on_remaining (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">trans_general_all, 55x
+<td style="text-align: left;">trans_general_all, 59x
 </td>
 <td style="text-align: left;">
 </td>
@@ -1046,7 +1046,7 @@ Searching and replacing many terms in text. Source: bench-results branch, latest
 <figure>
 <p><img src="figures/vectorize-results-b6_text_tricks-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv" class="img-fluid" /></p>
 <figcaption>
-Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1054,7 +1054,7 @@ Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results 
 <figure>
 <p><img src="figures/vectorize-results-b6_text_tricks-2.png" alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv" class="img-fluid" /></p>
 <figcaption>
-Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1096,7 +1096,7 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 </td>
 <td style="text-align: left;">vec_cbind, 1.1x
 </td>
-<td style="text-align: left;">reduce_left_join, 43x
+<td style="text-align: left;">reduce_left_join, 48x
 </td>
 </tr>
 <tr class="even">
@@ -1106,9 +1106,9 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 </td>
 <td style="text-align: left;">cbind_cols (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">unlist_cols, 2.8x
+<td style="text-align: left;">unlist_cols, 2.6x
 </td>
-<td style="text-align: left;">reduce_merge, 4,138x
+<td style="text-align: left;">reduce_merge, 3,634x
 </td>
 </tr>
 <tr class="odd">
@@ -1118,9 +1118,9 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 </td>
 <td style="text-align: left;">cbind_cols (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">vec_cbind, 1.5x
+<td style="text-align: left;">vec_cbind, 1.1x
 </td>
-<td style="text-align: left;">reduce_merge, 322x
+<td style="text-align: left;">reduce_merge, 294x
 </td>
 </tr>
 <tr class="even">
@@ -1128,11 +1128,11 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">vec_cbind (fastest on 8 of 9)
+<td style="text-align: left;">vec_cbind (fastest on 7 of 9)
 </td>
 <td style="text-align: left;">cbind_cols, 1.0x
 </td>
-<td style="text-align: left;">reduce_left_join, 89x
+<td style="text-align: left;">reduce_merge, 85x
 </td>
 </tr>
 <tr class="odd">
@@ -1140,11 +1140,11 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 </td>
 <td style="text-align: left;">1,000,000
 </td>
-<td style="text-align: left;">cbind_cols (fastest on 8 of 9)
+<td style="text-align: left;">cbind_cols (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">vec_cbind, 1.7x
+<td style="text-align: left;">vec_cbind, 1.9x
 </td>
-<td style="text-align: left;">reduce_left_join, 175x
+<td style="text-align: left;">reduce_left_join, 181x
 </td>
 </tr>
 </tbody>
@@ -1153,7 +1153,7 @@ Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results 
 <figure>
 <p><img src="figures/vectorize-results-b7_join_cbind-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv" class="img-fluid" /></p>
 <figcaption>
-Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -1194,9 +1194,9 @@ Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">Rcpp function (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">for loop, 70x
+<td style="text-align: left;">for loop, 74x
 </td>
-<td style="text-align: left;">Reduce(accumulate = TRUE), 465x
+<td style="text-align: left;">Reduce(accumulate = TRUE), 445x
 </td>
 </tr>
 <tr class="even">
@@ -1206,7 +1206,7 @@ Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">Rcpp function (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">stats::filter(method = &quot;recursive&quot;), 7.6x
+<td style="text-align: left;">stats::filter(method = &quot;recursive&quot;), 6.7x
 </td>
 <td style="text-align: left;">for loop, 23x
 </td>
@@ -1217,7 +1217,7 @@ Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-1
 <figure>
 <p><img src="figures/vectorize-results-b8_sequential-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from vectorize/results/b8_sequential.csv" class="img-fluid" /></p>
 <figcaption>
-Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>

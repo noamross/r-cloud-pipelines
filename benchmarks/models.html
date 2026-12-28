@@ -356,7 +356,7 @@ Linear, logistic and penalized models by size and shape of the data.
 <p>Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).</p>
 <section id="logistic-regression-packages" class="section level2">
 <h2 class="anchored" data-anchor-id="logistic-regression-packages">Logistic regression packages</h2>
 <p>Times logistic regression on 300,000 rows and 20 columns with glm() and packages that replace it.</p>
@@ -391,9 +391,9 @@ Linear, logistic and penalized models by size and shape of the data.
 </td>
 <td style="text-align: left;">300,000
 </td>
-<td style="text-align: left;">fastglm::fastglm(method = 2) (fastest on 5 of 9)
+<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads, 1.2x
+<td style="text-align: left;">fastglm::fastglm(method = 2), 1.0x
 </td>
 <td style="text-align: left;">glm(), 6.3x
 </td>
@@ -404,7 +404,7 @@ Linear, logistic and penalized models by size and shape of the data.
 <figure>
 <p><img src="figures/models-results-glm-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from models/results/glm.csv" class="img-fluid" /></p>
 <figcaption>
-Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -445,9 +445,9 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">chol() of crossprod(X), 1.0x
+<td style="text-align: left;">collapse::flm(method = &quot;chol&quot;), 1.3x
 </td>
-<td style="text-align: left;">lm(), 16x
+<td style="text-align: left;">lm(), 15x
 </td>
 </tr>
 <tr class="even">
@@ -455,11 +455,11 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">30,000
 </td>
-<td style="text-align: left;">RcppEigen::fastLmPure(method = 2) (fastest on 5 of 9)
+<td style="text-align: left;">collapse::flm(method = &quot;chol&quot;) (fastest on 2 of 9)
 </td>
-<td style="text-align: left;">collapse::flm(method = &quot;chol&quot;), 1.0x
+<td style="text-align: left;">RcppEigen::fastLmPure(method = 2), 1.0x
 </td>
-<td style="text-align: left;">fixest::feols.fit(), 25x
+<td style="text-align: left;">fixest::feols.fit(), 21x
 </td>
 </tr>
 <tr class="odd">
@@ -471,7 +471,7 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">RcppEigen::fastLmPure(method = 2), 1.1x
 </td>
-<td style="text-align: left;">fixest::feols.fit(), 27x
+<td style="text-align: left;">fixest::feols.fit(), 23x
 </td>
 </tr>
 <tr class="even">
@@ -481,9 +481,9 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">.lm.fit() (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">chol() of crossprod(X), 1.6x
+<td style="text-align: left;">chol() of crossprod(X), 1.7x
 </td>
-<td style="text-align: left;">fixest::feols.fit(), 396x
+<td style="text-align: left;">fixest::feols.fit(), 374x
 </td>
 </tr>
 <tr class="odd">
@@ -493,9 +493,9 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">collapse::fwithin() + flm() (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f), 2.7x
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f), 3.1x
 </td>
-<td style="text-align: left;">lm(), 536x
+<td style="text-align: left;">lm(), 488x
 </td>
 </tr>
 <tr class="even">
@@ -505,9 +505,9 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">fixest::feols(), up to 4 threads (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f1 + f2), 1.5x
+<td style="text-align: left;">fixest::feols(y ~ x1 + x2 | f1 + f2), 1.3x
 </td>
-<td style="text-align: left;">sparse.model.matrix() + Cholesky (Matrix), 6.2x
+<td style="text-align: left;">sparse.model.matrix() + Cholesky (Matrix), 5.8x
 </td>
 </tr>
 <tr class="odd">
@@ -519,7 +519,7 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">glmnet::glmnet(lambda = 0), 6.9x
 </td>
-<td style="text-align: left;">qr() of the sparse matrix (Matrix), 146x
+<td style="text-align: left;">qr() of the sparse matrix (Matrix), 133x
 </td>
 </tr>
 <tr class="even">
@@ -529,7 +529,7 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 </td>
 <td style="text-align: left;">glmnet::glmnet(lambda = 0) (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">Cholesky of crossprod(X) (Matrix), 26x
+<td style="text-align: left;">Cholesky of crossprod(X) (Matrix), 28x
 </td>
 <td style="text-align: left;">
 </td>
@@ -540,7 +540,7 @@ Logistic regression packages. Source: bench-results branch, latest/ (runs 2026-1
 <figure>
 <p><img src="figures/models-results-linear-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from models/results/linear.csv" class="img-fluid" /></p>
 <figcaption>
-Linear regression by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Linear regression by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -579,11 +579,11 @@ Linear regression by the shape of the data. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">oem::oem() (fastest on 8 of 9)
+<td style="text-align: left;">oem::oem() (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">glmnet::glmnet(), 1.5x
+<td style="text-align: left;">glmnet::glmnet(), 1.4x
 </td>
-<td style="text-align: left;">ncvreg::ncvreg(penalty = &quot;lasso&quot;), 7.7x
+<td style="text-align: left;">biglasso::biglasso(), 7.8x
 </td>
 </tr>
 <tr class="even">
@@ -591,11 +591,11 @@ Linear regression by the shape of the data. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">5,000
 </td>
-<td style="text-align: left;">glmnet::glmnet() (fastest on 7 of 9)
+<td style="text-align: left;">glmnet::glmnet() (fastest on 6 of 9)
 </td>
 <td style="text-align: left;">picasso::picasso(), 1.0x
 </td>
-<td style="text-align: left;">biglasso::biglasso(), 3.0x
+<td style="text-align: left;">biglasso::biglasso(), 3.1x
 </td>
 </tr>
 <tr class="odd">
@@ -607,7 +607,7 @@ Linear regression by the shape of the data. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">picasso::picasso(), 1.2x
 </td>
-<td style="text-align: left;">biglasso::biglasso(), 2.6x
+<td style="text-align: left;">biglasso::biglasso(), 2.7x
 </td>
 </tr>
 <tr class="even">
@@ -617,9 +617,9 @@ Linear regression by the shape of the data. Source: bench-results branch, latest
 </td>
 <td style="text-align: left;">glmnet::glmnet() on the sparse matrix (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">adelie::grpnet() on the sparse matrix, 12x
+<td style="text-align: left;">adelie::grpnet() on the sparse matrix, 13x
 </td>
-<td style="text-align: left;">oem::oem() on the sparse matrix, 35x
+<td style="text-align: left;">oem::oem() on the sparse matrix, 36x
 </td>
 </tr>
 </tbody>
@@ -628,7 +628,7 @@ Linear regression by the shape of the data. Source: bench-results branch, latest
 <figure>
 <p><img src="figures/models-results-penalized-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from models/results/penalized.csv" class="img-fluid" /></p>
 <figcaption>
-Lasso paths by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Lasso paths by the shape of the data. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -669,9 +669,9 @@ Lasso paths by the shape of the data. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">one .lm.fit() with a matrix of outcomes (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">one lm() with a matrix of outcomes, 4.0x
+<td style="text-align: left;">one lm() with a matrix of outcomes, 4.8x
 </td>
-<td style="text-align: left;">one lm() per outcome, 7.8x
+<td style="text-align: left;">one lm() per outcome, 7.7x
 </td>
 </tr>
 <tr class="even">
@@ -683,7 +683,7 @@ Lasso paths by the shape of the data. Source: bench-results branch, latest/ (run
 </td>
 <td style="text-align: left;">model.matrix() once, then .lm.fit(X[i, ], y[i]), 1.6x
 </td>
-<td style="text-align: left;">lm(formula, data[i, ]), 16x
+<td style="text-align: left;">lm(formula, data[i, ]), 17x
 </td>
 </tr>
 </tbody>
@@ -692,7 +692,7 @@ Lasso paths by the shape of the data. Source: bench-results branch, latest/ (run
 <figure>
 <p><img src="figures/models-results-repeated-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from models/results/repeated.csv" class="img-fluid" /></p>
 <figcaption>
-Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -733,9 +733,9 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">glm(weights = n) on distinct rows (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">glm(weights = n) on distinct rows, aggregate(), 43x
+<td style="text-align: left;">glm(weights = n) on distinct rows, aggregate(), 45x
 </td>
-<td style="text-align: left;">glm() on all rows, 209x
+<td style="text-align: left;">glm() on all rows, 200x
 </td>
 </tr>
 <tr class="even">
@@ -745,7 +745,7 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">glmnet::glmnet() on all rows, 705x
+<td style="text-align: left;">glmnet::glmnet() on all rows, 693x
 </td>
 <td style="text-align: left;">
 </td>
@@ -757,9 +757,9 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">lm(weights = n) on group means (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">lm(weights = n) on group means, aggregate(), 28x
+<td style="text-align: left;">lm(weights = n) on group means, aggregate(), 30x
 </td>
-<td style="text-align: left;">lm() on all rows, 53x
+<td style="text-align: left;">lm() on all rows, 54x
 </td>
 </tr>
 <tr class="even">
@@ -767,11 +767,11 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">500,000
 </td>
-<td style="text-align: left;">10 bins per predictor, glm(weights = n) † (fastest on 8 of 9)
+<td style="text-align: left;">10 bins per predictor, glm(weights = n) † (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">50 bins per predictor, glm(weights = n), 1.1x
+<td style="text-align: left;">50 bins per predictor, glm(weights = n), 1.2x
 </td>
-<td style="text-align: left;">glm() on all rows, 13x
+<td style="text-align: left;">glm() on all rows, 15x
 </td>
 </tr>
 <tr class="odd">
@@ -781,9 +781,9 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 </td>
 <td style="text-align: left;">mgcv::gam(weights = n), 30 bins per predictor (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">mgcv::bam(discrete = TRUE), 3.6x
+<td style="text-align: left;">mgcv::bam(discrete = TRUE), 3.7x
 </td>
-<td style="text-align: left;">mgcv::gam() on all rows, 64x
+<td style="text-align: left;">mgcv::gam() on all rows, 65x
 </td>
 </tr>
 </tbody>
@@ -792,7 +792,7 @@ Many fits that share work. Source: bench-results branch, latest/ (runs 2026-12-2
 <figure>
 <p><img src="figures/models-results-weights-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from models/results/weights.csv" class="img-fluid" /></p>
 <figcaption>
-Fitting on collapsed rows with weights. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Fitting on collapsed rows with weights. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>

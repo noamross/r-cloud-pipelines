@@ -7,7 +7,7 @@ There are three kinds of measurements. They differ in how often they were repeat
 | Pages    | Faster pipelines, Benchmarks                              | R on GitHub Actions, Other machines, Reference                                                 | Pipelines on GitHub Actions, Keep and share results |
 | Machines | 9 platforms on GitHub's runners: Linux, macOS and Windows | GitHub's runners, and [imitations](#real-and-imitated) of other machines on them               | GitHub's runners                                    |
 | Repeated | once a month, if R or a package has a new version         | by hand                                                                                        | by hand                                             |
-| Measured | 2026-12-23                                                | 2026-12-25                                                                                     | 2026-12-25                                          |
+| Measured | 2026-12-28                                                | 2026-12-25                                                                                     | 2026-12-25                                          |
 | Shown    | times relative to the fastest method                      | seconds: medians of several runs for installations and app starts, the newest run for the rest | seconds of single runs                              |
 
 : The measurements on this site {.caption-top .table}

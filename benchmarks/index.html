@@ -358,14 +358,14 @@ What each topic compares, whether every script ran on every platform, and what c
 </header>
 
 
-<p>43 benchmarks compare ways to do the same job in R, for 246 tasks on 9 platforms. They run once a month if R or a package has a new version. In the last full run, every script that ran passed.</p>
+<p>43 benchmarks compare ways to do the same job in R, for 247 tasks on 9 platforms. They run once a month if R or a package has a new version. In the last full run, every script that ran passed.</p>
 <section id="topics" class="section level2">
 <h2 class="anchored" data-anchor-id="topics">Topics</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table">
 <caption>
-A task is one job on one shape of data: <a href="../faster/index.html#how-to-read">how to read the results</a>. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+A task is one job on one shape of data: <a href="../faster/index.html#how-to-read">how to read the results</a>. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </caption>
 <colgroup>
 <col />
@@ -423,7 +423,7 @@ A task is one job on one shape of data: <a href="../faster/index.html#how-to-rea
 </td>
 <td style="text-align: right;">17
 </td>
-<td style="text-align: right;">48
+<td style="text-align: right;">49
 </td>
 </tr>
 <tr class="odd">
@@ -484,7 +484,7 @@ A task is one job on one shape of data: <a href="../faster/index.html#how-to-rea
 </div>
 </div>
 <figcaption id="fig-status-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
-Figure 1: Each script on each platform in the last full run. Some scripts hold several benchmarks, and some only check something and take no times. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Figure 1: Each script on each platform in the last full run. Some scripts hold several benchmarks, and some only check something and take no times. Skipped: the machine has fewer cores or less memory than the script needs, or the script does not run on Windows. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -496,19 +496,19 @@ Figure 1: Each script on each platform in the last full run. Some scripts hold 
 <div aria-describedby="fig-times-caption">
 <div class="cell">
 <div class="cell-output-display">
-<p><img src="index_files/figure-html/fig-times-1.png" alt="Minutes of each run by date, one line per platform. The last full run took 83 minutes on macos-arm64-accelerate and 173 on macos-x64." class="img-fluid" /></p>
+<p><img src="index_files/figure-html/fig-times-1.png" alt="Minutes of each run by date, one line per platform. The last full run took 84 minutes on macos-arm64 and 178 on macos-x64." class="img-fluid" /></p>
 </div>
 </div>
 </div>
 <figcaption id="fig-times-caption" class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig">
-Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repeat only some scripts. Source: bench-results branch, <code>runs/</code> and <code>index.csv</code>, last run 2026-12-23.
+Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repeat only some scripts. Source: bench-results branch, <code>runs/</code> and <code>index.csv</code>, last run 2026-12-28.
 </figcaption>
 </figure>
 </div>
 </section>
 <section id="what-changed-since-the-run-before" class="section level2">
 <h2 class="anchored" data-anchor-id="what-changed-since-the-run-before">What changed since the run before</h2>
-<p>Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. 13 changes appeared on more than half of the platforms. Another 1,657 appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.</p>
+<p>Two full runs are compared. Each time is judged against the rest of its topic on the same machine, because the machines differ from run to run. 9 changes appeared on more than half of the platforms. Another 2,024 appeared on fewer, which is mostly chance, and are not listed. Downloads are not compared, because their time depends on the network.</p>
 <p><code>a: x0.50</code> means that method a took half the time it took before; <code>a -&gt; b (x1.50)</code> that b is now the fastest method and a takes 1.5 times as long; <code>all methods: x2.00</code> that the whole topic took twice the time. “No time any more” means that a method in the named results file ran before and did not run, or did not finish, this time.</p>
 <table class="caption-top table">
 <colgroup>
@@ -531,71 +531,51 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">fastfns
+<td style="text-align: left;">storage
 </td>
-<td style="text-align: left;">su_sort_dbl 1000
+<td style="text-align: left;">e_model_read 1
 </td>
-<td style="text-align: left;">Rfast_Sort: x1.43
+<td style="text-align: left;">rws: x0.69
 </td>
-<td style="text-align: left;">6 of 9
+<td style="text-align: left;">6 of 7
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">vectorize
 </td>
-<td style="text-align: left;">rbind 100 dfs x 1000 rows 1e+05
+<td style="text-align: left;">pairwise min 1e+05
 </td>
-<td style="text-align: left;">collapse_rowbind_1thread: x1.43
+<td style="text-align: left;">kit_iif: x0.73
 </td>
 <td style="text-align: left;">6 of 9
-</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">blas
-</td>
-<td style="text-align: left;">all tasks
-</td>
-<td style="text-align: left;">all methods: x0.74
-</td>
-<td style="text-align: left;">5 of 9
-</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">fastfns
-</td>
-<td style="text-align: left;">collapse_fmean_matrix_cols 1e+07
-</td>
-<td style="text-align: left;">threads_2: x0.70
-</td>
-<td style="text-align: left;">5 of 9
 </td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">storage
 </td>
-<td style="text-align: left;">b_chartbl_write 1e+05
+<td style="text-align: left;">c_listcol_read 1e+05
 </td>
-<td style="text-align: left;">rws_none: x0.50
+<td style="text-align: left;">qs2_t1: x4.24
 </td>
 <td style="text-align: left;">5 of 7
 </td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">vectorize
+<td style="text-align: left;">storage
 </td>
-<td style="text-align: left;">any of 10 terms in text 1000
+<td style="text-align: left;">c_listdf_read 1e+05
 </td>
-<td style="text-align: left;">base_grepl_fixed_loop: x0.38
+<td style="text-align: left;">rws_compact: x0.16
 </td>
-<td style="text-align: left;">5 of 9
+<td style="text-align: left;">5 of 7
 </td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">vectorize
 </td>
-<td style="text-align: left;">any of 10 terms in text 1000
+<td style="text-align: left;">pairwise min 1e+05
 </td>
-<td style="text-align: left;">map_stri_fixed: x0.42
+<td style="text-align: left;">fifelse: x0.56
 </td>
 <td style="text-align: left;">5 of 9
 </td>
@@ -603,49 +583,9 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 <tr class="even">
 <td style="text-align: left;">vectorize
 </td>
-<td style="text-align: left;">group mean, 100000 rows, 10000 groups 1e+05
+<td style="text-align: left;">row mean/sum of 10-col matrix 1e+06
 </td>
-<td style="text-align: left;">collapse_fmean_GRP: x1.29
-</td>
-<td style="text-align: left;">5 of 9
-</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">vectorize
-</td>
-<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06
-</td>
-<td style="text-align: left;">collapse_fmean_GRP: x1.80
-</td>
-<td style="text-align: left;">5 of 9
-</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">vectorize
-</td>
-<td style="text-align: left;">group mean, 1e+06 rows, 100000 groups 1e+06
-</td>
-<td style="text-align: left;">rowsum_tabulate: x1.34
-</td>
-<td style="text-align: left;">5 of 9
-</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">vectorize
-</td>
-<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06
-</td>
-<td style="text-align: left;">collapse_rbind: x0.69
-</td>
-<td style="text-align: left;">5 of 9
-</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">vectorize
-</td>
-<td style="text-align: left;">rbind 5 dfs x 1e+06 rows 5e+06
-</td>
-<td style="text-align: left;">rbindlist: x1.53
+<td style="text-align: left;">reduce_plus: x0.62
 </td>
 <td style="text-align: left;">5 of 9
 </td>
@@ -655,7 +595,27 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">scalar op over vector 1e+05
 </td>
-<td style="text-align: left;">vec_fifelse: x1.47
+<td style="text-align: left;">vec_fifelse: x0.63
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">scalar op over vector 1e+06
+</td>
+<td style="text-align: left;">map_dbl: x0.69
+</td>
+<td style="text-align: left;">5 of 9
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vectorize
+</td>
+<td style="text-align: left;">scalar op over vector 1e+06
+</td>
+<td style="text-align: left;">vapply: x0.65
 </td>
 <td style="text-align: left;">5 of 9
 </td>
@@ -704,7 +664,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -718,7 +678,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -732,7 +692,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -746,7 +706,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -760,7 +720,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -774,7 +734,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -788,7 +748,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -796,13 +756,13 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">0.3.0
 </td>
-<td style="text-align: left;">2c670d7
+<td style="text-align: left;">ed78d10
 </td>
 <td style="text-align: left;">4.6.2
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -816,7 +776,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -830,7 +790,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -844,7 +804,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -858,7 +818,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -872,7 +832,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -886,7 +846,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -900,7 +860,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -914,7 +874,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -928,7 +888,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -942,7 +902,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -956,7 +916,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -970,7 +930,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -984,7 +944,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -998,7 +958,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1012,7 +972,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1026,7 +986,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1040,7 +1000,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1054,7 +1014,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1068,7 +1028,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1082,7 +1042,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1096,7 +1056,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1110,7 +1070,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1124,7 +1084,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1138,7 +1098,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1152,7 +1112,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1166,7 +1126,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1180,7 +1140,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1194,7 +1154,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1208,7 +1168,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1222,7 +1182,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1236,7 +1196,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1250,7 +1210,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1264,7 +1224,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1278,7 +1238,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1292,7 +1252,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="even">
@@ -1306,7 +1266,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 <tr class="odd">
@@ -1320,7 +1280,7 @@ Figure 2: Sum of the times of all scripts, by platform. “Partial” runs repe
 </td>
 <td style="text-align: left;">x86_64-pc-linux-gnu
 </td>
-<td style="text-align: left;">2026-12-23
+<td style="text-align: left;">2026-12-28
 </td>
 </tr>
 </tbody>

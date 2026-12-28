@@ -6,7 +6,7 @@ R-level loops (lapply, map, apply, Reduce, do.call(rbind)) against vectorized eq
 
 † This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.
 
-Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 
 ## Stacking many data frames
 
@@ -16,16 +16,16 @@ Time is the median of repeated runs on 9 platforms. Scripts: [`bench/vectorize/`
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task                       | n         | Fastest                               | Next                    | Slowest             |
-| :------------------------- | :-------- | :------------------------------------ | :---------------------- | :------------------ |
-| rbind 100 dfs x 10 rows    | 1,000     | collapse\_rbind (fastest on 8 of 9)   | collapse\_rowbind, 1.1x | Reduce\_rbind, 159x |
-| rbind 1000 dfs x 10 rows   | 10,000    | collapse\_rbind (fastest on 5 of 9)   | collapse\_rowbind, 1.0x | Reduce\_rbind, 454x |
-| rbind 10000 dfs x 10 rows  | 100,000   | collapse\_rowbind (fastest on 5 of 9) | collapse\_rbind, 1.0x   | vec\_rbind, 96x     |
-| rbind 100 dfs x 1000 rows  | 100,000   | collapse\_rbind (fastest on 5 of 9)   | collapse\_rowbind, 1.0x | Reduce\_rbind, 746x |
-| rbind 10 dfs x 100000 rows | 1,000,000 | collapse\_rbind (fastest on 5 of 9)   | collapse\_rowbind, 1.0x | Reduce\_rbind, 79x  |
-| rbind 5 dfs x 1e+06 rows   | 5,000,000 | collapse\_rbind (fastest on 5 of 9)   | collapse\_rowbind, 1.0x | Reduce\_rbind, 26x  |
+| Task                       | n         | Fastest                               | Next                             | Slowest             |
+| :------------------------- | :-------- | :------------------------------------ | :------------------------------- | :------------------ |
+| rbind 100 dfs x 10 rows    | 1,000     | collapse\_rbind (fastest on 8 of 9)   | collapse\_rowbind, 1.1x          | Reduce\_rbind, 157x |
+| rbind 1000 dfs x 10 rows   | 10,000    | collapse\_rbind (fastest on 4 of 9)   | collapse\_rowbind\_1thread, 1.1x | Reduce\_rbind, 535x |
+| rbind 10000 dfs x 10 rows  | 100,000   | collapse\_rowbind (fastest on 4 of 9) | collapse\_rbind, 1.0x            | vec\_rbind, 104x    |
+| rbind 100 dfs x 1000 rows  | 100,000   | collapse\_rowbind (fastest on 5 of 9) | collapse\_rbind, 1.0x            | Reduce\_rbind, 746x |
+| rbind 10 dfs x 100000 rows | 1,000,000 | collapse\_rbind (fastest on 5 of 9)   | collapse\_rowbind, 1.0x          | Reduce\_rbind, 66x  |
+| rbind 5 dfs x 1e+06 rows   | 5,000,000 | collapse\_rbind (fastest on 6 of 9)   | collapse\_rowbind, 1.0x          | Reduce\_rbind, 21x  |
 
-![Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b1_rbind-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv"}
+![Stacking many data frames. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b1_rbind-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b1_rbind.csv"}
 
 ## Group means by splitting or grouping
 
@@ -37,14 +37,14 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                                  | n         | Fastest                                       | Next                            | Slowest             |
 | :------------------------------------ | :-------- | :-------------------------------------------- | :------------------------------ | :------------------ |
-| group mean, 1000 rows, 10 groups      | 1,000     | collapse\_fmean (fastest on 5 of 9)           | collapse\_fmean\_3threads, 1.0x | dplyr\_by, 182x     |
-| group mean, 1000 rows, 100 groups     | 1,000     | collapse\_fmean\_1thread (fastest on 4 of 9)  | collapse\_fmean, 1.0x           | dplyr\_by, 205x     |
-| group mean, 100000 rows, 10 groups    | 100,000   | collapse\_fmean\_3threads (fastest on 2 of 9) | collapse\_fmean, 1.0x           | split\_df\_map, 22x |
-| group mean, 100000 rows, 10000 groups | 100,000   | collapse\_fmean\_4threads (fastest on 3 of 9) | collapse\_fmean, 1.0x           | dplyr\_by, 106x     |
-| group mean, 1e+06 rows, 10 groups     | 1,000,000 | collapse\_fmean\_4threads (fastest on 3 of 9) | collapse\_fmean, 1.0x           | split\_df\_map, 18x |
-| group mean, 1e+06 rows, 100000 groups | 1,000,000 | collapse\_fmean\_GRP (fastest on 4 of 9)      | collapse\_fmean\_4threads, 1.1x | dplyr\_by, 69x      |
+| group mean, 1000 rows, 10 groups      | 1,000     | collapse\_fmean (fastest on 5 of 9)           | collapse\_fmean\_4threads, 1.0x | dplyr\_by, 179x     |
+| group mean, 1000 rows, 100 groups     | 1,000     | collapse\_fmean\_3threads (fastest on 1 of 9) | collapse\_fmean\_1thread, 1.0x  | dplyr\_by, 206x     |
+| group mean, 100000 rows, 10 groups    | 100,000   | collapse\_fmean\_1thread (fastest on 3 of 9)  | collapse\_fmean, 1.0x           | split\_df\_map, 16x |
+| group mean, 100000 rows, 10000 groups | 100,000   | collapse\_fmean\_4threads (fastest on 4 of 9) | collapse\_fmean\_3threads, 1.0x | dplyr\_by, 107x     |
+| group mean, 1e+06 rows, 10 groups     | 1,000,000 | collapse\_fmean\_4threads (fastest on 3 of 9) | collapse\_fmean\_1thread, 1.0x  | split\_df\_map, 15x |
+| group mean, 1e+06 rows, 100000 groups | 1,000,000 | collapse\_fmean\_GRP (fastest on 6 of 9)      | collapse\_fmean\_3threads, 1.1x | dplyr\_by, 64x      |
 
-![Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b2_groups-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv"}
+![Group means by splitting or grouping. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b2_groups-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b2_groups.csv"}
 
 ## Loops over elements versus vector operations
 
@@ -56,12 +56,12 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                          | n         | Fastest                             | Next                  | Slowest             |
 | :---------------------------- | :-------- | :---------------------------------- | :-------------------- | :------------------ |
-| scalar op over vector         | 1,000,000 | vec\_fifelse (fastest on 9 of 9)    | vec\_arith, 3.7x      | sapply, 104x        |
-| sqrt over vector              | 1,000,000 | vectorized (fastest on 9 of 9)      | map\_dbl, 19x         | lapply\_unlist, 42x |
-| row mean/sum of 10-col matrix | 1,000,000 | Rfast\_rowmeans (fastest on 7 of 9) | rowMeans, 2.7x        | apply\_mean, 488x   |
-| row var of 10-col matrix      | 1,000,000 | Rfast\_rowVars (fastest on 9 of 9)  | vector\_formula, 5.9x | apply\_var, 341x    |
+| scalar op over vector         | 1,000,000 | vec\_fifelse (fastest on 9 of 9)    | vec\_arith, 3.6x      | sapply, 115x        |
+| sqrt over vector              | 1,000,000 | vectorized (fastest on 9 of 9)      | map\_dbl, 17x         | lapply\_unlist, 49x |
+| row mean/sum of 10-col matrix | 1,000,000 | Rfast\_rowmeans (fastest on 7 of 9) | rowMeans, 2.6x        | apply\_mean, 442x   |
+| row var of 10-col matrix      | 1,000,000 | Rfast\_rowVars (fastest on 9 of 9)  | vector\_formula, 4.6x | apply\_var, 421x    |
 
-![Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b3_elementwise-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv"}
+![Loops over elements versus vector operations. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b3_elementwise-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b3_elementwise.csv"}
 
 ## Pairwise min, flattening and recoding
 
@@ -73,12 +73,12 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                         | n         | Fastest                                | Next              | Slowest               |
 | :--------------------------- | :-------- | :------------------------------------- | :---------------- | :-------------------- |
-| pairwise min                 | 1,000,000 | kit\_iif\_4threads (fastest on 4 of 9) | fifelse, 1.1x     | ifelse, 6.7x          |
-| pairwise min (map2 1e6 incl) | 1,000,000 | pmin (fastest on 9 of 9)               | map2\_dbl, 36x    |                       |
-| flatten list of scalars      | 1,000,000 | unlist (fastest on 9 of 9)             | do\_call\_c, 6.1x | sapply\_identity, 24x |
-| recode 3 levels              | 1,000,000 | match\_idx (fastest on 9 of 9)         | lookup, 1.4x      | sapply\_switch, 18x   |
+| pairwise min                 | 1,000,000 | kit\_iif\_4threads (fastest on 4 of 9) | fifelse, 1.3x     | ifelse, 6.2x          |
+| pairwise min (map2 1e6 incl) | 1,000,000 | pmin (fastest on 9 of 9)               | map2\_dbl, 38x    |                       |
+| flatten list of scalars      | 1,000,000 | unlist (fastest on 9 of 9)             | do\_call\_c, 5.7x | sapply\_identity, 23x |
+| recode 3 levels              | 1,000,000 | match\_idx (fastest on 9 of 9)         | lookup, 1.2x      | sapply\_switch, 18x   |
 
-![Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b4_pairs-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv"}
+![Pairwise min, flattening and recoding. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b4_pairs-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 4 tasks from vectorize/results/b4_pairs.csv"}
 
 ## Searching and replacing many terms in text
 
@@ -88,13 +88,13 @@ Time is the median of repeated runs on 9 platforms. Scripts: [`bench/vectorize/`
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task                              | n       | Fastest                                      | Next                           | Slowest                  |
-| :-------------------------------- | :------ | :------------------------------------------- | :----------------------------- | :----------------------- |
-| replace 200-term dictionary       | 10,000  | vectorize\_all\_FALSE (fastest on 9 of 9)    | base\_gsub\_fixed\_loop, 1.3x  | loop, 1.4x               |
-| any of 10 terms in text           | 100,000 | base\_grepl\_fixed\_loop (fastest on 8 of 9) | stri\_fixed\_outer\_loop, 1.1x | alternation\_regex, 8.0x |
-| count 200 terms (per-term totals) | 100,000 | one\_collapsed\_text (fastest on 9 of 9)     | loop\_count, 2.9x              |                          |
+| Task                              | n       | Fastest                                      | Next                          | Slowest                  |
+| :-------------------------------- | :------ | :------------------------------------------- | :---------------------------- | :----------------------- |
+| replace 200-term dictionary       | 10,000  | vectorize\_all\_FALSE (fastest on 9 of 9)    | base\_gsub\_fixed\_loop, 1.2x | purrr\_reduce, 1.4x      |
+| any of 10 terms in text           | 100,000 | base\_grepl\_fixed\_loop (fastest on 4 of 9) | stri\_fixed\_outer, 1.1x      | alternation\_regex, 7.0x |
+| count 200 terms (per-term totals) | 100,000 | one\_collapsed\_text (fastest on 9 of 9)     | loop\_count, 3.4x             |                          |
 
-![Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b5_text-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv"}
+![Searching and replacing many terms in text. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b5_text-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 3 tasks from vectorize/results/b5_text.csv"}
 
 ## Text-matching shortcuts on larger documents
 
@@ -108,24 +108,24 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                                                     | n       | Fastest                                               | Next                                     | Slowest                       |
 | :------------------------------------------------------- | :------ | :---------------------------------------------------- | :--------------------------------------- | :---------------------------- |
-| G1 fixed prefilter, rare literal (hit \~1%)              | 10,000  | fixed\_prefilter (fastest on 9 of 9)                  | regex\_only, 9.3x                        |                               |
-| G1 fixed prefilter, common literal (hit \~50-90%)        | 10,000  | fixed\_prefilter (fastest on 8 of 9)                  | regex\_only, 1.0x                        |                               |
-| G2 windowed regex anchored on rare token                 | 10,000  | windowed (fastest on 9 of 9)                          | full\_regex, 6.7x                        |                               |
+| G1 fixed prefilter, rare literal (hit \~1%)              | 10,000  | fixed\_prefilter (fastest on 9 of 9)                  | regex\_only, 8.6x                        |                               |
+| G1 fixed prefilter, common literal (hit \~50-90%)        | 10,000  | fixed\_prefilter (fastest on 7 of 9)                  | regex\_only, 1.0x                        |                               |
+| G2 windowed regex anchored on rare token                 | 10,000  | windowed (fastest on 9 of 9)                          | full\_regex, 6.5x                        |                               |
 | G4 lowercase once vs case\_insensitive per term          | 10,000  | lowercase\_once † (fastest on 9 of 9)                 | lowercase\_once\_base\_tolower †, 1.5x   | fixed\_case\_insensitive, 19x |
 | G5 unique-then-match, dup rate 10% stri\_trans\_general  | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 1.1x                             |                               |
 | G5 unique-then-match, dup rate 10% R-level per-string fn | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 1.1x                             |                               |
 | G5 unique-then-match, dup rate 50% stri\_trans\_general  | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 1.9x                             |                               |
 | G5 unique-then-match, dup rate 50% R-level per-string fn | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 1.9x                             |                               |
 | G5 unique-then-match, dup rate 90% stri\_trans\_general  | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 8.9x                             |                               |
-| G5 unique-then-match, dup rate 90% R-level per-string fn | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 8.8x                             |                               |
-| G6 remove punct+digits: charclass vs regex               | 50,000  | charclass (fastest on 9 of 9)                         | regex\_posix, 1.9x                       | regex, 1.9x                   |
-| G6 remove single char \',\': fixed vs charclass vs regex | 50,000  | fixed (fastest on 9 of 9)                             | base\_gsub, 1.5x                         | regex, 3.4x                   |
-| G6 collapse whitespace runs: charclass vs regex          | 50,000  | charclass\_merge (fastest on 9 of 9)                  | regex\_trim, 1.9x                        | regex, 2.6x                   |
-| G9 to\_ascii: fixed table first, trans only on remaining | 50,000  | fixed\_then\_trans\_on\_remaining (fastest on 9 of 9) | trans\_general\_all, 55x                 |                               |
+| G5 unique-then-match, dup rate 90% R-level per-string fn | 100,000 | unique\_match (fastest on 9 of 9)                     | direct, 8.9x                             |                               |
+| G6 remove punct+digits: charclass vs regex               | 50,000  | charclass (fastest on 9 of 9)                         | regex\_posix, 1.8x                       | regex, 1.9x                   |
+| G6 remove single char \',\': fixed vs charclass vs regex | 50,000  | fixed (fastest on 9 of 9)                             | base\_gsub, 1.6x                         | regex, 3.3x                   |
+| G6 collapse whitespace runs: charclass vs regex          | 50,000  | charclass\_merge (fastest on 9 of 9)                  | regex\_trim, 1.9x                        | regex, 2.9x                   |
+| G9 to\_ascii: fixed table first, trans only on remaining | 50,000  | fixed\_then\_trans\_on\_remaining (fastest on 9 of 9) | trans\_general\_all, 59x                 |                               |
 
-![Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b6_text_tricks-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv"}
+![Text-matching shortcuts on larger documents, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b6_text_tricks-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from vectorize/results/b6_text_tricks.csv"}
 
-![Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b6_text_tricks-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv"}
+![Text-matching shortcuts on larger documents, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b6_text_tricks-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 6 tasks from vectorize/results/b6_text_tricks.csv"}
 
 ## Combining many tables by key
 
@@ -137,13 +137,13 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                            | n         | Fastest                            | Next               | Slowest                  |
 | :------------------------------ | :-------- | :--------------------------------- | :----------------- | :----------------------- |
-| combine 5 tables x 1000 keys    | 5,000     | collapse\_join (fastest on 6 of 9) | vec\_cbind, 1.1x   | reduce\_left\_join, 43x  |
-| combine 5 tables x 100000 keys  | 500,000   | cbind\_cols (fastest on 9 of 9)    | unlist\_cols, 2.8x | reduce\_merge, 4,138x    |
-| combine 20 tables x 10000 keys  | 200,000   | cbind\_cols (fastest on 9 of 9)    | vec\_cbind, 1.5x   | reduce\_merge, 322x      |
-| combine 100 tables x 1000 keys  | 100,000   | vec\_cbind (fastest on 8 of 9)     | cbind\_cols, 1.0x  | reduce\_left\_join, 89x  |
-| combine 100 tables x 10000 keys | 1,000,000 | cbind\_cols (fastest on 8 of 9)    | vec\_cbind, 1.7x   | reduce\_left\_join, 175x |
+| combine 5 tables x 1000 keys    | 5,000     | collapse\_join (fastest on 6 of 9) | vec\_cbind, 1.1x   | reduce\_left\_join, 48x  |
+| combine 5 tables x 100000 keys  | 500,000   | cbind\_cols (fastest on 9 of 9)    | unlist\_cols, 2.6x | reduce\_merge, 3,634x    |
+| combine 20 tables x 10000 keys  | 200,000   | cbind\_cols (fastest on 9 of 9)    | vec\_cbind, 1.1x   | reduce\_merge, 294x      |
+| combine 100 tables x 1000 keys  | 100,000   | vec\_cbind (fastest on 7 of 9)     | cbind\_cols, 1.0x  | reduce\_merge, 85x       |
+| combine 100 tables x 10000 keys | 1,000,000 | cbind\_cols (fastest on 9 of 9)    | vec\_cbind, 1.9x   | reduce\_left\_join, 181x |
 
-![Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b7_join_cbind-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv"}
+![Combining many tables by key. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b7_join_cbind-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from vectorize/results/b7_join_cbind.csv"}
 
 ## Loops that need the previous step
 
@@ -157,7 +157,7 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                                      | n         | Fastest                           | Next                                        | Slowest                         |
 | :---------------------------------------- | :-------- | :-------------------------------- | :------------------------------------------ | :------------------------------ |
-| running total that never drops below zero | 1,000,000 | Rcpp function (fastest on 9 of 9) | for loop, 70x                               | Reduce(accumulate = TRUE), 465x |
-| exponential smoothing                     | 1,000,000 | Rcpp function (fastest on 9 of 9) | stats::filter(method = \"recursive\"), 7.6x | for loop, 23x                   |
+| running total that never drops below zero | 1,000,000 | Rcpp function (fastest on 9 of 9) | for loop, 74x                               | Reduce(accumulate = TRUE), 445x |
+| exponential smoothing                     | 1,000,000 | Rcpp function (fastest on 9 of 9) | stats::filter(method = \"recursive\"), 6.7x | for loop, 23x                   |
 
-![Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/vectorize-results-b8_sequential-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from vectorize/results/b8_sequential.csv"}
+![Loops that need the previous step. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/vectorize-results-b8_sequential-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from vectorize/results/b8_sequential.csv"}

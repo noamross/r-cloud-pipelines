@@ -12,16 +12,16 @@ One quick step is out of date, and about 940 are not. What `tar_make()` costs be
 
 | Function                                             | Time   | Compared with tar\_make() with a crew controller | Range over platforms (times faster) |
 | :--------------------------------------------------- | :----- | :----------------------------------------------- | :---------------------------------- |
-| tar\_make() with a crew controller                   | 3.3 s  |                                                  |                                     |
-| tar\_make(use\_crew = FALSE)                         | 1.8 s  | 1.8x faster                                      | 1.2x to 1.9x                        |
-| tar\_make(last, use\_crew = FALSE, shortcut = TRUE)  | 1.6 s  | 2.0x faster                                      | 1.2x to 2.1x                        |
-| tar\_make(use\_crew = FALSE, callr\_function = NULL) | 747 ms | 4.5x faster                                      | 1.4x to 7.0x                        |
+| tar\_make() with a crew controller                   | 3.0 s  |                                                  |                                     |
+| tar\_make(use\_crew = FALSE)                         | 1.7 s  | 1.8x faster                                      | 1.2x to 2.0x                        |
+| tar\_make(last, use\_crew = FALSE, shortcut = TRUE)  | 1.5 s  | 2.0x faster                                      | 1.3x to 2.2x                        |
+| tar\_make(use\_crew = FALSE, callr\_function = NULL) | 568 ms | 4.9x faster                                      | 1.5x to 7.3x                        |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c13_edit_loop.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c13_edit_loop.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 * Starting parallel workers for one small step costs more than the step. While you edit, turn them off and name the target you are working on: `tar_make(my_plot, use_crew = FALSE)`.
 * `shortcut = TRUE` does not look at the targets before the one you name. It takes for granted that they are up to date^1^, so an edit further up goes unnoticed.
@@ -37,7 +37,7 @@ Source: [`targets_mech/results/c13_edit_loop.csv`](https://github.com/noamross/r
 
 | Setup                             | Steps that ran | Time  |
 | :-------------------------------- | :------------- | :---- |
-| 4 steps in a row, edit the second | 1 of 4         | 1.4 s |
+| 4 steps in a row, edit the second | 1 of 4         | 1.3 s |
 
 :::
 
@@ -59,14 +59,14 @@ list(
 
 | Setup                               | Steps that ran | Time   |
 | :---------------------------------- | :------------- | :----- |
-| 3 steps take the whole table        | 4 of 4         | 849 ms |
-| a small step picks the column first | 2 of 5         | 822 ms |
+| 3 steps take the whole table        | 4 of 4         | 703 ms |
+| a small step picks the column first | 2 of 5         | 701 ms |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have [a page of their own](repeatable.md).
 
@@ -78,15 +78,15 @@ Comments and layout in a function do not count as an edit. There is an exception
 
 | Setup                    | Steps that ran | Time   |
 | :----------------------- | :------------- | :----- |
-| each function on its own | 0 of 3         | 805 ms |
-| functions in a list      | 3 of 3         | 833 ms |
-| functions in an R6 class | 3 of 3         | 920 ms |
+| each function on its own | 0 of 3         | 678 ms |
+| functions in a list      | 3 of 3         | 724 ms |
+| functions in an R6 class | 3 of 3         | 746 ms |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 ## Going back to an earlier version
 
@@ -108,10 +108,10 @@ Commit `_targets/meta/meta` to git with the code. This file says which stored ve
 
 | Setup                           | Steps that ran | Time   |
 | :------------------------------ | :------------- | :----- |
-| default store                   | 3 of 4         | 2.4 s  |
-| default store + metadata in git | 3 of 4         | 2.4 s  |
-| CAS                             | 3 of 4         | 2.4 s  |
-| CAS + metadata in git           | 0 of 4         | 823 ms |
+| default store                   | 3 of 4         | 2.3 s  |
+| default store + metadata in git | 3 of 4         | 2.3 s  |
+| CAS                             | 3 of 4         | 2.3 s  |
+| CAS + metadata in git           | 0 of 4         | 693 ms |
 
 :::
 
@@ -125,15 +125,15 @@ A second checkout of the project, for example a git worktree, can share the resu
 
 | Setup                        | Steps that ran | Time   |
 | :--------------------------- | :------------- | :----- |
-| empty store                  | 4 of 4         | 3.0 s  |
-| copied store                 | 0 of 4         | 825 ms |
-| shared CAS + metadata in git | 0 of 4         | 841 ms |
+| empty store                  | 4 of 4         | 2.8 s  |
+| copied store                 | 0 of 4         | 686 ms |
+| shared CAS + metadata in git | 0 of 4         | 701 ms |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 Before you switch a project to CAS:
 
@@ -156,15 +156,15 @@ If the pipeline shares [one big parquet file](shared-data.md) between steps, the
 
 | Setup                                | Steps that ran | Time   |
 | :----------------------------------- | :------------- | :----- |
-| file target in the CAS               | 0 of 13        | 866 ms |
-| local file, one fixed name           | 1 of 13        | 2.0 s  |
-| local file, content hash in its name | 0 of 13        | 843 ms |
+| file target in the CAS               | 0 of 13        | 797 ms |
+| local file, one fixed name           | 1 of 13        | 1.9 s  |
+| local file, content hash in its name | 0 of 13        | 763 ms |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c14_versions.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 A name that contains a hash of the content keeps both versions, and the readers open the file in place instead of each fetching a copy from the CAS folder:
 

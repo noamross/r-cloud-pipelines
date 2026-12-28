@@ -346,7 +346,7 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 <p>Writing and reading R objects in formats a targets store can use (rds, qs2, parquet and others), with threads, and reading only some columns or rows.</p>
 <p><strong>How to read the charts.</strong> Each panel is one task, at the largest size each platform ran. Each row is one method, with the fastest at the top. Each dot is one platform, placed at that method’s time divided by the fastest method’s time on the same platform, so 1x is the fastest and 10x took ten times as long. The black bar and the number beside the method name give the median across platforms. Dots close together mean the ranking holds everywhere; dots spread apart mean it depends on the platform. The scale is logarithmic. Absolute times are not shown because the runners are shared virtual machines of different speeds.</p>
 <p>† This method’s output was not identical to the reference method’s on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.</p>
-<p>Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).</p>
+<p>Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).</p>
 <section id="fitted-models-and-plots-what-gets-stored" class="section level2">
 <h2 class="anchored" data-anchor-id="fitted-models-and-plots-what-gets-stored">Fitted models and plots: what gets stored</h2>
 <p>Times writing and reading a fitted lm and glm (200,000 rows, 4 predictors) with qs2, stored as fitted inside a function and after four ways of shrinking the object. Task names read &lt;model&gt;_&lt;write|read&gt;. Methods: as_fitted, axe_env and butcher (the butcher package), clean_formula_env (the formula is built with an environment other than the fitting function), and clean_formula_env_model_FALSE (also without the stored model frame). The ggmeans (bar chart of 5 group means) and ggpoints (scatter of all rows) tasks store a ggplot built inside the data-preparation function, built by a small plotting function, the plot data alone, and a PNG file written with ggsave().</p>
@@ -383,7 +383,7 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">clean_formula_env_model_FALSE (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">butcher, 1.4x
+<td style="text-align: left;">butcher, 1.6x
 </td>
 <td style="text-align: left;">as_fitted, 2.6x
 </td>
@@ -397,7 +397,7 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">clean_formula_env, 1.3x
 </td>
-<td style="text-align: left;">as_fitted, 6.9x
+<td style="text-align: left;">as_fitted, 7.8x
 </td>
 </tr>
 <tr class="odd">
@@ -409,7 +409,7 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">clean_formula_env, 1.1x
 </td>
-<td style="text-align: left;">axe_env, 1.9x
+<td style="text-align: left;">as_fitted, 1.8x
 </td>
 </tr>
 <tr class="even">
@@ -431,9 +431,9 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">plot_built_by_small_function, 32x
+<td style="text-align: left;">plot_built_by_small_function, 34x
 </td>
-<td style="text-align: left;">png_file, 362x
+<td style="text-align: left;">png_file, 317x
 </td>
 </tr>
 <tr class="even">
@@ -443,9 +443,9 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">plot_built_by_small_function, 133x
+<td style="text-align: left;">plot_built_by_small_function, 151x
 </td>
-<td style="text-align: left;">plot_built_in_data_function, 1,594x
+<td style="text-align: left;">plot_built_in_data_function, 1,647x
 </td>
 </tr>
 <tr class="odd">
@@ -455,9 +455,9 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">plot_built_by_small_function, 4.8x
+<td style="text-align: left;">plot_built_by_small_function, 4.7x
 </td>
-<td style="text-align: left;">png_file, 487x
+<td style="text-align: left;">png_file, 503x
 </td>
 </tr>
 <tr class="even">
@@ -467,9 +467,9 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 </td>
 <td style="text-align: left;">plot_data_only_drawn_later (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">plot_built_by_small_function, 5.3x
+<td style="text-align: left;">plot_built_by_small_function, 5.6x
 </td>
-<td style="text-align: left;">plot_built_in_data_function, 35x
+<td style="text-align: left;">plot_built_in_data_function, 41x
 </td>
 </tr>
 </tbody>
@@ -478,7 +478,7 @@ Writing and reading R objects in the formats of a targets store, whole or in par
 <figure>
 <p><img src="figures/storage-results-models-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/models.csv" class="img-fluid" /></p>
 <figcaption>
-Fitted models and plots: what gets stored. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Fitted models and plots: what gets stored. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -530,7 +530,7 @@ Fitted models and plots: what gets stored. Source: bench-results branch, latest/
 <figure>
 <p><img src="figures/storage-results-plots-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from storage/results/plots.csv" class="img-fluid" /></p>
 <figcaption>
-Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -571,9 +571,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qs2_t4_l1 (fastest on 4 of 7)
 </td>
-<td style="text-align: left;">rws_fast, 1.1x
+<td style="text-align: left;">rws_fast, 1.2x
 </td>
-<td style="text-align: left;">rds_gzip, 20x
+<td style="text-align: left;">rds_gzip, 21x
 </td>
 </tr>
 <tr class="even">
@@ -583,9 +583,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">rws_none (fastest on 6 of 7)
 </td>
-<td style="text-align: left;">np_zstd †, 1.5x
+<td style="text-align: left;">np_zstd †, 1.3x
 </td>
-<td style="text-align: left;">rds_gzip, 17x
+<td style="text-align: left;">rds_gzip, 16x
 </td>
 </tr>
 <tr class="odd">
@@ -593,11 +593,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">rws_none (fastest on 5 of 7)
+<td style="text-align: left;">rws_none (fastest on 4 of 7)
 </td>
 <td style="text-align: left;">rws_fast, 1.1x
 </td>
-<td style="text-align: left;">rws_compact, 53x
+<td style="text-align: left;">rws_compact, 40x
 </td>
 </tr>
 <tr class="even">
@@ -617,11 +617,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">qd_t4 (fastest on 5 of 7)
+<td style="text-align: left;">qd_t4 (fastest on 6 of 7)
 </td>
-<td style="text-align: left;">qs2_t4_l1, 1.1x
+<td style="text-align: left;">qs2_t4_l1, 1.0x
 </td>
-<td style="text-align: left;">rds_gzip, 8.1x
+<td style="text-align: left;">rds_gzip, 6.9x
 </td>
 </tr>
 <tr class="even">
@@ -629,11 +629,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">rws_none (fastest on 5 of 7)
+<td style="text-align: left;">rws_compact (fastest on 3 of 7)
 </td>
-<td style="text-align: left;">rws_fast, 1.3x
+<td style="text-align: left;">rws, 1.0x
 </td>
-<td style="text-align: left;">rds_none, 12x
+<td style="text-align: left;">rds_none, 10x
 </td>
 </tr>
 <tr class="odd">
@@ -641,11 +641,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">100,000
 </td>
-<td style="text-align: left;">qd_t4 (fastest on 7 of 7)
+<td style="text-align: left;">qd_t4 (fastest on 6 of 7)
 </td>
-<td style="text-align: left;">qs2_t4_l1, 1.1x
+<td style="text-align: left;">rws_none, 1.1x
 </td>
-<td style="text-align: left;">duck_zstd †, 17x
+<td style="text-align: left;">duck_zstd †, 16x
 </td>
 </tr>
 <tr class="even">
@@ -655,9 +655,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">rws_compact (fastest on 4 of 7)
 </td>
-<td style="text-align: left;">qs2_t1, 2.6x
+<td style="text-align: left;">qs2_t4, 1.6x
 </td>
-<td style="text-align: left;">arrow_zstd †, 32x
+<td style="text-align: left;">arrow_zstd †, 28x
 </td>
 </tr>
 <tr class="odd">
@@ -665,7 +665,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">25,000,000
 </td>
-<td style="text-align: left;">qs2_t4_l1 (fastest on 2 of 7)
+<td style="text-align: left;">qs2_t4_l1 (fastest on 3 of 7)
 </td>
 <td style="text-align: left;">qs2_t4, 1.1x
 </td>
@@ -681,7 +681,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qs2_t4, 1.0x
 </td>
-<td style="text-align: left;">rds_gzip, 9.7x
+<td style="text-align: left;">rds_gzip, 9.6x
 </td>
 </tr>
 <tr class="odd">
@@ -691,9 +691,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qd_t1 † (fastest on 7 of 7)
 </td>
-<td style="text-align: left;">rws, 1.8x
+<td style="text-align: left;">rws, 1.6x
 </td>
-<td style="text-align: left;">rds_gzip, 25x
+<td style="text-align: left;">rds_gzip, 24x
 </td>
 </tr>
 <tr class="even">
@@ -703,7 +703,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qd_t1 † (fastest on 7 of 7)
 </td>
-<td style="text-align: left;">rws, 2.2x
+<td style="text-align: left;">rws, 1.4x
 </td>
 <td style="text-align: left;">rds_gzip, 23x
 </td>
@@ -713,11 +713,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">1,000,000
 </td>
-<td style="text-align: left;">rws (fastest on 3 of 7)
+<td style="text-align: left;">rws_fast (fastest on 1 of 7)
 </td>
-<td style="text-align: left;">rws_fast, 1.2x
+<td style="text-align: left;">rws, 1.3x
 </td>
-<td style="text-align: left;">qs2_t1, 15x
+<td style="text-align: left;">qs2_t1, 13x
 </td>
 </tr>
 <tr class="even">
@@ -727,9 +727,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">rws_none (fastest on 7 of 7)
 </td>
-<td style="text-align: left;">rws, 2.7x
+<td style="text-align: left;">rws_fast, 2.9x
 </td>
-<td style="text-align: left;">rds_none, 43x
+<td style="text-align: left;">qs2_t1, 29x
 </td>
 </tr>
 <tr class="odd">
@@ -737,9 +737,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">qd_t4 (fastest on 5 of 9)
+<td style="text-align: left;">qd_t4 (fastest on 4 of 9)
 </td>
-<td style="text-align: left;">qs2_t4, 1.0x
+<td style="text-align: left;">qs2_t4, 1.1x
 </td>
 <td style="text-align: left;">duck_zstd, 3.0x
 </td>
@@ -749,11 +749,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">qs2_t4 (fastest on 5 of 9)
+<td style="text-align: left;">qs2_t4 (fastest on 4 of 9)
 </td>
 <td style="text-align: left;">qd_t4, 1.0x
 </td>
-<td style="text-align: left;">duck_zstd, 6.1x
+<td style="text-align: left;">duck_zstd, 5.8x
 </td>
 </tr>
 <tr class="odd">
@@ -765,7 +765,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qd_t4, 1.1x
 </td>
-<td style="text-align: left;">arrow_zstd_1t, 4.2x
+<td style="text-align: left;">arrow_zstd_1t, 3.0x
 </td>
 </tr>
 <tr class="even">
@@ -777,7 +777,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qd_t1, 2.0x
 </td>
-<td style="text-align: left;">duck_zstd †, 5.3x
+<td style="text-align: left;">duck_zstd †, 5.8x
 </td>
 </tr>
 <tr class="odd">
@@ -785,9 +785,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">arrow_col_select (fastest on 7 of 9)
+<td style="text-align: left;">arrow_col_select (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">arrow_col_select_1t, 1.4x
+<td style="text-align: left;">arrow_col_select_1t, 1.3x
 </td>
 <td style="text-align: left;">np_full_then_subset, 5.9x
 </td>
@@ -809,9 +809,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">arrow_filter_1t, 1.1x
+<td style="text-align: left;">arrow_filter_1t, 1.2x
 </td>
 <td style="text-align: left;">np_full_then_filter, 15x
 </td>
@@ -823,9 +823,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qs2_full_then_filter (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">arrow_open_dataset_filter, 1.2x
+<td style="text-align: left;">arrow_open_dataset_filter, 1.3x
 </td>
-<td style="text-align: left;">np_full_then_filter, 3.6x
+<td style="text-align: left;">np_full_then_filter, 3.8x
 </td>
 </tr>
 <tr class="odd">
@@ -833,11 +833,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">arrow_open_dataset_filter (fastest on 7 of 9)
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">arrow_filter_1t, 1.4x
+<td style="text-align: left;">arrow_filter_1t, 1.3x
 </td>
-<td style="text-align: left;">np_full_then_filter, 13x
+<td style="text-align: left;">np_full_then_filter, 12x
 </td>
 </tr>
 <tr class="even">
@@ -845,11 +845,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">2,500,000
 </td>
-<td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)
+<td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">duck_where_1t, 2.2x
+<td style="text-align: left;">duck_where_1t, 2.0x
 </td>
-<td style="text-align: left;">np_full_then_filter, 2.5x
+<td style="text-align: left;">np_full_then_filter, 2.3x
 </td>
 </tr>
 <tr class="odd">
@@ -859,9 +859,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">arrow_filter_1t, 1.8x
+<td style="text-align: left;">duck_where_1t, 1.7x
 </td>
-<td style="text-align: left;">np_full_then_filter, 4.7x
+<td style="text-align: left;">np_full_then_filter, 4.3x
 </td>
 </tr>
 <tr class="even">
@@ -871,9 +871,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">np_col_select (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">arrow_col_select, 3.2x
+<td style="text-align: left;">arrow_col_select_1t, 3.0x
 </td>
-<td style="text-align: left;">qs2_t1_full_then_subset, 245x
+<td style="text-align: left;">qs2_t1_full_then_subset, 214x
 </td>
 </tr>
 <tr class="odd">
@@ -883,9 +883,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">arrow_open_dataset_filter (fastest on 9 of 9)
 </td>
-<td style="text-align: left;">duck_where_1t, 2.0x
+<td style="text-align: left;">arrow_filter_1t, 1.8x
 </td>
-<td style="text-align: left;">np_full_then_filter, 5.1x
+<td style="text-align: left;">np_full_then_filter, 5.2x
 </td>
 </tr>
 <tr class="even">
@@ -897,7 +897,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">arrow_filter_1t, 1.1x
 </td>
-<td style="text-align: left;">np_full_then_filter, 18x
+<td style="text-align: left;">np_full_then_filter, 17x
 </td>
 </tr>
 <tr class="odd">
@@ -905,9 +905,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">150,000
 </td>
-<td style="text-align: left;">duck_where (fastest on 5 of 9)
+<td style="text-align: left;">duck_where_1t (fastest on 6 of 9)
 </td>
-<td style="text-align: left;">duck_where_1t, 1.0x
+<td style="text-align: left;">duck_where, 1.0x
 </td>
 <td style="text-align: left;">qs2_full_then_filter, 2.8x
 </td>
@@ -917,11 +917,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">150,000
 </td>
-<td style="text-align: left;">duck_where (fastest on 5 of 9)
+<td style="text-align: left;">duck_where_1t (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">duck_where_1t, 1.0x
+<td style="text-align: left;">duck_where, 1.0x
 </td>
-<td style="text-align: left;">np_full_then_filter, 3.3x
+<td style="text-align: left;">np_full_then_filter, 3.2x
 </td>
 </tr>
 <tr class="odd">
@@ -929,11 +929,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">150,000
 </td>
-<td style="text-align: left;">duck_where (fastest on 6 of 9)
+<td style="text-align: left;">duck_where (fastest on 5 of 9)
 </td>
 <td style="text-align: left;">duck_where_1t, 1.0x
 </td>
-<td style="text-align: left;">arrow_open_dataset_filter, 4.0x
+<td style="text-align: left;">arrow_open_dataset_filter, 4.2x
 </td>
 </tr>
 <tr class="even">
@@ -941,11 +941,11 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">150,000
 </td>
-<td style="text-align: left;">duck_where_1t (fastest on 5 of 9)
+<td style="text-align: left;">duck_where (fastest on 5 of 9)
 </td>
-<td style="text-align: left;">duck_where, 1.0x
+<td style="text-align: left;">duck_where_1t, 1.0x
 </td>
-<td style="text-align: left;">arrow_filter_1t, 4.2x
+<td style="text-align: left;">arrow_open_dataset_filter, 4.3x
 </td>
 </tr>
 <tr class="odd">
@@ -955,9 +955,9 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 </td>
 <td style="text-align: left;">qd_alt_read_touch_1pct (fastest on 8 of 9)
 </td>
-<td style="text-align: left;">qd_alt_read, 1.3x
+<td style="text-align: left;">qd_alt_read, 1.2x
 </td>
-<td style="text-align: left;">qd_alt_read_then_touch, 3.4x
+<td style="text-align: left;">qd_noalt_read_then_touch, 3.5x
 </td>
 </tr>
 </tbody>
@@ -966,7 +966,7 @@ Scatter plots with many points. Source: bench-results branch, latest/ (runs 2026
 <figure>
 <p><img src="figures/storage-results-storage-1.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv" class="img-fluid" /></p>
 <figcaption>
-Writing and reading data in file formats, part 1 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Writing and reading data in file formats, part 1 of 5. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -974,7 +974,7 @@ Writing and reading data in file formats, part 1 of 5. Source: bench-results bra
 <figure>
 <p><img src="figures/storage-results-storage-2.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv" class="img-fluid" /></p>
 <figcaption>
-Writing and reading data in file formats, part 2 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Writing and reading data in file formats, part 2 of 5. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -982,7 +982,7 @@ Writing and reading data in file formats, part 2 of 5. Source: bench-results bra
 <figure>
 <p><img src="figures/storage-results-storage-3.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv" class="img-fluid" /></p>
 <figcaption>
-Writing and reading data in file formats, part 3 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Writing and reading data in file formats, part 3 of 5. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -990,7 +990,7 @@ Writing and reading data in file formats, part 3 of 5. Source: bench-results bra
 <figure>
 <p><img src="figures/storage-results-storage-4.png" alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from storage/results/storage.csv" class="img-fluid" /></p>
 <figcaption>
-Writing and reading data in file formats, part 4 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Writing and reading data in file formats, part 4 of 5. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>
@@ -998,7 +998,7 @@ Writing and reading data in file formats, part 4 of 5. Source: bench-results bra
 <figure>
 <p><img src="figures/storage-results-storage-5.png" alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from storage/results/storage.csv" class="img-fluid" /></p>
 <figcaption>
-Writing and reading data in file formats, part 5 of 5. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Writing and reading data in file formats, part 5 of 5. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </figcaption>
 </figure>
 </div>

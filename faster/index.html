@@ -343,7 +343,7 @@ Where the choice of function, format or setting matters most, the guides, and ho
 </header>
 
 
-<p>The way that you write a step often decides how long it takes. We timed several ways to do the same job for 229 jobs. In 97 of them the slowest way took at least ten times as long as the fastest, and in 187 at least twice as long. These pages say which way to take, and whether it gives the same result.</p>
+<p>The way that you write a step often decides how long it takes. We timed several ways to do the same job for 230 jobs. In 99 of them the slowest way took at least ten times as long as the fastest, and in 186 at least twice as long. These pages say which way to take, and whether it gives the same result.</p>
 <section id="guides" class="section level2">
 <h2 class="anchored" data-anchor-id="guides">Guides</h2>
 <p>Each has a recommendation, the numbers behind it, and code to copy. They are for anyone who uses R; two are about pipelines built with <a href="https://books.ropensci.org/targets/">{targets}</a>.</p>
@@ -418,7 +418,7 @@ Where the choice of function, format or setting matters most, the guides, and ho
 <div class="cell-output-display">
 <table class="caption-top table">
 <caption>
-The 15 tasks with the largest ratio of the slowest to the fastest method. Medians over the platforms. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+The 15 tasks with the largest ratio of the slowest to the fastest method. Medians over the platforms. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 </caption>
 <colgroup>
 <col />
@@ -447,7 +447,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">combine 5 tables x 100000 keys
 </td>
-<td style="text-align: right;">4,138x
+<td style="text-align: right;">3,634x
 </td>
 <td style="text-align: left;">cbind_cols
 </td>
@@ -459,7 +459,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">ggmeans_read
 </td>
-<td style="text-align: right;">1,594x
+<td style="text-align: right;">1,647x
 </td>
 <td style="text-align: left;">plot_built_by_small_function
 </td>
@@ -471,7 +471,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">grouped_quantile90_chr_many
 </td>
-<td style="text-align: right;">911x
+<td style="text-align: right;">927x
 </td>
 <td style="text-align: left;">collapse_fnth_GRP †
 </td>
@@ -483,7 +483,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">grouped_sum_chr_many
 </td>
-<td style="text-align: right;">800x
+<td style="text-align: right;">892x
 </td>
 <td style="text-align: left;">collapse_GRP
 </td>
@@ -497,7 +497,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: right;">746x
 </td>
-<td style="text-align: left;">collapse_rbind
+<td style="text-align: left;">collapse_rowbind
 </td>
 <td style="text-align: left;">Reduce_rbind
 </td>
@@ -507,7 +507,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">lasso logistic path, same data
 </td>
-<td style="text-align: right;">705x
+<td style="text-align: right;">693x
 </td>
 <td style="text-align: left;">glmnet::glmnet(weights = n) on distinct rows
 </td>
@@ -515,11 +515,35 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><a href="../benchmarks/fastfns.html">Fast functions</a>
+</td>
+<td style="text-align: left;">grouped_mean_chr_many
+</td>
+<td style="text-align: right;">598x
+</td>
+<td style="text-align: left;">collapse_GRP †
+</td>
+<td style="text-align: left;">dplyr
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../benchmarks/vectorize.html">Vectorization</a>
+</td>
+<td style="text-align: left;">rbind 1000 dfs x 10 rows
+</td>
+<td style="text-align: right;">535x
+</td>
+<td style="text-align: left;">collapse_rbind
+</td>
+<td style="text-align: left;">Reduce_rbind
+</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><a href="../benchmarks/models.html">Model fitting</a>
 </td>
 <td style="text-align: left;">one factor with 200 levels, 100,000 rows
 </td>
-<td style="text-align: right;">536x
+<td style="text-align: right;">488x
 </td>
 <td style="text-align: left;">collapse::fwithin() + flm()
 </td>
@@ -527,35 +551,11 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="../benchmarks/fastfns.html">Fast functions</a>
-</td>
-<td style="text-align: left;">grouped_mean_chr_many
-</td>
-<td style="text-align: right;">522x
-</td>
-<td style="text-align: left;">collapse_GRP †
-</td>
-<td style="text-align: left;">base_tapply
-</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="../benchmarks/vectorize.html">Vectorization</a>
-</td>
-<td style="text-align: left;">row mean/sum of 10-col matrix
-</td>
-<td style="text-align: right;">488x
-</td>
-<td style="text-align: left;">Rfast_rowmeans
-</td>
-<td style="text-align: left;">apply_mean
-</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><a href="../benchmarks/vectorize.html">Vectorization</a>
 </td>
 <td style="text-align: left;">running total that never drops below zero
 </td>
-<td style="text-align: right;">465x
+<td style="text-align: right;">445x
 </td>
 <td style="text-align: left;">Rcpp function
 </td>
@@ -565,37 +565,13 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 <tr class="odd">
 <td style="text-align: left;"><a href="../benchmarks/vectorize.html">Vectorization</a>
 </td>
-<td style="text-align: left;">rbind 1000 dfs x 10 rows
+<td style="text-align: left;">row mean/sum of 10-col matrix
 </td>
-<td style="text-align: right;">454x
+<td style="text-align: right;">442x
 </td>
-<td style="text-align: left;">collapse_rbind
+<td style="text-align: left;">Rfast_rowmeans
 </td>
-<td style="text-align: left;">Reduce_rbind
-</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><a href="../benchmarks/models.html">Model fitting</a>
-</td>
-<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns
-</td>
-<td style="text-align: right;">396x
-</td>
-<td style="text-align: left;">.lm.fit()
-</td>
-<td style="text-align: left;">fixest::feols.fit()
-</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><a href="../benchmarks/fastfns.html">Fast functions</a>
-</td>
-<td style="text-align: left;">grouped_sum_int_few
-</td>
-<td style="text-align: right;">361x
-</td>
-<td style="text-align: left;">collapse_GRP
-</td>
-<td style="text-align: left;">base_aggregate †
+<td style="text-align: left;">apply_mean
 </td>
 </tr>
 <tr class="even">
@@ -603,7 +579,7 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 <td style="text-align: left;">row var of 10-col matrix
 </td>
-<td style="text-align: right;">341x
+<td style="text-align: right;">421x
 </td>
 <td style="text-align: left;">Rfast_rowVars
 </td>
@@ -611,15 +587,39 @@ The 15 tasks with the largest ratio of the slowest to the fastest method. Median
 </td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="../benchmarks/vectorize.html">Vectorization</a>
+<td style="text-align: left;"><a href="../benchmarks/models.html">Model fitting</a>
 </td>
-<td style="text-align: left;">combine 20 tables x 10000 keys
+<td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns
 </td>
-<td style="text-align: right;">322x
+<td style="text-align: right;">374x
 </td>
-<td style="text-align: left;">cbind_cols
+<td style="text-align: left;">.lm.fit()
 </td>
-<td style="text-align: left;">reduce_merge
+<td style="text-align: left;">fixest::feols.fit()
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../benchmarks/fastfns.html">Fast functions</a>
+</td>
+<td style="text-align: left;">grouped_sum_int_few
+</td>
+<td style="text-align: right;">353x
+</td>
+<td style="text-align: left;">collapse_GRP
+</td>
+<td style="text-align: left;">base_aggregate †
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="../benchmarks/storage.html">Storage formats</a>
+</td>
+<td style="text-align: left;">ggmeans_write
+</td>
+<td style="text-align: right;">311x
+</td>
+<td style="text-align: left;">plot_built_by_small_function
+</td>
+<td style="text-align: left;">plot_built_in_data_function
 </td>
 </tr>
 </tbody>

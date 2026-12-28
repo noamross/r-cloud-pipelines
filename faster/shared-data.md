@@ -48,19 +48,19 @@ A table of 1,200,000 rows and 12 columns, two of them text. Eight readers each u
 
 | Layout                                    | Build everything | Edit all 8 readers | Edit one reader | New data for one key |
 | :---------------------------------------- | :--------------- | :----------------- | :-------------- | :------------------- |
-| whole object, qs format                   | 11.7 s           | 9.1 s              | 4.7 s           | 11.9 s               |
-| one parquet file, readers use nanoparquet | 7.3 s            | 4.5 s              | 3.3 s           | 7.6 s                |
-| one parquet file, readers use duckdb      | 7.3 s            | 4.2 s              | 3.1 s           | 7.5 s                |
-| shared memory (mori)                      | 7.7 s            | 5.5 s              | 4.4 s           | 7.6 s                |
-| tar\_group branches                       | 11.2 s           | 7.0 s              | 4.9 s           | 8.9 s                |
-| one parquet file per key                  | 7.9 s            | 4.0 s              | 3.0 s           | 6.4 s                |
-| one target, inner pool (mizu)             | 9.4 s            | 6.8 s              | 6.5 s           | 9.2 s                |
+| whole object, qs format                   | 11.7 s           | 8.7 s              | 4.5 s           | 12.1 s               |
+| one parquet file, readers use nanoparquet | 7.0 s            | 4.1 s              | 3.1 s           | 7.4 s                |
+| one parquet file, readers use duckdb      | 6.8 s            | 4.0 s              | 2.8 s           | 7.2 s                |
+| shared memory (mori)                      | 7.5 s            | 5.4 s              | 4.3 s           | 7.6 s                |
+| tar\_group branches                       | 10.8 s           | 6.6 s              | 4.8 s           | 8.9 s                |
+| one parquet file per key                  | 7.7 s            | 3.7 s              | 2.7 s           | 6.2 s                |
+| one target, inner pool (mizu)             | 8.9 s            | 6.7 s              | 6.8 s           | 9.2 s                |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c11_partial_readers.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c11_partial_readers.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c11_partial_readers.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c11_partial_readers.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 Seconds for one `tar_make()` with up to 3 workers, start-up included.
 
@@ -84,9 +84,9 @@ Number of targets that ran:
 
 :::
 
-* Against storing the whole object, one parquet file was 1.7x faster for the full build and 2.1x faster after editing the readers.
+* Against storing the whole object, one parquet file was 1.7x faster for the full build and 2.2x faster after editing the readers.
 * Shared memory saves reading the table again for each reader, but every new R session has to load and share it again, however little has to run.
-* One file per key adds targets to the full build (7.9 s, against 7.3 s with one file) and reruns fewer of them when one key changes (6.4 s against 7.5 s). The longer the readers take, the more it saves.
+* One file per key adds targets to the full build (7.7 s, against 6.8 s with one file) and reruns fewer of them when one key changes (6.2 s against 7.2 s). The longer the readers take, the more it saves.
 * Branches from `tar_group` rerun the fewest targets, but the whole table is still stored as one object first, and that slows down every step.
 * Parquet keeps numbers, text, dates and logicals, but not every R class. See [which formats keep what](files.md#which-formats-keep-what).
 
@@ -128,17 +128,17 @@ With parallel workers and the default settings, the main R process reads the tab
 
 | Setting                                     | Time   | Peak memory of all processes | Reads of the whole table |
 | :------------------------------------------ | :----- | :--------------------------- | :----------------------- |
-| whole table, default retrieval              | 23.4 s | 1.5 GB                       | 12                       |
-| whole table, retrieval = \"worker\"         | 10.3 s | 1.2 GB                       | 12                       |
-| one parquet file, each branch reads its key | 4.5 s  | 0.9 GB                       | 0                        |
+| whole table, default retrieval              | 25.5 s | 1.7 GB                       | 12                       |
+| whole table, retrieval = \"worker\"         | 10.8 s | 1.2 GB                       | 12                       |
+| one parquet file, each branch reads its key | 4.0 s  | 0.9 GB                       | 0                        |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c12_keys_filter.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c12_keys_filter.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c12_keys_filter.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c12_keys_filter.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
-Adding `retrieval = "worker"` to the branched target is the quick fix (2.3x faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (5.9x), because no worker has to hold the whole table, and the main process does not send it.
+Adding `retrieval = "worker"` to the branched target is the quick fix (2.3x faster here). This table has text columns, which are slow to read and to send. With numbers only, expect the gain in memory rather than in time. Reading each key from a parquet file is better (6.2x), because no worker has to hold the whole table, and the main process does not send it.
 
 ## Rasters
 
@@ -150,16 +150,16 @@ The same idea works for a big raster: store it as a GeoTIFF and let each step re
 
 | Layout                                               | Build everything | Edit all 8 readers | Peak memory of all processes |
 | :--------------------------------------------------- | :--------------- | :----------------- | :--------------------------- |
-| terra::wrap(), stored as qs                          | 14.0 s           | 10.1 s             | 2.3 GB                       |
-| GeoTIFF as a file target                             | 12.1 s           | 8.5 s              | 1.3 GB                       |
-| geotargets::tar\_terra\_rast()                       | 15.2 s           | 11.5 s             | 1.4 GB                       |
-| geotargets::tar\_terra\_rast(), retrieval = \"main\" | 18.2 s           | 18.3 s             | 2.6 GB                       |
+| terra::wrap(), stored as qs                          | 12.4 s           | 8.9 s              | 2.2 GB                       |
+| GeoTIFF as a file target                             | 11.4 s           | 7.6 s              | 1.4 GB                       |
+| geotargets::tar\_terra\_rast()                       | 13.4 s           | 9.7 s              | 1.5 GB                       |
+| geotargets::tar\_terra\_rast(), retrieval = \"main\" | 17.5 s           | 17.3 s             | 2.7 GB                       |
 
 :::
 
 :::
 
-Source: [`targets_mech/results/c15_rasters.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c15_rasters.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`targets_mech/results/c15_rasters.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c15_rasters.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 Eight readers each use an eighth of the rows of a raster with 16,000,000 values (128 MB in memory).
 
@@ -191,19 +191,19 @@ Pass the input file as an argument, as here. \{targets\} finds dependencies by t
 
 | How the result is stored                         | 2,500,000 rows of result | 50,000 rows of result |
 | :----------------------------------------------- | :----------------------- | :-------------------- |
-| dbGetQuery(), then nanoparquet::write\_parquet() | 767 ms                   | 138 ms                |
-| dbGetQuery(), then arrow::write\_parquet()       | 846 ms                   | 143 ms                |
-| dbGetQuery(), then qs2::qs\_save()               | 702 ms                   | 135 ms                |
-| COPY (...) TO, duckdb writes the file            | 238 ms                   | 135 ms                |
-| COPY (...) TO, all on 1 thread                   | 554 ms                   | 323 ms                |
-| dbGetQuery(), then nanoparquet, all on 1 thread  | 762 ms                   | 324 ms                |
+| dbGetQuery(), then nanoparquet::write\_parquet() | 939 ms                   | 161 ms                |
+| dbGetQuery(), then arrow::write\_parquet()       | 986 ms                   | 169 ms                |
+| dbGetQuery(), then qs2::qs\_save()               | 777 ms                   | 161 ms                |
+| COPY (...) TO, duckdb writes the file            | 273 ms                   | 159 ms                |
+| COPY (...) TO, all on 1 thread                   | 631 ms                   | 383 ms                |
+| dbGetQuery(), then nanoparquet, all on 1 thread  | 941 ms                   | 382 ms                |
 
 :::
 
 :::
 
-Source: [`remote/results/copy.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/remote/results/copy.csv): 9 platforms, run 2026-12-23; seconds are from linux-x64.
+Source: [`remote/results/copy.csv`](https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/remote/results/copy.csv): 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.
 
 The query ran on up to 4 threads where the table does not say 1.
 
-Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, `COPY` was 1.4x faster for the big result. It also needs less memory, because R never holds the rows. For the small result, `COPY` took 135 ms and the way through R 138 ms.
+Part of the gain comes from threads: duckdb writes the file with several, the R packages with one. With everything on one thread, `COPY` was 1.4x faster for the big result. It also needs less memory, because R never holds the rows. For the small result, `COPY` took 159 ms and the way through R 161 ms.

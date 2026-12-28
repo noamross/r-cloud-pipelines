@@ -394,9 +394,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>collapse::fmean(x, g)</code>
 </td>
-<td style="text-align: left;">52x
+<td style="text-align: left;">56x
 </td>
-<td style="text-align: left;">38x to 95x
+<td style="text-align: left;">47x to 80x
 </td>
 <td style="text-align: left;">skips missing values unless <code>na.rm = FALSE</code>; returns a named vector sorted by group
 </td>
@@ -408,7 +408,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">29x
 </td>
-<td style="text-align: left;">16x to 51x
+<td style="text-align: left;">22x to 57x
 </td>
 <td style="text-align: left;">last digits can differ; carries on after a missing value instead of returning <code>NA</code> from there on
 </td>
@@ -420,7 +420,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">24x
 </td>
-<td style="text-align: left;">21x to 30x
+<td style="text-align: left;">19x to 32x
 </td>
 <td style="text-align: left;">call the statistic directly inside the brackets
 </td>
@@ -430,9 +430,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>rowsum(x, g) / tabulate(g)</code>, base R
 </td>
-<td style="text-align: left;">3.9x
+<td style="text-align: left;">3.6x
 </td>
-<td style="text-align: left;">2.7x to 5.4x
+<td style="text-align: left;">2.7x to 5.7x
 </td>
 <td style="text-align: left;">groups must be numbered 1, 2, 3 without gaps
 </td>
@@ -470,9 +470,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>rowMeans(m)</code>, base R
 </td>
-<td style="text-align: left;">150x
+<td style="text-align: left;">169x
 </td>
-<td style="text-align: left;">37x to 570x
+<td style="text-align: left;">38x to 709x
 </td>
 <td style="text-align: left;">
 </td>
@@ -484,7 +484,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">19x
 </td>
-<td style="text-align: left;">15x to 36x
+<td style="text-align: left;">15x to 38x
 </td>
 <td style="text-align: left;">last digits can differ; drops the names
 </td>
@@ -494,9 +494,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>Rfast::colVars(m)</code>
 </td>
-<td style="text-align: left;">9.7x
+<td style="text-align: left;">11x
 </td>
-<td style="text-align: left;">4.3x to 91x
+<td style="text-align: left;">4.3x to 93x
 </td>
 <td style="text-align: left;">last digits can differ; drops the names
 </td>
@@ -534,9 +534,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>pmin(a, b)</code>, base R
 </td>
-<td style="text-align: left;">117x
+<td style="text-align: left;">115x
 </td>
-<td style="text-align: left;">76x to 162x
+<td style="text-align: left;">76x to 153x
 </td>
 <td style="text-align: left;">
 </td>
@@ -546,9 +546,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>ifelse(x &gt; 0.5, x * 2, x + 1)</code>, base R
 </td>
-<td style="text-align: left;">20x
+<td style="text-align: left;">21x
 </td>
-<td style="text-align: left;">8.3x to 34x
+<td style="text-align: left;">7.9x to 31x
 </td>
 <td style="text-align: left;">
 </td>
@@ -560,7 +560,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">18x
 </td>
-<td style="text-align: left;">13x to 39x
+<td style="text-align: left;">11x to 35x
 </td>
 <td style="text-align: left;">values that are not in <code>old</code> become <code>NA</code>
 </td>
@@ -572,7 +572,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">4.5x
 </td>
-<td style="text-align: left;">3.2x to 7.1x
+<td style="text-align: left;">3.1x to 8.9x
 </td>
 <td style="text-align: left;">keeps dates as dates; stops when one of <code>a</code> and <code>b</code> is text and the other a number
 </td>
@@ -610,9 +610,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>purrr::list_rbind(dfs)</code>
 </td>
-<td style="text-align: left;">68x
+<td style="text-align: left;">69x
 </td>
-<td style="text-align: left;">52x to 99x
+<td style="text-align: left;">45x to 100x
 </td>
 <td style="text-align: left;">
 </td>
@@ -622,9 +622,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>Reduce(collapse::join, tables)</code>
 </td>
-<td style="text-align: left;">30x
+<td style="text-align: left;">34x
 </td>
-<td style="text-align: left;">22x to 60x
+<td style="text-align: left;">25x to 69x
 </td>
 <td style="text-align: left;">a left join unless <code>how = &quot;inner&quot;</code>; keeps only the first match unless <code>multiple = TRUE</code>
 </td>
@@ -634,9 +634,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>data.table::rbindlist(dfs)</code>
 </td>
-<td style="text-align: left;">28x
+<td style="text-align: left;">30x
 </td>
-<td style="text-align: left;">21x to 37x
+<td style="text-align: left;">25x to 45x
 </td>
 <td style="text-align: left;">matches columns by position unless <code>use.names = TRUE</code>; returns a data.table
 </td>
@@ -646,9 +646,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>collapse::join(x, y)</code>
 </td>
-<td style="text-align: left;">6.4x
+<td style="text-align: left;">6.2x
 </td>
-<td style="text-align: left;">5.2x to 7.7x
+<td style="text-align: left;">5.3x to 8.2x
 </td>
 <td style="text-align: left;">keeps only the first match unless <code>multiple = TRUE</code>
 </td>
@@ -686,9 +686,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>order(x, method = &quot;radix&quot;)</code>, base R
 </td>
-<td style="text-align: left;">191x
+<td style="text-align: left;">198x
 </td>
-<td style="text-align: left;">116x to 353x
+<td style="text-align: left;">141x to 350x
 </td>
 <td style="text-align: left;">another order: capitals come before small letters, on every machine
 </td>
@@ -698,9 +698,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>collapse::fcount(x)</code>
 </td>
-<td style="text-align: left;">39x
+<td style="text-align: left;">40x
 </td>
-<td style="text-align: left;">31x to 56x
+<td style="text-align: left;">32x to 49x
 </td>
 <td style="text-align: left;">returns a data frame, not a table; counts missing values too
 </td>
@@ -710,9 +710,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;"><code>collapse::fmatch(x, table)</code>
 </td>
-<td style="text-align: left;">2.6x
+<td style="text-align: left;">2.5x
 </td>
-<td style="text-align: left;">2.2x to 3.5x
+<td style="text-align: left;">2.1x to 3.5x
 </td>
 <td style="text-align: left;">
 </td>
@@ -724,14 +724,14 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </td>
 <td style="text-align: left;">2.2x
 </td>
-<td style="text-align: left;">1.5x to 5.0x
+<td style="text-align: left;">1.5x to 4.6x
 </td>
 <td style="text-align: left;">
 </td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a>: 9 platforms, run 2026-12-23; <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a>: 7 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b2_groups.csv"><code>vectorize/results/b2_groups.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_ifelse_lag.csv"><code>fastfns/results/b4_ifelse_lag.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b3_elementwise.csv"><code>vectorize/results/b3_elementwise.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b2_matrix.csv"><code>fastfns/results/b2_matrix.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b4_pairs.csv"><code>vectorize/results/b4_pairs.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b1_rbind.csv"><code>vectorize/results/b1_rbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b4_join.csv"><code>fastfns/results/b4_join.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b7_join_cbind.csv"><code>vectorize/results/b7_join_cbind.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b3_sortuniq.csv"><code>fastfns/results/b3_sortuniq.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/fastfns/results/b1_grouped.csv"><code>fastfns/results/b1_grouped.csv</code></a>: 7 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>The topic pages compare more functions and sizes: <a href="../benchmarks/fastfns.html">fast functions</a> and <a href="../benchmarks/vectorize.html">vectorization</a>.</p>
 </section>
 <section id="before-you-replace-anything" class="section level2">
@@ -782,9 +782,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 <tr class="odd">
 <td style="text-align: left;">Reduce(accumulate = TRUE)
 </td>
-<td style="text-align: left;">1.2 s
+<td style="text-align: left;">2.0 s
 </td>
-<td style="text-align: left;">6.2x slower
+<td style="text-align: left;">6.0x slower
 </td>
 <td style="text-align: left;">0.1x to 0.2x
 </td>
@@ -794,11 +794,11 @@ Slow idioms that have a faster function with the same result, and what to watch 
 <tr class="even">
 <td style="text-align: left;">vapply() with &lt;&lt;-
 </td>
-<td style="text-align: left;">531 ms
+<td style="text-align: left;">738 ms
 </td>
-<td style="text-align: left;">2.5x slower
+<td style="text-align: left;">2.6x slower
 </td>
-<td style="text-align: left;">0.2x to 0.5x
+<td style="text-align: left;">0.3x to 0.5x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -806,7 +806,7 @@ Slow idioms that have a faster function with the same result, and what to watch 
 <tr class="odd">
 <td style="text-align: left;">for loop
 </td>
-<td style="text-align: left;">199 ms
+<td style="text-align: left;">284 ms
 </td>
 <td style="text-align: left;">
 </td>
@@ -818,11 +818,11 @@ Slow idioms that have a faster function with the same result, and what to watch 
 <tr class="even">
 <td style="text-align: left;">Rcpp function
 </td>
-<td style="text-align: left;">3 ms
+<td style="text-align: left;">4 ms
 </td>
-<td style="text-align: left;">70x faster
+<td style="text-align: left;">74x faster
 </td>
-<td style="text-align: left;">57x to 224x
+<td style="text-align: left;">49x to 233x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -831,9 +831,9 @@ Slow idioms that have a faster function with the same result, and what to watch 
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/vectorize/results/b8_sequential.csv"><code>vectorize/results/b8_sequential.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>1,000,000 steps.</p>
-<p><code>Reduce()</code> and <code>vapply()</code> are no shortcut: here they took 6.2x and 2.5x the time of a plain <code>for</code> loop that fills a vector of known length. For long vectors, use a few lines of C++:</p>
+<p><code>Reduce()</code> and <code>vapply()</code> are no shortcut: here they took 6.0x and 2.6x the time of a plain <code>for</code> loop that fills a vector of known length. For long vectors, use a few lines of C++:</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-namespace">Rcpp</span><span class="hl-operator">::</span><span class="hl-function">cppFunction</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;
 NumericVector running_total(NumericVector x) {
@@ -843,7 +843,7 @@ NumericVector running_total(NumericVector x) {
 }&quot;</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>
-<p>Compiling the two functions took 4 to 16 seconds, and every new R session has to do it again, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight <code>a</code> for the newest value, <code>stats::filter(a * x, 1 - a, method = &quot;recursive&quot;, init = x[1])</code> was 2.5x faster than the loop, without a compiler.</p>
+<p>Compiling the two functions took 4 to 14 seconds, and every new R session has to do it again, so it pays for long loops or many calls. A compiled function cannot be sent to another R process: in parallel code, compile it on each worker or put it in a package. Check for a built-in function first: for exponential smoothing with weight <code>a</code> for the newest value, <code>stats::filter(a * x, 1 - a, method = &quot;recursive&quot;, init = x[1])</code> was 3.0x faster than the loop, without a compiler.</p>
 </section>
 
 </main>

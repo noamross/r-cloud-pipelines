@@ -402,7 +402,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <span class="hl-variable">fit</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">glm</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">y</span> <span class="hl-operator">~</span> <span class="hl-variable">f1</span> <span class="hl-operator">+</span> <span class="hl-variable">f2</span> <span class="hl-operator">+</span> <span class="hl-variable">f3</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">family</span> <span class="hl-operator">=</span> <span class="hl-variable">binomial</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">data</span> <span class="hl-operator">=</span> <span class="hl-variable">u</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">weights</span> <span class="hl-operator">=</span> <span class="hl-variable">n</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>
-<p>Without the collapse package, <code>aggregate(n ~ f1 + f2 + f3 + y, data = transform(d, n = 1), FUN = sum)</code> makes the same table, more slowly. With 500,000 rows and 400 distinct ones the model was 209x faster, counting with <code>fcount()</code> included:</p>
+<p>Without the collapse package, <code>aggregate(n ~ f1 + f2 + f3 + y, data = transform(d, n = 1), FUN = sum)</code> makes the same table, more slowly. With 500,000 rows and 400 distinct ones the model was 200x faster, counting with <code>fcount()</code> included:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table">
@@ -431,7 +431,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">glm() on all rows
 </td>
-<td style="text-align: left;">1.5 s
+<td style="text-align: left;">1.7 s
 </td>
 <td style="text-align: left;">
 </td>
@@ -443,35 +443,35 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;">fastglm::fastglm() on all rows
 </td>
-<td style="text-align: left;">457 ms
+<td style="text-align: left;">496 ms
 </td>
-<td style="text-align: left;">3.4x faster
+<td style="text-align: left;">3.2x faster
 </td>
-<td style="text-align: left;">2.3x to 4.4x
+<td style="text-align: left;">2.6x to 4.8x
 </td>
 <td style="text-align: left;">yes
 </td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">glm(cbind(yes, no)) on counts, counted with aggregate()
+<td style="text-align: left;">glm(weights = n) on distinct rows, counted with aggregate()
 </td>
-<td style="text-align: left;">289 ms
+<td style="text-align: left;">358 ms
 </td>
-<td style="text-align: left;">4.9x faster
+<td style="text-align: left;">4.6x faster
 </td>
-<td style="text-align: left;">3.4x to 6.5x
+<td style="text-align: left;">3.5x to 7.7x
 </td>
 <td style="text-align: left;">yes
 </td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">glm(weights = n) on distinct rows, counted with aggregate()
+<td style="text-align: left;">glm(cbind(yes, no)) on counts, counted with aggregate()
 </td>
-<td style="text-align: left;">288 ms
+<td style="text-align: left;">358 ms
 </td>
-<td style="text-align: left;">5.0x faster
+<td style="text-align: left;">4.6x faster
 </td>
-<td style="text-align: left;">3.4x to 6.6x
+<td style="text-align: left;">3.0x to 7.3x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -479,11 +479,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">glm(weights = n) on distinct rows, counted with collapse::fcount()
 </td>
-<td style="text-align: left;">7 ms
+<td style="text-align: left;">8 ms
 </td>
-<td style="text-align: left;">209x faster
+<td style="text-align: left;">200x faster
 </td>
-<td style="text-align: left;">146x to 261x
+<td style="text-align: left;">179x to 271x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -492,8 +492,8 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
-<p>A path of 50 lasso fits with <code>glmnet::glmnet(weights = u$n)</code> on the same data was 705x faster.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
+<p>A path of 50 lasso fits with <code>glmnet::glmnet(weights = u$n)</code> on the same data was 693x faster.</p>
 <p>For a numeric outcome the rows differ in the outcome, so keep the mean of the outcome for each combination of predictors, and the number of rows behind it:</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">g</span> <span class="hl-operator">&lt;-</span> <span class="hl-namespace">collapse</span><span class="hl-operator">::</span><span class="hl-function">GRP</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-function">c</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;f1&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;f2&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;x&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-bracket">)</span>
@@ -501,7 +501,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <span class="hl-variable">fit</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">lm</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">y</span> <span class="hl-operator">~</span> <span class="hl-variable">f1</span> <span class="hl-operator">+</span> <span class="hl-variable">f2</span> <span class="hl-operator">+</span> <span class="hl-variable">x</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">data</span> <span class="hl-operator">=</span> <span class="hl-variable">u</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">weights</span> <span class="hl-operator">=</span> <span class="hl-variable">n</span><span class="hl-punctuation-bracket">)</span></code></pre></div>
 <button title="Copy to Clipboard" class="code-copy-button" aria-label="Copy code"><i class="bi"></i></button>
 </div>
-<p>This was 53x faster for 1,000,000 rows with 1,000 combinations of predictors. With base R’s <code>aggregate()</code> in place of collapse it was 1.9x faster.</p>
+<p>This was 54x faster for 1,000,000 rows with 1,000 combinations of predictors. With base R’s <code>aggregate()</code> in place of collapse it was 1.7x faster.</p>
 <p>What stays the same and what does not:</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -566,7 +566,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">1,000
 </td>
-<td style="text-align: left;">3e-13
+<td style="text-align: left;">6e-13
 </td>
 <td style="text-align: left;">0.9962
 </td>
@@ -580,7 +580,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">1,000
 </td>
-<td style="text-align: left;">3e-13
+<td style="text-align: left;">6e-13
 </td>
 <td style="text-align: left;">1.0000
 </td>
@@ -591,7 +591,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <ul>
 <li><p>Coefficients agree to rounding error. So do the standard errors of the logistic model.</p>
 </li>
@@ -770,7 +770,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/counts.csv"><code>models/results/counts.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/counts.csv"><code>models/results/counts.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <ul>
 <li><code>lm()</code>, <code>nls()</code> and every <code>glm()</code> family with an estimated dispersion (gaussian, Gamma, quasi) take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, only that number is wrong, and <code>se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))</code> puts it right.</li>
 <li><code>gam()</code> with a numeric outcome also uses that number to choose how smooth the curve is, so the curve itself changes. Fit group means, or all rows with <code>bam(discrete = TRUE)</code>.</li>
@@ -848,7 +848,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/criteria.csv"><code>models/results/criteria.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/criteria.csv"><code>models/results/criteria.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <ul>
 <li>For <code>glm()</code> with a yes/no outcome or counts, AIC is right. BIC is not, because its penalty depends on the number of rows. <code>AIC(fit, k = log(sum(u$n)))</code> gives the right one.</li>
 <li>For <code>lm()</code> on distinct rows neither can be used: they see far too little support for a predictor that matters. Fit group means. AIC and BIC then compare models that are fitted to the same group means, but not with models fitted to all rows.</li>
@@ -884,7 +884,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">500,000
 </td>
-<td style="text-align: left;">432 ms
+<td style="text-align: left;">523 ms
 </td>
 <td style="text-align: left;">
 </td>
@@ -894,7 +894,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">43,837
 </td>
-<td style="text-align: left;">84 ms
+<td style="text-align: left;">98 ms
 </td>
 <td style="text-align: left;">0.05
 </td>
@@ -904,7 +904,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">3,662
 </td>
-<td style="text-align: left;">39 ms
+<td style="text-align: left;">46 ms
 </td>
 <td style="text-align: left;">0.58
 </td>
@@ -914,7 +914,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">185
 </td>
-<td style="text-align: left;">33 ms
+<td style="text-align: left;">47 ms
 </td>
 <td style="text-align: left;">12.41
 </td>
@@ -923,7 +923,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>, <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights_check.csv"><code>models/results/weights_check.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">to_grid</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">v</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">bins</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
   <span class="hl-variable">r</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">range</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">v</span><span class="hl-punctuation-bracket">)</span>; <span class="hl-variable">width</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">diff</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">r</span><span class="hl-punctuation-bracket">)</span> <span class="hl-operator">/</span> <span class="hl-variable">bins</span>
@@ -961,7 +961,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">mgcv::gam() on all rows
 </td>
-<td style="text-align: left;">2.8 s
+<td style="text-align: left;">3.2 s
 </td>
 <td style="text-align: left;">
 </td>
@@ -973,11 +973,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;">mgcv::gam(weights = n), 100 bins per predictor
 </td>
-<td style="text-align: left;">278 ms
+<td style="text-align: left;">343 ms
 </td>
-<td style="text-align: left;">9.9x faster
+<td style="text-align: left;">9.6x faster
 </td>
-<td style="text-align: left;">8.3x to 12x
+<td style="text-align: left;">7.8x to 14x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -985,11 +985,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">mgcv::bam(discrete = TRUE)
 </td>
-<td style="text-align: left;">164 ms
+<td style="text-align: left;">198 ms
 </td>
 <td style="text-align: left;">17x faster
 </td>
-<td style="text-align: left;">10x to 41x
+<td style="text-align: left;">13x to 45x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -997,11 +997,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;">mgcv::gam(weights = n), 30 bins per predictor
 </td>
-<td style="text-align: left;">46 ms
+<td style="text-align: left;">49 ms
 </td>
-<td style="text-align: left;">64x faster
+<td style="text-align: left;">65x faster
 </td>
-<td style="text-align: left;">60x to 115x
+<td style="text-align: left;">59x to 111x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -1010,7 +1010,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/weights.csv"><code>models/results/weights.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>Same result: fitted probabilities within 0.005 everywhere.</p>
 </section>
 </section>
@@ -1045,7 +1045,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">one <code>.lm.fit()</code> with a matrix of outcomes
 </td>
-<td style="text-align: left;">7.8x
+<td style="text-align: left;">7.7x
 </td>
 </tr>
 <tr class="even">
@@ -1055,7 +1055,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">one <code>lm()</code> with a matrix of outcomes
 </td>
-<td style="text-align: left;">1.8x
+<td style="text-align: left;">1.4x
 </td>
 </tr>
 <tr class="odd">
@@ -1072,7 +1072,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/repeated.csv"><code>models/results/repeated.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/repeated.csv"><code>models/results/repeated.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-variable">X</span> <span class="hl-operator">&lt;-</span> <span class="hl-function">model.matrix</span><span class="hl-punctuation-bracket">(</span><span class="hl-operator">~</span> <span class="hl-variable">x1</span> <span class="hl-operator">+</span> <span class="hl-variable">x2</span> <span class="hl-operator">+</span> <span class="hl-variable">x3</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">data</span> <span class="hl-operator">=</span> <span class="hl-variable">d</span><span class="hl-punctuation-bracket">)</span>
 
@@ -1128,9 +1128,9 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">reference BLAS (4 platforms)
 </td>
-<td style="text-align: left;">15x
+<td style="text-align: left;">14x
 </td>
-<td style="text-align: left;">6.0x
+<td style="text-align: left;">6.7x
 </td>
 </tr>
 <tr class="even">
@@ -1140,9 +1140,9 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)
 </td>
-<td style="text-align: left;">14x
+<td style="text-align: left;">15x
 </td>
-<td style="text-align: left;">16x
+<td style="text-align: left;">20x
 </td>
 </tr>
 <tr class="odd">
@@ -1152,9 +1152,9 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">reference BLAS (4 platforms)
 </td>
-<td style="text-align: left;">11x
+<td style="text-align: left;">14x
 </td>
-<td style="text-align: left;">1.7x
+<td style="text-align: left;">2.0x
 </td>
 </tr>
 <tr class="even">
@@ -1164,9 +1164,9 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)
 </td>
-<td style="text-align: left;">7.8x
+<td style="text-align: left;">7.3x
 </td>
-<td style="text-align: left;">16x
+<td style="text-align: left;">14x
 </td>
 </tr>
 <tr class="odd">
@@ -1176,7 +1176,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">reference BLAS (4 platforms)
 </td>
-<td style="text-align: left;">4.6x
+<td style="text-align: left;">4.2x
 </td>
 <td style="text-align: left;">1.0x
 </td>
@@ -1188,7 +1188,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">OpenBLAS or Accelerate (5 platforms)
 </td>
-<td style="text-align: left;">1.8x
+<td style="text-align: left;">1.7x
 </td>
 <td style="text-align: left;">4.3x
 </td>
@@ -1197,7 +1197,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>With the reference BLAS, which R for Windows and R for macOS use unless you change it<span id="fnref2"><sup><a href="#fn2" class="footnote-ref" role="doc-noteref">2</a></sup></span><sup>,</sup><span id="fnref3"><sup><a href="#fn3" class="footnote-ref" role="doc-noteref">3</a></sup></span>, take RcppEigen. With OpenBLAS or Accelerate take collapse. On Linux and macOS <code>sessionInfo()</code> shows the file of the library: <code>openblas</code> or <code>Accelerate</code> in its path means a fast one, and <code>libRblas.0.dylib</code> or <code>blas/libblas.so.3.12.1</code> at its end the reference BLAS. With many columns, a fast library speeds up <code>lm()</code> too, without a change to your code; see <a href="../benchmarks/blas.html">Linear algebra</a>.</p>
 <p>All functions were given a finished model matrix. If you start from a data frame, <code>model.matrix()</code> takes time as well, so the gain is smaller.</p>
 <div class="code-copy-outer-scaffold">
@@ -1238,11 +1238,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">2,000 separate fits of 100 rows x 5 columns
 </td>
-<td style="text-align: left;"><code>lm()</code>, 671 ms
+<td style="text-align: left;"><code>lm()</code>, 952 ms
 </td>
-<td style="text-align: left;"><code>.lm.fit()</code>, 14 ms
+<td style="text-align: left;"><code>.lm.fit()</code>, 16 ms
 </td>
-<td style="text-align: left;">48x
+<td style="text-align: left;">47x
 </td>
 </tr>
 <tr class="even">
@@ -1250,11 +1250,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">one factor with 200 levels, 100,000 rows
 </td>
-<td style="text-align: left;"><code>lm()</code>, 1.4 s
+<td style="text-align: left;"><code>lm()</code>, 1.8 s
 </td>
-<td style="text-align: left;"><code>collapse::fwithin() + flm()</code>, 4 ms
+<td style="text-align: left;"><code>collapse::fwithin() + flm()</code>, 5 ms
 </td>
-<td style="text-align: left;">536x
+<td style="text-align: left;">488x
 </td>
 </tr>
 <tr class="odd">
@@ -1262,11 +1262,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">two factors with 5,000 and 100 levels, 1,000,000 rows
 </td>
-<td style="text-align: left;"><code>sparse.model.matrix() + Cholesky (Matrix)</code>, 819 ms
+<td style="text-align: left;"><code>sparse.model.matrix() + Cholesky (Matrix)</code>, 838 ms
 </td>
-<td style="text-align: left;"><code>fixest::feols(), up to 4 threads</code>, 126 ms
+<td style="text-align: left;"><code>fixest::feols(), up to 4 threads</code>, 140 ms
 </td>
-<td style="text-align: left;">6.0x
+<td style="text-align: left;">5.8x
 </td>
 </tr>
 <tr class="even">
@@ -1274,18 +1274,18 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">1% of cells filled, 20,000 rows x 400 columns
 </td>
-<td style="text-align: left;"><code>lm.fit() on the dense matrix</code>, 905 ms
+<td style="text-align: left;"><code>lm.fit() on the dense matrix</code>, 883 ms
 </td>
-<td style="text-align: left;"><code>Cholesky of crossprod(X) (Matrix)</code>, 23 ms
+<td style="text-align: left;"><code>Cholesky of crossprod(X) (Matrix)</code>, 27 ms
 </td>
-<td style="text-align: left;">61x
+<td style="text-align: left;">62x
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/linear.csv"><code>models/results/linear.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>Only functions whose coefficients agreed to within 1e-6 on this data are considered. With factors, only the slopes of the two numeric predictors were compared. <code>.lm.fit()</code> needs the check of <code>rank</code> shown above.</p>
 <section id="check-the-columns-before-using-a-fast-solver" class="section level3">
 <h3 class="anchored" data-anchor-id="check-the-columns-before-using-a-fast-solver">Check the columns before using a fast solver</h3>
@@ -1315,21 +1315,21 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;"><code>lm.fit()</code>
 </td>
-<td style="text-align: left;">4e-16
+<td style="text-align: left;">1e-15
 </td>
-<td style="text-align: left;">4e-15
+<td style="text-align: left;">2e-16
 </td>
-<td style="text-align: left;">2e-12
+<td style="text-align: left;">1e-12
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>.lm.fit()</code>
 </td>
-<td style="text-align: left;">4e-16
+<td style="text-align: left;">1e-15
 </td>
-<td style="text-align: left;">4e-15
+<td style="text-align: left;">2e-16
 </td>
-<td style="text-align: left;">2e-12
+<td style="text-align: left;">1e-12
 </td>
 </tr>
 <tr class="odd">
@@ -1337,9 +1337,9 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">2e-15
 </td>
-<td style="text-align: left;">4e-15
+<td style="text-align: left;">2e-15
 </td>
-<td style="text-align: left;">3e-12
+<td style="text-align: left;">2e-12
 </td>
 </tr>
 <tr class="even">
@@ -1347,7 +1347,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">2e-16
 </td>
-<td style="text-align: left;">5e-15
+<td style="text-align: left;">3e-15
 </td>
 <td style="text-align: left;">1e-11
 </td>
@@ -1357,7 +1357,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">9e-16
 </td>
-<td style="text-align: left;">3e-10
+<td style="text-align: left;">4e-10
 </td>
 <td style="text-align: left;"><strong>1e-04</strong>
 </td>
@@ -1365,31 +1365,31 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;"><code>Rfast::lmfit()</code>
 </td>
-<td style="text-align: left;">4e-16
+<td style="text-align: left;">2e-16
 </td>
-<td style="text-align: left;">6e-10
+<td style="text-align: left;">9e-11
 </td>
-<td style="text-align: left;"><strong>2e-04</strong>
+<td style="text-align: left;"><strong>5e-04</strong>
 </td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>chol() of crossprod(X)</code>
 </td>
-<td style="text-align: left;">4e-16
+<td style="text-align: left;">3e-16
 </td>
-<td style="text-align: left;">6e-10
+<td style="text-align: left;">9e-11
 </td>
-<td style="text-align: left;"><strong>3e-04</strong>
+<td style="text-align: left;"><strong>5e-04</strong>
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>collapse::flm(method = &quot;chol&quot;)</code>
 </td>
-<td style="text-align: left;">4e-16
+<td style="text-align: left;">3e-16
 </td>
-<td style="text-align: left;">6e-10
+<td style="text-align: left;">9e-11
 </td>
-<td style="text-align: left;"><strong>3e-04</strong>
+<td style="text-align: left;"><strong>5e-04</strong>
 </td>
 </tr>
 <tr class="odd">
@@ -1416,7 +1416,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/accuracy.csv"><code>models/results/accuracy.csv</code></a>: 9 platforms, run 2026-12-23.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/accuracy.csv"><code>models/results/accuracy.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28.</p>
 <p>Errors above 1e-6 are bold.</p>
 <p><code>rcond(crossprod(X))</code> is a quick check. It was 1e-01, 2e-07, 2e-13 for the three cases above. Below about 1e-10, use <code>lm()</code>, <code>.lm.fit()</code> or <code>RcppEigen::fastLmPure(X, y, method = 0)</code>. Putting columns on a similar scale helps too.</p>
 <p>The same check finds a column that is exactly a copy or a sum of others, such as an intercept next to a 0/1 column for every group. <code>lm()</code> returns <code>NA</code> for such a column. The fast functions either stop or return other coefficients, often without a warning.</p>
@@ -1425,7 +1425,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <section id="factors-and-sparse-data" class="section level3">
 <h3 class="anchored" data-anchor-id="factors-and-sparse-data">Factors and sparse data</h3>
 <ul>
-<li><p>When you do not need the coefficients of a factor with many levels, let <code>fixest::feols(y ~ x1 + x2 | f1 + f2, d)</code> remove its effect instead of building a column for every level. Fitting 1,000,000 rows with two factors took 263 ms; the dense model matrix that <code>lm()</code> would build has 5,101 columns and needs about 41 GB.</p>
+<li><p>When you do not need the coefficients of a factor with many levels, let <code>fixest::feols(y ~ x1 + x2 | f1 + f2, d)</code> remove its effect instead of building a column for every level. Fitting 1,000,000 rows with two factors took 162 ms; the dense model matrix that <code>lm()</code> would build has 5,101 columns and needs about 41 GB.</p>
 </li>
 <li><p>When you do need them, or most cells are zero for another reason, keep the model matrix sparse:</p>
 <div class="code-copy-outer-scaffold">
@@ -1466,11 +1466,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;"><code>glmnet::glmnet()</code>
 </td>
-<td style="text-align: left;">457 ms
+<td style="text-align: left;">549 ms
 </td>
-<td style="text-align: left;">2.7 s
+<td style="text-align: left;">2.3 s
 </td>
-<td style="text-align: left;">999 ms
+<td style="text-align: left;">1.3 s
 </td>
 </tr>
 <tr class="even">
@@ -1478,25 +1478,25 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </td>
 <td style="text-align: left;">1.8 s
 </td>
-<td style="text-align: left;">3.3 s
+<td style="text-align: left;">2.7 s
 </td>
-<td style="text-align: left;">1.8 s
+<td style="text-align: left;">1.6 s
 </td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>biglasso::biglasso()</code>
 </td>
-<td style="text-align: left;">2.7 s
+<td style="text-align: left;">3.0 s
 </td>
 <td style="text-align: left;">7.9 s
 </td>
-<td style="text-align: left;">2.6 s
+<td style="text-align: left;">2.7 s
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>oem::oem()</code>
 </td>
-<td style="text-align: left;">347 ms
+<td style="text-align: left;">409 ms
 </td>
 <td style="text-align: left;">not run*
 </td>
@@ -1506,30 +1506,30 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;"><code>picasso::picasso()</code>
 </td>
-<td style="text-align: left;">596 ms
+<td style="text-align: left;">719 ms
 </td>
-<td style="text-align: left;">2.9 s
+<td style="text-align: left;">2.3 s
 </td>
-<td style="text-align: left;">1.2 s
+<td style="text-align: left;">1.5 s
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>ncvreg::ncvreg(penalty = &quot;lasso&quot;)</code>
 </td>
-<td style="text-align: left;">2.7 s
+<td style="text-align: left;">3.1 s
 </td>
-<td style="text-align: left;">5.3 s
+<td style="text-align: left;">5.4 s
 </td>
-<td style="text-align: left;">2.5 s
+<td style="text-align: left;">2.8 s
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/penalized.csv"><code>models/results/penalized.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/penalized.csv"><code>models/results/penalized.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>*<code>oem</code> works on <code>crossprod(X)</code>, so it suits data with many more rows than columns. It was left out where that is not the case.</p>
-<p>On these three shapes <code>glmnet</code> took at most 1.5x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 859 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties (<code>adelie</code>)<span id="fnref4"><sup><a href="#fn4" class="footnote-ref" role="doc-noteref">4</a></sup></span> or data larger than memory (<code>biglasso</code>)<span id="fnref5"><sup><a href="#fn5" class="footnote-ref" role="doc-noteref">5</a></sup></span>.</p>
+<p>On these three shapes <code>glmnet</code> took at most 1.4x the time of the fastest package, so it is a good first choice. It also reads sparse matrices directly. With 1% of cells filled, 835 ms was enough for 50,000 rows and 5,000 columns. The other packages are worth a test when they do something that <code>glmnet</code> does not, such as group penalties (<code>adelie</code>)<span id="fnref4"><sup><a href="#fn4" class="footnote-ref" role="doc-noteref">4</a></sup></span> or data larger than memory (<code>biglasso</code>)<span id="fnref5"><sup><a href="#fn5" class="footnote-ref" role="doc-noteref">5</a></sup></span>.</p>
 </section>
 <section id="logistic-regression" class="section level2">
 <h2 class="anchored" data-anchor-id="logistic-regression">Logistic regression</h2>
@@ -1562,7 +1562,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">glm()
 </td>
-<td style="text-align: left;">1.1 s
+<td style="text-align: left;">1.3 s
 </td>
 <td style="text-align: left;">
 </td>
@@ -1574,11 +1574,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;">fixest::feglm.fit()
 </td>
-<td style="text-align: left;">1.1 s
+<td style="text-align: left;">1.2 s
 </td>
-<td style="text-align: left;">1.2x faster
+<td style="text-align: left;">1.1x faster
 </td>
-<td style="text-align: left;">0.9x to 1.9x
+<td style="text-align: left;">0.9x to 2.0x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -1586,11 +1586,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">glm.fit()
 </td>
-<td style="text-align: left;">832 ms
+<td style="text-align: left;">987 ms
 </td>
-<td style="text-align: left;">1.2x faster
+<td style="text-align: left;">1.3x faster
 </td>
-<td style="text-align: left;">1.1x to 1.4x
+<td style="text-align: left;">1.2x to 2.0x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -1598,11 +1598,11 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="even">
 <td style="text-align: left;">Rfast::glm_logistic()
 </td>
-<td style="text-align: left;">736 ms
+<td style="text-align: left;">847 ms
 </td>
 <td style="text-align: left;">1.5x faster
 </td>
-<td style="text-align: left;">1.2x to 1.8x
+<td style="text-align: left;">1.1x to 2.5x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -1610,35 +1610,35 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 <tr class="odd">
 <td style="text-align: left;">speedglm::speedglm.wfit()
 </td>
-<td style="text-align: left;">408 ms
+<td style="text-align: left;">419 ms
 </td>
-<td style="text-align: left;">2.5x faster
+<td style="text-align: left;">2.3x faster
 </td>
-<td style="text-align: left;">1.6x to 3.2x
+<td style="text-align: left;">1.7x to 3.5x
 </td>
 <td style="text-align: left;">yes
 </td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads
+<td style="text-align: left;">fastglm::fastglm(method = 2)
 </td>
-<td style="text-align: left;">200 ms
+<td style="text-align: left;">241 ms
 </td>
-<td style="text-align: left;">4.9x faster
+<td style="text-align: left;">5.4x faster
 </td>
-<td style="text-align: left;">3.3x to 6.6x
+<td style="text-align: left;">3.4x to 11x
 </td>
 <td style="text-align: left;">yes
 </td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">fastglm::fastglm(method = 2)
+<td style="text-align: left;">parglm::parglm.fit(), up to 4 threads
 </td>
-<td style="text-align: left;">213 ms
+<td style="text-align: left;">209 ms
 </td>
-<td style="text-align: left;">5.5x faster
+<td style="text-align: left;">5.8x faster
 </td>
-<td style="text-align: left;">2.7x to 10x
+<td style="text-align: left;">3.5x to 6.6x
 </td>
 <td style="text-align: left;">yes
 </td>
@@ -1647,7 +1647,7 @@ Fit on collapsed rows with weights, share work between fits, and pick the packag
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/glm.csv"><code>models/results/glm.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/models/results/glm.csv"><code>models/results/glm.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 </section>
 <section id="in-a-targets-pipeline" class="section level2">
 <h2 class="anchored" data-anchor-id="in-a-targets-pipeline">In a {targets} pipeline</h2>

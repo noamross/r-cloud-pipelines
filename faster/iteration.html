@@ -384,7 +384,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 <tr class="odd">
 <td style="text-align: left;">tar_make() with a crew controller
 </td>
-<td style="text-align: left;">3.3 s
+<td style="text-align: left;">3.0 s
 </td>
 <td style="text-align: left;">
 </td>
@@ -394,38 +394,38 @@ Quick small rebuilds, and results that survive when you switch between versions 
 <tr class="even">
 <td style="text-align: left;">tar_make(use_crew = FALSE)
 </td>
-<td style="text-align: left;">1.8 s
+<td style="text-align: left;">1.7 s
 </td>
 <td style="text-align: left;">1.8x faster
 </td>
-<td style="text-align: left;">1.2x to 1.9x
+<td style="text-align: left;">1.2x to 2.0x
 </td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">tar_make(last, use_crew = FALSE, shortcut = TRUE)
 </td>
-<td style="text-align: left;">1.6 s
+<td style="text-align: left;">1.5 s
 </td>
 <td style="text-align: left;">2.0x faster
 </td>
-<td style="text-align: left;">1.2x to 2.1x
+<td style="text-align: left;">1.3x to 2.2x
 </td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">tar_make(use_crew = FALSE, callr_function = NULL)
 </td>
-<td style="text-align: left;">747 ms
+<td style="text-align: left;">568 ms
 </td>
-<td style="text-align: left;">4.5x faster
+<td style="text-align: left;">4.9x faster
 </td>
-<td style="text-align: left;">1.4x to 7.0x
+<td style="text-align: left;">1.5x to 7.3x
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c13_edit_loop.csv"><code>targets_mech/results/c13_edit_loop.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <ul>
 <li>Starting parallel workers for one small step costs more than the step. While you edit, turn them off and name the target you are working on: <code>tar_make(my_plot, use_crew = FALSE)</code>.</li>
 <li><code>shortcut = TRUE</code> does not look at the targets before the one you name. It takes for granted that they are up to date<span id="fnref1"><sup><a href="#fn1" class="footnote-ref" role="doc-noteref">1</a></sup></span>, so an edit further up goes unnoticed.</li>
@@ -454,7 +454,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">1 of 4
 </td>
-<td style="text-align: left;">1.4 s
+<td style="text-align: left;">1.3 s
 </td>
 </tr>
 </tbody>
@@ -489,7 +489,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">4 of 4
 </td>
-<td style="text-align: left;">849 ms
+<td style="text-align: left;">703 ms
 </td>
 </tr>
 <tr class="even">
@@ -497,14 +497,14 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">2 of 5
 </td>
-<td style="text-align: left;">822 ms
+<td style="text-align: left;">701 ms
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>Values that change on every run, such as a time stamp inside the returned object, defeat this. Results that change by themselves have <a href="repeatable.html">a page of their own</a>.</p>
 <p>Comments and layout in a function do not count as an edit. There is an exception. If a list or an R6 class holds the function, every edit of its file counts, also of a comment. For three steps that use the function:</p>
 <div class="cell">
@@ -526,7 +526,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 3
 </td>
-<td style="text-align: left;">805 ms
+<td style="text-align: left;">678 ms
 </td>
 </tr>
 <tr class="even">
@@ -534,7 +534,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">3 of 3
 </td>
-<td style="text-align: left;">833 ms
+<td style="text-align: left;">724 ms
 </td>
 </tr>
 <tr class="odd">
@@ -542,14 +542,14 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">3 of 3
 </td>
-<td style="text-align: left;">920 ms
+<td style="text-align: left;">746 ms
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 </section>
 <section id="going-back-to-an-earlier-version" class="section level2">
 <h2 class="anchored" data-anchor-id="going-back-to-an-earlier-version">Going back to an earlier version</h2>
@@ -582,7 +582,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">3 of 4
 </td>
-<td style="text-align: left;">2.4 s
+<td style="text-align: left;">2.3 s
 </td>
 </tr>
 <tr class="even">
@@ -590,7 +590,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">3 of 4
 </td>
-<td style="text-align: left;">2.4 s
+<td style="text-align: left;">2.3 s
 </td>
 </tr>
 <tr class="odd">
@@ -598,7 +598,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">3 of 4
 </td>
-<td style="text-align: left;">2.4 s
+<td style="text-align: left;">2.3 s
 </td>
 </tr>
 <tr class="even">
@@ -606,7 +606,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 4
 </td>
-<td style="text-align: left;">823 ms
+<td style="text-align: left;">693 ms
 </td>
 </tr>
 </tbody>
@@ -633,7 +633,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">4 of 4
 </td>
-<td style="text-align: left;">3.0 s
+<td style="text-align: left;">2.8 s
 </td>
 </tr>
 <tr class="even">
@@ -641,7 +641,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 4
 </td>
-<td style="text-align: left;">825 ms
+<td style="text-align: left;">686 ms
 </td>
 </tr>
 <tr class="odd">
@@ -649,14 +649,14 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 4
 </td>
-<td style="text-align: left;">841 ms
+<td style="text-align: left;">701 ms
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>Before you switch a project to CAS:</p>
 <ul>
 <li>{targets} still calls this feature experimental<span id="fnref4"><sup><a href="#fn4" class="footnote-ref" role="doc-noteref">4</a></sup></span>.</li>
@@ -689,7 +689,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 13
 </td>
-<td style="text-align: left;">866 ms
+<td style="text-align: left;">797 ms
 </td>
 </tr>
 <tr class="even">
@@ -697,7 +697,7 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">1 of 13
 </td>
-<td style="text-align: left;">2.0 s
+<td style="text-align: left;">1.9 s
 </td>
 </tr>
 <tr class="odd">
@@ -705,14 +705,14 @@ Quick small rebuilds, and results that survive when you switch between versions 
 </td>
 <td style="text-align: left;">0 of 13
 </td>
-<td style="text-align: left;">843 ms
+<td style="text-align: left;">763 ms
 </td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23; seconds are from linux-x64.</p>
+<p>Source: <a href="https://github.com/noamross/r-cloud-pipelines/blob/bench-results/latest/linux-x64/targets_mech/results/c14_versions.csv"><code>targets_mech/results/c14_versions.csv</code></a>: 9 platforms, run 2026-12-23, 2026-12-28; seconds are from linux-x64.</p>
 <p>A name that contains a hash of the content keeps both versions, and the readers open the file in place instead of each fetching a copy from the CAS folder:</p>
 <div class="code-copy-outer-scaffold">
 <div class="sourceCode code-overflow-wrap code-with-copy"><pre class="sourceCode r"><code class="sourceCode r"><span class="hl-function">write_big</span> <span class="hl-operator">&lt;-</span> <span class="hl-keyword-function">function</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable-parameter">d</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">dir</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;data&quot;</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>

@@ -6,7 +6,7 @@ Replacements for common base R and dplyr operations: grouped statistics, matrix 
 
 † This method's output was not identical to the reference method's on at least one platform (for example different attributes, ordering, type or rounding), so check what differs before you use it as a replacement. Model fits count as identical when they agree within the tolerance given with each benchmark.
 
-Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).
+Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).
 
 ## Grouped sums, means, medians and quantiles
 
@@ -18,26 +18,26 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                           | n          | Fastest                                     | Next                     | Slowest                   |
 | :----------------------------- | :--------- | :------------------------------------------ | :----------------------- | :------------------------ |
-| grouped\_sum\_chr\_few         | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 3.4x           | base\_aggregate †, 286x   |
-| grouped\_mean\_chr\_few        | 100,000    | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 3.5x         | base\_tapply, 41x         |
-| grouped\_median\_chr\_few      | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.5x           | base\_tapply, 4.1x        |
-| grouped\_quantile90\_chr\_few  | 100,000    | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.6x   | base\_tapply, 5.6x        |
-| grouped\_sum\_chr\_many        | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 11x            | base\_aggregate †, 800x   |
-| grouped\_mean\_chr\_many       | 100,000    | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 13x          | base\_tapply, 522x        |
-| grouped\_median\_chr\_many     | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 2.5x           | dplyr, 219x               |
-| grouped\_quantile90\_chr\_many | 100,000    | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 2.6x   | dplyr, 911x               |
-| grouped\_sum\_int\_few         | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 4.6x           | base\_aggregate †, 361x   |
-| grouped\_mean\_int\_few        | 10,000,000 | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 5.6x         | base\_tapply, 58x         |
-| grouped\_median\_int\_few      | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.5x           | base\_tapply, 3.8x        |
-| grouped\_quantile90\_int\_few  | 10,000,000 | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.5x   | base\_tapply, 5.1x        |
-| grouped\_sum\_int\_many        | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse\_nosort, 7.9x   | dplyr †, 141x             |
-| grouped\_mean\_int\_many       | 10,000,000 | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 6.0x         | dplyr, 183x               |
-| grouped\_median\_int\_many     | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.8x           | dplyr, 95x                |
-| grouped\_quantile90\_int\_many | 10,000,000 | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.8x   |                           |
+| grouped\_sum\_chr\_few         | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 3.9x           | base\_aggregate †, 283x   |
+| grouped\_mean\_chr\_few        | 100,000    | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 3.6x         | base\_tapply, 41x         |
+| grouped\_median\_chr\_few      | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.5x           | base\_tapply, 4.4x        |
+| grouped\_quantile90\_chr\_few  | 100,000    | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.6x   | base\_tapply, 5.9x        |
+| grouped\_sum\_chr\_many        | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 13x            | base\_aggregate †, 892x   |
+| grouped\_mean\_chr\_many       | 100,000    | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 13x          | dplyr, 598x               |
+| grouped\_median\_chr\_many     | 100,000    | collapse\_GRP (fastest on 7 of 7)           | collapse, 2.5x           | dplyr, 213x               |
+| grouped\_quantile90\_chr\_many | 100,000    | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 2.6x   | dplyr, 927x               |
+| grouped\_sum\_int\_few         | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 4.0x           | base\_aggregate †, 353x   |
+| grouped\_mean\_int\_few        | 10,000,000 | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 5.8x         | base\_tapply, 58x         |
+| grouped\_median\_int\_few      | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.5x           | base\_tapply, 4.0x        |
+| grouped\_quantile90\_int\_few  | 10,000,000 | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.5x   | base\_tapply, 5.4x        |
+| grouped\_sum\_int\_many        | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse\_nosort, 8.4x   | dplyr †, 141x             |
+| grouped\_mean\_int\_many       | 10,000,000 | collapse\_GRP † (fastest on 7 of 7)         | collapse †, 6.8x         | dplyr, 183x               |
+| grouped\_median\_int\_many     | 10,000,000 | collapse\_GRP (fastest on 7 of 7)           | collapse, 1.7x           | dplyr, 82x                |
+| grouped\_quantile90\_int\_many | 10,000,000 | collapse\_fnth\_GRP † (fastest on 7 of 7)   | collapse\_fnth †, 1.7x   |                           |
 
-![Grouped sums, means, medians and quantiles, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b1_grouped-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"}
+![Grouped sums, means, medians and quantiles, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b1_grouped-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"}
 
-![Grouped sums, means, medians and quantiles, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b1_grouped-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"}
+![Grouped sums, means, medians and quantiles, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b1_grouped-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b1_grouped.csv"}
 
 ## Row and column statistics of a matrix
 
@@ -47,21 +47,21 @@ Time is the median of repeated runs on 9 platforms. Scripts: [`bench/fastfns/`](
 
 Fastest method per task, with the median time of the next fastest and the slowest relative to it:
 
-| Task                 | n          | Fastest                          | Next                           | Slowest               |
-| :------------------- | :--------- | :------------------------------- | :----------------------------- | :-------------------- |
-| matrix\_colMeans\_NA | 100,000    | collapse † (fastest on 7 of 9)   | Rfast\_nonNA\_unsafe †, 1.2x   | base, 5.7x            |
-| matrix\_rowSums      | 10,000,000 | Rfast † (fastest on 7 of 9)      | base, 6.0x                     | kit\_psum †, 36x      |
-| matrix\_rowMeans     | 10,000,000 | Rfast † (fastest on 7 of 9)      | base, 5.9x                     | collapse\_t †, 9.6x   |
-| matrix\_colSums      | 10,000,000 | collapse † (fastest on 8 of 9)   | Rfast †, 1.3x                  | base, 5.5x            |
-| matrix\_colMeans     | 10,000,000 | collapse † (fastest on 7 of 9)   | Rfast †, 1.2x                  | base, 5.2x            |
-| matrix\_colVar       | 10,000,000 | Rfast † (fastest on 7 of 9)      | collapse †, 1.9x               | base\_apply, 9.7x     |
-| matrix\_rowVar       | 10,000,000 | Rfast † (fastest on 9 of 9)      | collapse\_t †, 3.0x            | base\_apply, 31x      |
-| matrix\_colMedian    | 10,000,000 | Rfast (fastest on 8 of 9)        | collapse, 1.1x                 | base\_apply, 2.4x     |
-| matrix\_rowMedian    | 10,000,000 | Rfast † (fastest on 9 of 9)      | collapse\_t †, 1.4x            | base\_apply, 19x      |
+| Task                 | n          | Fastest                          | Next                           | Slowest              |
+| :------------------- | :--------- | :------------------------------- | :----------------------------- | :------------------- |
+| matrix\_colMeans\_NA | 100,000    | collapse † (fastest on 8 of 9)   | Rfast\_nonNA\_unsafe †, 1.2x   | base, 5.0x           |
+| matrix\_rowSums      | 10,000,000 | Rfast † (fastest on 8 of 9)      | base, 5.7x                     | kit\_psum †, 34x     |
+| matrix\_rowMeans     | 10,000,000 | Rfast † (fastest on 7 of 9)      | base, 5.9x                     | collapse\_t †, 12x   |
+| matrix\_colSums      | 10,000,000 | collapse † (fastest on 9 of 9)   | Rfast †, 1.2x                  | base, 4.2x           |
+| matrix\_colMeans     | 10,000,000 | collapse † (fastest on 5 of 9)   | Rfast †, 1.0x                  | base, 3.7x           |
+| matrix\_colVar       | 10,000,000 | Rfast † (fastest on 7 of 9)      | collapse †, 2.0x               | base\_apply, 11x     |
+| matrix\_rowVar       | 10,000,000 | Rfast † (fastest on 9 of 9)      | collapse\_t †, 2.8x            | base\_apply, 38x     |
+| matrix\_colMedian    | 10,000,000 | Rfast (fastest on 7 of 9)        | collapse, 1.1x                 | base\_apply, 2.5x    |
+| matrix\_rowMedian    | 10,000,000 | Rfast † (fastest on 9 of 9)      | collapse\_t †, 1.4x            | base\_apply, 19x     |
 
-![Row and column statistics of a matrix, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b2_matrix-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b2_matrix.csv"}
+![Row and column statistics of a matrix, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b2_matrix-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b2_matrix.csv"}
 
-![Row and column statistics of a matrix, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b2_matrix-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from fastfns/results/b2_matrix.csv"}
+![Row and column statistics of a matrix, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b2_matrix-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 1 tasks from fastfns/results/b2_matrix.csv"}
 
 ## Sorting, unique values, matching and counting
 
@@ -73,36 +73,36 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                | n          | Fastest                                             | Next                           | Slowest                               |
 | :------------------ | :--------- | :-------------------------------------------------- | :----------------------------- | :------------------------------------ |
-| su\_order\_int      | 10,000,000 | collapse\_radixorder † (fastest on 4 of 9)          | base\_radix, 1.0x              | Rfast\_Order\_stable, 18x             |
-| su\_sort\_int       | 10,000,000 | collapse\_idx (fastest on 9 of 9)                   | base\_radix, 1.3x              | Rfast\_Sort, 2.7x                     |
-| su\_unique\_int     | 10,000,000 | Rfast\_sort\_unique\_SORTED † (fastest on 9 of 9)   | collapse\_funique, 6.7x        | base, 17x                             |
-| su\_uniqueN\_int    | 10,000,000 | collapse\_fnunique (fastest on 5 of 9)              | kit\_uniqLen, 1.0x             | base, 3.0x                            |
-| su\_duplicated\_int | 10,000,000 | kit\_fduplicated (fastest on 6 of 9)                | collapse\_fduplicated, 1.0x    | base, 2.4x                            |
+| su\_order\_int      | 10,000,000 | collapse\_radixorder † (fastest on 4 of 9)          | base, 1.0x                     | Rfast\_Order\_stable, 18x             |
+| su\_sort\_int       | 10,000,000 | collapse\_idx (fastest on 8 of 9)                   | kit\_psort, 1.3x               | Rfast\_Sort, 2.7x                     |
+| su\_unique\_int     | 10,000,000 | Rfast\_sort\_unique\_SORTED † (fastest on 9 of 9)   | collapse\_funique, 6.9x        | base, 17x                             |
+| su\_uniqueN\_int    | 10,000,000 | collapse\_fnunique (fastest on 5 of 9)              | kit\_uniqLen, 1.0x             | base, 2.4x                            |
+| su\_duplicated\_int | 10,000,000 | kit\_fduplicated (fastest on 7 of 9)                | collapse\_fduplicated, 1.0x    | base, 2.3x                            |
 | su\_match\_int      | 10,000,000 | collapse\_fmatch (fastest on 9 of 9)                | base, 1.5x                     | Rfast\_Match\_NOT\_dropin †, 13x      |
 | su\_in\_int         | 10,000,000 | collapse\_fmatch\_in (fastest on 9 of 9)            | base, 1.4x                     |                                       |
-| su\_count\_int      | 10,000,000 | collapse\_fcount (fastest on 9 of 9)                | collapse\_qtab, 1.7x           | Rfast\_Table, 17x                     |
-| su\_order\_dbl      | 10,000,000 | collapse\_radixorder † (fastest on 6 of 9)          | base, 1.0x                     | Rfast\_Order\_stable, 5.6x            |
-| su\_sort\_dbl       | 10,000,000 | Rfast\_Sort (fastest on 5 of 9)                     | collapse\_idx, 1.1x            | DT\_forder\_idx, 1.6x                 |
-| su\_unique\_dbl     | 10,000,000 | collapse\_funique † (fastest on 8 of 9)             | kit\_funique †, 1.0x           | Rfast\_sort\_unique\_SORTED †, 5.4x   |
-| su\_uniqueN\_dbl    | 10,000,000 | collapse\_fnunique (fastest on 9 of 9)              | kit\_uniqLen †, 1.4x           | DT\_uniqueN, 7.6x                     |
-| su\_duplicated\_dbl | 10,000,000 | collapse\_fduplicated † (fastest on 7 of 9)         | kit\_fduplicated †, 1.0x       | base, 1.8x                            |
-| su\_match\_dbl      | 10,000,000 | collapse\_fmatch (fastest on 9 of 9)                | base, 2.6x                     | Rfast\_Match\_NOT\_dropin †, 39x      |
+| su\_count\_int      | 10,000,000 | collapse\_fcount (fastest on 9 of 9)                | collapse\_qtab, 1.6x           | Rfast\_Table, 16x                     |
+| su\_order\_dbl      | 10,000,000 | collapse\_radixorder † (fastest on 8 of 9)          | base\_radix, 1.0x              | Rfast\_Order\_stable, 5.6x            |
+| su\_sort\_dbl       | 10,000,000 | collapse\_idx (fastest on 5 of 9)                   | Rfast\_Sort, 1.0x              | DT\_forder\_idx, 1.5x                 |
+| su\_unique\_dbl     | 10,000,000 | kit\_funique † (fastest on 5 of 9)                  | collapse\_funique †, 1.0x      | Rfast\_sort\_unique\_SORTED †, 5.4x   |
+| su\_uniqueN\_dbl    | 10,000,000 | collapse\_fnunique (fastest on 9 of 9)              | kit\_uniqLen †, 1.4x           | DT\_uniqueN, 7.7x                     |
+| su\_duplicated\_dbl | 10,000,000 | collapse\_fduplicated † (fastest on 7 of 9)         | kit\_fduplicated †, 1.1x       | base, 1.9x                            |
+| su\_match\_dbl      | 10,000,000 | collapse\_fmatch (fastest on 9 of 9)                | base, 2.5x                     | Rfast\_Match\_NOT\_dropin †, 41x      |
 | su\_in\_dbl         | 10,000,000 | collapse\_fmatch\_in (fastest on 9 of 9)            | base, 2.2x                     |                                       |
-| su\_count\_dbl      | 10,000,000 | collapse\_fcount (fastest on 8 of 9)                | kit\_countOccur †, 1.3x        | base\_table, 45x                      |
-| su\_order\_chr      | 2,000,000  | base\_radix † (fastest on 5 of 9)                   | collapse\_radixorder †, 1.1x   | base, 201x                            |
-| su\_sort\_chr       | 2,000,000  | collapse\_idx † (fastest on 7 of 9)                 | base\_radix †, 1.1x            | base, 72x                             |
-| su\_unique\_chr     | 2,000,000  | collapse\_funique (fastest on 5 of 9)               | kit\_funique, 1.0x             | DT\_unique, 6.3x                      |
-| su\_uniqueN\_chr    | 2,000,000  | kit\_uniqLen (fastest on 7 of 9)                    | collapse\_fnunique, 1.2x       | DT\_uniqueN, 9.7x                     |
-| su\_duplicated\_chr | 2,000,000  | kit\_fduplicated (fastest on 6 of 9)                | collapse\_fduplicated, 1.0x    | base, 5.1x                            |
-| su\_match\_chr      | 2,000,000  | collapse\_fmatch (fastest on 9 of 9)                | DT\_chmatch, 1.6x              | base, 3.1x                            |
-| su\_in\_chr         | 2,000,000  | collapse\_fmatch\_in (fastest on 9 of 9)            | DT\_chin, 1.5x                 | base, 2.7x                            |
-| su\_count\_chr      | 2,000,000  | kit\_countOccur (fastest on 5 of 9)                 | collapse\_fcount, 1.0x         | base\_table, 44x                      |
+| su\_count\_dbl      | 10,000,000 | collapse\_fcount (fastest on 6 of 9)                | kit\_countOccur †, 1.3x        | base\_table, 41x                      |
+| su\_order\_chr      | 2,000,000  | base\_radix † (fastest on 6 of 9)                   | collapse\_radixorder †, 1.1x   | base, 198x                            |
+| su\_sort\_chr       | 2,000,000  | collapse\_idx † (fastest on 6 of 9)                 | base\_radix †, 1.1x            | base, 67x                             |
+| su\_unique\_chr     | 2,000,000  | collapse\_funique (fastest on 7 of 9)               | kit\_funique, 1.0x             | DT\_unique, 6.4x                      |
+| su\_uniqueN\_chr    | 2,000,000  | kit\_uniqLen (fastest on 8 of 9)                    | collapse\_fnunique, 1.2x       | DT\_uniqueN, 9.8x                     |
+| su\_duplicated\_chr | 2,000,000  | kit\_fduplicated (fastest on 8 of 9)                | collapse\_fduplicated, 1.0x    | base, 4.6x                            |
+| su\_match\_chr      | 2,000,000  | collapse\_fmatch (fastest on 9 of 9)                | DT\_chmatch, 1.7x              | base, 3.2x                            |
+| su\_in\_chr         | 2,000,000  | collapse\_fmatch\_in (fastest on 9 of 9)            | DT\_chin, 1.5x                 | base, 3.0x                            |
+| su\_count\_chr      | 2,000,000  | collapse\_fcount (fastest on 6 of 9)                | kit\_countOccur, 1.1x          | base\_table, 40x                      |
 
-![Sorting, unique values, matching and counting, part 1 of 3. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b3_sortuniq-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
+![Sorting, unique values, matching and counting, part 1 of 3. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b3_sortuniq-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
 
-![Sorting, unique values, matching and counting, part 2 of 3. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b3_sortuniq-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
+![Sorting, unique values, matching and counting, part 2 of 3. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b3_sortuniq-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
 
-![Sorting, unique values, matching and counting, part 3 of 3. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b3_sortuniq-3.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
+![Sorting, unique values, matching and counting, part 3 of 3. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b3_sortuniq-3.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b3_sortuniq.csv"}
 
 ## If-else, case\_when, lag and grouped cumsum
 
@@ -114,13 +114,13 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task            | n                       | Fastest                                   | Next                    | Slowest                |
 | :-------------- | :---------------------- | :---------------------------------------- | :---------------------- | :--------------------- |
-| ifelse2         | 2,000,000 to 10,000,000 | kit\_iif (fastest on 5 of 9)              | dplyr\_if\_else, 1.0x   | base\_ifelse, 4.8x     |
-| case3           | 2,000,000 to 10,000,000 | kit\_nif (fastest on 8 of 9)              | dplyr\_case\_when, 1.1x | base\_nested, 5.7x     |
-| lag\_ungrouped  | 2,000,000 to 10,000,000 | DT\_shift (fastest on 6 of 9)             | collapse\_flag, 1.1x    | base, 3.3x             |
-| lag\_grouped    | 2,000,000 to 10,000,000 | collapse\_flag (fastest on 9 of 9)        | DT, 3.6x                | dplyr, 43x             |
-| cumsum\_grouped | 2,000,000 to 10,000,000 | collapse\_fcumsum † (fastest on 9 of 9)   | DT, 2.8x                | base\_ave\_cumsum, 29x |
+| ifelse2         | 2,000,000 to 10,000,000 | kit\_iif (fastest on 7 of 9)              | dplyr\_if\_else, 1.0x   | base\_ifelse, 4.9x     |
+| case3           | 2,000,000 to 10,000,000 | kit\_nif (fastest on 8 of 9)              | dplyr\_case\_when, 1.1x | base\_nested, 5.3x     |
+| lag\_ungrouped  | 2,000,000 to 10,000,000 | DT\_shift (fastest on 6 of 9)             | collapse\_flag, 1.2x    | base, 3.7x             |
+| lag\_grouped    | 2,000,000 to 10,000,000 | collapse\_flag (fastest on 9 of 9)        | DT, 3.3x                | dplyr, 43x             |
+| cumsum\_grouped | 2,000,000 to 10,000,000 | collapse\_fcumsum † (fastest on 9 of 9)   | DT, 3.7x                | base\_ave\_cumsum, 29x |
 
-![If-else, case\_when, lag and grouped cumsum. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b4_ifelse_lag-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from fastfns/results/b4_ifelse_lag.csv"}
+![If-else, case\_when, lag and grouped cumsum. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b4_ifelse_lag-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 5 tasks from fastfns/results/b4_ifelse_lag.csv"}
 
 ## Left joins on one key
 
@@ -132,10 +132,10 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                | n         | Fastest                                      | Next         | Slowest          |
 | :------------------ | :-------- | :------------------------------------------- | :----------- | :--------------- |
-| join\_left\_m1      | 2,000,000 | collapse (fastest on 9 of 9)                 | DT †, 3.2x   | base\_merge, 76x |
-| join\_left\_dupkeys | 2,000,000 | collapse\_multiple\_TRUE (fastest on 9 of 9) | DT †, 3.2x   | dplyr, 5.0x      |
+| join\_left\_m1      | 2,000,000 | collapse (fastest on 9 of 9)                 | DT †, 3.1x   | base\_merge, 76x |
+| join\_left\_dupkeys | 2,000,000 | collapse\_multiple\_TRUE (fastest on 9 of 9) | DT †, 3.4x   | dplyr, 5.6x      |
 
-![Left joins on one key. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b4_join-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from fastfns/results/b4_join.csv"}
+![Left joins on one key. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b4_join-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 2 tasks from fastfns/results/b4_join.csv"}
 
 ## Thread-count scaling of fast functions
 
@@ -149,23 +149,23 @@ Fastest method per task, with the median time of the next fastest and the slowes
 
 | Task                            | n          | Fastest                        | Next             | Slowest          |
 | :------------------------------ | :--------- | :----------------------------- | :--------------- | :--------------- |
-| DT\_groupby\_sum                | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_2, 1.1x | threads\_1, 1.8x |
-| DT\_groupby\_mean               | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 1.7x |
-| DT\_forder\_dbl                 | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 1.4x |
-| DT\_forder\_int                 | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.2x |
-| DT\_uniqueN\_int                | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.2x |
-| collapse\_fsum\_matrix\_cols    | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 2.1x |
-| collapse\_fmean\_matrix\_cols   | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 2.6x |
-| collapse\_fsum\_grouped\_vec    | 10,000,000 | threads\_1 (fastest on 5 of 9) | threads\_4, 1.0x | threads\_3, 1.0x |
-| collapse\_fmedian\_grouped      | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 1.6x |
+| DT\_groupby\_sum                | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 1.7x |
+| DT\_groupby\_mean               | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 1.7x |
+| DT\_forder\_dbl                 | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 1.5x |
+| DT\_forder\_int                 | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.3x |
+| DT\_uniqueN\_int                | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.3x |
+| collapse\_fsum\_matrix\_cols    | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 1.8x |
+| collapse\_fmean\_matrix\_cols   | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 2.1x |
+| collapse\_fsum\_grouped\_vec    | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_1, 1.0x | threads\_3, 1.0x |
+| collapse\_fmedian\_grouped      | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.1x | threads\_1, 1.7x |
 | collapse\_fnth90\_grouped       | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 1.6x |
 | collapse\_fmedian\_matrix\_cols | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 3.4x |
 | kit\_iif                        | 10,000,000 | threads\_4 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_1, 3.3x |
-| kit\_psort\_dbl                 | 10,000,000 | threads\_1 (fastest on 6 of 9) | threads\_3, 1.0x | threads\_4, 1.0x |
-| Rfast\_colMedians               | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 3.4x |
-| Rfast\_colVars                  | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 3.3x |
-| Rfast\_colsums                  | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.8x |
+| kit\_psort\_dbl                 | 10,000,000 | threads\_4 (fastest on 4 of 9) | threads\_3, 1.0x | threads\_2, 1.0x |
+| Rfast\_colMedians               | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 3.6x |
+| Rfast\_colVars                  | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 3.0x |
+| Rfast\_colsums                  | 10,000,000 | threads\_4 (fastest on 7 of 9) | threads\_3, 1.0x | threads\_1, 2.5x |
 
-![Thread-count scaling of fast functions, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b6_threads-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"}
+![Thread-count scaling of fast functions, part 1 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b6_threads-1.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"}
 
-![Thread-count scaling of fast functions, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-23; commits 65db389).](figures/fastfns-results-b6_threads-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"}
+![Thread-count scaling of fast functions, part 2 of 2. Source: bench-results branch, latest/ (runs 2026-12-28, 2026-12-23; commits 147ffb8, 65db389).](figures/fastfns-results-b6_threads-2.png){fig-alt="Dot plots of method time relative to the fastest method, by platform, for 8 tasks from fastfns/results/b6_threads.csv"}
