@@ -3,7 +3,8 @@
 #   gh run download <run_id> -R noamross/r-cloud-pipelines -p 'runs-*' -D <dir>/<run_id>     # one or more runs
 #   Rscript bench/packages/collect.R <dir>
 #
-# If several runs cover an environment, the newest one counts.
+# If several runs cover an environment, the newest one counts. Environments that no run covers keep their rows of
+# examples.csv.gz, because GitHub deletes artifacts.
 #
 # Writes bench/packages/results/examples.csv.gz (one row per example and environment) and bench/packages/results/packages.csv
 # (one row per package and environment). An example counts only if it passes in at least one
@@ -47,8 +48,14 @@ examples <- files |>
     note = na_if(str_trim(note), "")
   ) |>
   select(run_id, way, package, topic, result, seconds, note) |>
-  distinct(way, package, topic, .keep_all = TRUE) |>
-  arrange(way, package, topic)
+  distinct(way, package, topic, .keep_all = TRUE)
+earlier <- "bench/packages/results/examples.csv.gz"
+if (file.exists(earlier)) {
+  examples <- read_csv(earlier, col_types = "cccccdc", na = "") |>
+    filter(!way %in% examples$way) |>
+    bind_rows(examples)
+}
+examples <- arrange(examples, way, package, topic)
 write_csv(examples, "bench/packages/results/examples.csv.gz", na = "")
 
 loads <- examples |>

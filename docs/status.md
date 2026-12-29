@@ -14,6 +14,8 @@ As of 2026-12-27. Everything in the plan is merged and released. Only its last t
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
 | 7. Release | released on 2026-12-27: this repository as 0.9.0 with the tag `v0`, and both packages, which are also registered at r-universe. All versions stay below 1.0. Left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15) |
 
+Since the release, on 2026-12-29: four Alpine environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
+
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next

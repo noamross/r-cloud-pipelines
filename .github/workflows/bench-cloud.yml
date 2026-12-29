@@ -10,7 +10,7 @@ on:
         options: [bare, r-lib-actions, workflows, containers, alpine, freebsd, cloudflare, cloudflare-container, check, capabilities, edge, prebuilt, cache, matrix, all]
         default: bare
       environments:
-        description: For the check group, names from check/environments.json. For the matrix group, one of github, arm, slim, conda, webr.
+        description: For the check group, names from check/environments.json. For the matrix group, one of github, arm, slim, conda, webr, or a JSON list of them; Alpine with rpkgs.com is alpine, r-alpine, r-minimal, r-minimal-4.5.
         type: string
         default: all
 
@@ -418,7 +418,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: ${{ fromJSON(inputs.environments == 'all' && '["github", "arm", "slim", "conda", "webr"]' || format('["{0}"]', inputs.environments)) }}
+        way: ${{ fromJSON(inputs.environments == 'all' && '["github", "arm", "slim", "conda", "webr", "alpine", "r-alpine", "r-minimal", "r-minimal-4.5"]' || startsWith(inputs.environments, '[') && inputs.environments || format('["{0}"]', inputs.environments)) }}
         shard: [1, 2, 3, 4, 5, 6]
     runs-on: ${{ matrix.way == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 45
@@ -441,6 +441,19 @@ jobs:
             apt-get update -qq && apt-get install -qq -y --no-install-recommends curl ca-certificates >/dev/null 2>&1
             cp templates/pipeline/setup.sh bench/install/sets/matrix/ && bash bench/install/sets/matrix/setup.sh
             bench/install/sets/matrix/.rvenv/bin/Rscript bench/packages/run.R examples.rds "$0" 6 > runs.txt' "$SHARD"
+      - name: Alpine with binaries from rpkgs.com
+        if: contains(matrix.way, 'alpine') || contains(matrix.way, 'minimal')
+        env:
+          WAY: ${{ matrix.way }}
+        run: |
+          case $WAY in
+          alpine) image=alpine:3.24 ;;
+          r-alpine) image=devxygmbh/r-alpine:4.6 ;;
+          r-minimal) image=rhub/r-minimal:4.6 ;;
+          r-minimal-4.5) image=rhub/r-minimal:4.5 ;;
+          esac
+          docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh "$image" bench/packages/alpine.sh examples.rds "$SHARD" 6 > runs.txt
+          docker image inspect --format '{{index .RepoDigests 0}}' "$image"
       - name: conda-forge
         if: matrix.way == 'conda'
         run: |
