@@ -7,7 +7,7 @@ cloud sessions, and in a container.
 |---|---|
 | Your computer | [Install rig](https://github.com/r-lib/rig#installation) and [Quarto](https://quarto.org/docs/get-started/), then `rig run make` |
 | GitHub Actions | `.github/workflows/run.yml` runs `bash setup.sh` and `rig run make` |
-| Claude in the cloud | Allow the hosts below. `.claude/settings.json` runs `setup.sh` at the start of a session. |
+| Claude in the cloud | Allow the hosts below. `.claude/settings.json` runs `setup.sh` at the start of a session. For a faster start, also enter `cd <repository> && bash setup.sh dev \|\| true` as the setup script of the environment. |
 | Copilot in the cloud | `.github/workflows/copilot-setup-steps.yml` runs `setup.sh`, once it is on the default branch |
 | Copilot cloud sandbox | Allow the hosts below. `.github/hooks/setup.json` runs `setup.sh`. |
 | Container | `docker build -t r-anywhere . && docker run --rm r-anywhere` |
