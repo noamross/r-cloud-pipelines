@@ -35,10 +35,12 @@ jobs:
 | `working-directory` | folder with the lock file or `DESCRIPTION` |
 | `r-version` | `release`, `devel`, `oldrel` or a number such as `4.5`. **If it is set, lock files are ignored** and the packages come from `DESCRIPTION` |
 | `packages` | more packages, from CRAN, Bioconductor or GitHub (`owner/repository`). Not pinned by the lock file |
+| `cache` | `auto`: keep packages that had to be compiled for later runs. The default branch saves them, others only read them. `true`: save on every branch. `false`: no cache |
 
 - Without `r-version`, the first of `rproj.lock`, `renv.lock`, `DESCRIPTION` that exists counts. The lock file also gives the version of R. With none of them, you get the current R and `packages`.
 - With `DESCRIPTION`, `Suggests` are installed too. A suggested package without an installable version is left out without stopping the job.
-- There is no cache step, on purpose: a cache saves a few seconds at most (below).
+- Only packages that had to be compiled are cached, such as those from GitHub. Do not add a cache for the others: it saves a few seconds at most (below).
+- With `DESCRIPTION` or `packages`: if the newest version of a package has no binary yet, you get one of the two versions before it that has. To test against the newest versions, set `RIG_PREFER_BINARY: 'false'` under `env:` of the job. The reusable `r-check.yml` has no such switch.
 - The action is for runners with glibc Linux, macOS and Windows. It works on `ubuntu-slim`. In a job with `container:`, the image needs `bash`, `curl` and `jq`, and must not be Alpine (below).
 
 ## On other Linux machines
@@ -173,7 +175,7 @@ CMD ["rig", "run", "make"]
 
 - **Portable binaries** (Posit Package Manager) carry their libraries inside[^2]. Do not add `apt-get install lib...-dev` steps for them. Their libraries get security fixes only when the package is installed again[^3], so move `exclude-newer` in `rproj.toml` forward from time to time.
 - A few packages still want a program or a setting (`zip` for openxlsx2, Java for rJava, `RGL_USE_NULL=TRUE` for rgl where there is no display). The page `packages-by-platform`, where the skill has it, lists them.
-- A package **without a binary** is compiled. That needs a compiler and sometimes a system library (JAGS for rjags), and can take longer than everything else together.
+- A package **without a binary** is compiled. That needs a compiler and sometimes a system library (JAGS for rjags), and can take longer than everything else together. rig keeps the result in its cache (`rig cache info`), and `actions/setup-r` hands it to later runs.
 - **Alpine** uses musl, for which these binaries are not made[^4]. `actions/setup-r` stops in an Alpine container. Installed by hand, compiled packages fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. To use Alpine anyway, compile: `rhub/r-minimal` took 3 min for 32 packages, against 1.3 s for portable binaries on a runner. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
 - **R-devel** has no binaries at Posit. `actions/setup-r` takes them from R-universe when the runner's Ubuntu release is the one that R-universe builds for, and adds the system libraries that they need with `apt-get`. On 2026-12-26 that release was 26.04[^5], and `ubuntu-latest` was the same[^6]. rig's log calls these binaries `source`. On another release, such as `ubuntu-24.04`, everything is compiled, and you have to add the system libraries.
 - **Windows:** binaries need no Rtools. With `DESCRIPTION` and a `src/` folder the action adds Rtools. It does not add it for a lock file, or for a dependency that has to compile; add `run: rig add rtools` if a job asks for `make` (not tried).

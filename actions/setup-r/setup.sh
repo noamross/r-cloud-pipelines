@@ -1,47 +1,14 @@
 #!/usr/bin/env bash
-# Run by action.yml. Installs rig, then R and the packages of the project in $DIR, and puts R on PATH.
+# Run by action.yml after rig.sh. Installs R and the packages of the project in $DIR, and puts R on PATH.
 # shellcheck disable=SC2016 # the dollar signs belong to R
 set -euo pipefail
 
-# GitHub shows the checksum of every file beside it on the release page.
-version=0.12.1
-checksums="
-690c8554dbc41c64f7eb9690df9a7cc9280f6e074327e2832ad3961ff18a2c5d  rig-linux-x86_64-$version.tar.gz
-260ebc81d6c34efa43e94d28eed5f430eae04ac654b20799bc29506fece59cf1  rig-linux-aarch64-$version.tar.gz
-94e0767f7c2d27fa87ce9c8eb93764fea748616890e6fd42d9c279cfe54610bc  rig-macos-x86_64-$version.tar.gz
-63b697664cc5318d95a3c984a6cb250bbfaaaddbc6df7cc0e50c277e1b5c9c35  rig-macos-arm64-$version.tar.gz
-e0645f3d871944c50806fe750524b5ed984b6d83292f5970f1d9f48a58a2cedc  rig-windows-x86_64-$version.zip
-9ce6260669f485d07311a45d515c0677ff9672aa475a7f9450aba350a73c5eef  rig-windows-arm64-$version.zip"
-
-case $RUNNER_OS-$RUNNER_ARCH in
-Linux-X64) file=rig-linux-x86_64-$version.tar.gz ;;
-Linux-ARM64) file=rig-linux-aarch64-$version.tar.gz ;;
-macOS-X64) file=rig-macos-x86_64-$version.tar.gz ;;
-macOS-ARM64) file=rig-macos-arm64-$version.tar.gz ;;
-Windows-X64) file=rig-windows-x86_64-$version.zip ;;
-Windows-ARM64) file=rig-windows-arm64-$version.zip ;;
-*) echo "::error::setup-r has no rig for $RUNNER_OS on $RUNNER_ARCH" && exit 1 ;;
-esac
-if [[ $RUNNER_OS = Linux && $(ldd --version 2>&1 || true) = *musl* ]]; then
-  echo "::error::setup-r needs Linux with glibc, because the binary packages do not load on Alpine. Use an image based on Debian or Ubuntu." && exit 1
-fi
-
-on_path() { # for this script and for the steps that follow
-  if [ "$RUNNER_OS" = Windows ]; then PATH=$(cygpath -u "$1"):$PATH; else PATH=$1:$PATH; fi
-  if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$1"; else echo "$1"; fi >>"$GITHUB_PATH"
-}
-
-tools=$HOME/.local
-archive=$RUNNER_TEMP/$file
-mkdir -p "$tools"
-curl -fsSL --retry 3 "https://github.com/r-lib/rig/releases/download/v$version/$file" -o "$archive"
-(cd "$RUNNER_TEMP" && grep "  $file\$" <<<"$checksums" | sha256sum -c -)
-case $file in
-*.zip) "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" xf "$(cygpath -w "$archive")" -C "$(cygpath -w "$tools")" bin ;;
-*) tar xzf "$archive" -C "$tools" bin/rig ;;
-esac
-on_path "$tools/bin"
-rig config set mode=user # R goes into the home folder and needs no administrator
+# shellcheck source=actions/setup-r/on_path.sh
+. "$(dirname "$0")/on_path.sh"
+# An older version with a binary instead of the newest one, if that would have to be compiled.
+export RIG_PREFER_BINARY=${RIG_PREFER_BINARY:-true}
+compiled() { rig cache info --json | jq .built_count | tr -d '\r'; }
+before=$(compiled)
 
 cd "$DIR"
 locked=''
@@ -137,3 +104,4 @@ if [ -n "$universe" ]; then
 fi
 
 echo "r-version=$(Rscript --vanilla -e 'cat(as.character(getRversion()))')" | tee -a "$GITHUB_OUTPUT"
+echo "compiled=$(($(compiled) - before))" | tee -a "$GITHUB_OUTPUT"

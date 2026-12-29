@@ -22,7 +22,8 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
 3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
 4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
-5. The [open questions](decisions.md#open-questions).
+5. **Release 0.9.1 at once after the branch `rig-cache` is merged,** and move `v0`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
+6. The [open questions](decisions.md#open-questions).
 
 ## Work in parallel
 

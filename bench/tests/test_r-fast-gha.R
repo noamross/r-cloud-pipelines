@@ -24,11 +24,13 @@ for (code in scripts) checked(c("bash", "-n"), code, ".sh")
 
 read <- \(...) paste(readLines(file.path("..", ...)), collapse = "\n")
 setup <- read("actions/setup-r/setup.sh")
+rig <- read("actions/setup-r/rig.sh")
+action <- read("actions/setup-r/action.yml")
 check <- read(".github/workflows/r-check.yml")
 page <- \(name) paste(.pages[[name]], collapse = "\n")
 # rig is the version that the action installs
 versions <- unlist(regmatches(page("setting-up-r"), gregexpr("rig/releases/download/v[0-9.]+", page("setting-up-r"))))
-stopifnot(length(versions) > 0, endsWith(versions, sub("(?s).*\nversion=([0-9.]+).*", "\\1", setup, perl = TRUE)))
+stopifnot(length(versions) > 0, endsWith(versions, sub("(?s).*\nversion=([0-9.]+).*", "\\1", rig, perl = TRUE)))
 # The errors that SKILL.md lists are the action's
 for (error in c("has rproj.toml and no rproj.lock", "r-version takes the packages from DESCRIPTION")) {
   stopifnot(grepl(error, page("r-fast-gha"), fixed = TRUE), grepl(error, setup, fixed = TRUE))
@@ -41,6 +43,8 @@ for (name in names(inputs)) {
   stopifnot(grepl(row, page("package-checks"), fixed = TRUE))
 }
 stopifnot(length(gregexpr("- {name:", check, fixed = TRUE)[[1]]) == 4) # "all five" with Linux
-# The action still keeps no cache and installs no Quarto, as the skill says
-stopifnot(!grepl("actions/cache|quarto|pandoc", paste(setup, read("actions/setup-r/action.yml")), ignore.case = TRUE))
+# The action installs no Quarto and caches only what rig compiled, as the skill says
+stopifnot(!grepl("quarto|pandoc", paste(setup, rig, action), ignore.case = TRUE), grepl("path=$dir/built", rig, fixed = TRUE))
+# The page has a row for each input
+for (input in names(yaml::yaml.load(action)$inputs)) stopifnot(grepl(sprintf("| `%s` |", input), page("setting-up-r"), fixed = TRUE))
 cat("ok,", length(workflows), "workflows,", length(scripts), "shell blocks\n")
