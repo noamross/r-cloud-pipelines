@@ -53,8 +53,8 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | Path | Made by | From |
 |---|---|---|
 | `bench/logs/raw/<run>.txt` | `bench/logs/save_runs.sh <run>` | logs of `bench-cloud.yml`; the runs up to 2026-12-25 are from `noamross/rcloud` |
-| `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run |
-| `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>` | package indexes, downloaded by `bench/install/fetch_indexes.sh` |
+| `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run. Environments that no run covers keep the rows of `examples.csv.gz`. Alpine: `alpine.sh` and `rpkgs.R` |
+| `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>`, then `coverage_rpkgs.R` | package indexes, downloaded by `bench/install/fetch_indexes.sh`; indexes of rpkgs.com |
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
 | `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |

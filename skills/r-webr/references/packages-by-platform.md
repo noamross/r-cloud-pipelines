@@ -6,6 +6,7 @@
 
 - **R on a machine, in an image or on a runner:** Posit binaries, with rig or `actions/setup-r`. Almost every package works, also in a slim image.
 - **The network blocks their hosts:** conda-forge. Fewer packages, and some are older.
+- **The image must be small:** Alpine with binaries from rpkgs.com. More packages work than in webR, fewer than from conda-forge.
 - **R inside JavaScript:** webR. Look up each package below.
 
 | Way | Works | Examples fail | Does not load | No binary | Older than on CRAN |
@@ -14,9 +15,13 @@
 | the same, arm64 | 472 | 3 | 0 | 5 | 0 |
 | the same, slim container | 469 | 4 | 2 | 5 | 0 |
 | conda-forge | 439 | 13 | 0 | 28 | 62 |
+| rpkgs.com on Alpine, `rhub/r-minimal:4.5` | 420 | 17 | 32 | 11 | 3 |
+| the same, `rhub/r-minimal:4.6` | 385 | 23 | 54 | 18 | 10 |
+| the same, Alpine 3.24 with its own R 4.6 | 422 | 22 | 27 | 9 | 12 |
+| the same, `devxygmbh/r-alpine:4.6` | 297 | 10 | 154 | 19 | 14 |
 | webR | 370 | 63 | 26 | 21 | 140 |
 
-Source: measurements `packages/packages.csv`, GitHub Actions, 2026-12-25. Counts out of 480 packages per way. "Works": it loads, and all examples that were tried ran (with Posit binaries 38 packages have none). "Examples fail": at least one. "Does not load" includes crashes. "Older" compares with rig's version in the same runs.
+Source: measurements `packages/packages.csv`, GitHub Actions, 2026-12-25 to 2026-12-29. Counts out of 480 packages per way. "Works": it loads, and all examples that were tried ran (with Posit binaries 38 packages have none). "Examples fail": at least one. "Does not load" includes crashes. "Older" compares with rig's version in the same runs.
 
 A package that is not in this list was not tested.
 
@@ -47,6 +52,39 @@ Use it where the other hosts are blocked (how: skill `r-cloud-agents`).
 - **Examples fail:** glmmTMB, goodpractice, gtsummary, highcharter, leafgl, pdftools, selectr, spdep, stars, tidygraph, tinytable, units, vapour. For pdftools and highcharter only the example is at fault: it needs a manual that is not there, or a file from the network.
 
 For a package that is not there, use rig, or compile it with the compiler packages of conda-forge.
+
+## Alpine (binaries from rpkgs.com)
+
+Posit's portable binaries do not load on Alpine. [rpkgs.com](https://rpkgs.com) builds binaries for it, on x86-64 and arm64[^1]. Use it for a small API or job in a small image. For everything else a slim Debian image is safer. The counts above are from x86-64, in images that also got make, time zones, fonts and every system library that the binaries name, but no compiler. The commands and errors below were tried by hand on 2026-12-29.
+
+- **Take `rhub/r-minimal:4.5`.** plumber, shiny, dplyr, data.table, ggplot2, targets, crew, arrow and duckdb work there. sf, terra and what needs them do not: its Alpine 3.22 has an older GDAL than their binaries need.
+- **For geospatial packages take `alpine:3.24` with `apk add R`,** which is R 4.6. It needs the two settings below, and sf and terra need `apk add gdal geos proj onetbb udunits` (tried on arm64, 2026-12-29). nlme and duckdb have no binary there. mgcv, lme4, ape and what needs them (brms, caret) need nlme: compile it first (`apk add R-dev gcc g++ gfortran musl-dev openblas-dev gettext-dev`, then install it from CRAN; tried on arm64, 2026-12-29).
+- **R 4.6:** ragg draws nothing (`Graphics API version mismatch`), because its binary, like almost all of them, was built with R 4.5[^2]. So `rhub/r-minimal:4.6` is a worse choice than 4.5.
+- **`devxygmbh/r-alpine:4.6`,** from the makers of rpkgs.com, has Alpine 3.25. The index for it had no Rcpp and no digest for R 4.6, so most apps fail.
+- No binary for `r-minimal:4.5`: devtools, doBy, hdf5r, hexbin, pdftools, rjags, rJava, rmapshaper, rnaturalearth, sfnetworks, spatialreg.
+- Does not load there: CoordinateCleaner, dismo, EpiNow2, exactextractr, fasterize, gdalcubes, gdalraster, ggspatial, h3jsr, Hmisc, leafem, lidR, lwgeom, mapgl, mapsf, mapview, osrm, plumber2, prophet, raster, rstac, rstanarm, sf, spatialsample, spdep, stars, terra, tidycensus, tidyterra, tigris, tmap, vapour.
+
+``` dockerfile
+FROM rhub/r-minimal:4.5
+RUN apk add --no-cache libstdc++ icu-libs libcurl libsodium libuv \
+  && R -s -e 'install.packages("plumber", repos = "https://cran.rpkgs.com/amd64/alpine323/latest"); library(plumber); loadNamespace("httpuv")'
+```
+
+- The binaries need libraries of the system. If one is missing, `library()` names it (`Error loading shared library libuv.so.1`), and `apk add so:libuv.so.1` finds the package. For `libopenblas.so.3` add `openblas`.
+
+- **R 4.6** has to say its version, or it gets binaries for R 4.5, and rlang and data.table do not load (`SET_GROWABLE_BIT: symbol not found`). `options(HTTPUserAgent = )` did not help. This did (on arm64, write `arm64` for `amd64`):
+
+  ``` r
+  agent <- c("User-Agent" = sprintf("R (%s %s)", getRversion(), R.version$platform))
+  options(repos = "https://cran.rpkgs.com/amd64/alpine324/latest")
+  install.packages("plumber", available = available.packages(headers = agent), headers = agent)
+  ```
+
+- **Alpine's own R** (`apk add R`): `libintl_dgettext: symbol not found` goes away with `apk add libintl` and `ENV LD_PRELOAD=/usr/lib/libintl.so.8`.
+
+- **rig** installs R on Alpine, but then takes Posit's binaries for glibc. It says `Installed`, and compiled packages do not load (rig 0.12.1).
+
+- There is no lock file, old releases of Alpine disappear[^3], and all users share one monthly download limit[^4]. Keep the finished image.
 
 ## webR
 
@@ -136,3 +174,11 @@ library("jsonlite", lib.loc = lib)
 - A small input can hide a hang: `writeRaster()` returned in webR for a tiny raster and not for a larger one.
 - A missing package can be a missing dependency: tmap fails for want of XML.
 - Versions change daily in all these repositories. These results have the date above.
+
+[^1]: Source: <https://rpkgs.com/> (retrieved 2026-12-29; Binaries are built for R 4.4, 4.5 and 4.6 where the build succeeds.).
+
+[^2]: Source: <https://cran.rpkgs.com/amd64/alpine324/latest/src/contrib/PACKAGES.gz> (retrieved 2026-12-29; Package: ragg; Built: R 4.5.3; x86_64-pc-linux-musl. Asked with the header User-Agent: R (4.6.2 x86_64-pc-linux-musl x86_64 linux-musl)).
+
+[^3]: Source: <https://rpkgs.com/> (retrieved 2026-12-29; Retired: Alpine 3.22 and Alpine 3.21. Their binaries have been removed.).
+
+[^4]: Source: <https://rpkgs.com/> (retrieved 2026-12-29; The public repository has a download limit of 50 TB a month in total.).

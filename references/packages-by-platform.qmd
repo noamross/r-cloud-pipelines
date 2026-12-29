@@ -9,7 +9,9 @@ source("../bench/cloud_data.R")
 packages <- result("packages")
 notes <- read_csv(file.path(root, "site/reference/package_notes.csv"), show_col_types = FALSE) |> separate_longer_delim(packages, "|")
 n <- n_distinct(packages$package)
-ways <- c(github = "rig's R, Posit binaries, x86-64", arm = "the same, arm64", slim = "the same, slim container", conda = "conda-forge", webr = "webR")
+ways <- c(github = "rig's R, Posit binaries, x86-64", arm = "the same, arm64", slim = "the same, slim container", conda = "conda-forge",
+  `r-minimal-4.5` = "rpkgs.com on Alpine, `rhub/r-minimal:4.5`", `r-minimal` = "the same, `rhub/r-minimal:4.6`", alpine = "the same, Alpine 3.24 with its own R 4.6",
+  `r-alpine` = "the same, `devxygmbh/r-alpine:4.6`", webr = "webR")
 list_of <- \(x) str_flatten_comma(x[order(str_to_lower(x))])
 in_way <- \(way, status, older = FALSE) {
   found <- filter(packages, .data$way == .env$way, .data$status %in% .env$status)
@@ -27,6 +29,24 @@ stopifnot(
   c(status_of("dplyr"), status_of("litedown")) == "runs in part"
 )
 portable <- filter(packages, way == "github")
+n_works <- \(way) sum(packages$way == way & packages$status %in% works)
+topic_of <- read_csv(file.path(root, "bench/packages/packages.csv"), show_col_types = FALSE) |> select(package, groups)
+geo <- packages |> left_join(topic_of, join_by(package)) |> filter(str_detect(coalesce(groups, ""), "geospatial"))
+geo_works <- \(way) sum(geo$way == way & geo$status %in% works)
+stopifnot(
+  n_works("slim") > n_works("conda"), n_works("conda") > max(map_int(c("r-minimal-4.5", "alpine"), n_works)),
+  min(map_int(c("r-minimal-4.5", "alpine"), n_works)) > max(map_int(c("r-minimal", "r-alpine", "webr"), n_works)),
+  n_works("r-minimal-4.5") - geo_works("r-minimal-4.5") > n_works("alpine") - geo_works("alpine"),
+  map_chr(c("nlme", "duckdb"), \(p) status_of(p, "alpine")) == "no binary",
+  map_chr(c("mgcv", "lme4", "ape", "brms", "caret"), \(p) status_of(p, "alpine")) == "does not load",
+  n_works("r-alpine") < n_works("webr"),
+  geo_works("alpine") > 2 * geo_works("r-minimal-4.5"),
+  map_lgl(c("sf", "terra"), \(p) status_of(p, "r-minimal-4.5") == "does not load"),
+  map_lgl(c("sf", "terra"), \(p) status_of(p, "alpine") %in% works),
+  map_chr(c("Rcpp", "digest"), \(p) status_of(p, "r-alpine")) == "no binary",
+  status_of("ragg", "r-minimal-4.5") %in% works, map_chr(c("r-minimal", "alpine", "r-alpine"), \(w) status_of("ragg", w)) == "loads, examples fail",
+  map_lgl(c("plumber", "shiny", "dplyr", "data.table", "ggplot2", "targets", "crew", "arrow", "duckdb"), \(p) status_of(p, "r-minimal-4.5") %in% works)
+)
 problems_of <- \(data) data |> filter(!status %in% c(works, "no binary"))
 ```
 
@@ -38,6 +58,7 @@ problems_of <- \(data) data |> filter(!status %in% c(works, "no binary"))
 
 - **R on a machine, in an image or on a runner:** Posit binaries, with rig or `actions/setup-r`. Almost every package works, also in a slim image.
 - **The network blocks their hosts:** conda-forge. Fewer packages, and some are older.
+- **The image must be small:** Alpine with binaries from rpkgs.com. More packages work than in webR, fewer than from conda-forge.
 - **R inside JavaScript:** webR. Look up each package below.
 
 ```{r}
@@ -87,6 +108,36 @@ Use it where the other hosts are blocked (how: skill `r-cloud-agents`).
 - **Examples fail:** `r list_of(problems_of(filter(packages, way == "conda"))$package)`. For pdftools and highcharter only the example is at fault: it needs a manual that is not there, or a file from the network.
 
 For a package that is not there, use rig, or compile it with the compiler packages of conda-forge.
+
+## Alpine (binaries from rpkgs.com)
+
+Posit's portable binaries do not load on Alpine. [rpkgs.com](https://rpkgs.com) builds binaries for it, on x86-64 and arm64`r ffn("containers_rpkgs_what")`. Use it for a small API or job in a small image. For everything else a slim Debian image is safer. The counts above are from x86-64, in images that also got make, time zones, fonts and every system library that the binaries name, but no compiler. The commands and errors below were tried by hand on 2026-12-29.
+
+- **Take `rhub/r-minimal:4.5`.** plumber, shiny, dplyr, data.table, ggplot2, targets, crew, arrow and duckdb work there. sf, terra and what needs them do not: its Alpine 3.22 has an older GDAL than their binaries need.
+- **For geospatial packages take `alpine:3.24` with `apk add R`,** which is R 4.6. It needs the two settings below, and sf and terra need `apk add gdal geos proj onetbb udunits` (tried on arm64, 2026-12-29). nlme and duckdb have no binary there. mgcv, lme4, ape and what needs them (brms, caret) need nlme: compile it first (`apk add R-dev gcc g++ gfortran musl-dev openblas-dev gettext-dev`, then install it from CRAN; tried on arm64, 2026-12-29).
+- **R 4.6:** ragg draws nothing (`Graphics API version mismatch`), because its binary, like almost all of them, was built with R 4.5`r ffn("containers_rpkgs_built")`. So `rhub/r-minimal:4.6` is a worse choice than 4.5.
+- **`devxygmbh/r-alpine:4.6`,** from the makers of rpkgs.com, has Alpine 3.25. The index for it had no Rcpp and no digest for R 4.6, so most apps fail.
+- No binary for `r-minimal:4.5`: `r in_way("r-minimal-4.5", "no binary")`.
+- Does not load there: `r in_way("r-minimal-4.5", c("does not load", "no result"))`.
+
+```dockerfile
+FROM rhub/r-minimal:4.5
+RUN apk add --no-cache libstdc++ icu-libs libcurl libsodium libuv \
+  && R -s -e 'install.packages("plumber", repos = "https://cran.rpkgs.com/amd64/alpine323/latest"); library(plumber); loadNamespace("httpuv")'
+```
+
+- The binaries need libraries of the system. If one is missing, `library()` names it (`Error loading shared library libuv.so.1`), and `apk add so:libuv.so.1` finds the package. For `libopenblas.so.3` add `openblas`.
+- **R 4.6** has to say its version, or it gets binaries for R 4.5, and rlang and data.table do not load (`SET_GROWABLE_BIT: symbol not found`). `options(HTTPUserAgent = )` did not help. This did (on arm64, write `arm64` for `amd64`):
+
+  ```r
+  agent <- c("User-Agent" = sprintf("R (%s %s)", getRversion(), R.version$platform))
+  options(repos = "https://cran.rpkgs.com/amd64/alpine324/latest")
+  install.packages("plumber", available = available.packages(headers = agent), headers = agent)
+  ```
+
+- **Alpine's own R** (`apk add R`): `libintl_dgettext: symbol not found` goes away with `apk add libintl` and `ENV LD_PRELOAD=/usr/lib/libintl.so.8`.
+- **rig** installs R on Alpine, but then takes Posit's binaries for glibc. It says `Installed`, and compiled packages do not load (rig 0.12.1).
+- There is no lock file, old releases of Alpine disappear`r ffn("containers_rpkgs_retired")`, and all users share one monthly download limit`r ffn("containers_rpkgs_limit")`. Keep the finished image.
 
 ## webR
 

@@ -27,7 +27,7 @@ reason <- function(environment, denied, note) {
     !is.na(denied) ~ "hosts blocked",
     str_detect(coalesce(note, ""), "memory|resource limits") ~ "out of memory or CPU time",
     environment == "lambda" ~ "only /tmp is writable",
-    environment == "alpine" ~ "no packages for musl",
+    environment == "alpine" ~ "Posit's binaries need glibc",
     str_starts(environment, "webr|cloudflare-worker|supabase") ~ "cannot start R processes",
     .default = "see log"
   )

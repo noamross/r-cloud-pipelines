@@ -18,7 +18,7 @@ Do not start from a `rocker` image to save installing: pulling it takes longer t
 
 Source: measurements `containers/pulls.csv`, GitHub Actions, 2026-12-25. The installs and the image are from `install/prebuilt.csv`, same run.
 
-**No Alpine.** Portable binaries do not run there, and everything compiles (`setting-up-r.md`).
+**Alpine only for a small image with few packages.** Portable binaries do not run there. rpkgs.com has others, of which more fail: section "Alpine" in `packages-by-platform.md`.
 
 A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system. Whether to build an image at all or to install at the start of each job: `setting-up-r.md`.
 

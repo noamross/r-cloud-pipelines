@@ -1,6 +1,6 @@
 ---
 title: "Packages"
-description: "Which of 480 packages have a binary, load and run their examples in five environments, how long the others compile, and what to do about them."
+description: "Which of 480 packages have a binary, load and run their examples in each environment, WebAssembly and Alpine among them, how long the others compile, and what to do about them."
 resources: ["packages_files/**"] # the files of the table; without this line q2 forgets them
 ---
 
@@ -13,9 +13,13 @@ compiled <- result("compiled")
 coverage <- result("coverage")
 ways <- c(
   github = "Portable binaries, GitHub x86-64", arm = "Portable binaries, GitHub arm64", slim = "Portable binaries, slim container",
-  conda = "conda-forge", webr = "webR in Node"
+  conda = "conda-forge",
+  `r-minimal-4.5` = "rpkgs.com on Alpine, `rhub/r-minimal`, R 4.5", `r-minimal` = "rpkgs.com on Alpine, `rhub/r-minimal`, R 4.6",
+  alpine = "rpkgs.com on Alpine 3.24, its own R 4.6", `r-alpine` = "rpkgs.com on Alpine 3.25, `devxygmbh/r-alpine`, R 4.6",
+  webr = "webR in Node"
 )
-native <- filter(packages, way != "webr")
+alpine_ways <- c("r-minimal-4.5", "r-minimal", "alpine", "r-alpine")
+native <- filter(packages, !way %in% c("webr", alpine_ways))
 webr <- filter(packages, way == "webr")
 list_of <- \(x) str_flatten_comma(x[order(str_to_lower(x))])
 n <- nrow(chosen)
@@ -23,7 +27,7 @@ count_of <- \(way, ...) sum(packages$way == way & packages$status %in% c(...))
 works <- \(way) count_of(way, "runs", "loads, no examples")
 ```
 
-**Most packages just work.** Of the `r n` packages tried, `r works("github")` worked from portable binaries on a GitHub runner, `r works("conda")` from conda-forge, and `r works("webr")` in webR, which runs R as WebAssembly. Search the [table of all packages](#all-packages) for yours.
+**Most packages just work.** Of the `r n` packages tried, `r works("github")` worked from portable binaries on a GitHub runner, `r works("conda")` from conda-forge, up to `r max(map_int(alpine_ways, works))` on [Alpine](#alpine), and `r works("webr")` in webR, which runs R as WebAssembly. Search the [table of all packages](#all-packages) for yours.
 
 "Worked" means that a package installed, loaded and ran up to eight examples from its help pages. The list has the 300 most downloaded packages of CRAN and those that matter for the topics on this site.
 
@@ -53,12 +57,16 @@ source_names <- c(
   "p3m_noble-x86_64" = "Posit's binaries for Ubuntu 24.04",
   "r2u_noble" = "r2u, for Ubuntu 24.04",
   "webr_wasm" = "webR's repository (WebAssembly)",
+  "rpkgs_alpine323-amd64" = "rpkgs.com, Alpine 3.23, x86-64, R 4.6", "rpkgs_alpine323-arm64" = "rpkgs.com, Alpine 3.23, arm64, R 4.6",
+  "rpkgs_alpine324-amd64" = "rpkgs.com, Alpine 3.24, x86-64, R 4.6", "rpkgs_alpine324-arm64" = "rpkgs.com, Alpine 3.24, arm64, R 4.6",
+  "rpkgs_alpine325-amd64" = "rpkgs.com, Alpine 3.25, x86-64, R 4.6", "rpkgs_alpine325-arm64" = "rpkgs.com, Alpine 3.25, arm64, R 4.6",
   "conda_forge" = "conda-forge, R 4.5 or older",
   "conda_forge_r46" = "conda-forge, R 4.6",
   "ubuntu_noble_apt" = "Ubuntu 24.04's own packages",
   "freebsd_pkg" = "FreeBSD's own packages"
 )
 stopifnot(setequal(names(source_names), coverage$source))
+is_rpkgs <- str_starts(coverage$source, "rpkgs_")
 n_of <- \(set) unique(coverage$n[coverage$set == set])
 binaries <- \(source, set) value(coverage, "n_binary", .data$source == .env$source, .data$set == .env$set)
 coverage |>
@@ -68,7 +76,7 @@ coverage |>
   transmute(Source = source_names[source], matrix, cran_sample) |>
   rename_with(\(x) c("Source", sprintf("Of the %d packages on this site", n_of("matrix")), sprintf("Of %d random CRAN packages", n_of("cran_sample")))) |>
   table_md(
-    sprintf("Packages that need no compiling. As of %s, from the repositories' indexes; [`coverage.csv`](%s/blob/main/bench/install/results/coverage.csv).", max(coverage$as_of), repo_url),
+    sprintf("Packages that need no compiling. As of %s (rpkgs.com: %s), from the repositories' indexes; [`coverage.csv`](%s/blob/main/bench/install/results/coverage.csv).", unique(coverage$as_of[!is_rpkgs]), unique(coverage$as_of[is_rpkgs]), repo_url),
     align = "lrr"
   )
 not_that_day <- filter(result("availability"), set == "matrix", source == "p3m_manylinux_2_28-x86_64", !binary)$package |> setdiff(compiled$package)
@@ -131,6 +139,55 @@ noted |>
   table_md(paste("Every package that loads or runs only in part.", run_source(native, "packages.csv")), align = "llrll")
 ```
 
+## Alpine {#alpine}
+
+```{r}
+topic_names <- c(
+  bayesian = "Bayesian", data_engines = "data", developer_tools = "developer tools", documents = "documents", geospatial = "geospatial",
+  life_science = "life science", modelling = "modelling", other_languages = "other languages", pipelines_parallel = "pipelines, parallel",
+  plots = "plots", text_graphs = "text, graphs", web_apps = "web apps", web_cloud_ai = "web, cloud, AI"
+)
+by_topic <- packages |>
+  left_join(select(chosen, package, groups), join_by(package)) |>
+  filter(!is.na(groups)) |>
+  separate_longer_delim(groups, " ") |>
+  summarise(works = sum(status %in% c("runs", "loads, no examples")), of = n(), .by = c(groups, way))
+topic_works <- \(topic, way) value(by_topic, "works", .data$groups == .env$topic, .data$way == .env$way)
+status_of <- \(package, way) value(packages, "status", .data$package == .env$package, .data$way == .env$way)
+stopifnot(
+  works("conda") > max(map_int(alpine_ways, works)), min(map_int(c("r-minimal-4.5", "alpine"), works)) > max(map_int(c("r-minimal", "webr"), works)),
+  works("r-minimal-4.5") - topic_works("geospatial", "r-minimal-4.5") > works("alpine") - topic_works("geospatial", "alpine"),
+  status_of("nlme", "alpine") == "no binary", map_chr(c("mgcv", "lme4"), \(p) status_of(p, "alpine")) == "does not load",
+  works("r-alpine") == min(map_int(c(names(ways)), works)),
+  topic_works("geospatial", "alpine") > 2 * topic_works("geospatial", "r-minimal-4.5"),
+  map_chr(c("Rcpp", "digest"), \(p) status_of(p, "r-alpine")) == "no binary",
+  map_chr(setdiff(alpine_ways, "r-minimal-4.5"), \(w) status_of("ragg", w)) == "loads, examples fail"
+)
+```
+
+Alpine uses another C library, and Posit's portable binaries do not load there. [rpkgs.com](https://rpkgs.com) `r cited("builds binaries for it", "containers_rpkgs_what")`. They are listed for almost every package, but not all of them load:
+
+- **`rhub/r-minimal` with R 4.5 works best,** except for geospatial packages. Almost all binaries that are offered to R 4.6 `r cited("were built with R 4.5", "containers_rpkgs_built")`. ragg, for one, then stops with `Graphics API version mismatch`.
+- **Geospatial packages need Alpine 3.24,** where R is 4.6. nlme has no binary there, and mgcv, lme4 and others need it. `rhub/r-minimal` has Alpine 3.22, whose GDAL is older than the one that sf and terra were built with. rpkgs.com `r cited("no longer supports 3.22", "containers_rpkgs_retired")`, so the binaries for 3.23 were used there.
+- **`devxygmbh/r-alpine` was the worst choice** that day: for Alpine 3.25 and R 4.6 there was no binary of Rcpp or digest, which many others need.
+
+```{r}
+by_topic |>
+  filter(way %in% c("slim", "conda", alpine_ways, "webr")) |>
+  mutate(way = factor(way, c("slim", "conda", alpine_ways, "webr"))) |>
+  arrange(way) |>
+  pivot_wider(names_from = way, values_from = works) |>
+  mutate(groups = topic_names[groups]) |>
+  arrange(groups) |>
+  rename(
+    Topic = groups, Packages = of, `Slim Debian` = slim, `conda-forge` = conda, `r-minimal, R 4.5` = `r-minimal-4.5`, `r-minimal, R 4.6` = `r-minimal`,
+    `Alpine 3.24, R 4.6` = alpine, `r-alpine, R 4.6` = `r-alpine`, webR = webr
+  ) |>
+  table_md(paste("Packages that load and run all their examples, by topic. x86-64.", run_source(filter(packages, way != "github"), "packages.csv")), align = "lrrrrrrrr")
+```
+
+All of this ran on x86-64. Each image got make, time zones, fonts and every system library that the binaries name, and no compiler was used. Alpine's own R also needs `libintl` loaded first (`LD_PRELOAD`). [When Alpine is worth it](/containers/index.qmd#alpine) has the commands.
+
 ## webR
 
 R in WebAssembly cannot start other processes, and some packages crash there. [R in JavaScript runtimes](/wasm/index.qmd) says what webR is good for, and [What works where](/reference/capabilities.qmd#why) what to use in place of what fails.
@@ -173,11 +230,6 @@ short <- c(
   "runs" = "runs", "loads, no examples" = "loads", "loads, examples fail" = "examples fail",
   "does not load" = "does not load", "no binary" = "no binary", "no result" = "crashed"
 )
-topic_names <- c(
-  bayesian = "Bayesian", data_engines = "data", developer_tools = "developer tools", documents = "documents", geospatial = "geospatial",
-  life_science = "life science", modelling = "modelling", other_languages = "other languages", pipelines_parallel = "pipelines, parallel",
-  plots = "plots", text_graphs = "text, graphs", web_apps = "web apps", web_cloud_ai = "web, cloud, AI"
-)
 wide <- packages |>
   mutate(text = if_else(status == "runs in part", sprintf("%d of %d run", examples_ok, examples), short[status])) |>
   select(package, way, text) |>
@@ -195,7 +247,7 @@ table <- chosen |>
   transmute(
     Package = package,
     Topic = map_chr(str_split(coalesce(groups, ""), " "), \(x) str_flatten_comma(topic_names[x[x != ""]])),
-    `GitHub x86-64` = github, `GitHub arm64` = arm, `Slim container` = slim, `conda-forge` = conda, webR = webr,
+    `GitHub x86-64` = github, `GitHub arm64` = arm, `Slim container` = slim, `conda-forge` = conda, `r-minimal, R 4.5` = `r-minimal-4.5`, `Alpine 3.24, R 4.6` = alpine, webR = webr,
     Notes = coalesce(note, "")
   )
 stopifnot(nrow(table) == n)
@@ -206,4 +258,4 @@ DT::datatable(
 )
 ```
 
-"runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.
+Of the four [Alpine](#alpine) setups, the table shows the two that work best. "runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.

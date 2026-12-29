@@ -164,6 +164,7 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-27 | All releases stay below 1.0, because everything is still beta. This repository starts with 0.9.0, tarchive and crew.gha with 0.1.0. | agreed | maintainer |
 | 2026-12-27 | The tag `v0` moves to each release, also to one that breaks something. The full tags, `v0.9.0` and its successors, never move. Code to copy names `v0`. Plugin and actions have one version. Templates come from `main`. | proposed | `.agents/shared/context/releasing.md` |
 | 2026-12-27 | Every pull request has the base `main`. One that builds on another is opened after that one is merged. | proposed; pull request 9 had been merged into the branch of 8 | `AGENTS.md` |
+| 2026-12-29 | Alpine is in the package matrix with binaries from rpkgs.com: `rhub/r-minimal` with R 4.5 and 4.6, `alpine:3.24` with its own R, `devxygmbh/r-alpine`. Only binaries, no compiler, plus the system libraries that the binaries name. Skills and website recommend Alpine only for small images: `r-minimal` with R 4.5, and `alpine:3.24` for geospatial packages. | matrix agreed, advice proposed | maintainer; `bench/packages/results/packages.csv` |
 
 ## Open questions
 
