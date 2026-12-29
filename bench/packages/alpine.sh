@@ -16,4 +16,10 @@ set -eu
   done </tmp/missing
   echo "LIBS|added:$added|not in this Alpine:$absent"
 } >&2
+# Binaries with translated messages expect that R has loaded libintl. Alpine's own R does not.
+if ! ldd "$(R RHOME)/lib/libR.so" 2>/dev/null | grep -q libintl; then
+  apk add --no-cache libintl >&2
+  export LD_PRELOAD=/usr/lib/libintl.so.8
+  echo "PRELOAD|$LD_PRELOAD" >&2
+fi
 [ "$1" = none ] || "$(R RHOME)/bin/Rscript" bench/packages/run.R "$@"
