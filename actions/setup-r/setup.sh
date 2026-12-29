@@ -7,7 +7,9 @@ set -euo pipefail
 . "$(dirname "$0")/on_path.sh"
 # An older version with a binary instead of the newest one, if that would have to be compiled.
 export RIG_PREFER_BINARY=${RIG_PREFER_BINARY:-true}
-compiled() { rig cache info --json | jq .built_count | tr -d '\r'; }
+builds=$(rig system dirs --json | jq -r .cache_dir | tr -d '\r')/built
+[ "$RUNNER_OS" != Windows ] || builds=$(cygpath -u "$builds")
+compiled() { if [ -d "$builds" ]; then find "$builds" -mindepth 3 -maxdepth 3 -type d | wc -l; else echo 0; fi; } # one folder for each
 before=$(compiled)
 
 cd "$DIR"

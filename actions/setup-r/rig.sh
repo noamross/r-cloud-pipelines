@@ -41,7 +41,8 @@ on_path "$tools/bin"
 rig config set mode=user # R goes into the home folder and needs no administrator
 
 
-# Only what rig compiled is worth a cache: binaries install as fast as a cache is restored.
+# The path below names the archives of what rig compiled, without the copies that it unpacks beside them.
+# Only that is worth a cache: binaries install as fast as a cache is restored.
 dir=$(rig system dirs --json | jq -r .cache_dir | tr -d '\r')
 platform=$(rig system detect-platform --json | jq -r .platform | tr -d '\r')
 files=$(cd "$DIR" && cat DESCRIPTION rproj.lock renv.lock 2>/dev/null || true)
@@ -72,7 +73,7 @@ auto)
 *) echo "::error::cache must be auto, true or false, not '$CACHE'" && exit 1 ;;
 esac
 cat >>"$GITHUB_OUTPUT" <<END
-path=$dir/built
+path=$dir/built/*/*/*/*.*
 key=$key
 prefix=$prefix
 restore=$restore

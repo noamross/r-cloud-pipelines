@@ -38,7 +38,7 @@ is "$(run false github-hosted push refs/heads/main)" 'false false'
 is "$(run yes github-hosted push refs/heads/main 2>/dev/null)" ''
 
 run auto github-hosted push refs/heads/main >/dev/null; first=$(key)
-is "$(sed -n 's/^path=//p' "$work/out")" /c/built
+is "$(sed -n 's/^path=//p' "$work/out")" '/c/built/*/*/*/*.*'
 [[ $first = "$(sed -n 's/^prefix=//p' "$work/out")"* ]]
 echo 'Package: a' >"$work/project/DESCRIPTION"; run auto github-hosted push refs/heads/main >/dev/null; second=$(key)
 [ "$first" != "$second" ]

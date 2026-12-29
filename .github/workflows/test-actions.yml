@@ -98,8 +98,7 @@ jobs:
           COMPILED: ${{ steps.setup.outputs.compiled }}
         run: |
           Rscript -e 'library(crayon)'
-          kept=$(rig cache info --json | jq .built_count) && echo "compiled $COMPILED, in the cache $kept"
-          [ "$kept" -gt 0 ]
+          ls ~/.cache/rig/built/*/*/*/crayon_*.tar.gz
           [ "$GITHUB_JOB" = cache-1 ] || [ "$COMPILED" = 0 ]
   cache-2:
     needs: cache-1
