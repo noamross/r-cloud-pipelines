@@ -11,14 +11,16 @@ options(repos = c(rpkgs = sprintf("https://cran.rpkgs.com/%s/alpine%s/latest", p
 binaries <- \(index) index[!is.na(index[, "Built"]), , drop = FALSE]
 index <- available.packages(fields = "Built", headers = agent, filters = list("R_version", "OS_type", binaries, "duplicates"))
 offered <- intersect(packages, rownames(index))
+stopifnot("the index is not complete" = length(offered) > 0.9 * length(packages))
 start <- proc.time()[["elapsed"]]
-for (try in 1:3) { # a download may fail
+for (try in 1:4) { # a download may fail
   needed <- unique(c(offered, unlist(tools::package_dependencies(offered, index, recursive = TRUE))))
   left <- setdiff(intersect(needed, rownames(index)), rownames(installed.packages(noCache = TRUE)))
   if (!length(left)) break
+  if (try == 4) stop("Not installed: ", paste(left, collapse = " "))
   suppressWarnings(install.packages(left, available = index, headers = agent, dependencies = FALSE, Ncpus = parallel::detectCores(), quiet = TRUE))
 }
 cat(sprintf(
-  "RPKGS|%s|%s|R %s|%d of %d offered|%.0f s|left: %s\n", getOption("repos"), R.version$arch, getRversion(), length(offered),
-  length(packages), proc.time()[["elapsed"]] - start, paste(left, collapse = " ")
+  "RPKGS|%s|%s|R %s|%d of %d offered|%.0f s\n", getOption("repos"), R.version$arch, getRversion(), length(offered),
+  length(packages), proc.time()[["elapsed"]] - start
 ))

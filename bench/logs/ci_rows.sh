@@ -4,7 +4,7 @@
 # REPO: the repository of the run, if it is not that of the origin remote. LINES: other lines to keep.
 set -euo pipefail
 repo=${REPO:-$(git -C "$(dirname "$0")" remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')}
-keep=${LINES:-'^((ROW|WEBR|LOADER|SIZE|DEV|JOB),|(RESULT|FACT|CAP|WF|ENV|PRE|PULL|EDGE|SRC)\|)|T[0-9:]+$'}
+keep=${LINES:-'^((ROW|WEBR|LOADER|SIZE|DEV|JOB),|(RESULT|FACT|CAP|WF|ENV|PRE|PULL|EDGE|SRC|RPKGS|LIBS|PRELOAD)\|)|^Digest: sha256:|T[0-9:]+$'}
 gh api --paginate "repos/$repo/actions/runs/$1/jobs?per_page=100" \
   --jq '.jobs[] | select(.conclusion != "skipped" and .status == "completed") | [.id, .name] | @tsv' |
   while IFS=$'\t' read -r id name; do
