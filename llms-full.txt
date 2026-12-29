@@ -2091,7 +2091,7 @@ Use rig for a new project. If a project already has an `renv.lock`, the [step](i
 | rocker images                  | R, tidyverse, geospatial or Quarto ready to use                                                          | Pulling takes longer than installing. GitHub's smallest runner has no Docker                                                                       |
 | r2u images                     | Nearly all of CRAN as Ubuntu packages, system libraries included                                         | Only Ubuntu. No lock file: you get today's versions                                                                                                |
 | Posit's standalone R           | A folder to unpack, for any Linux with glibc 2.28                                                        | Installs R only. rig unpacks the same one for you                                                                                                  |
-| Alpine and r-minimal           | The smallest image                                                                                       | No binary packages: everything compiles                                                                                                            |
+| Alpine and r-minimal           | The smallest image. rpkgs.com has binary packages for it                                                 | More packages fail than on Debian, and R 4.6 needs extra settings. No lock file. Posit's binaries do not load                                      |
 | webR                           | Runs where nothing else does: edge workers, browsers, Node. No container to start                        | No processes, ports or threads. A few MB per package to download or bundle. Some packages missing                                                  |
 | FreeBSD (NearlyFreeSpeech.NET) | R is there already, and it is cheap                                                                      | Linux binaries do not load. Compile, or unpack FreeBSD's packages by hand. Short CPU limits                                                        |
 
@@ -3279,9 +3279,22 @@ On Cloudflare the image has to fit the instance's disk. `basic` has [4.0 GB](htt
 
 Build for [x86-64](https://docs.cloud.google.com/run/docs/container-contract) for Cloud Run and Cloudflare. **An Apple computer cannot build that image**: rig's R crashes under Rosetta with `exited with code <signal 11>`. Build on a GitHub runner or with the platform's own build service. A Lambda image can be [arm64 or x86-64](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html).
 
-## Do not use Alpine if you need packages
+## Use Alpine only for small images with few packages {#alpine}
 
-Alpine uses another C library, musl. Portable Linux binaries do not run there, and no package repository that was looked at has R packages for it, so everything compiles. The 32 packages of a small set took 3 min to install in `rhub/r-minimal` on two CPUs, against 1.3 s as binaries on a GitHub runner. The 146 packages had not finished when the job was stopped after 100 min.
+Alpine uses another C library, musl. Posit's portable binaries do not load there. [rpkgs.com](https://rpkgs.com) [builds others](https://rpkgs.com/), of which [more fail](../reference/packages.md#alpine) than on Debian. With R 4.5 most of them work, except geospatial ones:
+
+```{.dockerfile .code-overflow-wrap}
+FROM rhub/r-minimal:4.5
+RUN apk add --no-cache libstdc++ icu-libs libcurl libsodium libuv \
+  && R -s -e 'install.packages("plumber", repos = "https://cran.rpkgs.com/amd64/alpine323/latest"); library(plumber); loadNamespace("httpuv")'
+```
+
+* If a library of the system is missing, `library()` names it, and `apk add so:libuv.so.1` finds its package.
+* R 4.6 has to send its version: `agent <- c("User-Agent" = sprintf("R (%s %s)", getRversion(), R.version$platform))`, then `install.packages("plumber", available = available.packages(headers = agent), headers = agent)`. Otherwise it gets binaries that do not load.
+* sf and terra work on `alpine:3.24` with `apk add R libintl` and `ENV LD_PRELOAD=/usr/lib/libintl.so.8`, not in `r-minimal`. R is 4.6 there, so it has to send its version too.
+* There is no lock file, and all users of rpkgs.com [share a monthly download limit](https://rpkgs.com/). Keep the finished image.
+
+Without these binaries everything compiles. The 32 packages of a small set took 3 min to install in `rhub/r-minimal` on two CPUs, against 1.3 s as binaries on a GitHub runner. The 146 packages had not finished when the job was stopped after 100 min.
 
 The result is small: a 26 MB download, plus packages that take 87 MB on disk. That is worth it for one image with few packages that many machines pull often. `debian:trixie-slim` is a 29 MB download too, and runs all portable binaries.
 
@@ -4252,27 +4265,27 @@ Where it ran, the template's targets pipeline and Quarto report took 9.3 to 29 s
 
 ::: {.cell-output-display}
 
-| Environment                            | Machine  | Name in the check       | One script                       | targets and Quarto                                    | Developer tools | targets and Quarto, from conda-forge |
-| :------------------------------------- | :------- | :---------------------- | -------------------------------: | ----------------------------------------------------: | --------------: | -----------------------------------: |
-| GitHub ubuntu-latest                   | real     | `github`                | 5.0 s                            | 12 s                                                  | 21 s            | 20 s                                 |
-| GitHub ubuntu-slim (1 CPU)             | real     | `github-slim`           | 6.2 s                            | 29 s                                                  | 48 s            |                                      |
-| GitHub ubuntu-24.04-arm                | real     | `github-arm`            | 5.1 s                            | 9.3 s                                                 | 20 s            |                                      |
-| Claude cloud, default network          | imitated | `claude`                | [no]{.no}: hosts blocked         | [no]{.no}: hosts blocked                              |                 | 14 s                                 |
-| Claude cloud, R hosts allowed          | imitated | `claude-r`              | 5.8 s                            | 15 s                                                  | 20 s            |                                      |
-| Copilot agent on Actions               | imitated | `copilot-actions`       | 6.2 s                            | 15 s                                                  | 24 s            |                                      |
-| Copilot cloud sandbox, small           | imitated | `copilot-cloud`         | [no]{.no}: hosts blocked         | [no]{.no}: hosts blocked                              |                 | 13 s                                 |
-| Copilot cloud sandbox, R hosts allowed | imitated | `copilot-r`             |                                  | [on one computer](../agents/index.md#allow-the-hosts) |                 |                                      |
-| Cloudflare Container lite              | imitated | `cloudflare-lite`       | 7.8 s                            | [no]{.no}: out of memory or CPU time                  |                 |                                      |
-| Cloudflare Container basic             | imitated | `cloudflare-basic`      | 5.3 s                            | 29 s                                                  |                 |                                      |
-| Cloudflare Container standard-1        | imitated | `cloudflare-standard-1` | 5.4 s                            | 19 s                                                  |                 |                                      |
-| Cloudflare Container standard-2        | imitated | `cloudflare-standard-2` | 5.4 s                            | 15 s                                                  |                 |                                      |
-| AWS Lambda container (2 GB)            | imitated | `lambda`                | [no]{.no}: only /tmp is writable | 13 s                                                  |                 |                                      |
-| Cloud Run default (1 CPU, 512 MiB)     | imitated | `cloud-run`             | 5.4 s                            | [2 of 7 runs]{.no}: too little memory                 |                 |                                      |
-| webR in Node                           | real     | `webr-node`             | 12 s                             | [no]{.no}: cannot start R processes                   |                 |                                      |
-| webR in Deno                           | real     | `webr-deno`             | 11 s                             | [no]{.no}: cannot start R processes                   |                 |                                      |
-| webR in a Cloudflare Worker            | imitated | `cloudflare-worker`     | 7.9 s                            | [no]{.no}: cannot start R processes                   |                 |                                      |
-| webR in a Supabase Edge Function       | imitated | `supabase-edge`         | 7.3 s                            | [no]{.no}: out of memory or CPU time                  |                 |                                      |
-| Alpine container (musl)                | real     | `alpine`                | [no]{.no}: no packages for musl  | [no]{.no}: no packages for musl                       |                 |                                      |
+| Environment                            | Machine  | Name in the check       | One script                             | targets and Quarto                                    | Developer tools | targets and Quarto, from conda-forge |
+| :------------------------------------- | :------- | :---------------------- | -------------------------------------: | ----------------------------------------------------: | --------------: | -----------------------------------: |
+| GitHub ubuntu-latest                   | real     | `github`                | 5.0 s                                  | 12 s                                                  | 21 s            | 20 s                                 |
+| GitHub ubuntu-slim (1 CPU)             | real     | `github-slim`           | 6.2 s                                  | 29 s                                                  | 48 s            |                                      |
+| GitHub ubuntu-24.04-arm                | real     | `github-arm`            | 5.1 s                                  | 9.3 s                                                 | 20 s            |                                      |
+| Claude cloud, default network          | imitated | `claude`                | [no]{.no}: hosts blocked               | [no]{.no}: hosts blocked                              |                 | 14 s                                 |
+| Claude cloud, R hosts allowed          | imitated | `claude-r`              | 5.8 s                                  | 15 s                                                  | 20 s            |                                      |
+| Copilot agent on Actions               | imitated | `copilot-actions`       | 6.2 s                                  | 15 s                                                  | 24 s            |                                      |
+| Copilot cloud sandbox, small           | imitated | `copilot-cloud`         | [no]{.no}: hosts blocked               | [no]{.no}: hosts blocked                              |                 | 13 s                                 |
+| Copilot cloud sandbox, R hosts allowed | imitated | `copilot-r`             |                                        | [on one computer](../agents/index.md#allow-the-hosts) |                 |                                      |
+| Cloudflare Container lite              | imitated | `cloudflare-lite`       | 7.8 s                                  | [no]{.no}: out of memory or CPU time                  |                 |                                      |
+| Cloudflare Container basic             | imitated | `cloudflare-basic`      | 5.3 s                                  | 29 s                                                  |                 |                                      |
+| Cloudflare Container standard-1        | imitated | `cloudflare-standard-1` | 5.4 s                                  | 19 s                                                  |                 |                                      |
+| Cloudflare Container standard-2        | imitated | `cloudflare-standard-2` | 5.4 s                                  | 15 s                                                  |                 |                                      |
+| AWS Lambda container (2 GB)            | imitated | `lambda`                | [no]{.no}: only /tmp is writable       | 13 s                                                  |                 |                                      |
+| Cloud Run default (1 CPU, 512 MiB)     | imitated | `cloud-run`             | 5.4 s                                  | [2 of 7 runs]{.no}: too little memory                 |                 |                                      |
+| webR in Node                           | real     | `webr-node`             | 12 s                                   | [no]{.no}: cannot start R processes                   |                 |                                      |
+| webR in Deno                           | real     | `webr-deno`             | 11 s                                   | [no]{.no}: cannot start R processes                   |                 |                                      |
+| webR in a Cloudflare Worker            | imitated | `cloudflare-worker`     | 7.9 s                                  | [no]{.no}: cannot start R processes                   |                 |                                      |
+| webR in a Supabase Edge Function       | imitated | `supabase-edge`         | 7.3 s                                  | [no]{.no}: out of memory or CPU time                  |                 |                                      |
+| Alpine container (musl)                | real     | `alpine`                | [no]{.no}: Posit's binaries need glibc | [no]{.no}: Posit's binaries need glibc                |                 |                                      |
 
 : Time from a bare machine to the finished job in the newest run, or why it fails. Empty: not tried. Imitated: a container on a GitHub runner with the limits and network rules that the platform publishes. Container platforms build their image first, so there most of this time is spent once. Source: GitHub Actions run [51853032752](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51853032752.txt), 2026-12-25; [`environments.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/results/environments.csv). {.caption-top .table}
 
@@ -4575,7 +4588,7 @@ url: https://noamross.github.io/r-cloud-pipelines/reference/packages.md
 
 # Packages
 
-**Most packages just work.** Of the 480 packages tried, 472 worked from portable binaries on a GitHub runner, 439 from conda-forge, and 370 in webR, which runs R as WebAssembly. Search the [table of all packages](#all-packages) for yours.
+**Most packages just work.** Of the 480 packages tried, 472 worked from portable binaries on a GitHub runner, 439 from conda-forge, up to 422 on [Alpine](#alpine), and 370 in webR, which runs R as WebAssembly. Search the [table of all packages](#all-packages) for yours.
 
 "Worked" means that a package installed, loaded and ran up to eight examples from its help pages. The list has the 300 most downloaded packages of CRAN and those that matter for the topics on this site.
 
@@ -4583,15 +4596,19 @@ url: https://noamross.github.io/r-cloud-pipelines/reference/packages.md
 
 ::: {.cell-output-display}
 
-| Environment                       | All examples run | Loads, has no examples to run | Some examples fail | All examples fail | Does not load | No binary | Crashed |
-| :-------------------------------- | ---------------: | ----------------------------: | -----------------: | ----------------: | ------------: | --------: | ------: |
-| Portable binaries, GitHub x86-64  | 434              | 38                            | 3                  | 0                 | 0             | 5         | 0       |
-| Portable binaries, GitHub arm64   | 434              | 38                            | 3                  | 0                 | 0             | 5         | 0       |
-| Portable binaries, slim container | 431              | 38                            | 3                  | 1                 | 2             | 5         | 0       |
-| conda-forge                       | 400              | 39                            | 11                 | 2                 | 0             | 28        | 0       |
-| webR in Node                      | 337              | 33                            | 53                 | 10                | 25            | 21        | 1       |
+| Environment                                           | All examples run | Loads, has no examples to run | Some examples fail | All examples fail | Does not load | No binary | Crashed |
+| :---------------------------------------------------- | ---------------: | ----------------------------: | -----------------: | ----------------: | ------------: | --------: | ------: |
+| Portable binaries, GitHub x86-64                      | 434              | 38                            | 3                  | 0                 | 0             | 5         | 0       |
+| Portable binaries, GitHub arm64                       | 434              | 38                            | 3                  | 0                 | 0             | 5         | 0       |
+| Portable binaries, slim container                     | 431              | 38                            | 3                  | 1                 | 2             | 5         | 0       |
+| conda-forge                                           | 400              | 39                            | 11                 | 2                 | 0             | 28        | 0       |
+| rpkgs.com on Alpine, `rhub/r-minimal`, R 4.5          | 384              | 36                            | 14                 | 3                 | 32            | 11        | 0       |
+| rpkgs.com on Alpine, `rhub/r-minimal`, R 4.6          | 349              | 36                            | 18                 | 5                 | 54            | 18        | 0       |
+| rpkgs.com on Alpine 3.24, its own R 4.6               | 381              | 41                            | 17                 | 5                 | 27            | 9         | 0       |
+| rpkgs.com on Alpine 3.25, `devxygmbh/r-alpine`, R 4.6 | 270              | 27                            | 7                  | 3                 | 154           | 19        | 0       |
+| webR in Node                                          | 337              | 33                            | 53                 | 10                | 25            | 21        | 1       |
 
-: Packages out of 480. Source: GitHub Actions runs [51845067113](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845067113.txt), [51847581826](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51847581826.txt), [51849566276](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51849566276.txt), 2026-12-25; [`packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv). {.caption-top .table}
+: Packages out of 480. Source: GitHub Actions runs [51845067113](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845067113.txt), [51847581826](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51847581826.txt), [51849566276](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51849566276.txt), [52584657948](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/52584657948.txt), [52587012411](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/52587012411.txt), 2026-12-25 to 2026-12-29; [`packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv). {.caption-top .table}
 
 :::
 
@@ -4605,19 +4622,25 @@ An example counts if it passes in at least one environment. The others need a ke
 
 ::: {.cell-output-display}
 
-| Source                            | Of the 480 packages on this site | Of 400 random CRAN packages |
-| :-------------------------------- | -------------------------------: | --------------------------: |
-| r2u, for Ubuntu 24.04             | 479                              | 399                         |
-| Posit's binaries for Ubuntu 24.04 | 478                              | 394                         |
-| Portable Linux binaries, x86-64   | 473                              | 384                         |
-| Portable Linux binaries, arm64    | 472                              | 381                         |
-| webR's repository (WebAssembly)   | 459                              | 358                         |
-| conda-forge, R 4.5 or older       | 452                              | 54                          |
-| conda-forge, R 4.6                | 414                              | 45                          |
-| Ubuntu 24.04's own packages       | 344                              | 9                           |
-| FreeBSD's own packages            | 276                              | 7                           |
+| Source                                | Of the 480 packages on this site | Of 400 random CRAN packages |
+| :------------------------------------ | -------------------------------: | --------------------------: |
+| r2u, for Ubuntu 24.04                 | 479                              | 399                         |
+| Posit's binaries for Ubuntu 24.04     | 478                              | 394                         |
+| rpkgs.com, Alpine 3.24, x86-64, R 4.6 | 471                              | 392                         |
+| rpkgs.com, Alpine 3.25, x86-64, R 4.6 | 458                              | 392                         |
+| rpkgs.com, Alpine 3.24, arm64, R 4.6  | 471                              | 392                         |
+| rpkgs.com, Alpine 3.25, arm64, R 4.6  | 451                              | 390                         |
+| rpkgs.com, Alpine 3.23, x86-64, R 4.6 | 462                              | 389                         |
+| rpkgs.com, Alpine 3.23, arm64, R 4.6  | 464                              | 389                         |
+| Portable Linux binaries, x86-64       | 473                              | 384                         |
+| Portable Linux binaries, arm64        | 472                              | 381                         |
+| webR's repository (WebAssembly)       | 459                              | 358                         |
+| conda-forge, R 4.5 or older           | 452                              | 54                          |
+| conda-forge, R 4.6                    | 414                              | 45                          |
+| Ubuntu 24.04's own packages           | 344                              | 9                           |
+| FreeBSD's own packages                | 276                              | 7                           |
 
-: Packages that need no compiling. As of 2026-12-25, from the repositories\' indexes; [`coverage.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/coverage.csv). {.caption-top .table}
+: Packages that need no compiling. As of 2026-12-25 (rpkgs.com: 2026-12-29), from the repositories\' indexes; [`coverage.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/install/results/coverage.csv). {.caption-top .table}
 
 :::
 
@@ -4684,6 +4707,42 @@ conda-forge does not have adbcdrivermanager, archdata, btw, CoordinateCleaner, c
 
 :::
 
+## Alpine {#alpine}
+
+Alpine uses another C library, and Posit's portable binaries do not load there. [rpkgs.com](https://rpkgs.com) [builds binaries for it](https://rpkgs.com/). They are listed for almost every package, but not all of them load:
+
+* **`rhub/r-minimal` with R 4.5 works best,** except for geospatial packages. Almost all binaries that are offered to R 4.6 [were built with R 4.5](https://cran.rpkgs.com/amd64/alpine324/latest/src/contrib/PACKAGES.gz). ragg, for one, then stops with `Graphics API version mismatch`.
+* **Geospatial packages need Alpine 3.24,** where R is 4.6. nlme has no binary there, and mgcv, lme4 and others need it. `rhub/r-minimal` has Alpine 3.22, whose GDAL is older than the one that sf and terra were built with. rpkgs.com [no longer supports 3.22](https://rpkgs.com/), so the binaries for 3.23 were used there.
+* **`devxygmbh/r-alpine` was the worst choice** that day: for Alpine 3.25 and R 4.6 there was no binary of Rcpp or digest, which many others need.
+
+::: {layout-align="left"}
+
+::: {.cell-output-display}
+
+| Topic               | Packages | Slim Debian | conda-forge | r-minimal, R 4.5 | r-minimal, R 4.6 | Alpine 3.24, R 4.6 | r-alpine, R 4.6 | webR |
+| :------------------ | -------: | ----------: | ----------: | ---------------: | ---------------: | -----------------: | --------------: | ---: |
+| Bayesian            | 11       | 10          | 11          | 8                | 7                | 8                  | 5               | 8    |
+| data                | 25       | 25          | 24          | 24               | 20               | 19                 | 17              | 14   |
+| developer tools     | 30       | 29          | 29          | 27               | 26               | 28                 | 22              | 24   |
+| documents           | 16       | 16          | 13          | 13               | 11               | 12                 | 6               | 12   |
+| geospatial          | 51       | 48          | 38          | 18               | 15               | 45                 | 11              | 32   |
+| life science        | 12       | 12          | 8           | 10               | 6                | 6                  | 4               | 10   |
+| modelling           | 36       | 35          | 34          | 35               | 27               | 27                 | 18              | 28   |
+| other languages     | 5        | 4           | 5           | 4                | 4                | 4                  | 0               | 3    |
+| pipelines, parallel | 26       | 25          | 22          | 26               | 24               | 26                 | 15              | 16   |
+| plots               | 19       | 17          | 18          | 18               | 14               | 15                 | 8               | 15   |
+| text, graphs        | 12       | 12          | 11          | 12               | 12               | 12                 | 4               | 10   |
+| web apps            | 21       | 21          | 17          | 19               | 19               | 19                 | 4               | 17   |
+| web, cloud, AI      | 25       | 25          | 21          | 24               | 23               | 22                 | 19              | 18   |
+
+: Packages that load and run all their examples, by topic. x86-64. Source: GitHub Actions runs [51845067113](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51845067113.txt), [51847581826](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51847581826.txt), [51849566276](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/51849566276.txt), [52584657948](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/52584657948.txt), [52587012411](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/logs/raw/52587012411.txt), 2026-12-25 to 2026-12-29; [`packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv). {.caption-top .table}
+
+:::
+
+:::
+
+All of this ran on x86-64. Each image got make, time zones, fonts and every system library that the binaries name, and no compiler was used. Alpine's own R also needs `libintl` loaded first (`LD_PRELOAD`). [When Alpine is worth it](../containers/index.md#alpine) has the commands.
+
 ## webR
 
 R in WebAssembly cannot start other processes, and some packages crash there. [R in JavaScript runtimes](../wasm/index.md) says what webR is good for, and [What works where](capabilities.md#why) what to use in place of what fails.
@@ -4721,7 +4780,7 @@ webR's repository has no binary of arrow, clustermq, EpiNow2, gdalcubes, landsca
 
 :::
 
-"runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.
+Of the four [Alpine](#alpine) setups, the table shows the two that work best. "runs": all examples pass. "loads": the package loads and has no examples that can run by themselves. The search box looks through all columns, so "geospatial" or "no binary" work too. The same table with versions and error messages is [`bench/packages/results/packages.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/packages.csv); [`bench/packages/results/examples.csv.gz`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/packages/results/examples.csv.gz) has every example.
 
 ---
 title: What goes wrong
@@ -4781,7 +4840,7 @@ The first one is the worst, because the numbers look like a result. If spatial p
 | `coordinate transformation failed` (gdalcubes)                                                                                           | It does not find PROJ's database                                                                                        | Set `PROJ_DATA` to `system.file("proj", package = "sf")`                                                              | rig's binaries                                                                       |
 | `NonconformingDrawingPrimitiveDefinition` when magick draws text                                                                         | The portable binary cannot draw text                                                                                    | Draw text with ggplot2 or ragg                                                                                        | rig's binaries                                                                       |
 | `library(text2vec)` fails in `dyn.load`                                                                                                  | The portable binary of its dependency rsparse does not load                                                             | Compile rsparse, or use another package                                                                               | GitHub runner                                                                        |
-| `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc. Alpine uses musl and has no binary packages for R                                                      | Use `debian:trixie-slim`                                                                                              | Alpine image; FreeBSD virtual machine                                                |
+| `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc, and Alpine uses musl                                                                                   | Use `debian:trixie-slim`, or on Alpine binaries from rpkgs.com (`packages-by-platform.md`)                            | Alpine image; FreeBSD virtual machine                                                |
 | `cannot create region ... out of space` (mori, mizu)                                                                                     | They write to `/dev/shm`, and Docker gives a container 64 MB ([source](https://docs.docker.com/engine/containers/run/)) | `docker run --shm-size=1g`; on a platform that has no such setting, pass data another way                             | Docker here, not on a platform                                                       |
 
 :::
@@ -4870,7 +4929,7 @@ There are three kinds of measurements. They differ in how often they were repeat
 | Pages    | Faster pipelines, Benchmarks                              | R on GitHub Actions, Other machines, Reference                                                 | Pipelines on GitHub Actions, Keep and share results |
 | Machines | 9 platforms on GitHub's runners: Linux, macOS and Windows | GitHub's runners, and [imitations](#real-and-imitated) of other machines on them               | GitHub's runners                                    |
 | Repeated | once a month, if R or a package has a new version         | by hand                                                                                        | by hand                                             |
-| Measured | 2026-12-28                                                | 2026-12-25                                                                                     | 2026-12-25                                          |
+| Measured | 2026-12-28                                                | 2026-12-25 to 2026-12-29                                                                       | 2026-12-25                                          |
 | Shown    | times relative to the fastest method                      | seconds: medians of several runs for installations and app starts, the newest run for the rest | seconds of single runs                              |
 
 : The measurements on this site {.caption-top .table}
@@ -4999,7 +5058,7 @@ git fetch origin && Rscript site/render.R
 
 ## Sources
 
-523 limits, prices and other values and 811 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-26. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+523 limits, prices and other values and 815 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
 
 ---
 title: All benchmarks, and whether they worked

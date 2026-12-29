@@ -7,7 +7,7 @@ There are three kinds of measurements. They differ in how often they were repeat
 | Pages    | Faster pipelines, Benchmarks                              | R on GitHub Actions, Other machines, Reference                                                 | Pipelines on GitHub Actions, Keep and share results |
 | Machines | 9 platforms on GitHub's runners: Linux, macOS and Windows | GitHub's runners, and [imitations](#real-and-imitated) of other machines on them               | GitHub's runners                                    |
 | Repeated | once a month, if R or a package has a new version         | by hand                                                                                        | by hand                                             |
-| Measured | 2026-12-28                                                | 2026-12-25                                                                                     | 2026-12-25                                          |
+| Measured | 2026-12-28                                                | 2026-12-25 to 2026-12-29                                                                       | 2026-12-25                                          |
 | Shown    | times relative to the fastest method                      | seconds: medians of several runs for installations and app starts, the newest run for the rest | seconds of single runs                              |
 
 : The measurements on this site {.caption-top .table}
@@ -136,4 +136,4 @@ git fetch origin && Rscript site/render.R
 
 ## Sources
 
-523 limits, prices and other values and 811 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-26. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+523 limits, prices and other values and 815 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.

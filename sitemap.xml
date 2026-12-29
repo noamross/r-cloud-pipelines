@@ -2,154 +2,154 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/agents/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/blas.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/fastfns.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/models.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/remote.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/storage.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/targets_mech.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/textfiles.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/benchmarks/vectorize.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/containers/apps.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/containers/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/files.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/iteration.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/models.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/platforms.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/repeatable.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/shared-data.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/faster/swaps.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/github/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/github/install.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/github/packages.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/github/runners.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/methods.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/pipelines/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/pipelines/several.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/pipelines/tunnels.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/capabilities.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/choose.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/environments.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/failures.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/packages.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/reference/setup.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/results/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/results/stores.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
   <url>
     <loc>https://noamross.github.io/r-cloud-pipelines/wasm/index.html</loc>
-    <lastmod>2026-12-28T08:17:20Z</lastmod>
+    <lastmod>2026-12-29T19:10:25Z</lastmod>
   </url>
 </urlset>

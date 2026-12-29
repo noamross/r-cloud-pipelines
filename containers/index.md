@@ -162,9 +162,22 @@ On Cloudflare the image has to fit the instance's disk. `basic` has [4.0 GB](htt
 
 Build for [x86-64](https://docs.cloud.google.com/run/docs/container-contract) for Cloud Run and Cloudflare. **An Apple computer cannot build that image**: rig's R crashes under Rosetta with `exited with code <signal 11>`. Build on a GitHub runner or with the platform's own build service. A Lambda image can be [arm64 or x86-64](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html).
 
-## Do not use Alpine if you need packages
+## Use Alpine only for small images with few packages {#alpine}
 
-Alpine uses another C library, musl. Portable Linux binaries do not run there, and no package repository that was looked at has R packages for it, so everything compiles. The 32 packages of a small set took 3 min to install in `rhub/r-minimal` on two CPUs, against 1.3 s as binaries on a GitHub runner. The 146 packages had not finished when the job was stopped after 100 min.
+Alpine uses another C library, musl. Posit's portable binaries do not load there. [rpkgs.com](https://rpkgs.com) [builds others](https://rpkgs.com/), of which [more fail](../reference/packages.md#alpine) than on Debian. With R 4.5 most of them work, except geospatial ones:
+
+```{.dockerfile .code-overflow-wrap}
+FROM rhub/r-minimal:4.5
+RUN apk add --no-cache libstdc++ icu-libs libcurl libsodium libuv \
+  && R -s -e 'install.packages("plumber", repos = "https://cran.rpkgs.com/amd64/alpine323/latest"); library(plumber); loadNamespace("httpuv")'
+```
+
+* If a library of the system is missing, `library()` names it, and `apk add so:libuv.so.1` finds its package.
+* R 4.6 has to send its version: `agent <- c("User-Agent" = sprintf("R (%s %s)", getRversion(), R.version$platform))`, then `install.packages("plumber", available = available.packages(headers = agent), headers = agent)`. Otherwise it gets binaries that do not load.
+* sf and terra work on `alpine:3.24` with `apk add R libintl` and `ENV LD_PRELOAD=/usr/lib/libintl.so.8`, not in `r-minimal`. R is 4.6 there, so it has to send its version too.
+* There is no lock file, and all users of rpkgs.com [share a monthly download limit](https://rpkgs.com/). Keep the finished image.
+
+Without these binaries everything compiles. The 32 packages of a small set took 3 min to install in `rhub/r-minimal` on two CPUs, against 1.3 s as binaries on a GitHub runner. The 146 packages had not finished when the job was stopped after 100 min.
 
 The result is small: a 26 MB download, plus packages that take 87 MB on disk. That is worth it for one image with few packages that many machines pull often. `debian:trixie-slim` is a 29 MB download too, and runs all portable binaries.
 

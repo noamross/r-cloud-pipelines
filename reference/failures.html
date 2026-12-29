@@ -657,9 +657,9 @@ Error texts and silent failures of R on runners, in agents’ sessions, in conta
 <tr class="odd">
 <td><code>Error loading shared library libstdc++.so.6</code> or <code>__sched_cpufree: symbol not found</code>: portable binaries do not load on Alpine or FreeBSD
 </td>
-<td>They need glibc. Alpine uses musl and has no binary packages for R
+<td>They need glibc, and Alpine uses musl
 </td>
-<td>Use <code>debian:trixie-slim</code>
+<td>Use <code>debian:trixie-slim</code>, or on Alpine binaries from rpkgs.com (<code>packages-by-platform.md</code>)
 </td>
 <td>Alpine image; FreeBSD virtual machine
 </td>

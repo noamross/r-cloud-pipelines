@@ -48,7 +48,7 @@
 - [Choose where to run](https://noamross.github.io/r-cloud-pipelines/reference/choose.md): From a script, pipeline, API, app or package to the machine that suits it.
 - [Environments](https://noamross.github.io/r-cloud-pipelines/reference/environments.md): Limits, network rules and measured times of runners, agent sessions, container platforms and web hosts.
 - [What works where](https://noamross.github.io/r-cloud-pipelines/reference/capabilities.md): Compilers, databases, maps, reports, parallel code and more, tried in each environment.
-- [Packages](https://noamross.github.io/r-cloud-pipelines/reference/packages.md): Which of 480 packages have a binary, load and run their examples in five environments, how long the others compile, and what to do about them.
+- [Packages](https://noamross.github.io/r-cloud-pipelines/reference/packages.md): Which of 480 packages have a binary, load and run their examples in each environment, WebAssembly and Alpine among them, how long the others compile, and what to do about them.
 - [What goes wrong](https://noamross.github.io/r-cloud-pipelines/reference/failures.md): Error texts and silent failures of R on runners, in agents’ sessions, in containers and in WebAssembly, with cause and repair.
 - [How it was measured](https://noamross.github.io/r-cloud-pipelines/methods.md): Where each kind of measurement ran, how to read the charts, what was imitated, terms, versions, and what was not tested.
 
