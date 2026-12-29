@@ -13,7 +13,8 @@ The plugin ships seven skills, listed in the `README.md`. They tell agents what 
 | Any change | `docs/decisions.md` |
 | Where a file comes from | `docs/architecture.md` |
 | Write or change a skill or one of its pages | `.agents/shared/context/writing-skills.md`; edit pages in `references/*.qmd`, never the rendered `.md` |
-| Refresh benchmarks and references | `.agents/skills/targets-performance-update/SKILL.md` |
+| Refresh benchmarks, what works where, and references | `.agents/skills/targets-performance-update/SKILL.md` |
+| Find out what has to be patched for an environment | its `references/compatibility.md`; `bench/compat_report.R` |
 | Rerun or add a benchmark of pipelines | `bench/<topic>/`, `bench/suite.csv`, `.github/workflows/benchmarks.yml` |
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |
 | What was found about several runners, tunnels and keeping results | `site/pipelines/several.qmd`, `site/pipelines/tunnels.qmd`, `site/results/` |
@@ -52,7 +53,7 @@ Topics in `bench/`:
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
 
-Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `unused_facts.R`, `refresh_outputs.R`, `cloud_data.R` (loads the measurements of cloud machines), `markdown.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
+Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `compat_report.R` (what changed about compatibility, and which repairs are open or no longer needed), `unused_facts.R`, `refresh_outputs.R`, `cloud_data.R` (loads the measurements of cloud machines), `markdown.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
 
 ## How to run
 
@@ -86,6 +87,7 @@ gh workflow run bench-cloud.yml --ref <branch> -f group=<group>
 bash bench/logs/save_runs.sh <run id> && Rscript bench/logs/collect.R
 bash bench/logs/save_runs.sh -r <run id>         # runs of bench-runners-*.yml and bench-stores.yml, then:
 cd bench/runners && Rscript probe_results.R      # tables of the probes
+cd bench && Rscript compat_report.R              # what works where: changes, failures without a reason, repairs, newer tools
 
 git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 and the results of the branch bench-results
 Rscript site/check_links.R                       # afterwards: do the links lead to pages, headings and files that exist?
