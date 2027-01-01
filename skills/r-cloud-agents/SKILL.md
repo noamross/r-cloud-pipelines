@@ -121,8 +121,9 @@ Add only what an agent cannot see in the files. Claude reads it through `CLAUDE.
 
    - Claude: claude.ai/code, environment selector under the message box, the environment's settings icon, Network access, Limited, Allowed domains; keep Allow package managers checked.
    - Copilot: repository Settings, Copilot, Internet access, section "Copilot in the cloud", Custom allowlist.
-2. Merge the files into the default branch: Copilot reads its setup steps only there.
-3. Start a new session. A running Claude session also works: run `bash setup.sh` in it.
+2. Claude, for a faster start: in the same settings, open **Setup script** and enter `cd <repository> && bash setup.sh dev || true` (without `dev` for `templates/package`). R and the packages are then on the disk of new sessions. Keep the hook: it fills the project library.
+3. Merge the files into the default branch: Copilot reads its setup steps only there.
+4. Start a new session. A running Claude session also works: run `bash setup.sh` in it.
 
 Details: `references/claude-sessions.md`, `references/copilot-sessions.md`.
 

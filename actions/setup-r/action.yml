@@ -1,4 +1,4 @@
-# Installs R and packages as binaries, without a cache, on Linux, macOS and Windows.
+# Installs R and packages as binaries on Linux, macOS and Windows. Only packages that had to be compiled are cached.
 # With no r-version, a lock file gives R and the packages. Without a lock file, DESCRIPTION gives the
 # packages and R is the current release. With r-version, lock files are ignored.
 #
@@ -20,13 +20,41 @@ inputs:
   packages:
     description: More packages, separated by spaces, from CRAN (covr), Bioconductor or GitHub (owner/repository)
     default: ''
+  cache:
+    description: >-
+      Keep the packages that had to be compiled for the next runs. auto saves them in runs of the default branch by
+      push, schedule or workflow_dispatch, and restores them in all others, on GitHub's runners, except in runs for
+      tags, release, pull_request_target and workflow_run.
+      true restores and saves always, false never.
+    default: auto
 outputs:
   r-version:
     description: The version of R that was installed, for example 4.6.2
     value: ${{ steps.setup.outputs.r-version }}
+  compiled:
+    description: The number of packages that were compiled in this run
+    value: ${{ steps.setup.outputs.compiled }}
 runs:
   using: composite
   steps:
+    - id: rig
+      shell: bash
+      env:
+        DIR: ${{ inputs.working-directory }}
+        R_VERSION: ${{ inputs.r-version }}
+        PACKAGES: ${{ inputs.packages }}
+        CACHE: ${{ inputs.cache }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      run: '"$GITHUB_ACTION_PATH/rig.sh"'
+    - if: steps.rig.outputs.restore == 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ steps.rig.outputs.path }}
+        key: ${{ steps.rig.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          ${{ steps.rig.outputs.key }}
+          ${{ steps.rig.outputs.prefix }}
     - id: setup
       shell: bash
       env:
@@ -34,3 +62,8 @@ runs:
         R_VERSION: ${{ inputs.r-version }}
         PACKAGES: ${{ inputs.packages }}
       run: '"$GITHUB_ACTION_PATH/setup.sh"'
+    - if: steps.rig.outputs.save == 'true' && steps.setup.outputs.compiled != '0'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ steps.rig.outputs.path }}
+        key: ${{ steps.rig.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}

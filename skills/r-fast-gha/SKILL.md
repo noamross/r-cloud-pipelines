@@ -53,7 +53,7 @@ jobs:
 
 - rig projects and `rproj.lock` are new (September 2026). Run `rig proj --help` instead of relying on memory.
 - With `r-version` set, lock files are ignored and packages come from `DESCRIPTION`.
-- `setup-r` keeps no cache on purpose: a cache saves a few seconds at most and has to be kept up to date. Do not add `actions/cache` for R or its library.
+- `setup-r` caches only the packages that it had to compile. Do not add `actions/cache` for R or its library: that saves a few seconds at most and has to be kept up to date.
 - `setup-r` installs neither Quarto nor Pandoc. `r-lib/actions/setup-r-dependencies` does, so a changed workflow may need a step for each.
 - In the check workflow, a ready pull request runs all five checks, a draft from the same repository none. Warnings fail, notes do not.
 - Private repositories get smaller runners than public ones and pay per started minute and job: many short jobs cost more than one. Public repositories pay nothing on standard runners.

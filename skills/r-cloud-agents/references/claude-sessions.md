@@ -24,30 +24,43 @@ A running session follows the new setting within about a minute[^7]. Its hook ha
 |----|----|----|
 | Lives | in the repository | in Claude's settings |
 | Runs | at every start and resume[^9] | when the cache is built |
-| Use it for | the default: an install that takes seconds | several repositories in one session, project threads, installs that take minutes |
+| Use it for | always: it fills the project library | a faster start; needed for several repositories in one session and for project threads |
 
-- A session with several repositories loads no hooks[^10]. A cloud thread of a project loads none either[^11]. Use the setup script there: Claude clones the repositories before it runs[^12]. Its line is `cd <repository> && bash setup.sh`. In which folder it starts was not tried.
-- The setup script is cached if it takes about 5 minutes or less[^13]. If it exits non-zero, the session fails to start or starts without what it installs[^14]. Add `|| true` if a session without R is better than none.
-- A hook is cancelled after 600 seconds unless its `timeout` says otherwise[^15].
-- What a hook prints to standard output goes into Claude's context[^16]. `setup.sh` starts with `exec >&2` for this reason. Keep that line, and do not add `echo` above it.
-- Hooks also run on your own computer. The template's command starts with `[ "$CLAUDE_CODE_REMOTE" != true ] ||`, which stops it there[^17].
+**Set up both.** The hook alone is enough, but downloads everything in each new session. With this line in the setup script, R, the packages and the developer tools are already on the disk:
+
+``` sh
+cd <repository> && bash setup.sh dev || true
+```
+
+- `templates/package` has no `dev`: its line is `bash setup.sh`.
+- Later sessions start from a snapshot of that disk[^10], but with a fresh clone[^11]. So `.rvenv/`, the project library, is gone. rig's cache in the home folder is not, and the hook fills the library from it in less than a second (146 packages on a GitHub runner: measurements `install/prebuilt.csv`, GitHub Actions, 2026-12-25), without the network. After a change of `rproj.lock` it downloads only what is new.
+- So never put `rig cache clean` into the setup script.
+- This was tried in a container that was treated like a session, not in a real one.
+
+Limits of both:
+
+- A session with several repositories loads no hooks[^12]. A cloud thread of a project loads none either[^13]. Use the setup script there: Claude clones the repositories before it runs[^14]. In which folder it starts was not tried.
+- The setup script is cached if it takes about 5 minutes or less[^15]. If it exits non-zero, the session fails to start or starts without what it installs[^16]. This is what `|| true` is for.
+- A hook is cancelled after 600 seconds unless its `timeout` says otherwise[^17].
+- What a hook prints to standard output goes into Claude's context[^18]. `setup.sh` starts with `exec >&2` for this reason. Keep that line, and do not add `echo` above it.
+- Hooks also run on your own computer. The template's command starts with `[ "$CLAUDE_CODE_REMOTE" != true ] ||`, which stops it there[^19].
 
 ## What survives
 
 | What | Next session |
 |----|----|
 | Commits that were pushed | yes |
-| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires[^18], not after a change of `rproj.lock`. `rig run` then installs what is missing |
-| Files of a session that only paused | yes, in the same session. A paused machine can be reclaimed[^19] |
+| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires[^20], not after a change of `rproj.lock`. The hook then installs what is missing |
+| Files of a session that only paused | yes, in the same session. A paused machine can be reclaimed[^21] |
 | `_targets/`, other results, packages installed by hand, running processes | no |
 
 Results of a pipeline therefore do not carry over. Keep them outside the machine: see the skill `targets-cloud-cas`.
 
 ## Commands, secrets, GitHub
 
-- Claude waits 2 minutes for a command by default and can ask for up to 10 minutes[^20]. A long `tar_make()` runs in the background.
-- `setup.sh` must not need a secret. Environment variables can be read by anyone who uses the environment[^21].
-- The GitHub proxy refuses GraphQL[^22], and API requests and source archives for repositories that are not attached to the session[^23]. Tools that download a package from GitHub as an archive get a 403. rig uses git instead, which worked in the imitation.
+- Claude waits 2 minutes for a command by default and can ask for up to 10 minutes[^22]. A long `tar_make()` runs in the background.
+- `setup.sh` must not need a secret. Environment variables can be read by anyone who uses the environment[^23].
+- The GitHub proxy refuses GraphQL[^24], and API requests and source archives for repositories that are not attached to the session[^25]. Tools that download a package from GitHub as an archive get a 403. rig uses git instead, which worked in the imitation.
 
 ## Without the hosts
 
@@ -89,30 +102,34 @@ Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25
 
 [^9]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-25; Keep install scripts fast by skipping work that's already done).
 
-[^10]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-25; a session with several repositories doesn't load hooks from any repository's `.claude/settings.json`).
+[^10]: Source: <https://code.claude.com/docs/en/cloud-environments#environment-caching> (retrieved 2026-12-29; Anthropic snapshots the filesystem and reuses that snapshot as the starting point for later sessions).
 
-[^11]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-26; a cloud thread in a \[project\](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories) doesn't run hooks from a repository's `.claude/settings.json`).
+[^11]: Source: <https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup> (retrieved 2026-12-29; Cloud sessions start from a fresh clone of your repository.).
 
-[^12]: Source: <https://code.claude.com/docs/en/web-quickstart> (retrieved 2026-12-26; Claude clones the repositories, runs your setup script if configured, and starts working.).
+[^12]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-25; a session with several repositories doesn't load hooks from any repository's `.claude/settings.json`).
 
-[^13]: Source: <https://code.claude.com/docs/en/cloud-environments#script-requirements> (retrieved 2026-12-25; keep the script's total runtime under roughly five minutes so the environment cache can build).
+[^13]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-26; a cloud thread in a \[project\](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories) doesn't run hooks from a repository's `.claude/settings.json`).
 
-[^14]: Source: <https://code.claude.com/docs/en/cloud-environments#script-requirements> (retrieved 2026-12-26; if the script exits non-zero, the session).
+[^14]: Source: <https://code.claude.com/docs/en/web-quickstart> (retrieved 2026-12-26; Claude clones the repositories, runs your setup script if configured, and starts working.).
 
-[^15]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; Claude Code cancels a `command` hook after 600 seconds unless you set).
+[^15]: Source: <https://code.claude.com/docs/en/cloud-environments#script-requirements> (retrieved 2026-12-25; keep the script's total runtime under roughly five minutes so the environment cache can build).
 
-[^16]: Source: <https://code.claude.com/docs/en/hooks> (retrieved 2026-12-25; Claude Code adds plain-text stdout as context that Claude can see and act on).
+[^16]: Source: <https://code.claude.com/docs/en/cloud-environments#script-requirements> (retrieved 2026-12-26; if the script exits non-zero, the session).
 
-[^17]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-25; To skip local execution, exit early unless the `CLAUDE_CODE_REMOTE` environment variable is `true`).
+[^17]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; Claude Code cancels a `command` hook after 600 seconds unless you set).
 
-[^18]: Source: <https://code.claude.com/docs/en/cloud-environments#environment-caching> (retrieved 2026-12-26; The cache expires, after roughly two days).
+[^18]: Source: <https://code.claude.com/docs/en/hooks> (retrieved 2026-12-25; Claude Code adds plain-text stdout as context that Claude can see and act on).
 
-[^19]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed).
+[^19]: Source: <https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions> (retrieved 2026-12-25; To skip local execution, exit early unless the `CLAUDE_CODE_REMOTE` environment variable is `true`).
 
-[^20]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; Claude waits 2 minutes for a foreground command by default and can ask for up to 10 minutes).
+[^20]: Source: <https://code.claude.com/docs/en/cloud-environments#environment-caching> (retrieved 2026-12-26; The cache expires, after roughly two days).
 
-[^21]: Source: <https://code.claude.com/docs/en/cloud-environments#set-environment-variables> (retrieved 2026-12-25; Anyone who uses the environment can read the values.).
+[^21]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed).
 
-[^22]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-25; the proxy rejects requests to GitHub's GraphQL endpoint with a 403).
+[^22]: Source: <https://code.claude.com/docs/en/cloud-environments#time-limits> (retrieved 2026-12-26; Claude waits 2 minutes for a foreground command by default and can ask for up to 10 minutes).
 
-[^23]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-26; An API request for another repository gets a 403 whose message starts with `GitHub access to` and contains `is not enabled for this session`.).
+[^23]: Source: <https://code.claude.com/docs/en/cloud-environments#set-environment-variables> (retrieved 2026-12-25; Anyone who uses the environment can read the values.).
+
+[^24]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-25; the proxy rejects requests to GitHub's GraphQL endpoint with a 403).
+
+[^25]: Source: <https://code.claude.com/docs/en/cloud-environments#github-proxy> (retrieved 2026-12-26; An API request for another repository gets a 403 whose message starts with `GitHub access to` and contains `is not enabled for this session`.).

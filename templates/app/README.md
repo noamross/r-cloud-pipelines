@@ -14,7 +14,8 @@ R over HTTP from one container, as a plumber API or as a Shiny app. Both fit a s
 
 ## Agents in the cloud
 `.claude/settings.json`, `.github/hooks/setup.json` and `.github/workflows/copilot-setup-steps.yml`
-(once on the default branch) run `setup.sh` for Claude and Copilot. Where the agent limits the
+(once on the default branch) run `setup.sh` for Claude and Copilot. Claude starts faster with
+`cd <repository> && bash setup.sh dev || true` as the setup script of the environment. Where the agent limits the
 network, allow `p3m.dev`, `cdn.posit.co`, `api.r-hub.io` and `rspm-sync.rstudio.com`, and for
 `rig proj add` and `setup.sh dev` also `ppm.r-pkg.org` and `ppm-bioc.r-pkg.org`. These files were
 not tried with this template.
