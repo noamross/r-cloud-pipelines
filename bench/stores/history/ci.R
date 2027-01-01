@@ -2,8 +2,9 @@
 # Run from the root of the repository:
 #   Rscript bench/stores/history/ci.R write <step>          writes the project into hist-project/
 #   Rscript bench/stores/history/ci.R make <way> <step>     runs it, after the store was restored
-# `make` prints HIST|way|step|built|skipped|failed|wrong|MB of the store, and warns if another number of targets was
-# built than replay.R counted. bench/logs/collect.R reads the lines.
+# `make` prints HIST|way|step|built|skipped|failed|wrong|MB of the store|results with other last digits|processor, and
+# warns if another number of targets was built than replay.R counted. bench/runners/probe_results.R reads the lines.
+# Another processor can give lm() other last digits. So here a result is wrong if it differs by more than 1e-9.
 
 source("bench/stores/history/project.R")
 args <- commandArgs(TRUE)
@@ -21,9 +22,12 @@ if (args[[1]] == "write") {
   if (way == "cas_cache") Sys.setenv(HIST_REPO = "actions")
   run <- make(project, library_of_run)
   # Reading a result from a store may need the package of the layer and the token of this step
-  wrong <- count_wrong(project, run, clean)
+  close <- \(x, y) isTRUE(all.equal(x, y, tolerance = 1e-9))
+  wrong <- count_wrong(project, run, clean, close)
+  digits <- count_wrong(project, run, clean) - wrong
+  cpu <- if (file.exists("/proc/cpuinfo")) sub(".*: ", "", grep("model name", readLines("/proc/cpuinfo"), value = TRUE)[1]) else NA
   cat(
-    "HIST", way, step, run$built, run$skipped, run$failed, wrong, sprintf("%.2f", size_mb(file.path(project, "_targets"))),
+    "HIST", way, step, run$built, run$skipped, run$failed, wrong, sprintf("%.2f", size_mb(file.path(project, "_targets"))), digits, cpu,
     sep = "|", fill = TRUE
   )
   local <- utils::read.csv("bench/stores/results/history.csv")

@@ -127,8 +127,8 @@ rows(
 
 # The job "history" of bench-stores.yml. Add its run to `runs` above.
 if (any(startsWith(lines$line, "HIST|"))) {
-  rows("HIST", c("way", "step", "built", "skipped", "failed", "wrong", "mb_store")) |>
-    select(run_id, way, step, built, skipped, failed, wrong, mb_store) |>
+  rows("HIST", c("way", "step", "built", "skipped", "failed", "wrong", "mb_store", "other_digits", "cpu")) |>
+    select(run_id, way, step, built, skipped, failed, wrong, mb_store, other_digits, cpu) |>
     arrange(run_id, way, step) |>
     save("history_github.csv", "../stores/results")
 }
