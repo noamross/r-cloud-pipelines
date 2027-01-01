@@ -124,3 +124,11 @@ rows(
 ) |>
   select(!c(job, cpu)) |>
   save("keep.csv", "../stores/results")
+
+# The job "history" of bench-stores.yml. Add its run to `runs` above.
+if (any(startsWith(lines$line, "HIST|"))) {
+  rows("HIST", c("way", "step", "built", "skipped", "failed", "wrong", "mb_store")) |>
+    select(run_id, way, step, built, skipped, failed, wrong, mb_store) |>
+    arrange(run_id, way, step) |>
+    save("history_github.csv", "../stores/results")
+}

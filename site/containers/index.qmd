@@ -26,7 +26,7 @@ alpine_stopped <- value(result("job_times"), "seconds", job == "alpine")
 stopifnot(
   pulled_value("rocker/r-ver:4.6.2") > c(installed("pipeline"), median(tools$total_s[tools$recipe == "rig"])),
   pulled_value("rocker/tidyverse:4.6.2") > installed("tidy"),
-  all(str_detect(in_images$where, "2 CPUs")),
+  !str_detect(in_images$where, "2 CPUs"),
   in_public("r_minimal") > 20 * way("small", "install_packages"),
   mean(cloud_run$status != "pass") > 0.5,
   all(str_detect(filter(cloud_run, status != "pass")$note, "memory")),
@@ -101,6 +101,8 @@ platform_runs |>
 
 : Container platforms, as published on `r retrieved`. Fly, Modal and Vercel were not tried at all.
 
+**Do not count on shared memory**, which mori and mizu need. Lambda `r cited("has none", "lambda_no_shm")`. On Cloudflare `r cited("one user reports", "cloudflare_shm_hidden")` that `/dev/shm` is missing, and that an image that runs as root can create it. For Cloud Run we found no statement. We tried none of this on an account. Use workers of mirai or crew without it. [What goes wrong](/reference/failures.qmd) says how to check a machine.
+
 ### Cloud Run jobs
 
 ```bash
@@ -166,7 +168,7 @@ pulled |>
   table_md(paste("Public images pulled from Docker Hub on a GitHub runner, one pull each.", run_source(pulled, "pulls.csv")), align = "llrr")
 ```
 
-As a job's `container:`, `rocker/r-ver` took `r seconds(in_job("rocker/r-ver:4.6.2"))` to start and `ghcr.io/rocker-org/tidyverse` `r seconds(in_job("ghcr.io/rocker-org/tidyverse:4.6.2"))`. Installing the `r pipeline` packages inside a public image took `r seconds(in_public("r2u"))` with r2u and `r seconds(in_public("r_ver_pak"))` with pak in `rocker/r-ver`, on two CPUs. `r run_source(in_images, "installs.csv")`
+As a job's `container:`, `rocker/r-ver` took `r seconds(in_job("rocker/r-ver:4.6.2"))` to start and `ghcr.io/rocker-org/tidyverse` `r seconds(in_job("ghcr.io/rocker-org/tidyverse:4.6.2"))`. Installing the `r pipeline` packages inside a public image took `r seconds(in_public("r2u"))` with r2u and `r seconds(in_public("r_ver_pak"))` with pak in `rocker/r-ver`, on four CPUs. `r run_source(in_images, "installs.csv")`
 
 A `rocker` or `r2u` image is right when a package has no portable binary and compiling it needs much of a system.
 
@@ -195,7 +197,7 @@ RUN apk add --no-cache libstdc++ icu-libs libcurl libsodium libuv \
 - sf and terra work on `alpine:3.24` with `apk add R libintl` and `ENV LD_PRELOAD=/usr/lib/libintl.so.8`, not in `r-minimal`. R is 4.6 there, so it has to send its version too.
 - There is no lock file, and all users of rpkgs.com `r cited("share a monthly download limit", "containers_rpkgs_limit")`. Keep the finished image.
 
-Without these binaries everything compiles. The `r size_of("small")` packages of a small set took `r seconds(in_public("r_minimal"))` to install in `rhub/r-minimal` on two CPUs, against `r seconds(way("small", "install_packages"))` as binaries on a GitHub runner. The `r pipeline` packages had not finished when the job was stopped after `r seconds(alpine_stopped)`.
+Without these binaries everything compiles. The `r size_of("small")` packages of a small set took `r seconds(in_public("r_minimal"))` to install in `rhub/r-minimal` on four CPUs, against `r seconds(way("small", "install_packages"))` as binaries on a GitHub runner. The `r pipeline` packages had not finished when the job was stopped after `r seconds(alpine_stopped)`.
 
 The result is small: a `r megabytes(pulled_value("rhub/r-minimal:4.6", "compressed_mb"))` download, plus packages that take `r megabytes(in_public("r_minimal", "disk_mb"))` on disk. That is worth it for one image with few packages that many machines pull often. `debian:trixie-slim` is a `r megabytes(pulled_value("debian:trixie-slim", "compressed_mb"))` download too, and runs all portable binaries.
 

@@ -30,7 +30,7 @@ part_1|branch|8afaa1be4ee92684|0.305|careful|
 part_2|branch||0.311||second line <b>bold</b> & `x`
 part|pattern|0aaa2097669b6522|0.616||
 END
-diff - <(bash "$here/../save/summary.sh" "$store") <<'END' && echo "ok    failures and times"
+diff - <(bash "$here/../save/summary.sh" "$store") <<'END'
 ### targets: 2 built, 1 up to date, 2 failed, 1 not finished
 
 | Failed | Why |
@@ -40,11 +40,15 @@ diff - <(bash "$here/../save/summary.sh" "$store") <<'END' && echo "ok    failur
 
 Longest: `slow` 1.2 s, `part_1` 0.3 s
 END
+echo "ok    failures and times"
 sed -i.bak '3,$d' "$store/meta/progress"
-diff - <(bash "$here/../save/summary.sh" "$store") <<'END' && echo "ok    nothing to do"
+diff - <(bash "$here/../save/summary.sh" "$store") <<'END'
 ### targets: 0 built, 1 up to date
 
 END
+echo "ok    nothing to do"
 for i in $(seq 30); do echo "many_$i|stem|many_$i|0|errored"; done >>"$store/meta/progress"
 many=$(bash "$here/../save/summary.sh" "$store")
-[ "$(grep -c many_ <<<"$many")" = 20 ] && grep -qx 'and 10 more' <<<"$many" && echo "ok    many failures"
+[ "$(grep -c many_ <<<"$many")" = 20 ]
+grep -qx 'and 10 more' <<<"$many"
+echo "ok    many failures"

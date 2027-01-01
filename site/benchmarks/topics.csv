@@ -8,3 +8,5 @@ blas,Linear algebra (BLAS),"Matrix operations under the BLAS library that each r
 models,Model fitting,"Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work."
 textfiles,Text files,"Reading and writing CSV files, whole or some columns, and turning text into dates."
 web,Web requests,"Many small requests and a few large files from a server on the same computer, what a pipeline notices when data change, and what happens when requests fail."
+optimize,Optimizers,"Fitting a smooth likelihood with optimizers and hand-written loops, many nonlinear least-squares curves, linear, integer and quadratic solvers, raking, and problems with several optima."
+compiled,Compiled code,"Loops that need the step before: R, the best plain R, Rcpp, cpp11 and quickr, the time to compile, and what compiled functions do with shared memory and in pipelines."

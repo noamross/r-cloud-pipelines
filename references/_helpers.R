@@ -41,7 +41,7 @@ ratio <- function(d, slow, fast, ..., by = "method", col = "median_s") {
 # The same ratio on each CI platform that ran both methods (bench/ci-results/, imported by ci_results.R)
 # Results of the pipeline benchmarks, as <topic>/results/<file>.csv. The other topics in bench/ are about cloud machines.
 pipeline_files <- function() {
-  topics <- c("blas", "docker", "fastfns", "models", "remote", "repeatable", "startup", "storage", "targets_mech", "textfiles", "vectorize", "web")
+  topics <- c("blas", "compiled", "docker", "fastfns", "models", "optimize", "remote", "repeatable", "startup", "storage", "targets_mech", "textfiles", "vectorize", "web")
   sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.path(repo, "bench", topics, "results", "*.csv"))))
 }
 ci_labels <- basename(dirname(Sys.glob(file.path(repo, "bench", "ci-results", "*", "ci"))))

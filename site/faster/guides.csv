@@ -7,3 +7,5 @@ guide-iteration,Changing code without rebuilding everything,"For \{targets\} pip
 guide-repeatable,Results that change by themselves,"Row order in SQL, sums of decimal numbers, random numbers in parallel code, and differences between machines."
 guide-platforms,Do these results hold on my machine?,"How often the ranking changes between operating systems and processors, and why."
 guide-web,Fetching from the web,"Many small requests, large files, data that change, servers that fail: what to use, and which ways leave half a file without an error."
+guide-optimizers,Optimizers,"Which function to call for a likelihood, many curves, linear problems or several optima, and what helps more than another optimizer."
+guide-compiled,When to compile code,"quickr, cpp11 and Rcpp: what compiling gains, where the code lives in a pipeline, and what it does to shared memory."
