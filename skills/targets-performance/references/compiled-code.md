@@ -14,33 +14,33 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input[^3] |
 | linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first[^4], `rextendr` for the second[^5] |  |
 
-**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves 82 ms to 1.2 s, against the best plain R at most 420 ms. The first compilation takes 1.3 s to 2.1 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
+**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves 72 ms to 1.1 s, against the best plain R at most 343 ms. The first compilation takes 844 ms to 1.3 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 
 | task                     | loop in R | passes | best plain R | Rcpp  | cpp11  | quickr |
 |:-------------------------|:----------|:-------|:-------------|:------|:-------|:-------|
-| events, 10 per person    | 84 ms     | 34 ms  | 23 ms        | 2 ms  | 2 ms   | 1 ms   |
-| events, 1,000 per person | 84 ms     | 1.6 s  | 40 ms        | 2 ms  | 2 ms   | 1 ms   |
-| time warping             | 1.2 s     | \-     | 124 ms       | 18 ms | 11 ms  | 7 ms   |
-| epidemics                | 116 ms    | \-     | 10 ms        | 12 ms | 12 ms  | 14 ms  |
-| pairs                    | 421 ms    | \-     | 436 ms       | 16 ms | 16 ms  | 76 ms  |
-| strings                  | 1.3 s     | \-     | 238 ms       | 76 ms | 620 ms | \-     |
+| events, 10 per person    | 77 ms     | 29 ms  | 32 ms        | 2 ms  | 2 ms   | 1 ms   |
+| events, 1,000 per person | 73 ms     | 1.4 s  | 32 ms        | 2 ms  | 2 ms   | 1 ms   |
+| time warping             | 1.1 s     | \-     | 128 ms       | 16 ms | 18 ms  | 6 ms   |
+| epidemics                | 107 ms    | \-     | 8 ms         | 11 ms | 11 ms  | 13 ms  |
+| pairs                    | 363 ms    | \-     | 359 ms       | 15 ms | 15 ms  | 68 ms  |
+| strings                  | 999 ms    | \-     | 234 ms       | 64 ms | 579 ms | \-     |
 
 Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread. Compiling is not included. All methods gave the same result. Data: 1,000,000 events; two series of 2,000 values; 2,000 runs of 300 days; 100 answers of each person; strings such as `a=1;b=2`.
 
-- The loop in R reads single values into local variables and compares them with `!=`; for time warping it keeps two columns. For the events, the best plain R looks up the next event to keep with `findInterval()` and jumps for all persons at once. Passes with `collapse::ffirst()`, one per kept event, were slower than the loop with many events per person (1.6 s against 84 ms).
+- The loop in R reads single values into local variables and compares them with `!=`; for time warping it keeps two columns. For the events, the best plain R looks up the next event to keep with `findInterval()` and jumps for all persons at once. Passes with `collapse::ffirst()`, one per kept event, were slower than the loop with many events per person (1.4 s against 73 ms).
 - A loop over time that is vectorized over many runs (epidemics) needs no compiled code. Its uniform numbers were drawn in R before the loop.
-- `declare(parallel())` asks `quickr` for OpenMP[^6]. With up to 4 threads the pairs took 1.4x the time of one thread, and there was no message either way. On macOS it can compile without OpenMP: measure before you rely on it.
+- `declare(parallel())` asks `quickr` for OpenMP[^6]. With up to 4 threads the pairs took 1.1x the time of one thread, and there was no message either way. On macOS it can compile without OpenMP: measure before you rely on it.
 
 ## Time to have a function ready
 
 | way | first time | again, same session | new session | new session, kept cache |
 |:---|:---|:---|:---|:---|
-| `cppFunction()` | 2.1 s | 4 ms | 2.7 s | 83 ms |
-| `cpp_function()` | 1.7 s | 1.5 s | 1.6 s | no cache |
-| `quick()` | 1.3 s | 1.4 s | 2.1 s | no cache |
-| `a package` | 4.2 s | 61 µs | 59 ms | 97 ms |
+| `cppFunction()` | 1.3 s | 2 ms | 1.2 s | 36 ms |
+| `cpp_function()` | 902 ms | 749 ms | 892 ms | no cache |
+| `quick()` | 844 ms | 693 ms | 830 ms | no cache |
+| `a package` | 2.6 s | 26 µs | 37 ms | 36 ms |
 
 Source: benchmark results `compiled/compile.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One function that sums a vector. The package was installed once; later sessions only load it.
 
@@ -128,7 +128,7 @@ double first_to_42(cpp11::data_frame d) {
 | `Rcpp, NumericVector` | no copy | no copy | no copy |
 | `cpp11, doubles` | no copy | no copy | no copy |
 | `cpp11, doubles read through REAL_RO()` | no copy | no copy | no copy |
-| `quickr` | copied, 153 MB | copied, 153 MB | copied, 138 MB |
+| `quickr` | copied, 153 MB | copied, 153 MB | copied, 153 MB |
 
 | function writes to its argument | ordinary vector | mori, sharer | mori, worker | mizu, worker |
 |:---|:---|:---|:---|:---|
