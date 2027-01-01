@@ -13,7 +13,7 @@ The plugin ships seven skills, listed in the `README.md`. They tell agents what 
 | Any change | `docs/decisions.md` |
 | Where a file comes from | `docs/architecture.md` |
 | Write or change a skill or one of its pages | `.agents/shared/context/writing-skills.md`; edit pages in `references/*.qmd`, never the rendered `.md` |
-| Refresh benchmarks, what works where, and references | `.agents/skills/targets-performance-update/SKILL.md` |
+| Refresh benchmarks, what works where, and references | `.agents/skills/r-cloud-pipelines-update/SKILL.md` |
 | Find out what has to be patched for an environment | its `references/compatibility.md`; `bench/compat_report.R` |
 | Rerun or add a benchmark of pipelines | `bench/<topic>/`, `bench/suite.csv`, `.github/workflows/benchmarks.yml` |
 | Measurements of cloud machines, several runners, stores | `.github/workflows/bench-*.yml`, `bench/logs/` |

@@ -82,6 +82,30 @@ jobs:
           working-directory: templates/package
       - run: R CMD INSTALL templates/package && Rscript -e 'stopifnot(.Call(mypackage:::one) == 1L)'
 
+  # A package from GitHub is compiled in the first job at the latest, and taken from the cache in the second.
+  cache-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: &cache
+      - uses: actions/checkout@v6
+      - run: bash actions/setup-r/test/cache.sh
+      - id: setup
+        uses: ./actions/setup-r
+        with:
+          packages: r-lib/crayon
+          cache: 'true'
+      - env:
+          COMPILED: ${{ steps.setup.outputs.compiled }}
+        run: |
+          Rscript -e 'library(crayon)'
+          ls ~/.cache/rig/built/*/*/*/crayon_*.tar.gz
+          [ "$GITHUB_JOB" = cache-1 ] || [ "$COMPILED" = 0 ]
+  cache-2:
+    needs: cache-1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: *cache
+
   # A target fails, the next run repairs it, the third has nothing to do. One target writes a file
   # outside the store, which the later runs skip only if it was kept too.
   store-1:

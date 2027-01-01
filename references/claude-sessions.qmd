@@ -13,6 +13,8 @@ took <- function(variant, environment) {
   row
 }
 total <- \(...) seconds(sum(select(took(...), setup_s, run_s)))
+refill <- filter(prebuilt, set == "pipeline", way == "install_from_cache")
+stopifnot(nrow(refill) == 1, refill$seconds < 1) # "less than a second"
 ```
 
 **When this matters.** The repository is used from claude.ai/code, the mobile or desktop app, `claude --cloud` or scheduled tasks, where R is not installed`r ffn("B_claude_no_R")`. All numbers and behaviour of this page that concern a session come from the published pages and from imitations. Nothing was tried in a real session.
@@ -39,10 +41,23 @@ A running session follows the new setting within about a minute`r ffn("rca_claud
 |---|---|---|
 | Lives | in the repository | in Claude's settings |
 | Runs | at every start and resume`r ffn("env_hook_idempotent")` | when the cache is built |
-| Use it for | the default: an install that takes seconds | several repositories in one session, project threads, installs that take minutes |
+| Use it for | always: it fills the project library | a faster start; needed for several repositories in one session and for project threads |
 
-- A session with several repositories loads no hooks`r ffn("claude_hook_one_repo")`. A cloud thread of a project loads none either`r ffn("rca_claude_project_threads")`. Use the setup script there: Claude clones the repositories before it runs`r ffn("rca_claude_clone_first")`. Its line is `cd <repository> && bash setup.sh`. In which folder it starts was not tried.
-- The setup script is cached if it takes about `r val("claude_setup_cache_limit")` minutes or less`r fn("claude_setup_cache_limit")`. If it exits non-zero, the session fails to start or starts without what it installs`r ffn("rca_claude_setup_fail")`. Add `|| true` if a session without R is better than none.
+**Set up both.** The hook alone is enough, but downloads everything in each new session. With this line in the setup script, R, the packages and the developer tools are already on the disk:
+
+```sh
+cd <repository> && bash setup.sh dev || true
+```
+
+- `templates/package` has no `dev`: its line is `bash setup.sh`.
+- Later sessions start from a snapshot of that disk`r ffn("rca_claude_snapshot")`, but with a fresh clone`r ffn("rca_claude_fresh_clone")`. So `.rvenv/`, the project library, is gone. rig's cache in the home folder is not, and the hook fills the library from it in less than a second (`r size_of("pipeline")` packages on a GitHub runner: `r measured(refill, "prebuilt.csv") |> str_remove_all("^Source: |[.]$")`), without the network. After a change of `rproj.lock` it downloads only what is new.
+- So never put `rig cache clean` into the setup script.
+- This was tried in a container that was treated like a session, not in a real one.
+
+Limits of both:
+
+- A session with several repositories loads no hooks`r ffn("claude_hook_one_repo")`. A cloud thread of a project loads none either`r ffn("rca_claude_project_threads")`. Use the setup script there: Claude clones the repositories before it runs`r ffn("rca_claude_clone_first")`. In which folder it starts was not tried.
+- The setup script is cached if it takes about `r val("claude_setup_cache_limit")` minutes or less`r fn("claude_setup_cache_limit")`. If it exits non-zero, the session fails to start or starts without what it installs`r ffn("rca_claude_setup_fail")`. This is what `|| true` is for.
 - A hook is cancelled after `r val("rca_claude_hook_timeout")` seconds unless its `timeout` says otherwise`r fn("rca_claude_hook_timeout")`.
 - What a hook prints to standard output goes into Claude's context`r ffn("claude_hook_stdout")`. `setup.sh` starts with `exec >&2` for this reason. Keep that line, and do not add `echo` above it.
 - Hooks also run on your own computer. The template's command starts with `[ "$CLAUDE_CODE_REMOTE" != true ] ||`, which stops it there`r ffn("env_hook_remote_guard")`.
@@ -52,7 +67,7 @@ A running session follows the new setting within about a minute`r ffn("rca_claud
 | What | Next session |
 |---|---|
 | Commits that were pushed | yes |
-| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires`r ffn("rca_claude_cache_rebuild")`, not after a change of `rproj.lock`. `rig run` then installs what is missing |
+| Files that the setup script wrote, while its cache lives | yes. The cache is rebuilt after changes of the script or the hosts, and when it expires`r ffn("rca_claude_cache_rebuild")`, not after a change of `rproj.lock`. The hook then installs what is missing |
 | Files of a session that only paused | yes, in the same session. A paused machine can be reclaimed`r ffn("rca_claude_idle")` |
 | `_targets/`, other results, packages installed by hand, running processes | no |
 
