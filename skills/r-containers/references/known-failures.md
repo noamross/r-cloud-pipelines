@@ -37,7 +37,7 @@
 | `coordinate transformation failed` (gdalcubes) | It does not find PROJ's database | Set `PROJ_DATA` to `system.file("proj", package = "sf")` | rig's binaries |
 | `NonconformingDrawingPrimitiveDefinition` when magick draws text | The portable binary cannot draw text | Draw text with ggplot2 or ragg | rig's binaries |
 | `library(text2vec)` fails in `dyn.load` | The portable binary of its dependency rsparse does not load | Compile rsparse, or use another package | GitHub runner |
-| `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc. Alpine uses musl and has no binary packages for R | Use `debian:trixie-slim` | Alpine image; FreeBSD virtual machine |
+| `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc, and Alpine uses musl | Use `debian:trixie-slim`, or on Alpine binaries from rpkgs.com (`packages-by-platform.md`) | Alpine image; FreeBSD virtual machine |
 | `cannot create region ... out of space` (mori, mizu) | They write to `/dev/shm`, and Docker gives a container 64 MB[^2] | `docker run --shm-size=1g`; on a platform that has no such setting, pass data another way | Docker here, not on a platform |
 
 ## Claude and Copilot in the cloud

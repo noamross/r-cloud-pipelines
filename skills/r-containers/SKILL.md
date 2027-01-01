@@ -39,7 +39,7 @@ A scheduled script in a repository on GitHub may need no container: GitHub Actio
 ## Rules that are often broken
 
 - Do not start from a `rocker` image to save installing: it is larger and takes longer to pull.
-- No Alpine: it has no binary packages for R.
+- Alpine only if the image must be small and has few packages: Posit's binaries do not load there. Those of rpkgs.com do, with gaps (`references/packages-by-platform.md`, "Alpine").
 - R answers one request at a time. Plan workers, and memory for each.
 - Too little memory gives no R error.
 - Listen on `0.0.0.0` and on `PORT`.

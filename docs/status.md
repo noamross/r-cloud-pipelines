@@ -14,6 +14,8 @@ As of 2026-12-27. Everything in the plan is merged and released. Only its last t
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
 | 7. Release | released on 2026-12-27: this repository as 0.9.0 with the tag `v0`, and both packages, which are also registered at r-universe. All versions stay below 1.0. Left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15) |
 
+Since the release, on 2026-12-29: four Alpine environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
+
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
@@ -21,7 +23,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 1. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done.
 2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
 3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
-4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
+4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date; step 5 of the skill `r-cloud-pipelines-update` has the procedure, and no refresh has used it yet) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
 5. **Release 0.9.1 at once after the branch `rig-cache` is merged,** and move `v0`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
 6. The [open questions](decisions.md#open-questions).
 

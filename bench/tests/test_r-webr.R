@@ -38,7 +38,7 @@ if (online) {
   e <- new.env()
   out <- eval(parse(text = block("packages-by-platform", "contrib/4.6")), e)
   stopifnot(identical(eval(parse(text = block("packages-by-platform", "contrib/4.6"))[[2]], e), c(TRUE, FALSE)))
-  repos <- options(repos = c(CRAN = "https://cloud.r-project.org"))
+  repos <- options(repos = c(CRAN = "https://cran.r-project.org"))
   install <- block("packages-by-platform", "lib <- tempfile()")
   invisible(utils::capture.output(eval(parse(text = install), new.env()), type = "message"))
   options(repos)

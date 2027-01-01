@@ -1,0 +1,56 @@
+RUN|52587012411|e162837|2026-12-29T18:34:30Z|success
+TIME|matrix-examples|success|2026-12-29T18:34:41Z|2026-12-29T18:35:40Z
+TIME|matrix-run (alpine, 3)|success|2026-12-29T18:35:48Z|2026-12-29T18:40:14Z
+TIME|matrix-run (r-alpine, 5)|success|2026-12-29T18:35:46Z|2026-12-29T18:38:38Z
+TIME|matrix-run (alpine, 2)|success|2026-12-29T18:35:54Z|2026-12-29T18:39:42Z
+TIME|matrix-run (alpine, 5)|success|2026-12-29T18:35:48Z|2026-12-29T18:40:44Z
+TIME|matrix-run (alpine, 1)|success|2026-12-29T18:35:47Z|2026-12-29T18:39:44Z
+TIME|matrix-run (r-alpine, 6)|success|2026-12-29T18:35:48Z|2026-12-29T18:41:08Z
+TIME|matrix-run (r-alpine, 2)|success|2026-12-29T18:35:48Z|2026-12-29T18:39:28Z
+TIME|matrix-run (r-alpine, 3)|success|2026-12-29T18:35:47Z|2026-12-29T18:38:58Z
+TIME|matrix-run (r-alpine, 4)|success|2026-12-29T18:35:47Z|2026-12-29T18:39:23Z
+TIME|matrix-run (alpine, 4)|success|2026-12-29T18:35:48Z|2026-12-29T18:40:40Z
+TIME|matrix-run (alpine, 6)|success|2026-12-29T18:35:48Z|2026-12-29T18:40:46Z
+TIME|matrix-run (r-alpine, 1)|success|2026-12-29T18:35:50Z|2026-12-29T18:39:41Z
+matrix-run (alpine, 3) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 3) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|186 s|left: 
+matrix-run (alpine, 3) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 3) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (r-alpine, 5) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 5) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|115 s|left: 
+matrix-run (r-alpine, 5) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 2) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 2) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|143 s|left: 
+matrix-run (alpine, 2) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 2) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (alpine, 5) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 5) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|211 s|left: 
+matrix-run (alpine, 5) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 5) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (alpine, 1) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 1) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|169 s|left: 
+matrix-run (alpine, 1) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 1) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (r-alpine, 6) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 6) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|172 s|left: 
+matrix-run (r-alpine, 6) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (r-alpine, 2) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 2) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|150 s|left: 
+matrix-run (r-alpine, 2) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (r-alpine, 3) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 3) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|128 s|left: 
+matrix-run (r-alpine, 3) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (r-alpine, 4) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 4) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|149 s|left: 
+matrix-run (r-alpine, 4) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 4) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 4) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|205 s|left: 
+matrix-run (alpine, 4) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 4) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (alpine, 6) :: Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+matrix-run (alpine, 6) :: RPKGS|https://cran.rpkgs.com/amd64/alpine324/latest|x86_64|R 4.6.0|471 of 480 offered|177 s|left: 
+matrix-run (alpine, 6) :: LIBS|added: libGL.so.1 libGLU.so.1 libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libgdal.so.39 libgeos_c.so.1 libgit2.so.1.9 libglpk.so.40 libharfbuzz-icu.so.0 libnetcdf.so.22 libodbc.so.2 libpoppler-cpp.so.2 libpq.so.5 libproj.so.25 libsecret-1.so.0 libsodium.so.26 libtbb.so.12 libudunits2.so.0 libuv.so.1 libwebpmux.so.3 libxml2.so.2|not in this Alpine: libjvm.so libtbb.so libtbbmalloc.so
+matrix-run (alpine, 6) :: PRELOAD|/usr/lib/libintl.so.8
+matrix-run (r-alpine, 1) :: Digest: sha256:d8fca50b6c5af917d7862d5f31301bd301cd84638842cfaacc07bd843c052948
+matrix-run (r-alpine, 1) :: RPKGS|https://cran.rpkgs.com/amd64/alpine325/latest|x86_64|R 4.6.2|458 of 480 offered|170 s|left: 
+matrix-run (r-alpine, 1) :: LIBS|added: libMagick++-7.Q16HDRI.so.5 libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10 libfribidi.so.0 libgit2.so.1.9 libgobject-2.0.so.0 libharfbuzz-icu.so.0 libharfbuzz.so.0 libhdf5.so.320 libhdf5_hl.so.320 libmariadb.so.3 libnetcdf.so.22 libpango-1.0.so.0 libpangocairo-1.0.so.0 libpq.so.5 libsodium.so.26 libtcl8.6.so libtk8.6.so libudunits2.so.0 libuv.so.1 libwebpmux.so.3|not in this Alpine: libjags.so.5 libjvm.so libtbb.so libtbbmalloc.so

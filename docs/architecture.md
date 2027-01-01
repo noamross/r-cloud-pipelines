@@ -46,19 +46,20 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `site/benchmarks/` | branch `bench-results`, through `site/_benchmarks.R` and `bench/platform_results.R`; one page per topic, all from `_topic.qmd`; descriptions of topics and results files in `topics.csv` and `files.csv`; changes since the run before from `flags.csv` of `bench/ci_results.R` (`CI_FLAGS`) |
 | `site/faster/` | the same, through `site/_guide.R`; where the branch has no rows, the committed `bench/<topic>/results/*.csv`, labelled as one machine; order and descriptions in `guides.csv`, replacements in `swaps.csv` |
 | all other pages | `site/_site.R` and `bench/cloud_data.R`: `bench/<topic>/results/` of cloud machines, runners and stores, `data/sources/`, `bench/suite.csv`, `bench/packages/packages.csv`, `skills/r-containers/references/known-failures.md`. Code to copy is shown from `templates/`, `bench/install/pixi_template/` and `bench/install/script_example/`; hosts, limits and versions come from `check/environments.json` and `check/wasm/package.json` |
-| `*.csv` in `site/reference/`, `site/wasm/` | by hand: judgment and explanations that the pages show beside the numbers |
+| `*.csv` in `site/reference/`, `site/wasm/` | by hand: judgment and explanations that the pages show beside the numbers. `fix_probe` in `failures.csv` names the probe that tries the repair; only `bench/compat_report.R` reads it |
 
 ## Cloud machines
 
 | Path | Made by | From |
 |---|---|---|
 | `bench/logs/raw/<run>.txt` | `bench/logs/save_runs.sh <run>` | logs of `bench-cloud.yml`; the runs up to 2026-12-25 are from `noamross/rcloud` |
-| `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run |
-| `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>` | package indexes, downloaded by `bench/install/fetch_indexes.sh` |
+| `bench/packages/results/packages.csv`, `examples.csv.gz` | `bench/packages/collect.R <folder>` | artifacts `runs-*` of the group `matrix`, in one folder per run. Environments that no run covers keep the rows of `examples.csv.gz`. Alpine: `alpine.sh` and `rpkgs.R` |
+| `bench/install/results/coverage.csv`, `availability.csv` | `bench/install/coverage.R <folder>`, then `coverage_rpkgs.R` | package indexes, downloaded by `bench/install/fetch_indexes.sh`; indexes of rpkgs.com |
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
 | `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |
 | all other tables in the results of `install`, `environments`, `packages`, `containers`, `wasm` and `logs` | `bench/logs/collect.R` | `bench/logs/raw/`, `bench/install/sets/` |
+| report on the screen, not kept | `bench/compat_report.R` | the results of `environments` and `packages`, `site/reference/failures.csv`, `package_notes.csv`, `check/environments.json`; newest releases from GitHub |
 | `bench/packages/packages.csv`, `bench/install/sets/matrix.txt` | `bench/packages/select.R` | CRAN downloads, and the topics listed in the script |
 | `rproj.lock` in `bench/install/sets/*/`, `site/`, `templates/pipeline/` | `rig proj lock` | `rproj.toml` beside it |
 | `bench/install/sets/*/renv.lock` | renv, once, for the comparison of tools | the package list `bench/install/sets/<set>.txt` |

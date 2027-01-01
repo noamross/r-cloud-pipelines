@@ -1,24 +1,33 @@
 ---
-name: targets-performance-update
-description: "Refresh the targets-performance skill and the results on the website from their source repository: pull the cross-platform CI benchmark results, scan R, package and system-library NEWS and the web for performance changes since the tested versions, test the shipped scripts against the installed packages, rerun on the current machine only what CI flags or cannot run, regenerate tested versions, format throughput, reference pages and site guides, re-verify the cited sources, try the skill on a pipeline with planted problems, bump the plugin and marketplace versions and validate. Works on any OS. Use when check_versions.R reports newer or older packages, after a major package release (targets, crew, qs2, duckdb, data.table, collapse), when CI flags changes, or when a reference looks stale. Keywords: targets-performance, benchmarks, CI, GitHub Actions, bench-results, NEWS, rerun, tested-versions, format-throughput, blind test, quarto render, references, guides, sources, plugin version, claude plugin validate."
-argument-hint: "[topics to rerun locally, e.g. 'storage targets_mech' or 'none'] [--dispatch-ci]"
+name: r-cloud-pipelines-update
+description: "Refresh the evidence of r-cloud-pipelines and everything made from it. Speed: pull CI benchmark results, scan NEWS and the web, test the shipped scripts, rerun what CI flags. Compatibility: what runs, loads or fails on GitHub runners, in Claude and Copilot sessions, containers, Alpine, conda-forge and webR; what has to be patched to make it work; which repairs are no longer needed; limits, allowlists and pinned versions. Then regenerate references and website, re-verify sources, try the skill on a pipeline with planted problems, bump versions, validate. Use when check_versions.R reports other packages, after a release of R, targets, crew, duckdb, rig, pixi or webR, when an image or a platform's rules change, when CI flags changes, or when a reference looks stale. Keywords: benchmarks, compatibility, capabilities, containers, workaround, patch, known failures, package matrix, bench-cloud, allowlist, CI, NEWS, tested-versions, blind test, quarto render, plugin version."
+argument-hint: "[speed | compatibility | all] [topics to rerun locally, e.g. 'storage targets_mech' or 'none'] [--dispatch-ci]"
 ---
 
-# targets-performance-update
+# r-cloud-pipelines-update
 
-Refresh the skill's evidence and regenerate everything derived from it. One job: refresh. Changing advice is proposed to the user, not done silently.
+Refresh the evidence behind the skills and the website, and regenerate everything derived from it. One job: refresh. Changing advice is proposed to the user, not done silently.
+
+| Part | Question | Steps |
+|---|---|---|
+| Speed | Which way is fastest, and on which machines? | 1 to 4 |
+| Compatibility | What works in which environment, what has to be patched there, and is each patch still needed? | 5 |
+| Both | Pages, sources, trial, release | 6 to 9 |
+
+Without an argument do both parts. For one part, do its steps and then 6, 7 and 9.
 
 ## Environment
 
-- Needs a local agent with a shell, R (any installer; `Rscript` on PATH), Quarto, git, and a clone of the skill's source repository. Optional: `gh` (CI dispatch, tool release lists), a container runtime (Linux runs with CPU/memory limits). Works on Linux, macOS and Windows; don't assume the machine's OS, cores or memory: read them from `machine_profile.R`.
+- Needs a local agent with a shell, R (any installer; `Rscript` on PATH), Quarto, git, and a clone of the skill's source repository. Optional: `gh` (CI dispatch, tool release lists), a container runtime (Linux runs with CPU/memory limits, imitated cloud machines), Node and `jq` (webR, `check/check.sh`). Works on Linux, macOS and Windows; don't assume the machine's OS, cores or memory: read them from `machine_profile.R`.
 - claude.ai cannot run this; it can only review results someone pastes.
 
 ## Before starting
 
 1. Open the source repository and read `AGENTS.md` (conventions, standing approvals), `docs/architecture.md` (what makes each file) and the open questions in `docs/decisions.md`.
-2. Ask the user which topics, if any, to rerun on this machine, whether to run the blind test (step 7; it costs the tokens of one long agent run), and whether it may install or upgrade packages. From `bench/`, `Rscript deps.R` and `Rscript install_extra.R dry=TRUE` list the missing required and optional packages (`bench/rproj.toml`, `bench/extra_packages.csv`); `deps.R install=TRUE` and `install_extra.R lib=.extralib` install them. Never upgrade in passing.
+2. Ask the user which topics, if any, to rerun on this machine, which groups of cloud measurements may run (step 5), whether to run the blind test (step 8; it costs the tokens of one long agent run), and whether it may install or upgrade packages. From `bench/`, `Rscript deps.R` and `Rscript install_extra.R dry=TRUE` list the missing required and optional packages (`bench/rproj.toml`, `bench/extra_packages.csv`); `deps.R install=TRUE` and `install_extra.R lib=.extralib` install them. Never upgrade in passing.
 3. Run `Rscript skills/targets-performance/scripts/machine_profile.R` and keep the output with the date.
 4. Run `cd bench && Rscript tests/run_all.R`. Start from tests that pass.
+5. Run `cd bench && Rscript compat_report.R`. It shows how old the results about compatibility are and what is open.
 
 ## 1. Pull CI results
 
@@ -107,7 +116,19 @@ Check these for every new or changed benchmark, and for an old one whose result 
 
 Rerun the timings behind a headline claim (anything `SKILL.md` or a guide states first) on another occasion. If the two runs differ by more than the claim allows, a third run shows which was the outlier; quote the smaller gain if it does not. A busy machine does not slow all methods alike, so it can change the ranking and not only the times.
 
-## 5. Regenerate
+## 5. Compatibility
+
+What works on the runners, in the sessions of Claude and Copilot, in containers, on Alpine, from conda-forge and in WebAssembly, and what has to be patched there. **Read [references/compatibility.md](references/compatibility.md) first:** it has the groups to run, the commands, and where each finding is written down.
+
+1. Read the report (`Rscript compat_report.R` from `bench/`).
+2. Compare the imitated machines with what the platforms publish now.
+3. Run the groups of `bench-cloud.yml` that are out of date, one at a time, and read the report again.
+4. For each new failure, find the smallest repair, show that it fails without and passes with it, and write both down.
+5. For each failure that is gone, and each repair whose tool has a new release: is the repair still needed? Take it out of tables and pages; out of templates and actions only after the user's yes.
+
+Say of each result whether the machine was real or imitated. A pass in an imitation is not a pass on the platform.
+
+## 6. Regenerate
 
 ```sh
 # from the repo root, with an R library that has knitr and rmarkdown
@@ -126,11 +147,11 @@ The site is for people who use R but not this skill. A finding that helps them g
 - Swap tables, there and in the skill, hold only replacements that most pipelines could use. A special case (one model type, one file type) goes into the page about that subject.
 - `tests/test_site.R` checks menus, topics and file descriptions, `tests/test_guides.R` runs the code examples; `tests/test_references.R` does the same for the references.
 
-## 6. Re-verify sources
+## 7. Re-verify sources
 
 Spot-check `data/sources/facts_*.csv` and `values_*.csv` URLs (at least those whose package had a release since `retrieved`), update `retrieved` and the quote, and add an archive link for pages likely to change. Flag what you couldn't re-verify; don't delete without asking.
 
-## 7. Blind test (ask first)
+## 8. Blind test (ask first)
 
 Worth its cost after a change to the skill's steps, scripts or decision tables. It shows what an agent finds with the skill, and where the skill misleads it.
 
@@ -141,10 +162,10 @@ Worth its cost after a change to the skill's steps, scripts or decision tables. 
 
 Never edit the skill to match the planted problems. Add a problem when a real pipeline shows one that the test lacks.
 
-## 8. Release
+## 9. Release
 
 1. Bump the version in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (same number); run `claude plugin validate .` and `Rscript tests/run_all.R` (from `bench/`).
-2. Record what changed (CI run used, topics rerun locally and on which machine, notable shifts, rejected findings) in `docs/decisions.md`.
+2. Record what changed (CI run used, topics rerun locally and on which machine, groups of cloud measurements with their runs, what works or fails now, repairs added or taken out, notable shifts, rejected findings, what was not run) in `docs/decisions.md`.
 3. Commit only with the user's approval or a standing approval in `AGENTS.md`; never push without asking.
 
 ## Subagents
@@ -156,6 +177,9 @@ Never edit the skill to match the planted problems. Add a problem when a real pi
 | Spot-check source URLs and quotes | small, fast model | low |
 | Web search for recent developments; decide which findings change advice | current model | default |
 | Fix a `.qmd` after a result rename; read diffs and CI flags, propose advice changes | current model | default |
+| Compatibility: sort new failures into environment, package and chance; compare allowlists and limits with the platforms' pages | small, fast model (haiku) | low |
+| Compatibility: repeat one failure alone and find its repair; one agent for each failure, two at a time with Docker | mid model (sonnet) | medium |
+| Decide which repairs go into templates, actions and advice | current model; don't delegate | default |
 | Blind test: the agent under test, without session history | current model | default |
 | Review of the finished pass, without session history | current model | default |
 
@@ -168,5 +192,7 @@ When the benchmark layout changes (new topic, renamed script, new results file),
 - `bench/suite.csv`, the topic shards and package list in `.github/workflows/benchmarks.yml`, `bench/extra_packages.csv` (`test_run_suite.R`)
 - `site/benchmarks/topics.csv` and `files.csv`, the topic's page and its menu entry (`test_site.R`)
 - the topic map in `bench/ci_results.R`, `bench/refresh_outputs.R`, `docs/architecture.md` and this skill
+
+When a group, probe, environment or repair is added or goes away: the tables in [references/compatibility.md](references/compatibility.md), and `fix_probe` in `site/reference/failures.csv` (`test_compat.R`).
 
 Edit this skill in its source repository, not an installed copy.

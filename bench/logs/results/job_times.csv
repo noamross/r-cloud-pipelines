@@ -391,3 +391,41 @@ run_id,job,conclusion,seconds
 51857557829,capabilities / GitHub ubuntu-latest,success,90
 51857557829,capabilities-pixi / report,success,9
 51857557829,capabilities / report,success,8
+52584657948,matrix-examples,success,64
+52584657948,"matrix-run (alpine, 5)",success,203
+52584657948,"matrix-run (r-alpine, 2)",success,264
+52584657948,"matrix-run (alpine, 3)",success,256
+52584657948,"matrix-run (alpine, 6)",success,323
+52584657948,"matrix-run (r-alpine, 4)",success,160
+52584657948,"matrix-run (alpine, 1)",success,244
+52584657948,"matrix-run (r-minimal, 2)",success,270
+52584657948,"matrix-run (r-minimal-4.5, 6)",success,532
+52584657948,"matrix-run (r-minimal-4.5, 5)",success,382
+52584657948,"matrix-run (r-minimal-4.5, 4)",success,376
+52584657948,"matrix-run (r-minimal, 5)",success,271
+52584657948,"matrix-run (r-minimal, 6)",success,315
+52584657948,"matrix-run (alpine, 2)",success,250
+52584657948,"matrix-run (r-minimal-4.5, 1)",success,394
+52584657948,"matrix-run (r-alpine, 3)",success,218
+52584657948,"matrix-run (r-minimal-4.5, 3)",success,317
+52584657948,"matrix-run (r-minimal-4.5, 2)",success,266
+52584657948,"matrix-run (r-alpine, 1)",success,195
+52584657948,"matrix-run (r-minimal, 1)",success,422
+52584657948,"matrix-run (r-alpine, 5)",success,200
+52584657948,"matrix-run (r-minimal, 4)",success,280
+52584657948,"matrix-run (r-minimal, 3)",success,420
+52584657948,"matrix-run (r-alpine, 6)",success,297
+52584657948,"matrix-run (alpine, 4)",success,211
+52587012411,matrix-examples,success,59
+52587012411,"matrix-run (alpine, 3)",success,266
+52587012411,"matrix-run (r-alpine, 5)",success,172
+52587012411,"matrix-run (alpine, 2)",success,228
+52587012411,"matrix-run (alpine, 5)",success,296
+52587012411,"matrix-run (alpine, 1)",success,237
+52587012411,"matrix-run (r-alpine, 6)",success,320
+52587012411,"matrix-run (r-alpine, 2)",success,220
+52587012411,"matrix-run (r-alpine, 3)",success,191
+52587012411,"matrix-run (r-alpine, 4)",success,216
+52587012411,"matrix-run (alpine, 4)",success,292
+52587012411,"matrix-run (alpine, 6)",success,298
+52587012411,"matrix-run (r-alpine, 1)",success,231
