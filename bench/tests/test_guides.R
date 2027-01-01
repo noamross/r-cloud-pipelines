@@ -32,7 +32,8 @@ run_with <- list("shared-data.1" = pipeline("make_big_table <- function() data.f
 chains <- paste(blocks("../site/faster/mcmc.qmd")[[2]], collapse = "\n")
 gam_data <- "set.seed(2); d <- data.frame(x0 = runif(300), x1 = runif(300)); d$y <- rpois(300, 3)"
 formats <- normalizePath("../skills/targets-performance/scripts/formats.R", "/")
-before <- c(before, list(models.9 = quote({ d <- data.frame(g = factor(rep(1:20, 30)), x1 = rnorm(600), x2 = rnorm(600), x3 = rnorm(600)); d$y <- rbinom(600, 1, plogis(d$x1 + rnorm(20)[d$g])) }),
+groups <- quote({ d <- data.frame(g = factor(rep(1:20, 30)), x1 = rnorm(600), x2 = rnorm(600), x3 = rnorm(600)); d$y <- rbinom(600, 1, plogis(d$x1 + rnorm(20)[d$g])) })
+before <- c(before, list(models.9 = groups, models.10 = groups,
   mcmc.1 = quote({ writeLines("data { int N; array[N] int y; } parameters { real<lower=0, upper=1> p; } model { y ~ bernoulli(p); }", "model.stan"); stan_data <- list(N = 10L, y = rep(0:1, 5)) })))
 run_with <- c(run_with, list(mcmc.3 = pipeline(c(chains, gam_data)),
   mcmc.4 = pipeline(c(chains, gam_data, sprintf("source(%s)", deparse(formats))))))
@@ -49,7 +50,7 @@ after <- list(optimizers.1 = quote(stopifnot(abs(b - coef(survival::survreg(surv
   "shared-data.4" = quote(stopifnot(nrow(nanoparquet::read_parquet(write_query("big.parquet", "out.parquet"))) == 3)),
   iteration.2 = quote(stopifnot(length(list.files("cas")) == 2)), iteration.3 = quote(stopifnot(file.exists(p <- write_big(data.frame(x = 1:3))), p == write_big(data.frame(x = 1:3)), length(list.files("data")) == 1)),
   repeatable.1 = quote({ first <- unlist(res); mirai::daemons(2, seed = 42); again <- unlist(mirai::mirai_map(chunks, \(ids) vapply(ids, \(i) mean(rnorm(100)), 0))[]); mirai::daemons(0); stopifnot(identical(first, again)) }),
-  files.1 = quote(stopifnot(identical(names(d2), c("g", "x")))), files.2 = quote(stopifnot(identical(dates, as.Date(x)))), swaps.1 = quote(stopifnot(isTRUE(all.equal(c(old), new)))), swaps.2 = quote(stopifnot(running_total(c(1, -3, 2)) == c(1, 0, 2))), models.9 = quote(stopifnot(inherits(fit, "glmmTMB"))),
+  files.1 = quote(stopifnot(identical(names(d2), c("g", "x")))), files.2 = quote(stopifnot(identical(dates, as.Date(x)))), swaps.1 = quote(stopifnot(isTRUE(all.equal(c(old), new)))), swaps.2 = quote(stopifnot(running_total(c(1, -3, 2)) == c(1, 0, 2))), models.9 = quote(stopifnot(inherits(fit, "glmmTMB"))), models.10 = quote(stopifnot(all.equal(nlme::fixef(fit), glmmTMB::fixef(glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial))$cond, tolerance = 0.01))),
   mcmc.1 = quote(stopifnot(abs(mean(draws[, , "p"]) - 0.5) < 0.1)), mcmc.2 = quote({ d <- data.frame(x = runif(300)); d$y <- rpois(300, 3); r <- gam_mh_chains(mgcv::gam(y ~ s(x), family = poisson, data = d), chains = 2, ns = 100, burn = 50); stopifnot(nrow(r$diagnostics) == 10) }),
   mcmc.3 = quote(stopifnot(nrow(targets::tar_read(mh)$diagnostics) > 10)), mcmc.4 = quote(stopifnot(dim(targets::tar_read(draws))[2] == 4)))
 done <- character()

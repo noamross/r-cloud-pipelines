@@ -5,7 +5,7 @@
 | Instead of MCMC | Leaves out |
 |----|----|
 | `mgcv::rmvn(n, coef(b), vcov(b))` for a `gam`: a normal approximation, accurate in many cases[^1] | skewness; uncertainty of the smoothing parameters, unless `vcov(b, unconditional = TRUE)`, which corrects for it[^2]. With a log or logit link and large areas of zeroes it can become useless[^3] |
-| Laplace approximation: `glmmTMB`, or your own model in `RTMB` without compilation[^4] | priors (unless added), the shape of the posterior |
+| Laplace approximation: `glmmTMB` or `turboglmm` for mixed models (`models.md`), or your own model in `RTMB` without compilation[^4] | priors (unless added), the shape of the posterior |
 | Stan's `$laplace()`, a normal approximation at the mode[^5], or `$pathfinder()`, a variational method[^6] (neither measured here) | how good they are for your model: compare with a short MCMC run |
 
 `gam.mh()` against the normal approximation, largest difference at 200 points of the linear predictor, in posterior standard deviations (in brackets: two chains against the other two, which is chance alone):
@@ -149,7 +149,6 @@ list(
 - `gam.mh()` starts every chain at the fitted coefficients and takes no start values[^25], so R-hat says less than with spread starts. Smoothing parameters are held fixed[^26], and the scale too[^27]. `bam()` fits are not supported[^28].
 - mori shares vectors and lists; functions, formulas and environments are copied to each process[^29]. The process that shared an object must keep it until all workers have it[^30]. A container has 64 MB of `/dev/shm` unless you raise it (`--shm-size`, `shared-inputs.md`).
 - Do not give a worker the model in `mirai_map(.args = )`: an error then looks like a hang (`parallelism.md`).
-- `turboglmm` (fast mixed models, not on CRAN yet[^31]) was not tested. For mixed models see `models.md`.
 
 [^1]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; In many cases the Gaussian approximation to the posterior of the model coefficients is accurate, and samples generated from it can be treated as samples from the posterior for the coefficients.).
 
@@ -210,5 +209,3 @@ list(
 [^29]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; `share()` returns all other R objects (environments, closures, language objects) unchanged.).
 
 [^30]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; Keep the object returned by `share()` in the creating).
-
-[^31]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).

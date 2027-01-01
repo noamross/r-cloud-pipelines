@@ -43,7 +43,7 @@ jobs:
           packages: >-
             rmarkdown jsonlite yaml readr tidyr broom httpuv paws.storage noamross/tarchive noamross/crew.gha
             Rcpp cpp11 decor brio desc RTMB highs minpack.lm webfakes
-            posterior glmmTMB lme4
+            posterior glmmTMB lme4 jaredhuling/turboglmm@a99afaf31389448d6e97bd06541b66d4548f19a0
       - run: .github/quarto2.sh
       - name: actionlint
         run: |

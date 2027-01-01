@@ -25,6 +25,7 @@ stanli,stanli,mcmc,"young; not on CRAN: install_extra.R adds the repository of t
 brms,brms,mcmc,
 lme4,lme4,models,
 glmmTMB,glmmTMB,models,
+turboglmm,jaredhuling/turboglmm@a99afaf31389448d6e97bd06541b66d4548f19a0,models,"young; GitHub only, so the commit is fixed; compiles C++"
 cmdstanr,stan-dev/cmdstanr,mcmc,needs CmdStan at run time
 webfakes,webfakes,web,the server of the web benchmarks
 jsonlite,jsonlite,web,

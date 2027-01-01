@@ -1,11 +1,13 @@
 # Logistic regression with random effects: which function, and how far are the estimates from those of lme4::glmer()?
 # Run from bench/: Rscript run_capped.R models/m8_mixed.R      (about 4 minutes: bam() is slow with random slopes)
-# Writes models/results/mixed.csv. One thread each.
+# Writes models/results/mixed.csv. One thread each, unless the method names more.
+# nAGQ = 1 is the Laplace approximation, as in glmer() and glmmTMB(). turboglmm() without it fits again with more points
+# where it finds that approximation too rough.
 # Same result: every fixed effect within 0.1 of its standard error of glmer() (max_gap_se), and every standard
 # deviation of a random effect within 10% (max_gap_sd). identical_to_ref is TRUE when both hold.
 source("models/_models.R")
 OUT <- "models/results/mixed.csv"
-PKGS <- c("lme4", "glmmTMB", "mgcv")
+PKGS <- c("lme4", "glmmTMB", "turboglmm", "mgcv")
 if (!requireNamespace("lme4", quietly = TRUE)) { message("skipping: lme4 is not installed"); quit(save = "no") }
 suppressPackageStartupMessages(library(mgcv))
 N <- 50000
@@ -31,8 +33,9 @@ estimates <- function(fit) {
     return(list(beta = coef(fit)[1:4], sd = unname(if (is.list(v)) v$vc[, 1] else if (is.matrix(v)) v[, 1] else v)))
   }
   if (inherits(fit, "glmmTMB")) return(list(beta = glmmTMB::fixef(fit)$cond, sd = unlist(lapply(glmmTMB::VarCorr(fit)$cond, \(m) sqrt(diag(m))), use.names = FALSE)))
-  list(beta = lme4::fixef(fit), sd = unlist(lapply(lme4::VarCorr(fit), \(m) sqrt(diag(m))), use.names = FALSE))
+  list(beta = nlme::fixef(fit), sd = unlist(lapply(nlme::VarCorr(fit), \(m) sqrt(diag(m))), use.names = FALSE))
 }
+turbo <- function(f, nAGQ, threads) turboglmm::turboglmm(f, d, binomial, nAGQ = nAGQ, control = turboglmm::turboglmm_control(threads = threads))
 for (task in names(MODELS)) {
   message(task)
   f <- MODELS[[task]][[1]]; f_gam <- MODELS[[task]][[2]]
@@ -43,6 +46,9 @@ for (task in names(MODELS)) {
     "lme4::glmer()" = \() lme4::glmer(f, d, binomial),
     "lme4::glmer(nAGQ = 0)" = \() lme4::glmer(f, d, binomial, nAGQ = 0),
     "glmmTMB::glmmTMB()" = \() glmmTMB::glmmTMB(f, data = d, family = binomial),
+    "turboglmm::turboglmm(nAGQ = 1)" = \() turbo(f, 1, 1L),
+    "turboglmm::turboglmm(nAGQ = 1), up to 4 threads" = \() turbo(f, 1, T4),
+    "turboglmm::turboglmm()" = \() turbo(f, "auto", 1L),
     "mgcv::bam(s(g, bs = \"re\"), discrete = TRUE)" = \() bam(f_gam, data = d, family = binomial, discrete = TRUE, nthreads = 1))
   # the value of a method: fixed effects in standard errors of glmer(), standard deviations relative to its own
   i <- 0

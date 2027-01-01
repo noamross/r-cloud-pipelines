@@ -75,6 +75,7 @@ mcmc/h1_chains.R,mcmc,,6,4,10,2,TRUE,,chains of gam.mh; memory case on Linux onl
 mcmc/h2_stan.R,mcmc,,6,4,10,5,TRUE,,rstan and cmdstanr compile C++; cmdstanr and stanli skip where CmdStan or the runtime is missing
 mcmc/h3_pipeline.R,mcmc,,5,4,6,2,TRUE,,targets pipelines with 4 processes
 models/m8_mixed.R,models,,3,1,4,4,TRUE,,bam() with random slopes is slow
+models/m9_mixed_data.R,models,,2,1,2,2,TRUE,,young packages against lme4 and glmmTMB on their own data sets
 web/w1_many.R,web,,3,2,3,3,TRUE,,requests go to a server on the same computer
 web/w2_large.R,web,,3,2,2,1,TRUE,,server on the same computer
 web/w3_changes.R,web,,3,1,2,2,TRUE,,counts; no timing

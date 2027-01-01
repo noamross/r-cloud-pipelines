@@ -264,6 +264,12 @@ cases <- list(
     e <- run(block("models", "glmmTMB::glmmTMB("), d = d)
     stopifnot(all.equal(unname(glmmTMB::fixef(e$fit)$cond), unname(lme4::fixef(lme4::glmer(y ~ x1 + x2 + x3 + (1 | g), d, binomial))), tolerance = 0.01))
   },
+  "turboglmm, lme4: models, turboglmm" = function() {
+    d <- data.frame(g = factor(rep(1:20, 30)), x1 = stats::rnorm(600), x2 = stats::rnorm(600), x3 = stats::rnorm(600))
+    d$y <- stats::rbinom(600, 1, stats::plogis(d$x1 + stats::rnorm(20)[d$g]))
+    e <- run(block("models", "turboglmm::turboglmm("), d = d)
+    stopifnot(all.equal(nlme::fixef(e$fit), lme4::fixef(lme4::glmer(y ~ x1 + x2 + x3 + (1 | g), d, binomial)), tolerance = 0.01))
+  },
   "stanli, posterior: mcmc, stanli" = function() {
     if (!stanli::stanli_runtime_info()$available) return(message("stanli has no runtime here"))
     writeLines("data { int N; array[N] int y; } parameters { real<lower=0, upper=1> p; } model { y ~ bernoulli(p); }", "model.stan")

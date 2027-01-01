@@ -1640,24 +1640,64 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 | 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | Cholesky of crossprod(X) (Matrix) | 0.675900 | 22.250 | TRUE |
 | 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | glmnet::glmnet(lambda = 0) | 0.030380 | 1.000 | TRUE |
 
+## models/mixed_data.csv
+
+Source: benchmark results `models/mixed_data.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| cbpp: binomial, one intercept | 56 | lme4::glmer() | 0.029310 | 11.720 | TRUE |
+| cbpp: binomial, one intercept | 56 | turboglmm::turboglmm(nAGQ = 1) | 0.002501 | 1.000 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | lme4::glmer() | 1.950000 | 49.280 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | turboglmm::turboglmm(nAGQ = 1) | 0.039570 | 1.000 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | lme4::glmer() | 0.221400 | 2.736 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | turboglmm::turboglmm(nAGQ = 1) | 0.080910 | 1.000 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | lme4::lmer() | 0.005394 | 2.963 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | turboglmm::turboglmm(nAGQ = 1) | 0.001820 | 1.000 | TRUE |
+| Penicillin: linear, crossed | 144 | lme4::lmer() | 0.006113 | 3.233 | TRUE |
+| Penicillin: linear, crossed | 144 | turboglmm::turboglmm(nAGQ = 1) | 0.001891 | 1.000 | TRUE |
+| Pastes: linear, nested | 60 | lme4::lmer() | 0.005591 | 2.825 | TRUE |
+| Pastes: linear, nested | 60 | turboglmm::turboglmm(nAGQ = 1) | 0.001979 | 1.000 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | lme4::lmer() | 6.705000 | 13.120 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 0.511100 | 1.000 | TRUE |
+| Salamanders: negative binomial | 644 | glmmTMB::glmmTMB() | 0.097420 | 11.840 | TRUE |
+| Salamanders: negative binomial | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.008231 | 1.000 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | glmmTMB::glmmTMB() | 0.086910 | 2.191 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.039670 | 1.000 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | glmmTMB::glmmTMB() | 0.082970 | 3.720 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | turboglmm::turboglmm(nAGQ = 1) | 0.022300 | 1.000 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | glmmTMB::glmmTMB() | 0.143300 | 14.370 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | turboglmm::turboglmm(nAGQ = 1) | 0.009971 | 1.000 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | glmmTMB::glmmTMB() | 21.700000 | 16.330 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 1.329000 | 1.000 | TRUE |
+
 ## models/mixed.csv
 
 Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer() | 3.1880 | 9.425 | TRUE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.3383 | 1.000 | FALSE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 1.9110 | 5.649 | TRUE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 6.6720 | 19.720 | FALSE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer() | 9.1910 | 8.439 | TRUE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer(nAGQ = 0) | 1.0890 | 1.000 | FALSE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | glmmTMB::glmmTMB() | 4.0130 | 3.684 | TRUE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 8.1230 | 7.458 | FALSE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer() | 7.0900 | 10.090 | TRUE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.7025 | 1.000 | FALSE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.7930 | 3.976 | TRUE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 43.7700 | 62.300 | FALSE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer() | 2.99900 | 49.000 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.30080 | 4.914 | FALSE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 1.83000 | 29.910 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.09323 | 1.523 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.06121 | 1.000 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm() | 0.18120 | 2.960 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 6.50900 | 106.300 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer() | 8.78400 | 78.660 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer(nAGQ = 0) | 1.02100 | 9.140 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | glmmTMB::glmmTMB() | 3.91600 | 35.070 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.22690 | 2.032 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.11170 | 1.000 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm() | 0.22710 | 2.033 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 7.98900 | 71.540 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer() | 6.74500 | 80.570 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.68500 | 8.183 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.52700 | 30.180 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.16310 | 1.948 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.08371 | 1.000 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm() | 0.50980 | 6.091 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 40.67000 | 485.800 | FALSE |
 
 ## models/penalized.csv
 

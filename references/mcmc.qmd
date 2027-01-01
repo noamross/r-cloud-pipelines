@@ -32,7 +32,7 @@ stopifnot(mem$identical_to_ref, csv(ch)$identical_to_ref, pl$identical_to_ref, c
 | Instead of MCMC | Leaves out |
 |---|---|
 | `mgcv::rmvn(n, coef(b), vcov(b))` for a `gam`: a normal approximation, accurate in many cases`r ffn("mc_gam_mh_when")` | skewness; uncertainty of the smoothing parameters, unless `vcov(b, unconditional = TRUE)`, which corrects for it`r ffn("mc_vcov_unconditional")`. With a log or logit link and large areas of zeroes it can become useless`r ffn("mc_gam_mh_zeroes")` |
-| Laplace approximation: `glmmTMB`, or your own model in `RTMB` without compilation`r ffn("mc_rtmb")` | priors (unless added), the shape of the posterior |
+| Laplace approximation: `glmmTMB` or `turboglmm` for mixed models (`models.md`), or your own model in `RTMB` without compilation`r ffn("mc_rtmb")` | priors (unless added), the shape of the posterior |
 | Stan's `$laplace()`, a normal approximation at the mode`r ffn("mc_laplace")`, or `$pathfinder()`, a variational method`r ffn("mc_pathfinder")` (neither measured here) | how good they are for your model: compare with a short MCMC run |
 
 `gam.mh()` against the normal approximation, largest difference at 200 points of the linear predictor, in posterior standard deviations (in brackets: two chains against the other two, which is chance alone):
@@ -158,4 +158,3 @@ list(
 - `gam.mh()` starts every chain at the fitted coefficients and takes no start values`r ffn("mc_gam_mh_start")`, so R-hat says less than with spread starts. Smoothing parameters are held fixed`r ffn("mc_gam_mh_sp_fixed")`, and the scale too`r ffn("mc_gam_mh_scale")`. `bam()` fits are not supported`r ffn("mc_gam_mh_bam")`.
 - mori shares vectors and lists; functions, formulas and environments are copied to each process`r ffn("mc_mori_types")`. The process that shared an object must keep it until all workers have it`r ffn("mc_mori_lifetime")`. A container has 64 MB of `/dev/shm` unless you raise it (`--shm-size`, `shared-inputs.md`).
 - Do not give a worker the model in `mirai_map(.args = )`: an error then looks like a hang (`parallelism.md`).
-- `turboglmm` (fast mixed models, not on CRAN yet`r ffn("mc_turboglmm")`) was not tested. For mixed models see `models.md`.

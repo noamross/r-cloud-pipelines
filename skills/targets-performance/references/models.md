@@ -136,12 +136,15 @@ Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random inter
 
 | function | one intercept | crossed | with slope | largest gap of a fixed effect, in standard errors | of a standard deviation |
 |:---|:---|:---|:---|:---|:---|
-| `lme4::glmer()` | 3.2 s | 9.2 s | 7.1 s | 0.00 | 0.0% |
-| `lme4::glmer(nAGQ = 0)` | 338 ms | 1.1 s | 703 ms | 2.12 | 0.1% |
-| `glmmTMB::glmmTMB()` | 1.9 s | 4.0 s | 2.8 s | 0.00 | 0.0% |
-| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 6.7 s | 8.1 s | 44 s | 2.35 | 5.0% |
+| `lme4::glmer()` | 3.0 s | 8.8 s | 6.7 s | 0.00 | 0.0% |
+| `lme4::glmer(nAGQ = 0)` | 301 ms | 1.0 s | 685 ms | 2.12 | 0.1% |
+| `glmmTMB::glmmTMB()` | 1.8 s | 3.9 s | 2.5 s | 0.00 | 0.0% |
+| `turboglmm::turboglmm(nAGQ = 1)` | 93 ms | 227 ms | 163 ms | 0.00 | 0.0% |
+| `turboglmm::turboglmm(nAGQ = 1), up to 4 threads` | 61 ms | 112 ms | 84 ms | 0.00 | 0.0% |
+| `turboglmm::turboglmm()` | 181 ms | 227 ms | 510 ms | 0.01 | 1.6% |
+| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 6.5 s | 8.0 s | 41 s | 2.35 | 5.0% |
 
-Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread; gaps against `glmer()`.
+Source: benchmark results `models/mixed.csv`, `models/mixed_data.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread, unless the name says more; gaps against `glmer()`. The second file has the data sets named below.
 
 ``` r
 fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
@@ -150,7 +153,17 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
 - `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes was also slower than `glmmTMB` (16x the time here): not suggested.
-- `turboglmm`, a new package that is not on CRAN[^3], was not tested.
+- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in 1/15 to 1/20 of the time of `glmmTMB`. On 12 models for data sets that come with `lme4` and `glmmTMB` (linear, yes/no, Poisson and negative binomial, with zero inflation, nested and crossed groups, and slopes) it reached the same log likelihood, and no fixed effect differed by more than 0.002 standard errors.
+
+``` r
+# once: pak::pak("jaredhuling/turboglmm@a99afaf")   it compiles C++
+fit <- turboglmm::turboglmm(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial, nAGQ = 1,
+  control = turboglmm::turboglmm_control(threads = 1))
+turboglmm::check_fit(fit)  # convergence, and whether the approximation is good enough
+```
+
+- `turboglmm` is young: version 0.0.1, first commit on 2026-12-25[^3], not on CRAN[^4]. Propose it where a model is fitted many times (simulation, bootstrap, a search for a model) or takes minutes, install a fixed commit, and fit the final model once with `glmmTMB` or `lme4` too. Its fits are not `merMod` objects: check what later targets call on them.
+- Two of its defaults differ. Without `nAGQ = 1` it fits some models again with quadrature, where it finds the approximation too rough[^5]. That is closer to the exact likelihood and a changed output (here up to 0.009 standard errors and 1.6% of a standard deviation). And it uses half of the physical cores, up to 8[^6]: set `threads = 1` in workers.
 
 ## In a pipeline
 
@@ -169,4 +182,10 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 
 [^2]: Source: <https://journal.r-project.org/articles/RJ-2021-001/index.html> (retrieved 2026-12-22; It utilizes memory-mapped files to store the massive data on the disk, only reading data into memory when necessary during model fitting.).
 
-[^3]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
+[^3]: Source: <https://github.com/jaredhuling/turboglmm/commits/main> (retrieved 2027-01-01; oldest of 71 commits: 2026-12-25T19:18:18Z (GitHub API)).
+
+[^4]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
+
+[^5]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Eligible models with one grouping factor and up to three random coefficients per level use quadrature if predicted changes reach 0.05 standard errors).
+
+[^6]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/R/threads.R> (retrieved 2027-01-01; The default is half of the physical cores, up to 8,).

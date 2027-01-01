@@ -23,7 +23,7 @@ Do these in order. Ask whether the answer needs MCMC. If it is a Stan or brms mo
 MCMC draws from the posterior. Often a cheaper approximation answers the same question. It is then a different output, so say which one you used.
 
 - A `gam` has a normal approximation ready: `mgcv::rmvn(n, coef(b), vcov(b))`. The help of `mgcv::gam.mh()` says that it is accurate in many cases`r cite("mc_gam_mh_when")`, and that with a log or logit link and large areas of zeroes it can become useless`r cite("mc_gam_mh_zeroes")`. It ignores skewness, and the uncertainty of the smoothing parameters unless you use `vcov(b, unconditional = TRUE)`, which corrects for it`r cite("mc_vcov_unconditional")`.
-- A Laplace approximation (`glmmTMB`, or your own model in `RTMB`, which needs no compiler`r cite("mc_rtmb")`) gives estimates and standard errors without priors or the shape of the posterior.
+- A Laplace approximation (`glmmTMB` or `turboglmm` for [mixed models](/faster/models.qmd#random-effects), or your own model in `RTMB`, which needs no compiler`r cite("mc_rtmb")`) gives estimates and standard errors without priors or the shape of the posterior.
 - Stan can sample a normal approximation at the mode`r cite("mc_laplace")` or fit a variational one with Pathfinder`r cite("mc_pathfinder")`. We did not measure either. Compare them with a short MCMC run on your model.
 
 How far the normal approximation was from `gam.mh()`, at 200 points of the fitted curve, in posterior standard deviations. The columns "chance" show how far two chains are from the other two.
