@@ -151,16 +151,16 @@ clean_build <- function(step, dir, library) {
   )
 }
 
-# How many of the results that the run vouches for differ from those of the clean build
-count_wrong <- function(dir, run, clean) {
+# How many of the results that the run vouches for differ from those of the clean build. `same` compares two results.
+count_wrong <- function(dir, run, clean, same = identical) {
   names <- intersect(names(clean$values), run$names)
   mine <- values_of(dir, names)
   sum(vapply(names, function(name) {
     right <- clean$values[[name]]
     got <- mine[[name]]
-    if (identical(got, right)) return(0L)
+    if (same(got, right)) return(0L)
     if (name != "by_group" || !is.list(got) || length(got) != length(right)) return(1L)
-    sum(!mapply(identical, unname(got), unname(right)))
+    sum(!mapply(same, unname(got), unname(right)))
   }, integer(1)))
 }
 
