@@ -54,7 +54,7 @@ run_obj <- function(x, tag, fcol, cols, n) {
     duck_select_1t = \() duck_read_q(sprintf("SELECT %s FROM read_parquet('%s')", paste(cs, collapse = ","), p0), 1))
   ref <- as.data.frame(x[, cs])
   same <- vapply(fns, \(f) { r <- as.data.frame(f()); isTRUE(all.equal(ref, r, check.attributes = FALSE)) }, NA)
-  mk <- bench::mark(exprs = setNames(lapply(names(fns), \(k) bquote(fns[[.(k)]]())), names(fns)), iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+  mk <- mark_clean(setNames(lapply(names(fns), \(k) bquote(fns[[.(k)]]())), names(fns)))
   rec(mk, paste0(tag, "_partial_cols"), same)
   # row filter
   for (rg in c(1e4, 122880, 1e6)) for (s in c("unsorted", "sorted")) {
@@ -67,7 +67,7 @@ run_obj <- function(x, tag, fcol, cols, n) {
       np_full_then_filter = \() { d <- nanoparquet::read_parquet(f); d[d[[fcol]] <= CUT, ] })
     if (rg == 122880 && s == "unsorted") ff$qs2_full_then_filter <- \() { d <- qs2::qs_read(qsf, nthreads = QT); d[d[[fcol]] <= CUT, ] }
     same <- vapply(ff, \(g) NROW(g()) == ref_n, NA)
-    mk <- bench::mark(exprs = setNames(lapply(names(ff), \(k) bquote(ff[[.(k)]]())), names(ff)), iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+    mk <- mark_clean(setNames(lapply(names(ff), \(k) bquote(ff[[.(k)]]())), names(ff)))
     rec(mk, sprintf("%s_partial_filter_rg%d_%s", tag, rg, s), same)
   }
   # peak memory (fresh processes)
