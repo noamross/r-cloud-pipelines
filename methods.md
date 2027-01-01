@@ -136,4 +136,4 @@ git fetch origin && Rscript site/render.R
 
 ## Sources
 
-523 limits, prices and other values and 815 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+523 limits, prices and other values and 817 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.

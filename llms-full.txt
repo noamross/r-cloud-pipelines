@@ -1904,17 +1904,19 @@ The step installs [rig](https://github.com/r-lib/rig), then R and binary package
 
 : What the step installs {.caption-top .table}
 
-| Input               | Meaning                                                                                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `working-directory` | folder with the lock file or `DESCRIPTION`                                                                                                |
-| `r-version`         | `release`, `devel`, `oldrel` or a number such as `4.5`. **If it is set, lock files are ignored** and the packages come from `DESCRIPTION` |
-| `packages`          | more packages, from CRAN, Bioconductor or GitHub (`owner/repository`), not pinned by the lock file                                        |
+| Input               | Meaning                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `working-directory` | folder with the lock file or `DESCRIPTION`                                                                                                                          |
+| `r-version`         | `release`, `devel`, `oldrel` or a number such as `4.5`. **If it is set, lock files are ignored** and the packages come from `DESCRIPTION`                           |
+| `packages`          | more packages, from CRAN, Bioconductor or GitHub (`owner/repository`), not pinned by the lock file                                                                  |
+| `cache`             | `auto`: keep packages that had to be compiled for later runs. The default branch saves them, others only read them. `true`: save on every branch. `false`: no cache |
 
 : The inputs of the step {.caption-top .table}
 
 * It works on Linux with glibc, macOS and Windows, and on `ubuntu-slim`. It stops on Alpine. In a job with `container:`, the image needs `bash`, `curl` and `jq`.
 * It installs neither Quarto nor Pandoc. For a `.qmd` add `quarto-dev/quarto-actions/setup@v2`, for R Markdown `r-lib/actions/setup-pandoc@v2`.
-* It has no cache step, because [a cache saves a few seconds at most](install.md#install-or-prebuild).
+* It caches only packages that had to be compiled, such as those from GitHub. For the others, [a cache saves a few seconds at most](install.md#install-or-prebuild).
+* With `DESCRIPTION` or `packages`, a package whose newest version has no binary yet comes in one of the two versions before it. To test against the newest versions, set `RIG_PREFER_BINARY: 'false'` under `env:` of the job. The reusable workflow for package checks has no such switch.
 * It is new and still beta. The tag `v0` moves to newer releases, which may change something. To pin it, put a commit SHA in place of `v0`.
 
 [Set up a repository](../reference/setup.md) shows the lock file and the other files around it. To check a package, use [the workflow for package checks](packages.md).
@@ -2924,8 +2926,9 @@ Then allow the hosts, merge into the default branch and start a new session.
 * The hook runs [at every start and resume](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions), so `setup.sh` skips what is there. It does nothing on your own computer: the command [stops unless the session is remote](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions).
 * A hook is cancelled after [10 min](https://code.claude.com/docs/en/cloud-environments#time-limits) unless it sets a `timeout`. The template sets one.
 * What a hook prints to standard output [goes into Claude's context](https://code.claude.com/docs/en/hooks). `setup.sh` sends its output to standard error for this reason.
-* A session with several repositories [loads no hooks](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions), and neither does a [cloud thread of a project](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions). Put `cd <repository> && bash setup.sh` into the environment's setup script instead. Claude [clones before it runs](https://code.claude.com/docs/en/web-quickstart); in which folder the script starts was not tried.
-* The setup script lives in Claude's settings. Its result is cached [if it takes about 5 minutes or less](https://code.claude.com/docs/en/cloud-environments#script-requirements). If it exits with an error, [the session fails or starts without what it installs](https://code.claude.com/docs/en/cloud-environments#script-requirements); add `|| true` if a session without R is better than none.
+* A session with several repositories [loads no hooks](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions), and neither does a [cloud thread of a project](https://code.claude.com/docs/en/cloud-environments#limitations-in-cloud-sessions). The environment's setup script is needed there.
+* **For a faster start, use the setup script as well.** It lives in Claude's settings: open the environment and put in `cd <repository> && bash setup.sh dev || true` (`templates/package` has no `dev`). Later sessions [start from a snapshot](https://code.claude.com/docs/en/cloud-environments#environment-caching) of its disk with [a fresh clone](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup). The hook then fills the project library from rig's cache in the home folder and downloads only what is new, so do not call `rig cache clean` there. Tried in a container that was treated like a session, not in a real one.
+* Claude [clones before it runs the setup script](https://code.claude.com/docs/en/web-quickstart); in which folder that starts was not tried. Its result is cached [if it takes about 5 minutes or less](https://code.claude.com/docs/en/cloud-environments#script-requirements). If it exits with an error, [the session fails or starts without what it installs](https://code.claude.com/docs/en/cloud-environments#script-requirements). This is what `|| true` is for.
 * Traffic goes through a proxy with its own certificate. A program that brings its own list of certificates fails with `self signed certificate in certificate chain`. Set `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt` for it.
 
 ### Copilot
@@ -5058,7 +5061,7 @@ git fetch origin && Rscript site/render.R
 
 ## Sources
 
-523 limits, prices and other values and 815 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
+523 limits, prices and other values and 817 claims were read from web pages, mostly those of the platforms, tools and packages themselves, 2026-11-02 to 2026-12-29. Each has its page, a quotation or the place on the page, and the date in [`data/sources/`](https://github.com/noamross/r-cloud-pipelines/tree/main/data/sources). Links in the text go to those pages. The numbers on this site are computed from the files when it is built.
 
 ---
 title: All benchmarks, and whether they worked
