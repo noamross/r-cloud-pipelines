@@ -107,13 +107,17 @@ table_md(
   history_table(changed_ways),
   paste(
     "Targets built, and results that differ from a clean build, in one project with about", history_need$targets[1], "targets. \"Needed\": what has to be built by somebody who remembers every result ever made, or only the newest one of each target. The cache was imitated on one computer.",
-    measured(history, "history.csv")
+    measured(history, "history.csv"),
+    "GitHub itself gave the same numbers in the first", max(history_github$step), "steps of", n_distinct(history_github$way), "ways.",
+    measured(history_github, "history_github.csv")
   ),
   align = "llrrrrr"
 )
 ```
 
 A key from file hashes starts from nothing after a change. With `restore-keys` it starts from the newest entry, but `actions/cache` saves nothing after a failed run. It noticed the new version of the package only because the code of that package lies in the same repository. With the metadata of \{tarchive\} in git, the run after a merge and the run at an old commit built nothing, if the commit contains its metadata. With the metadata in the Actions cache, \{tarchive\} built as much as `targets-store`: \{targets\} decides by the metadata what to build.
+
+A kept result can differ in its last digits from a new one. GitHub's jobs ran on `r n_distinct(history_github$processor)` kinds of processor, and `r length(other_digits_on)` of them gave other last digits for the same regression. Compare results with a tolerance, for example with `all.equal()`.
 
 ## What each way costs in seconds
 

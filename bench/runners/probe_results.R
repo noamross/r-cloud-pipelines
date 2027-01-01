@@ -20,7 +20,8 @@ runs <- c(
   "51852153470", # store, with uploads in parallel blocks
   "51853053879", # keep, with uploads in parallel blocks
   "51853605847", # keep
-  "51853605838" # net, with iroh
+  "51853605838", # net, with iroh
+  "53166187248" # history
 )
 first <- \(text, pattern) sub(pattern, "", grep(pattern, text, value = TRUE)[1])
 read_job <- function(text, run_id, job) {
@@ -127,8 +128,8 @@ rows(
 
 # The job "history" of bench-stores.yml. Add its run to `runs` above.
 if (any(startsWith(lines$line, "HIST|"))) {
-  rows("HIST", c("way", "step", "built", "skipped", "failed", "wrong", "mb_store", "other_digits", "cpu")) |>
-    select(run_id, way, step, built, skipped, failed, wrong, mb_store, other_digits, cpu) |>
+  rows("HIST", c("way", "step", "built", "skipped", "failed", "wrong", "mb_store", "other_digits", "processor")) |>
+    select(run_id, way, step, built, skipped, failed, wrong, mb_store, other_digits, processor) |>
     arrange(run_id, way, step) |>
     save("history_github.csv", "../stores/results")
 }

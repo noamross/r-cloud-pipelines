@@ -108,7 +108,9 @@ A pipeline of about `r history_need$targets[1]` targets went through `r length(s
 tbl(history_table(history_ways))
 ```
 
-The cache of GitHub and the actions were imitated on one computer, with GitHub's rules for which entry a run gets`r ffn("gha_cache_match_order")`, which of several is the newest one`r ffn("gha_cache_newest_match")`, when `actions/cache` saves`r ffn("gha_cache_saved_on_success")`, and what other branches see`r ffn("gha_cache_scope")`. `r measured(history, "history.csv")`
+The cache of GitHub and the actions were imitated on one computer, with GitHub's rules for which entry a run gets`r ffn("gha_cache_match_order")`, which of several is the newest one`r ffn("gha_cache_newest_match")`, when `actions/cache` saves`r ffn("gha_cache_saved_on_success")`, and what other branches see`r ffn("gha_cache_scope")`. `r measured(history, "history.csv")` GitHub itself gave the same numbers: `r nrow(history_github)` jobs ran the first `r max(history_github$step)` steps for `r n_distinct(history_github$way)` of the ways. `r measured(history_github, "history_github.csv")`
+
+A kept result can differ in its last digits from a new one: of the `r n_distinct(history_github$processor)` kinds of processor in these jobs, `r length(other_digits_on)` gave other last digits for one regression. Compare results with a tolerance (`all.equal()`).
 
 Not imitated: the size limit, the removal of old entries, and compression, so the cache of GitHub holds less than the sizes below.
 
