@@ -9,6 +9,7 @@ ch <- "mcmc/results/chains.csv"; mem <- "mcmc/results/chains_linux.csv"; dg <- "
 st <- "mcmc/results/stan.csv"; pl <- "mcmc/results/pipeline.csv"; er <- "mcmc/results/chains_errors.csv"
 t_ch <- "4 chains of 1,000 draws, Poisson GAM, 10,000 rows"; t_mem <- "memory: 4 chains, Gaussian GAM, 300,000 rows"
 serial <- "gam.mh(), one chain after the other"; sent <- "4 mirai workers, model sent"; both <- "4 mirai workers, model and model matrix shared"
+compared <- with(rows_of(st), length(unique(platform[grepl("stanli", method) & !is.na(max_gap_sd)]))); stopifnot(compared > 0)
 here <- function(file) { d <- rows_of(file); d[d$platform == ref_platform(d), ] }
 fmt_mb <- function(mb) ifelse(mb >= 1000, sprintf("%.1f GB", mb / 1000), sprintf("%.0f MB", mb))
 e <- here(er); e$way <- ifelse(grepl(".args", e$method, fixed = TRUE), "args", ifelse(grepl("by name", e$method), "named", "mirai"))
@@ -40,7 +41,7 @@ With many counts the two agreed about as well as the chains agree with each othe
 
 ## Stan and brms: stanli
 
-[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`. It is young, and its draws are not those of CmdStan. The evidence here is three small models on `r if (is_local(st)) "one computer" else paste(platforms_in(st), "platforms")`, with posterior means compared with those of rstan. Before you switch, run your own model once with both and compare.
+[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`. It is young, and its draws are not those of CmdStan. The evidence here is three small models on `r if (compared == 1) "one computer" else paste(compared, "platforms")`, with posterior means compared with those of rstan. Before you switch, run your own model once with both and compare.
 
 ```{r}
 d <- here(st)
