@@ -244,20 +244,20 @@ Source: benchmark results `compiled/compile.csv` (Darwin arm64, 12 cores, R 4.6.
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| one function, the first time | 1 | Rcpp::cppFunction() | 2.1490000 | 1.598 | TRUE |
-| one function, the first time | 1 | cpp11::cpp_function() | 1.7290000 | 1.286 | TRUE |
-| one function, the first time | 1 | quickr::quick() | 1.3440000 | 1.000 | TRUE |
-| one function, the first time | 1 | a package: R CMD INSTALL, then library() | 4.2240000 | 3.142 | TRUE |
-| the same code again in the same session | 1 | Rcpp::cppFunction() | 0.0035210 | 57.580 | TRUE |
-| the same code again in the same session | 1 | cpp11::cpp_function() | 1.4730000 | 24080.000 | TRUE |
-| the same code again in the same session | 1 | quickr::quick() | 1.4350000 | 23470.000 | TRUE |
-| the same code again in the same session | 1 | a package: R CMD INSTALL, then library() | 0.0000612 | 1.000 | TRUE |
-| the same function in a new session | 1 | Rcpp::cppFunction() | 2.7210000 | 46.000 | TRUE |
-| the same function in a new session | 1 | cpp11::cpp_function() | 1.5840000 | 26.780 | TRUE |
-| the same function in a new session | 1 | quickr::quick() | 2.0730000 | 35.040 | TRUE |
-| the same function in a new session | 1 | a package: R CMD INSTALL, then library() | 0.0591500 | 1.000 | TRUE |
-| in a new session, with a cache folder that lasts | 1 | Rcpp::cppFunction() | 0.0833400 | 1.000 | TRUE |
-| in a new session, with a cache folder that lasts | 1 | a package: R CMD INSTALL, then library() | 0.0970800 | 1.165 | TRUE |
+| one function, the first time | 1 | Rcpp::cppFunction() | 1.2730000 | 1.509 | TRUE |
+| one function, the first time | 1 | cpp11::cpp_function() | 0.9015000 | 1.069 | TRUE |
+| one function, the first time | 1 | quickr::quick() | 0.8436000 | 1.000 | TRUE |
+| one function, the first time | 1 | a package: R CMD INSTALL, then library() | 2.5700000 | 3.046 | TRUE |
+| the same code again in the same session | 1 | Rcpp::cppFunction() | 0.0024530 | 93.960 | TRUE |
+| the same code again in the same session | 1 | cpp11::cpp_function() | 0.7490000 | 28690.000 | TRUE |
+| the same code again in the same session | 1 | quickr::quick() | 0.6934000 | 26560.000 | TRUE |
+| the same code again in the same session | 1 | a package: R CMD INSTALL, then library() | 0.0000261 | 1.000 | TRUE |
+| the same function in a new session | 1 | Rcpp::cppFunction() | 1.2190000 | 33.280 | TRUE |
+| the same function in a new session | 1 | cpp11::cpp_function() | 0.8919000 | 24.360 | TRUE |
+| the same function in a new session | 1 | quickr::quick() | 0.8298000 | 22.660 | TRUE |
+| the same function in a new session | 1 | a package: R CMD INSTALL, then library() | 0.0366200 | 1.000 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | Rcpp::cppFunction() | 0.0364800 | 1.011 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | a package: R CMD INSTALL, then library() | 0.0361000 | 1.000 | TRUE |
 
 ## compiled/loops.csv
 
@@ -265,38 +265,38 @@ Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2;
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | loop in R | 0.084130 | 65.360 | TRUE |
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | next event by findInterval(), all persons at once | 0.023340 | 18.130 | TRUE |
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | collapse::ffirst() in passes over all persons | 0.034020 | 26.430 | TRUE |
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | Rcpp | 0.002149 | 1.670 | TRUE |
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | cpp11 | 0.002153 | 1.673 | TRUE |
-| events 30 days apart, 100,000 persons with 10 events each | 1000000 | quickr | 0.001287 | 1.000 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | loop in R | 0.083690 | 56.680 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | next event by findInterval(), all persons at once | 0.039670 | 26.870 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | collapse::ffirst() in passes over all persons | 1.559000 | 1056.000 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | Rcpp | 0.002321 | 1.572 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | cpp11 | 0.002367 | 1.603 | TRUE |
-| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | quickr | 0.001476 | 1.000 | TRUE |
-| dynamic time warping, two series of 2,000 values | 2000 | loop in R | 1.239000 | 190.200 | TRUE |
-| dynamic time warping, two series of 2,000 values | 2000 | vectorized along the diagonals | 0.124400 | 19.100 | TRUE |
-| dynamic time warping, two series of 2,000 values | 2000 | Rcpp | 0.017890 | 2.747 | TRUE |
-| dynamic time warping, two series of 2,000 values | 2000 | cpp11 | 0.010710 | 1.644 | TRUE |
-| dynamic time warping, two series of 2,000 values | 2000 | quickr | 0.006514 | 1.000 | TRUE |
-| 2,000 epidemics over 300 days | 2000 | loop in R | 0.116200 | 11.870 | TRUE |
-| 2,000 epidemics over 300 days | 2000 | loop over days, all runs at once | 0.009797 | 1.000 | TRUE |
-| 2,000 epidemics over 300 days | 2000 | Rcpp | 0.012100 | 1.235 | TRUE |
-| 2,000 epidemics over 300 days | 2000 | cpp11 | 0.011940 | 1.219 | TRUE |
-| 2,000 epidemics over 300 days | 2000 | quickr | 0.013590 | 1.387 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | one colSums() per person | 0.420700 | 26.140 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | one crossprod() per answer level | 0.435900 | 27.090 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | Rcpp | 0.016410 | 1.019 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | cpp11 | 0.016090 | 1.000 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | quickr | 0.076430 | 4.750 | TRUE |
-| share of equal answers, all pairs of 1,500 people | 1500 | quickr with OpenMP, up to 4 threads | 0.109300 | 6.794 | TRUE |
-| split 200,000 strings into named vectors | 200000 | strsplit() and lapply() | 1.274000 | 16.770 | TRUE |
-| split 200,000 strings into named vectors | 200000 | stringi, one split of all strings | 0.237900 | 3.130 | TRUE |
-| split 200,000 strings into named vectors | 200000 | Rcpp | 0.076000 | 1.000 | TRUE |
-| split 200,000 strings into named vectors | 200000 | cpp11 | 0.619600 | 8.152 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | loop in R | 0.077200 | 66.260 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | next event by findInterval(), all persons at once | 0.032460 | 27.860 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | collapse::ffirst() in passes over all persons | 0.028810 | 24.730 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | Rcpp | 0.001996 | 1.713 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | cpp11 | 0.001928 | 1.655 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | quickr | 0.001165 | 1.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | loop in R | 0.073470 | 58.280 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | next event by findInterval(), all persons at once | 0.032150 | 25.500 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | collapse::ffirst() in passes over all persons | 1.368000 | 1085.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | Rcpp | 0.002103 | 1.669 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | cpp11 | 0.002116 | 1.679 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | quickr | 0.001261 | 1.000 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | loop in R | 1.117000 | 190.500 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | vectorized along the diagonals | 0.128300 | 21.880 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | Rcpp | 0.016000 | 2.730 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | cpp11 | 0.018340 | 3.128 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | quickr | 0.005863 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop in R | 0.107400 | 13.150 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop over days, all runs at once | 0.008168 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | Rcpp | 0.010720 | 1.312 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | cpp11 | 0.010640 | 1.303 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | quickr | 0.012620 | 1.545 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one colSums() per person | 0.363400 | 23.800 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one crossprod() per answer level | 0.358600 | 23.480 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | Rcpp | 0.015490 | 1.014 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | cpp11 | 0.015270 | 1.000 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr | 0.068400 | 4.479 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr with OpenMP, up to 4 threads | 0.074670 | 4.890 | TRUE |
+| split 200,000 strings into named vectors | 200000 | strsplit() and lapply() | 0.998900 | 15.670 | TRUE |
+| split 200,000 strings into named vectors | 200000 | stringi, one split of all strings | 0.234500 | 3.679 | TRUE |
+| split 200,000 strings into named vectors | 200000 | Rcpp | 0.063730 | 1.000 | TRUE |
+| split 200,000 strings into named vectors | 200000 | cpp11 | 0.579500 | 9.092 | TRUE |
 
 ## compiled/shared.csv
 
@@ -304,82 +304,83 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.111 |
-| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.185 |
-| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.018 |
-| mori, reads, in the process that shares | 2e+07 | quickr | 0.050 |
-| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.128 |
-| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.181 |
-| mori, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.023 |
-| mori, reads, in a worker | 2e+07 | quickr | 0.043 |
+| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.106 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.166 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.022 |
+| mori, reads, in the process that shares | 2e+07 | quickr | 0.042 |
+| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.104 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.170 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.021 |
+| mori, reads, in a worker | 2e+07 | quickr | 0.054 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.000 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.037 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.033 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mori, writes, in the process that shares | 2e+07 | cpp11, doubles | NA |
-| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.046 |
-| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.036 |
-| mori, writes, in the process that shares | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.134 |
-| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.047 |
-| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.087 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.030 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.015 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.038 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.023 |
+| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.068 |
 | mori, writes, in the process that shares | 2e+07 | quickr, returns one value of x | NA |
 | mori, writes, in a worker | 2e+07 | Rcpp, NumericVector | NA |
 | mori, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | NA |
-| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.052 |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.035 |
 | mori, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mori, writes, in a worker | 2e+07 | cpp11, doubles | NA |
-| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.052 |
-| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.026 |
-| mori, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.059 |
-| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.028 |
-| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.078 |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.043 |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.022 |
+| mori, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.037 |
+| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.022 |
+| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.067 |
 | mori, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
 | ordinary vector, writes | 2e+07 | Rcpp, NumericVector | 0.000 |
 | ordinary vector, writes | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.038 |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.021 |
 | ordinary vector, writes | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | ordinary vector, writes | 2e+07 | cpp11, doubles | NA |
-| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.040 |
+| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.026 |
 | ordinary vector, writes | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.000 |
-| ordinary vector, writes | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.046 |
+| ordinary vector, writes | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.032 |
 | ordinary vector, writes | 2e+07 | quickr, returns x | 0.000 |
-| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.064 |
+| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.029 |
 | ordinary vector, writes | 2e+07 | quickr, returns one value of x | NA |
-| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.109 |
-| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.194 |
-| mizu, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.022 |
-| mizu, reads, in a worker | 2e+07 | quickr | 0.095 |
+| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.101 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.169 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.021 |
+| mizu, reads, in a worker | 2e+07 | quickr | 0.039 |
 | mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector | 0.000 |
 | mizu, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.049 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.031 |
 | mizu, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mizu, writes, in a worker | 2e+07 | cpp11, doubles | NA |
-| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.049 |
-| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.023 |
-| mizu, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.114 |
-| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.024 |
-| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.083 |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.034 |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.022 |
+| mizu, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.034 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.030 |
+| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.072 |
 | mizu, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
 | mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector | 0.000 |
-| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.020 |
-| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles | 0.017 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.018 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles | 0.020 |
 | mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.000 |
-| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.017 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.019 |
 
 ## compiled/targets.csv
 
 Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
 
-| task | n | method | runs_main | runs_worker | skips | reruns | worker_compiles | next_run_compiles | error |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
-| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
-| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | the first | the first |  |
-| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | the first | none |  |
-| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | none | none |  |
-| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | none | none |  |
-| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | none | none |  |
-| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | both | both |  |
+| task | n | method | runs_main | runs_worker | skips | reruns | older_file | worker_compiles | next_run_compiles | error |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | NA | the first | the first |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | FALSE | the first | none |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder per content | TRUE | TRUE | TRUE | TRUE | TRUE | the first | none |  |
+| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | NA | both | both |  |
 
 ## docker/b7_duckdb_spill.csv
 
@@ -1618,13 +1619,13 @@ Source: benchmark results `optimize/curves.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| 1,000 logistic curves of 12 points | 1000 | nls() with SSlogis() | 1.84600 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | nls(), one start for all curves | 0.50930 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | minpack.lm::nlsLM(), same start | 0.47310 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | gslnls::gsl_nls(), same start | 0.58960 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | optim() on the sum of squares, same start | 0.27910 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | optim(method = "BFGS") on the sum of squares | 0.39570 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | Levenberg-Marquardt, all curves as matrices (hand-written) | 0.05816 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | nls() with SSlogis() | 1.28400 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | nls(), one start for all curves | 0.44500 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | minpack.lm::nlsLM(), same start | 0.33520 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | gslnls::gsl_nls(), same start | 0.46590 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim() on the sum of squares, same start | 0.23510 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim(method = "BFGS") on the sum of squares | 0.38620 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | Levenberg-Marquardt, all curves as matrices (hand-written) | 0.05317 | FALSE |
 
 ## optimize/linear.csv
 
@@ -1632,35 +1633,35 @@ Source: benchmark results `optimize/linear.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | highs::highs_solve() | 2.801e-02 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | Rglpk::Rglpk_solve_LP() | 9.466e-02 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp() | 6.789e-02 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp.transport() | 5.133e-02 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | ROI::ROI_solve() with highs | 3.549e-02 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | CVXR::psolve(), default solver | 1.454e-01 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | highs::highs_solve(), gap 1% | 6.658e-01 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit | 9.854e+00 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | lpSolve::lp(), no gap to set, 10 s limit | 1.078e+01 | FALSE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | ROI::ROI_solve() with highs, gap 1% | 6.574e-01 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | CVXR::psolve() with highs, gap 1% | 6.350e-01 | TRUE |
-| portfolio of 30 assets (quadratic) | 30 | quadprog::solve.QP() | 6.000e-05 | TRUE |
-| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), default tolerances | 3.796e-04 | FALSE |
-| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), tolerances 1e-9 | 4.118e-04 | TRUE |
-| portfolio of 30 assets (quadratic) | 30 | clarabel::clarabel() | 4.531e-04 | TRUE |
-| portfolio of 30 assets (quadratic) | 30 | highs::highs_solve() | 5.748e-04 | TRUE |
-| portfolio of 30 assets (quadratic) | 30 | CVXR::psolve(), default solver | 1.277e-03 | TRUE |
-| portfolio of 100 assets (quadratic) | 100 | quadprog::solve.QP() | 1.860e-03 | TRUE |
-| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), default tolerances | 1.359e-03 | FALSE |
-| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), tolerances 1e-9 | 3.270e-03 | TRUE |
-| portfolio of 100 assets (quadratic) | 100 | clarabel::clarabel() | 2.848e-03 | TRUE |
-| portfolio of 100 assets (quadratic) | 100 | highs::highs_solve() | 1.251e-03 | TRUE |
-| portfolio of 100 assets (quadratic) | 100 | CVXR::psolve(), default solver | 2.944e-03 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | quadprog::solve.QP() | 6.124e-02 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), default tolerances | 1.472e-02 | FALSE |
-| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), tolerances 1e-9 | 3.859e-02 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | clarabel::clarabel() | 4.251e-02 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | highs::highs_solve() | 6.661e-03 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | CVXR::psolve(), default solver | 2.979e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | highs::highs_solve() | 2.609e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | Rglpk::Rglpk_solve_LP() | 9.003e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp() | 6.066e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp.transport() | 5.032e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | ROI::ROI_solve() with highs | 3.855e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | CVXR::psolve(), default solver | 1.336e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | highs::highs_solve(), gap 1% | 6.168e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit | 9.852e+00 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | lpSolve::lp(), no gap to set, 10 s limit | 1.081e+01 | FALSE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | ROI::ROI_solve() with highs, gap 1% | 6.118e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | CVXR::psolve() with highs, gap 1% | 6.021e-01 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | quadprog::solve.QP() | 5.450e-05 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), default tolerances | 3.515e-04 | FALSE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), tolerances 1e-9 | 3.885e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | clarabel::clarabel() | 4.278e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | highs::highs_solve() | 5.382e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | CVXR::psolve(), default solver | 1.205e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | quadprog::solve.QP() | 1.767e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), default tolerances | 1.288e-03 | FALSE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), tolerances 1e-9 | 3.151e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | clarabel::clarabel() | 2.928e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | highs::highs_solve() | 1.850e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | CVXR::psolve(), default solver | 2.681e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | quadprog::solve.QP() | 5.682e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), default tolerances | 1.352e-02 | FALSE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), tolerances 1e-9 | 3.648e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | clarabel::clarabel() | 4.165e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | highs::highs_solve() | 6.285e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | CVXR::psolve(), default solver | 2.800e-02 | TRUE |
 
 ## optimize/smooth.csv
 
@@ -1668,87 +1669,87 @@ Source: benchmark results `optimize/smooth.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | survival::survreg() | 0.057880 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim() as most write it, default limits | 0.127500 | FALSE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") as most write it, default limits | 0.223300 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() as most write it, default limits | 0.092970 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "Nelder-Mead") | 1.840000 | FALSE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") | 0.224200 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient | 0.054840 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient, parscale | 0.132700 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "L-BFGS-B"), gradient | 0.060700 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() | 0.112900 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), gradient | 0.035640 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlm() | 0.148700 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | ucminf::ucminf(), gradient | 0.059390 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nloptr LBFGS, gradient | 0.031760 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | lbfgs::lbfgs(), gradient | 0.051520 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | gradient descent, fixed step (hand-written) | 0.117400 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | Newton without safeguards (hand-written) | 0.125800 | FALSE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() | 0.246800 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() with Hessian | 0.671600 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective | 0.235000 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.072020 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), Rcpp objective and gradient | 0.024640 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | survival::survreg() | 0.148300 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim() as most write it, default limits | 0.177300 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") as most write it, default limits | 0.571300 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() as most write it, default limits | 1.692000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "Nelder-Mead") | 29.510000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") | 0.544400 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient | 0.310500 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient, parscale | 0.320500 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "L-BFGS-B"), gradient | 2.897000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() | 11.200000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), gradient | 1.089000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlm() | 0.336300 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | ucminf::ucminf(), gradient | 0.010320 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nloptr LBFGS, gradient | 0.021960 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | lbfgs::lbfgs(), gradient | 1.468000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | gradient descent, fixed step (hand-written) | 10.450000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | Newton without safeguards (hand-written) | 0.685200 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() | 4.725000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 5.407000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective | 0.522600 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.249200 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), Rcpp objective and gradient | 0.730500 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | survival::survreg() | 0.134000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim() as most write it, default limits | 0.165900 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") as most write it, default limits | 2.724000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() as most write it, default limits | 0.477100 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "Nelder-Mead") | 24.070000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") | 2.546000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient | 0.201600 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient, parscale | 0.203300 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "L-BFGS-B"), gradient | 0.030790 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() | 0.481500 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), gradient | 0.029460 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlm() | 1.262000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | ucminf::ucminf(), gradient | 0.155400 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nloptr LBFGS, gradient | 0.051920 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | lbfgs::lbfgs(), gradient | 0.062970 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | gradient descent, fixed step (hand-written) | 0.178800 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | Newton without safeguards (hand-written) | 0.706900 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() | 0.273700 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 2.838000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective | 2.301000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.180500 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), Rcpp objective and gradient | 0.024220 | TRUE |
-| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb() | 0.014250 | TRUE |
-| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb(), gradient | 0.005874 | TRUE |
-| Weibull, 10,000 rows, 5 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.034420 | TRUE |
-| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb() | 0.047690 | TRUE |
-| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb(), gradient | 0.009008 | TRUE |
-| Weibull, 10,000 rows, 12 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.074240 | TRUE |
-| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb() | 0.124400 | TRUE |
-| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb(), gradient | 0.018170 | TRUE |
-| Weibull, 10,000 rows, 25 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.151800 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb() | 0.479200 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb(), gradient | 0.030670 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.286200 | TRUE |
-| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb() | 2.023000 | TRUE |
-| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb(), gradient | 0.064900 | TRUE |
-| Weibull, 10,000 rows, 100 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.607000 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | survival::survreg() | 0.104300 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim() as most write it, default limits | 0.122300 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") as most write it, default limits | 0.216600 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() as most write it, default limits | 0.084020 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "Nelder-Mead") | 1.516000 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") | 0.205500 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient | 0.050380 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient, parscale | 0.050340 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "L-BFGS-B"), gradient | 0.018800 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() | 0.080840 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), gradient | 0.022600 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlm() | 0.099620 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | ucminf::ucminf(), gradient | 0.043830 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nloptr LBFGS, gradient | 0.024890 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | lbfgs::lbfgs(), gradient | 0.035560 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | gradient descent, fixed step (hand-written) | 0.090920 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | Newton without safeguards (hand-written) | 0.082180 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() | 0.163800 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() with Hessian | 0.483200 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective | 0.186400 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.044430 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), Rcpp objective and gradient | 0.018550 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | survival::survreg() | 0.104400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim() as most write it, default limits | 0.147400 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") as most write it, default limits | 0.445400 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() as most write it, default limits | 1.230000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "Nelder-Mead") | 25.220000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") | 0.449000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient | 0.257600 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient, parscale | 0.218200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "L-BFGS-B"), gradient | 2.369000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() | 9.166000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), gradient | 0.874300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlm() | 0.158500 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | ucminf::ucminf(), gradient | 0.007078 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nloptr LBFGS, gradient | 0.015710 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | lbfgs::lbfgs(), gradient | 1.149000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | gradient descent, fixed step (hand-written) | 8.825000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | Newton without safeguards (hand-written) | 0.600900 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() | 4.273000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 4.607000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective | 0.535700 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.270300 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), Rcpp objective and gradient | 0.674500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | survival::survreg() | 0.167300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim() as most write it, default limits | 0.147700 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") as most write it, default limits | 2.193000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() as most write it, default limits | 0.444800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "Nelder-Mead") | 21.620000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") | 2.227000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient | 0.194200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient, parscale | 0.186400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "L-BFGS-B"), gradient | 0.028790 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() | 0.447600 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), gradient | 0.027600 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlm() | 1.165000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | ucminf::ucminf(), gradient | 0.151800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nloptr LBFGS, gradient | 0.048850 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | lbfgs::lbfgs(), gradient | 0.061410 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | gradient descent, fixed step (hand-written) | 0.167800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | Newton without safeguards (hand-written) | 0.644800 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() | 0.253100 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 2.237000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective | 2.150000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.170200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), Rcpp objective and gradient | 0.023750 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb() | 0.017100 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb(), gradient | 0.007156 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.045040 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb() | 0.060580 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb(), gradient | 0.011070 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.085110 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb() | 0.169100 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb(), gradient | 0.022120 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.173400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb() | 0.471100 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb(), gradient | 0.028540 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.277500 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb() | 1.971000 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb(), gradient | 0.060950 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.610600 | TRUE |
 
 ## optimize/special.csv
 
@@ -1756,25 +1757,25 @@ Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | loop over margins with collapse::fsum(), warm start | 0.0410900 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | the same loop, cold start | 0.0350800 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | ipfp::ipfp() | 1.5370000 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with nloptr LBFGS, warm start | 0.1636000 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with lbfgs::lbfgs(), warm start | 0.2785000 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0022950 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0007033 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0217300 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.2119000 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.0953500 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.0592300 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0201000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0052960 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0031390 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0969200 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.9231000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.1167000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.1426000 | TRUE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0578800 | FALSE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | loop over margins with collapse::fsum(), warm start | 0.0294400 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | the same loop, cold start | 0.0297000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | ipfp::ipfp() | 1.3280000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with nloptr LBFGS, warm start | 0.1528000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with lbfgs::lbfgs(), warm start | 0.2594000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0022040 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0006984 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0201500 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.2004000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.0900400 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.0566300 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0186600 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0050580 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0029870 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0912000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.8747000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.1174000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.1429000 | TRUE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0575300 | FALSE |
 
 ## remote/b12.csv
 
