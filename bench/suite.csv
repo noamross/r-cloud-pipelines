@@ -72,7 +72,7 @@ repeatable/r2_platforms.R,repeatable,,2,1,1,1,TRUE,,hashes compared across platf
 tests/test_scripts.R,tests,,3,1,3,1,TRUE,,every script the skill ships on a small pipeline; no timing
 tests/test_runner.R,tests,,2,1,3,1,TRUE,,the runner stops its own processes only; no timing
 mcmc/h1_chains.R,mcmc,,6,4,10,2,TRUE,,chains of gam.mh; memory case on Linux only; 4 processes
-mcmc/h2_stan.R,mcmc,,5,4,6,5,TRUE,,rstan and cmdstanr compile C++; cmdstanr and stanli skip where CmdStan or the runtime is missing
+mcmc/h2_stan.R,mcmc,,6,4,10,5,TRUE,,rstan and cmdstanr compile C++; cmdstanr and stanli skip where CmdStan or the runtime is missing
 mcmc/h3_pipeline.R,mcmc,,5,4,6,2,TRUE,,targets pipelines with 4 processes
 models/m8_mixed.R,models,,3,1,4,4,TRUE,,bam() with random slopes is slow
 web/w1_many.R,web,,3,2,3,3,TRUE,,requests go to a server on the same computer
