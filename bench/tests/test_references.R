@@ -36,8 +36,15 @@ cases <- list(
     build(block("compiled-code", "compiles once in each R session"), "list(tar_target(a, total(c(1.5, 2, 3))))"); stopifnot(tar_read(a) == 6.5)
   },
   "Rcpp: compiled-code, code in a file and a cache folder" = function() {
-    dir.create("src"); writeLines(c("#include <Rcpp.h>", "// [[Rcpp::export]]", "double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; return s; }"), "src/total.cpp")
-    build(block("compiled-code", "sum_file <- function")); stopifnot(tar_read(sum_x) == sum(1:1000), length(list.files("cpp_cache", recursive = TRUE)) > 0)
+    dir.create("src"); source_of <- \(times) writeLines(sub("return s;", sprintf("return %d * s;", times), block("compiled-code", "src/total.cpp", "cpp"), fixed = TRUE), "src/total.cpp")
+    source_of(1); code <- block("compiled-code", "sum_file <- function"); build(code); stopifnot(tar_read(sum_x) == sum(1:1000))
+    source_of(2); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 2 * sum(1:1000), !"sum_x" %in% build(code))
+  },
+  "cpp11, decor, brio, desc: compiled-code, a copy of a column in two steps" = function() {
+    code <- paste(block("compiled-code", "first_to_42", "cpp"), collapse = "\n")
+    e <- new.env(); cpp11::cpp_function(code, env = e); d <- data.frame(a = c(1, 2)); stopifnot(e$first_to_42(d) == 42, d$a == c(1, 2))
+    cpp11::cpp_function(sub("cpp11::data_frame d", "cpp11::list d", sub('d["a"]', "d[0]", code, fixed = TRUE), fixed = TRUE), env = e)
+    l <- list(c(1, 2)); stopifnot(e$first_to_42(l) == 42, l[[1]] == c(1, 2))
   },
   "Rcpp: compiled-code, a package and its sources" = function() {
     dir.create("mypkg/src", recursive = TRUE); dir.create("lib")
@@ -50,8 +57,9 @@ cases <- list(
     old <- .libPaths(); env <- Sys.getenv("R_LIBS"); on.exit({ .libPaths(old); Sys.setenv(R_LIBS = env) })
     .libPaths(c(normalizePath("lib"), old)); Sys.setenv(R_LIBS = libs) # tar_make() and R CMD INSTALL find mypkg
     install(); build(code); stopifnot(tar_read(sum_x) == sum(1:1000))
-    write(2); install()
-    stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 2 * sum(1:1000))
+    Sys.sleep(1.1); write(2)  # file times in whole seconds on some systems
+    stopifnot(inherits(try(build(code), silent = TRUE), "try-error"), tar_read(sum_x) == sum(1:1000))
+    install(); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 2 * sum(1:1000))
   },
   "nanoparquet: iteration, content hash in the file name" = function() {
     code <- as_pipeline(block("iteration", "tools::md5sum")); build("make_big <- function() data.frame(x = 1:3)", code); one <- tar_read(big_file)

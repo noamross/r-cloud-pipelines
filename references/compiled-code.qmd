@@ -5,32 +5,23 @@ skills: targets-performance
 # Compiled code
 
 ```{r}
-source("_helpers.R")
-lp <- "compiled/results/loops.csv"; cp <- csv("compiled/results/compile.csv"); sh <- csv("compiled/results/shared.csv"); tg <- csv("compiled/results/targets.csv")
-code <- function(v) paste0("`", v, "`")
-t_few <- "events 30 days apart, 100,000 persons with 10 events each"; t_many <- "events 30 days apart, 1,000 persons with 1,000 events each"
-t_dtw <- "dynamic time warping, two series of 2,000 values"; t_sir <- "2,000 epidemics over 300 days"
+source("_helpers.R"); lp <- "compiled/results/loops.csv"; cp <- csv("compiled/results/compile.csv"); sh <- csv("compiled/results/shared.csv"); tg <- csv("compiled/results/targets.csv"); code <- function(v) paste0("`", v, "`")
+t_few <- "events 30 days apart, 100,000 persons with 10 events each"; t_many <- "events 30 days apart, 1,000 persons with 1,000 events each"; t_dtw <- "dynamic time warping, two series of 2,000 values"; t_sir <- "2,000 epidemics over 300 days"
 t_pair <- "share of equal answers, all pairs of 1,500 people"; t_str <- "split 200,000 strings into named vectors"
-s <- function(t, m) pick(csv(lp), task = t, method = m); passes <- "collapse::ffirst() in passes over all persons"; omp <- "quickr with OpenMP, up to 4 threads"
-stopifnot(all(csv(lp)$identical_to_ref),
-  sapply(c("Rcpp", "cpp11", "quickr"), \(m) s(t_few, "loop in R") / s(t_few, m) > 10 && s(t_dtw, "loop in R") / s(t_dtw, m) > 10 && s(t_pair, "one colSums() per person") / s(t_pair, m) > 1.5),
-  s(t_few, "loop in R") / s(t_few, passes) > 2, s(t_many, passes) / s(t_many, "loop in R") > 2,
-  s(t_sir, "loop over days, all runs at once") < 1.5 * min(s(t_sir, "Rcpp"), s(t_sir, "cpp11"), s(t_sir, "quickr")),
-  s(t_str, "cpp11") / s(t_str, "Rcpp") > 1.4, s(t_str, "strsplit() and lapply()") / s(t_str, "stringi, one split of all strings") > 2)
-ct <- function(t, m) pick(cp, task = t, method = m); pkg <- "a package: R CMD INSTALL, then library()"; first <- "one function, the first time"; same <- "the same code again in the same session"
-new <- "the same function in a new session"; kept <- "in a new session, with a cache folder that lasts"
-stopifnot(ct(same, "Rcpp::cppFunction()") < 0.1, ct(same, "cpp11::cpp_function()") > 0.3, ct(same, "quickr::quick()") > 0.15,
-  ct(kept, "Rcpp::cppFunction()") < 0.4, ct(new, "Rcpp::cppFunction()") > 0.8, ct(new, pkg) < 0.4)
-cell <- function(task, method) {
+s <- function(t, m) pick(csv(lp), task = t, method = m); passes <- "collapse::ffirst() in passes over all persons"; jump <- "next event by findInterval(), all persons at once"; omp <- "quickr with OpenMP, up to 4 threads"
+stopifnot(all(csv(lp)$identical_to_ref), sapply(c("Rcpp", "cpp11", "quickr"), \(m) s(t_few, "loop in R") / s(t_few, m) > 10 && s(t_dtw, "loop in R") / s(t_dtw, m) > 10 && s(t_pair, "one colSums() per person") / s(t_pair, m) > 1.5), s(t_few, "loop in R") / s(t_few, jump) > 1.4, s(t_many, "loop in R") / s(t_many, jump) > 1.4, s(t_many, passes) / s(t_many, "loop in R") > 2, s(t_sir, "loop over days, all runs at once") < 1.5 * min(s(t_sir, "Rcpp"), s(t_sir, "cpp11"), s(t_sir, "quickr")), s(t_str, "cpp11") / s(t_str, "Rcpp") > 1.4, s(t_str, "strsplit() and lapply()") / s(t_str, "stringi, one split of all strings") > 2)
+ct <- function(t, m) pick(cp, task = t, method = m); pkg <- "a package: R CMD INSTALL, then library()"; first <- "one function, the first time"; same <- "the same code again in the same session"; new <- "the same function in a new session"; kept <- "in a new session, with a cache folder that lasts"
+stopifnot(ct(same, "Rcpp::cppFunction()") < 0.1, ct(same, "cpp11::cpp_function()") > 0.3, ct(same, "quickr::quick()") > 0.15, ct(kept, "Rcpp::cppFunction()") < 0.4, ct(new, "Rcpp::cppFunction()") > 0.8, ct(new, pkg) < 0.4); cell <- function(task, method) {
   r <- sh[sh$task == task & sh$method == method, ]
   if (!nrow(r)) return("not run")
   if (r$happened == "copied" && !is.na(r$private_mb)) sprintf("copied, %.0f MB", r$private_mb) else if (r$happened %in% c("changed the shared data", "changed the argument", "crashed")) paste0("**", r$happened, "**") else r$happened
 }
-way <- function(m, col) pick(tg, method = m, col = col); stopifnot(!way("Rcpp::cppFunction() at the top of _targets.R", "runs_worker"), !way("a package", "reruns"), !way("a package, tar_option_set(imports = )", "reruns"),
-  way("a package, its src/ folder as a file target", "reruns"), way("a function that calls cppFunction() itself", "reruns"),
-  way("code in a file target, sourceCpp() with a cache folder", "next_run_compiles") == "none")
-cap <- csv("environments/results/capabilities.csv"); cap <- cap[cap$probe == "compiler", ]; machines <- csv("environments/results/machines.csv")
-where <- function(pattern, want) { r <- cap$result[grepl(pattern, cap$label)]; stopifnot(length(r) > 0, all(r == want)) }
+# What one call saves with the fastest compiled way: against the loop in R and against the best plain R
+fast <- \(t) min(csv(lp)$median_s[csv(lp)$task == t & csv(lp)$method %in% c("Rcpp", "cpp11", "quickr")]); saves <- \(plain) mapply(\(t, m) s(t, m) - fast(t), c(t_few, t_many, t_dtw, t_sir, t_pair, t_str), plain)
+vs_loop <- saves(c("loop in R", "loop in R", "loop in R", "loop in R", "one colSums() per person", "strsplit() and lapply()")); vs_best <- saves(c(jump, jump, "vectorized along the diagonals", "loop over days, all runs at once", "one crossprod() per answer level", "stringi, one split of all strings"))
+starts <- vapply(c("Rcpp::cppFunction()", "cpp11::cpp_function()", "quickr::quick()"), \(m) ct(first, m), 0); stopifnot(max(vs_best) < 0.7 * min(starts))
+way <- function(m, col) pick(tg, method = m, col = col); stopifnot(!way("Rcpp::cppFunction() at the top of _targets.R", "runs_worker"), !way("a package", "reruns"), !way("a package, tar_option_set(imports = )", "reruns"), way("a package, its src/ folder as a file target", "reruns"), way("a function that calls cppFunction() itself", "reruns"), way("code in a file target, sourceCpp() with a cache folder", "next_run_compiles") == "none")
+cap <- csv("environments/results/capabilities.csv"); cap <- cap[cap$probe == "compiler", ]; machines <- csv("environments/results/machines.csv"); where <- function(pattern, want) { r <- cap$result[grepl(pattern, cap$label)]; stopifnot(length(r) > 0, all(r == want)) }
 where("^Claude cloud", "ok"); where("^Copilot", "ok"); where("ubuntu", "ok"); where("Lambda|Cloudflare Container", "fail"); stopifnot(all(machines$value[machines$fact == "has_gfortran" & grepl("ubuntu-slim", machines$job)] == "no"))
 ```
 
@@ -42,27 +33,26 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 
 | The loop works on | Use | Because |
 |---|---|---|
+| many small strings | `stringi` first (nothing to compile), then `Rcpp` | `cpp11` took longer: its classes for single strings cost the time |
 | numbers and logicals only, no missing values, a Fortran compiler is there | `quickr` | the source is R`r ffn("cc_quickr_subset")`; returns one vector or array |
-| strings, lists, factors, or vectors in shared memory | `cpp11` | an argument cannot be written to by accident`r ffn("cc_cpp11_readonly")` |
+| lists, data frames, factors, vectors in shared memory | `cpp11` | a write to an argument does not compile`r ffn("cc_cpp11_readonly")`; `writable` can still write to a column or list element (below) |
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input`r ffn("cc_rcpp_inplace")` |
-| linear algebra | `RcppArmadillo` or `RcppEigen` (not tested here)`r ffn("cc_linalg")` | |
-| code in Rust | `rextendr` (not tested here)`r ffn("cc_rust")` | |
+| linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first`r ffn("cc_linalg")`, `rextendr` for the second`r ffn("cc_rust")` | |
+
+**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves `r secs(min(vs_loop))` to `r secs(max(vs_loop))`, against the best plain R at most `r secs(max(vs_best))`. The first compilation takes `r secs(min(starts))` to `r secs(max(starts))`. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 
 ```{r}
 tasks <- c("events, 10 per person" = t_few, "events, 1,000 per person" = t_many, "time warping" = t_dtw, "epidemics" = t_sir, "pairs" = t_pair, "strings" = t_str)
-rows <- list("loop in R" = c("loop in R", "loop in R", "loop in R", "loop in R", "one colSums() per person", "strsplit() and lapply()"),
-  "best plain R" = c(passes, "loop in R", "vectorized along the diagonals", "loop over days, all runs at once", "one crossprod() per answer level", "stringi, one split of all strings"),
-  "Rcpp" = rep("Rcpp", 6), "cpp11" = rep("cpp11", 6), "quickr" = c(rep("quickr", 5), NA))
-tbl(data.frame(task = names(tasks), lapply(rows, \(m) mapply(\(t, m) if (is.na(m)) "cannot" else secs(s(t, m)), tasks, m)), check.names = FALSE))
+rows <- list("loop in R" = c("loop in R", "loop in R", "loop in R", "loop in R", "one colSums() per person", "strsplit() and lapply()"), "passes" = c(passes, passes, NA, NA, NA, NA), "best plain R" = c(jump, jump, "vectorized along the diagonals", "loop over days, all runs at once", "one crossprod() per answer level", "stringi, one split of all strings"), "Rcpp" = rep("Rcpp", 6), "cpp11" = rep("cpp11", 6), "quickr" = c(rep("quickr", 5), NA))
+tbl(data.frame(task = names(tasks), lapply(rows, \(m) mapply(\(t, m) if (is.na(m)) "-" else secs(s(t, m)), tasks, m)), check.names = FALSE))
 ```
 
 `r src_line(lp)` One thread. Compiling is not included. All methods gave the same result. Data: 1,000,000 events; two series of 2,000 values; 2,000 runs of 300 days; 100 answers of each person; strings such as `a=1;b=2`.
 
-- The best plain R for the events works in passes over all persons with `collapse::ffirst()`: one pass per kept event. With many events per person it is slower than the loop (`r secs(s(t_many, passes))` against `r secs(s(t_many, "loop in R"))`).
+- The loop in R reads single values into local variables and compares them with `!=`; for time warping it keeps two columns. For the events, the best plain R looks up the next event to keep with `findInterval()` and jumps for all persons at once. Passes with `collapse::ffirst()`, one per kept event, were slower than the loop with many events per person (`r secs(s(t_many, passes))` against `r secs(s(t_many, "loop in R"))`).
 - A loop over time that is vectorized over many runs (epidemics) needs no compiled code. Its uniform numbers were drawn in R before the loop.
-- `cpp11` made the many small character vectors of the strings task more slowly than `Rcpp`.
 - `declare(parallel())` asks `quickr` for OpenMP`r ffn("cc_quickr_openmp")`. With up to 4 threads the pairs took `r x(s(t_pair, omp) / s(t_pair, "quickr"))` the time of one thread, and there was no message either way. On macOS it can compile without OpenMP: measure before you rely on it.
 
 ## Time to have a function ready
@@ -81,40 +71,45 @@ Do not compile at the top of `_targets.R`: the targets ran without workers, but 
 **A function that compiles itself.** The C++ is part of the function, so a change makes its targets run again`r ffn("cc_targets_cppfunction")`. Each new worker compiles once.
 
 ```r
-# R/total.R, read with tar_source()
-total <- function(x) {
+total <- function(x) {  # in R/, read with tar_source()
   f <- Rcpp::cppFunction("double f(NumericVector x) {
-    double s = 0;
-    for (R_xlen_t i = 0; i < x.size(); i++) s += x[i];
-    return s;
-  }")  # compiles once in each R session
+    double s = 0; for (R_xlen_t i = 0; i < x.size(); i++) s += x[i];
+    return s; }")  # compiles once in each R session
   f(x)
 }
 ```
 
-With a file of C++ and a cache folder that lasts`r ffn("cc_rcpp_cachedir")`, a later worker does not compile again:
+With a file of C++ and a cache folder that lasts`r ffn("cc_rcpp_cachedir")`, a later worker does not compile again. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
+
+```cpp
+#include <Rcpp.h>  // the file src/total.cpp
+// [[Rcpp::export]]
+double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; return s; }
+```
 
 ```r
 library(targets)
 sum_file <- function(x, file) {
-  env <- new.env()
-  Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # add cpp_cache/ to .gitignore
+  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # gitignore cpp_cache/
   env$total(x)
 }
 list(
   tar_target(total_cpp, "src/total.cpp", format = "file"),
+  tar_target(total_ready, { Rcpp::sourceCpp(total_cpp, env = new.env(), cacheDir = "cpp_cache"); total_cpp }, format = "file", cue = tar_cue("always")),
   tar_target(x, as.numeric(1:1000)),
-  tar_target(sum_x, sum_file(x, total_cpp))
+  tar_target(sum_x, sum_file(x, total_ready))
 )
 ```
 
-**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. \{targets\} does not see compiled code, also not with `tar_option_set(imports = )` `r ffn("cc_targets_imports")`: track the source files yourself, and install before `tar_make()`.
+**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. \{targets\} does not see compiled code, also not with `tar_option_set(imports = )` `r ffn("cc_targets_imports")`. With only the sources as a file target, a forgotten install runs the targets with the old code and keeps that result, so stop the pipeline instead. Do not install from a target: a worker that has loaded the package keeps the old version.
 
 ```r
 library(targets)
-tar_option_set(packages = "mypkg")
+src <- list.files("mypkg/src", "[.](c|cc|cpp|h|hpp|f90)$", full.names = TRUE)
+stopifnot("install mypkg first" = max(file.mtime(src)) <= file.mtime(system.file("DESCRIPTION", package = "mypkg")))
+tar_option_set(packages = "mypkg", imports = "mypkg")
 list(
-  tar_target(mypkg_src, list.files("mypkg/src", "[.](c|cpp|h|f90)$", full.names = TRUE), format = "file"),
+  tar_target(mypkg_src, src, format = "file"),
   tar_target(x, as.numeric(1:1000)),
   tar_target(sum_x, { mypkg_src; mypkg::total(x) })
 )
@@ -123,24 +118,29 @@ list(
 `quickr::quick()` inside the function of a target works too, but it compiles at every call of that function. A package can hold `quick()` functions`r ffn("cc_quickr_package")` (not tested here).
 
 ```{r}
-tbl(data.frame(way = code(tg$method), `on a worker` = ifelse(tg$runs_worker, "yes", "**no**"), `runs again after a code change` = ifelse(tg$reruns, "yes", "**no**"),
-  `worker compiles in the next run` = tg$next_run_compiles, check.names = FALSE))
+tbl(data.frame(way = code(tg$method), `on a worker` = ifelse(tg$runs_worker, "yes", "**no**"), `runs again after a code change` = ifelse(tg$reruns, "yes", "**no**"), `worker compiles in the next run` = tg$next_run_compiles, check.names = FALSE))
 ```
 
 `r src_line("compiled/results/targets.csv")` Two targets that call one function, one crew worker.
 
 ## Vectors in shared memory (mori, mizu)
 
-**Warning: a compiled function can change data that every process reads, without an error.** Rcpp gets the data without a copy and may then write to them`r ffn("cc_rcpp_pointer")`. This holds for `const NumericVector&` too.
+**Warning: a compiled function can change data that every process reads, without an error.** Rcpp may write to its input`r ffn("cc_rcpp_pointer")`, also through `const NumericVector&`. In `cpp11`, `writable::doubles v(x["a"])` on a column, or on a list element, does not copy. Copy in two steps:
+
+```cpp
+// A copy of a column or of a list element takes two steps. One step writes into the caller's data.
+double first_to_42(cpp11::data_frame d) {
+  cpp11::doubles column(d["a"]);
+  cpp11::writable::doubles copy(column);
+  copy[0] = 42; return copy[0];
+}
+```
 
 ```{r}
 reads <- unique(sh$method[grepl("reads", sh$task)])
-tbl(data.frame(`function reads` = code(reads), `mori, sharer` = vapply(reads, \(m) cell("mori, reads, in the process that shares", m), ""),
-  `mori, worker` = vapply(reads, \(m) cell("mori, reads, in a worker", m), ""), `mizu, worker` = vapply(reads, \(m) cell("mizu, reads, in a worker", m), ""), check.names = FALSE))
+tbl(data.frame(`function reads` = code(reads), `mori, sharer` = vapply(reads, \(m) cell("mori, reads, in the process that shares", m), ""), `mori, worker` = vapply(reads, \(m) cell("mori, reads, in a worker", m), ""), `mizu, worker` = vapply(reads, \(m) cell("mizu, reads, in a worker", m), ""), check.names = FALSE))
 writes <- unique(sh$method[grepl("writes", sh$task)])
-tbl(data.frame(`function writes to its argument` = code(writes), `ordinary vector` = vapply(writes, \(m) cell("ordinary vector, writes", m), ""),
-  `mori, sharer` = vapply(writes, \(m) cell("mori, writes, in the process that shares", m), ""), `mori, worker` = vapply(writes, \(m) cell("mori, writes, in a worker", m), ""),
-  `mizu, worker` = vapply(writes, \(m) cell("mizu, writes, in a worker", m), ""), check.names = FALSE))
+tbl(data.frame(`function writes to its argument` = code(writes), `ordinary vector` = vapply(writes, \(m) cell("ordinary vector, writes", m), ""), `mori, sharer` = vapply(writes, \(m) cell("mori, writes, in the process that shares", m), ""), `mori, worker` = vapply(writes, \(m) cell("mori, writes, in a worker", m), ""), `mizu, worker` = vapply(writes, \(m) cell("mizu, writes, in a worker", m), ""), check.names = FALSE))
 two <- sh[grepl("two tasks", sh$task), ]
 ```
 
@@ -149,12 +149,11 @@ two <- sh[grepl("two tasks", sh$task), ]
 - `mori` maps the data read-only in a worker`r ffn("cc_mori_mapped_readonly")`, so a write crashes it. The process that shared them can write.
 - `quickr` asks for a writable pointer, and `mori` then copies the vector in the worker`r ffn("cc_mori_writable_copies")`. Give it only the part that it needs, `x[i]`.
 - `mizu_map()` gives its tasks one copy of a constant argument: when the first task wrote to it with `Rcpp`, the second was `r if (two$happened[two$method == "Rcpp, NumericVector"] == "changed the shared data") "handed the changed value" else stop("the page says that the second task sees the change")`.
-- Safe: `Rcpp::clone()` before a write; `const double* p = REAL_RO(x)` to read (a write does not compile); `cpp11::writable::doubles`, which copies; in `quickr`, `y <- x` and then change `y`.
+- Safe: `Rcpp::clone()` before a write; `const double* p = REAL_RO(x)` to read; `cpp11::writable::doubles` as the type of the argument, or the two steps above; in `quickr`, `y <- x` and then change `y`.
 
 ## Traps
 
-- **`quickr` 0.3.0 can change the caller's vector.** A function that assigns elements of an argument (`x[i] <- ...`) and returns it changed the vector of the caller. Assign to a new name first: `y <- x`. When the changed argument is not returned, the function did not compile.
-- **Missing values do not stop compiled loops.** With a missing value, the C++ and `quickr` loops returned an answer where R stops or returns `NA` (`quickr` has no `NA`)`r ffn("cc_quickr_na")`. Check with `stopifnot(!anyNA(x))` before the call. The plain R code that works in passes never ended with a missing day.
+- **`quickr` 0.3.0 can change the caller's vector** when a function assigns elements of an argument (`x[i] <- ...`) and returns it; when it does not return it, the function does not compile. Assign to a new name first. The development version says that this is repaired`r ffn("cc_quickr_dev_replace")`, so the next release should not have it (not tested here).
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values`r ffn("cc_quickr_na")`: check with `stopifnot(!anyNA(x))` before the call.
 - **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector`r ffn("cc_rcpp_coerce")`.
-- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()`, so that the loop can be stopped (not tested here).
-- **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran`r ffn("cc_quickr_compiler")`, which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, Windows, and several workers that fill one cache folder at the same time.
+- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()` (not tested here). **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran`r ffn("cc_quickr_compiler")`, which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, and Windows.

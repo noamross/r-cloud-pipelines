@@ -22,6 +22,8 @@ put <- "%s[0] = 42; return %s[0];"
 rcpp <- function(arg, body) list(pkg = "Rcpp", code = sprintf("double f(%s) { %s }", arg, body))
 cpp11 <- function(arg, body) list(pkg = "cpp11", code = sprintf("double f(%s) { %s }", arg, body))
 quickr <- function(f) list(pkg = "quickr", code = f)
+# The function gets a data frame with the vector as its column `a`
+column <- function(take) c(cpp11("cpp11::data_frame x", paste(take, sprintf(put, "v", "v"))), df = TRUE)
 reads <- list(
   "Rcpp, NumericVector" = rcpp("NumericVector x", sprintf(loop, "x")),
   "cpp11, doubles" = cpp11("cpp11::doubles x", sprintf(loop, "x")),
@@ -39,6 +41,8 @@ writes <- list(
   "Rcpp, const double* p = REAL_RO(x)" = rcpp("SEXP x", paste("const double* p = REAL_RO(x);", sprintf(put, "p", "p"))),
   "cpp11, doubles" = cpp11("cpp11::doubles x", sprintf(put, "x", "x")),
   "cpp11, writable::doubles" = cpp11("cpp11::writable::doubles x", sprintf(put, "x", "x")),
+  "cpp11, writable::doubles v(x[\"a\"]) of a data_frame" = column("cpp11::writable::doubles v(x[\"a\"]);"),
+  "cpp11, doubles r(x[\"a\"]) first, then writable::doubles v(r)" = column("cpp11::doubles r(x[\"a\"]); cpp11::writable::doubles v(r);"),
   "quickr, returns x" = quickr(function(x) {
     declare(type(x = double(NA)))
     x[1] <- 42
@@ -67,9 +71,10 @@ measure <- function(fn, x) {
   f <- tryCatch(compile(), error = function(e) NULL, finally = { sink(type = "message"); sink(); close(log) })
   if (is.null(f)) return(list(compiled = FALSE))
   uss <- function() { gc(); ps::ps_memory_full_info()[["uss"]] / 2^20 }
-  force(x[1]); before <- uss()
+  first <- function() if (is.data.frame(x)) x$a[1] else x[1]
+  force(first()); before <- uss()
   seconds <- system.time(value <- f(x))[["elapsed"]]
-  list(compiled = TRUE, value = value[1], seconds = seconds, private_mb = uss() - before, argument = x[1])
+  list(compiled = TRUE, value = value[1], seconds = seconds, private_mb = uss() - before, argument = first())
 }
 
 # Runs in a new R process (the one that shares), which starts a worker when the case asks for one
@@ -78,33 +83,36 @@ case <- function(fn, n, where, measure) {
   total <- sum(x)
   first <- x[1]
   environment(measure) <- globalenv()
+  df <- isTRUE(fn$df)
+  if (df) x <- data.frame(a = x)
+  head1 <- function(v) if (is.data.frame(v)) v$a[1] else v[1]
   if (startsWith(where, "mizu")) {
     p <- mizu::mizu_pool(1L); on.exit(mizu::mizu_pool_stop(p))
     if (where == "mizu, one argument for two tasks") {
       # The first task writes, the second only reads the same argument
-      task <- function(i, big, fn, measure) if (i == 1) measure(fn, big) else big[1]
+      task <- function(i, big, fn, measure) if (i == 1) measure(fn, big) else big[[1]][1]
       r <- tryCatch(mizu::mizu_collect(mizu::mizu_map(p, 1:2, task, big = x, fn = fn, measure = measure, .n_chunks = 2L), timeout = 120), error = function(e) conditionMessage(e))
       if (is.character(r)) return(list(crashed = r))
       return(c(r[[1]], list(total = total, unchanged = r[[2]] == first)))
     }
     r <- tryCatch(mizu::mizu_collect(mizu::mizu_submit(p, measure(fn, x), x = x, fn = fn, measure = measure), timeout = 120), error = function(e) conditionMessage(e))
     if (is.character(r)) return(list(crashed = r))
-    return(c(r, list(total = total, unchanged = x[1] == first)))
+    return(c(r, list(total = total, unchanged = head1(x) == first)))
   }
-  if (where == "ordinary") return(c(measure(fn, x), list(total = total, unchanged = x[1] == first)))
+  if (where == "ordinary") return(c(measure(fn, x), list(total = total, unchanged = head1(x) == first)))
   # The sharer keeps the ordinary vector: freed memory would take in a copy without a trace
-  plain <- x; on.exit(stopifnot(length(plain) == n), add = TRUE)
+  plain <- x; on.exit(stopifnot(NROW(plain) == n), add = TRUE)
   x <- mori::share(plain)
   if (where == "sharer") {
     r <- measure(fn, x)
     # What does another process see that maps the same memory now?
-    seen <- callr::r(function(name) mori::map_shared(name)[1], list(mori::shared_name(x)), libpath = .libPaths())
+    seen <- callr::r(function(name) { v <- mori::map_shared(name); if (is.data.frame(v)) v$a[1] else v[1] }, list(mori::shared_name(x)), libpath = .libPaths())
     return(c(r, list(total = total, unchanged = seen == first)))
   }
   mirai::daemons(1); on.exit(mirai::daemons(0), add = TRUE)
   r <- mirai::mirai(measure(fn, x), x = x, fn = fn, measure = measure)[]
   if (mirai::is_error_value(r) || mirai::is_mirai_error(r)) return(list(crashed = paste(format(r), collapse = " ")))
-  c(r, list(total = total, unchanged = x[1] == first))
+  c(r, list(total = total, unchanged = head1(x) == first))
 }
 
 rows <- list()
@@ -137,6 +145,6 @@ for (m in names(writes)) run("ordinary vector, writes", m, writes[[m]], "ordinar
 if (requireNamespace("mizu", quietly = TRUE)) {
   for (m in names(reads)) run("mizu, reads, in a worker", m, reads[[m]], "mizu", FALSE)
   for (m in names(writes)) run("mizu, writes, in a worker", m, writes[[m]], "mizu", TRUE)
-  for (m in grep("^Rcpp, Num|writable", names(writes), value = TRUE)) run("mizu, one argument for two tasks of mizu_map()", m, writes[[m]], "mizu, one argument for two tasks", TRUE)
+  for (m in grep("^Rcpp, Num|writable::doubles", names(writes), value = TRUE)) run("mizu, one argument for two tasks of mizu_map()", m, writes[[m]], "mizu, one argument for two tasks", TRUE)
 } else message("skipping mizu: not installed")
 write_result(cbind(do.call(rbind, rows), bench_env()), OUT)

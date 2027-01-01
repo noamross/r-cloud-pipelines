@@ -24,7 +24,7 @@ for (s in list(c(persons = 1e5, each = 10), c(persons = 1000, each = 1000))) {
   d <- events(s[["persons"]], s[["each"]]); person <- d$person; day <- d$day
   run(sprintf("events 30 days apart, %s persons with %s events each", fmt(s[["persons"]]), fmt(s[["each"]])), length(day), list(
     "loop in R" = \() keep_r(person, day, 30L),
-    "passes over all persons at once (base R)" = \() keep_passes(person, day, 30L),
+    "next event by findInterval(), all persons at once" = \() keep_jump(person, day, 30L),
     "collapse::ffirst() in passes over all persons" = \() keep_collapse(person, day, 30L),
     "Rcpp" = when(cpp$rcpp, \() cpp$rcpp$keep_rcpp(person, day, 30L)),
     "cpp11" = when(cpp$cpp11, \() cpp$cpp11$keep_cpp11(person, day, 30L)),
@@ -68,14 +68,15 @@ run("split 200,000 strings into named vectors", length(s), list(
 # The same answers on awkward input
 for (f in list(cpp$rcpp$keep_rcpp, cpp$cpp11$keep_cpp11, q$keep)) if (!is.null(f)) stopifnot(
   identical(f(integer(), integer(), 30L), logical()), identical(f(c(1L, 1L, 1L, 2L), c(0L, 0L, 30L, 0L), 30L), c(TRUE, FALSE, TRUE, TRUE)))
-stopifnot(identical(keep_passes(integer(), integer(), 30L), logical()), identical(keep_collapse(c(1L, 1L, 1L, 2L), c(0L, 0L, 30L, 0L), 30L), c(TRUE, FALSE, TRUE, TRUE)))
+stopifnot(identical(keep_jump(integer(), integer(), 30L), logical()), identical(keep_jump(c(1L, 1L, 1L, 2L), c(0L, 0L, 30L, 0L), 30L), c(TRUE, FALSE, TRUE, TRUE)), identical(keep_collapse(c(1L, 1L, 1L, 2L), c(0L, 0L, 30L, 0L), 30L), c(TRUE, FALSE, TRUE, TRUE)))
 # All agree, except for a value that is empty: "b=" gives NA with strsplit() and "" with the others
 odd <- c("a=1", "", "c=3;", "x=\u00e9")
 for (f in list(cpp$rcpp$parse_rcpp, cpp$cpp11$parse_cpp11, if (requireNamespace("stringi", quietly = TRUE)) parse_stringi)) if (!is.null(f)) stopifnot(identical(f(odd), parse_r(odd)), identical(f("b="), list(c(b = ""))))
 
-# Missing values: plain R stops or returns NA, the compiled loops return an answer
+# Missing values: plain R stops or returns NA. The compiled loops return an answer, but for time warping only quickr does.
 p <- c(1L, 1L, 1L); d <- c(0L, NA, 50L)
 stopifnot(inherits(try(keep_r(p, d, 30L), silent = TRUE), "try-error"), is.na(dtw_r(c(1, NA, 3), c(1, 2))), is.na(pairs_r(matrix(c(1L, NA, 1L, 1L), 2))[1, 2]))
 for (f in list(cpp$rcpp$keep_rcpp, cpp$cpp11$keep_cpp11, q$keep)) if (!is.null(f)) stopifnot(!anyNA(f(p, d, 30L)))
 for (f in list(cpp$rcpp$pairs_rcpp, cpp$cpp11$pairs_cpp11, q$pairs)) if (!is.null(f)) stopifnot(!anyNA(f(matrix(c(1L, NA, 1L, 1L), 2))))
-if (!is.null(q$dtw)) message("quickr, time warping with a missing value: ", format(q$dtw(c(1, NA, 3), c(1, 2))))
+for (f in list(cpp$rcpp$dtw_rcpp, cpp$cpp11$dtw_cpp11)) if (!is.null(f)) stopifnot(is.na(f(c(1, NA, 3), c(1, 2))))
+if (!is.null(q$dtw)) stopifnot(!is.na(q$dtw(c(1, NA, 3), c(1, 2))))

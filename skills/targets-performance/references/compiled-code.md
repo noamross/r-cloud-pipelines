@@ -8,29 +8,30 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 
 | The loop works on | Use | Because |
 |----|----|----|
+| many small strings | `stringi` first (nothing to compile), then `Rcpp` | `cpp11` took longer: its classes for single strings cost the time |
 | numbers and logicals only, no missing values, a Fortran compiler is there | `quickr` | the source is R[^1]; returns one vector or array |
-| strings, lists, factors, or vectors in shared memory | `cpp11` | an argument cannot be written to by accident[^2] |
+| lists, data frames, factors, vectors in shared memory | `cpp11` | a write to an argument does not compile[^2]; `writable` can still write to a column or list element (below) |
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input[^3] |
-| linear algebra | `RcppArmadillo` or `RcppEigen` (not tested here)[^4] |  |
-| code in Rust | `rextendr` (not tested here)[^5] |  |
+| linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first[^4], `rextendr` for the second[^5] |  |
+
+**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves 82 ms to 1.2 s, against the best plain R at most 420 ms. The first compilation takes 1.3 s to 2.1 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 
-| task                     | loop in R | best plain R | Rcpp  | cpp11  | quickr |
-|:-------------------------|:----------|:-------------|:------|:-------|:-------|
-| events, 10 per person    | 234 ms    | 34 ms        | 2 ms  | 2 ms   | 1 ms   |
-| events, 1,000 per person | 229 ms    | 229 ms       | 2 ms  | 2 ms   | 1 ms   |
-| time warping             | 1.4 s     | 154 ms       | 18 ms | 11 ms  | 6 ms   |
-| epidemics                | 115 ms    | 10 ms        | 12 ms | 12 ms  | 13 ms  |
-| pairs                    | 420 ms    | 408 ms       | 16 ms | 16 ms  | 105 ms |
-| strings                  | 1.3 s     | 209 ms       | 60 ms | 575 ms | cannot |
+| task                     | loop in R | passes | best plain R | Rcpp  | cpp11  | quickr |
+|:-------------------------|:----------|:-------|:-------------|:------|:-------|:-------|
+| events, 10 per person    | 84 ms     | 34 ms  | 23 ms        | 2 ms  | 2 ms   | 1 ms   |
+| events, 1,000 per person | 84 ms     | 1.6 s  | 40 ms        | 2 ms  | 2 ms   | 1 ms   |
+| time warping             | 1.2 s     | \-     | 124 ms       | 18 ms | 11 ms  | 7 ms   |
+| epidemics                | 116 ms    | \-     | 10 ms        | 12 ms | 12 ms  | 14 ms  |
+| pairs                    | 421 ms    | \-     | 436 ms       | 16 ms | 16 ms  | 76 ms  |
+| strings                  | 1.3 s     | \-     | 238 ms       | 76 ms | 620 ms | \-     |
 
 Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread. Compiling is not included. All methods gave the same result. Data: 1,000,000 events; two series of 2,000 values; 2,000 runs of 300 days; 100 answers of each person; strings such as `a=1;b=2`.
 
-- The best plain R for the events works in passes over all persons with `collapse::ffirst()`: one pass per kept event. With many events per person it is slower than the loop (1.6 s against 229 ms).
+- The loop in R reads single values into local variables and compares them with `!=`; for time warping it keeps two columns. For the events, the best plain R looks up the next event to keep with `findInterval()` and jumps for all persons at once. Passes with `collapse::ffirst()`, one per kept event, were slower than the loop with many events per person (1.6 s against 84 ms).
 - A loop over time that is vectorized over many runs (epidemics) needs no compiled code. Its uniform numbers were drawn in R before the loop.
-- `cpp11` made the many small character vectors of the strings task more slowly than `Rcpp`.
-- `declare(parallel())` asks `quickr` for OpenMP[^6]. With up to 4 threads the pairs took 1.0x the time of one thread, and there was no message either way. On macOS it can compile without OpenMP: measure before you rely on it.
+- `declare(parallel())` asks `quickr` for OpenMP[^6]. With up to 4 threads the pairs took 1.4x the time of one thread, and there was no message either way. On macOS it can compile without OpenMP: measure before you rely on it.
 
 ## Time to have a function ready
 
@@ -50,40 +51,45 @@ Do not compile at the top of `_targets.R`: the targets ran without workers, but 
 **A function that compiles itself.** The C++ is part of the function, so a change makes its targets run again[^8]. Each new worker compiles once.
 
 ``` r
-# R/total.R, read with tar_source()
-total <- function(x) {
+total <- function(x) {  # in R/, read with tar_source()
   f <- Rcpp::cppFunction("double f(NumericVector x) {
-    double s = 0;
-    for (R_xlen_t i = 0; i < x.size(); i++) s += x[i];
-    return s;
-  }")  # compiles once in each R session
+    double s = 0; for (R_xlen_t i = 0; i < x.size(); i++) s += x[i];
+    return s; }")  # compiles once in each R session
   f(x)
 }
 ```
 
-With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again:
+With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
+
+``` cpp
+#include <Rcpp.h>  // the file src/total.cpp
+// [[Rcpp::export]]
+double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; return s; }
+```
 
 ``` r
 library(targets)
 sum_file <- function(x, file) {
-  env <- new.env()
-  Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # add cpp_cache/ to .gitignore
+  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # gitignore cpp_cache/
   env$total(x)
 }
 list(
   tar_target(total_cpp, "src/total.cpp", format = "file"),
+  tar_target(total_ready, { Rcpp::sourceCpp(total_cpp, env = new.env(), cacheDir = "cpp_cache"); total_cpp }, format = "file", cue = tar_cue("always")),
   tar_target(x, as.numeric(1:1000)),
-  tar_target(sum_x, sum_file(x, total_cpp))
+  tar_target(sum_x, sum_file(x, total_ready))
 )
 ```
 
-**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. {targets} does not see compiled code, also not with `tar_option_set(imports = )`[^10]: track the source files yourself, and install before `tar_make()`.
+**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. {targets} does not see compiled code, also not with `tar_option_set(imports = )`[^10]. With only the sources as a file target, a forgotten install runs the targets with the old code and keeps that result, so stop the pipeline instead. Do not install from a target: a worker that has loaded the package keeps the old version.
 
 ``` r
 library(targets)
-tar_option_set(packages = "mypkg")
+src <- list.files("mypkg/src", "[.](c|cc|cpp|h|hpp|f90)$", full.names = TRUE)
+stopifnot("install mypkg first" = max(file.mtime(src)) <= file.mtime(system.file("DESCRIPTION", package = "mypkg")))
+tar_option_set(packages = "mypkg", imports = "mypkg")
 list(
-  tar_target(mypkg_src, list.files("mypkg/src", "[.](c|cpp|h|f90)$", full.names = TRUE), format = "file"),
+  tar_target(mypkg_src, src, format = "file"),
   tar_target(x, as.numeric(1:1000)),
   tar_target(sum_x, { mypkg_src; mypkg::total(x) })
 )
@@ -106,14 +112,23 @@ Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## Vectors in shared memory (mori, mizu)
 
-**Warning: a compiled function can change data that every process reads, without an error.** Rcpp gets the data without a copy and may then write to them[^12]. This holds for `const NumericVector&` too.
+**Warning: a compiled function can change data that every process reads, without an error.** Rcpp may write to its input[^12], also through `const NumericVector&`. In `cpp11`, `writable::doubles v(x["a"])` on a column, or on a list element, does not copy. Copy in two steps:
+
+``` cpp
+// A copy of a column or of a list element takes two steps. One step writes into the caller's data.
+double first_to_42(cpp11::data_frame d) {
+  cpp11::doubles column(d["a"]);
+  cpp11::writable::doubles copy(column);
+  copy[0] = 42; return copy[0];
+}
+```
 
 | function reads | mori, sharer | mori, worker | mizu, worker |
 |:---|:---|:---|:---|
 | `Rcpp, NumericVector` | no copy | no copy | no copy |
 | `cpp11, doubles` | no copy | no copy | no copy |
 | `cpp11, doubles read through REAL_RO()` | no copy | no copy | no copy |
-| `quickr` | copied, 153 MB | copied, 153 MB | copied, 153 MB |
+| `quickr` | copied, 153 MB | copied, 153 MB | copied, 138 MB |
 
 | function writes to its argument | ordinary vector | mori, sharer | mori, worker | mizu, worker |
 |:---|:---|:---|:---|:---|
@@ -123,6 +138,8 @@ Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.
 | `Rcpp, const double* p = REAL_RO(x)` | does not compile | does not compile | does not compile | does not compile |
 | `cpp11, doubles` | does not compile | does not compile | does not compile | does not compile |
 | `cpp11, writable::doubles` | copied | copied | copied | copied |
+| `cpp11, writable::doubles v(x["a"]) of a data_frame` | **changed the argument** | **changed the argument** | **changed the argument** | **changed the argument** |
+| `cpp11, doubles r(x["a"]) first, then writable::doubles v(r)` | copied | copied | copied | copied |
 | `quickr, returns x` | **changed the argument** | **changed the argument** | **changed the argument** | **changed the argument** |
 | `quickr, y <- x and then changes y` | copied | copied | copied | copied |
 | `quickr, returns one value of x` | does not compile | does not compile | does not compile | does not compile |
@@ -132,15 +149,14 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 - `mori` maps the data read-only in a worker[^13], so a write crashes it. The process that shared them can write.
 - `quickr` asks for a writable pointer, and `mori` then copies the vector in the worker[^14]. Give it only the part that it needs, `x[i]`.
 - `mizu_map()` gives its tasks one copy of a constant argument: when the first task wrote to it with `Rcpp`, the second was handed the changed value.
-- Safe: `Rcpp::clone()` before a write; `const double* p = REAL_RO(x)` to read (a write does not compile); `cpp11::writable::doubles`, which copies; in `quickr`, `y <- x` and then change `y`.
+- Safe: `Rcpp::clone()` before a write; `const double* p = REAL_RO(x)` to read; `cpp11::writable::doubles` as the type of the argument, or the two steps above; in `quickr`, `y <- x` and then change `y`.
 
 ## Traps
 
-- **`quickr` 0.3.0 can change the caller's vector.** A function that assigns elements of an argument (`x[i] <- ...`) and returns it changed the vector of the caller. Assign to a new name first: `y <- x`. When the changed argument is not returned, the function did not compile.
-- **Missing values do not stop compiled loops.** With a missing value, the C++ and `quickr` loops returned an answer where R stops or returns `NA` (`quickr` has no `NA`)[^15]. Check with `stopifnot(!anyNA(x))` before the call. The plain R code that works in passes never ended with a missing day.
-- **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector[^16].
-- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()`, so that the loop can be stopped (not tested here).
-- **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran[^17], which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, Windows, and several workers that fill one cache folder at the same time.
+- **`quickr` 0.3.0 can change the caller's vector** when a function assigns elements of an argument (`x[i] <- ...`) and returns it; when it does not return it, the function does not compile. Assign to a new name first. The development version says that this is repaired[^15], so the next release should not have it (not tested here).
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values[^16]: check with `stopifnot(!anyNA(x))` before the call.
+- **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector[^17].
+- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()` (not tested here). **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran[^18], which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, and Windows.
 
 [^1]: Source: <https://github.com/cran/quickr/blob/0.3.0/README.md#L135-L139> (retrieved 2027-01-01; The return value must be an atomic array (e.g., not a list)).
 
@@ -150,7 +166,7 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 [^4]: Source: <https://crandb.r-pkg.org/RcppArmadillo> (retrieved 2027-01-01; 'Armadillo' is a templated C++ linear algebra library).
 
-[^5]: Source: <https://crandb.r-pkg.org/rextendr> (retrieved 2027-01-01; powered by the 'Rust' programming language using the 'extendr' Rust crate.).
+[^5]: Source: <https://crandb.r-pkg.org/rextendr> (retrieved 2027-01-01; powered by the 'Rust' programming language using the).
 
 [^6]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/README.md#L557> (retrieved 2027-01-01; Use `declare(parallel())` to annotate the next `for` loop or `sapply()`).
 
@@ -170,8 +186,10 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 [^14]: Source: <https://github.com/shikokuchuo/mori/blob/bb3cd2a814858a672385c9ae351c4c759ff7058f/src/altrep.c#L719-L722> (retrieved 2027-01-01; memcpy(p, v-\>data, (size_t) n \* mori_sizeof_elt(type));).
 
-[^15]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/vignettes/quickr-semantics.Rmd#L341> (retrieved 2027-01-01; `NA` values are not supported, in inputs or as literals.).
+[^15]: Source: <https://github.com/t-kalinowski/quickr/blob/main/NEWS.md> (retrieved 2027-01-01; Subscript replacement (`x[i] <- value`) now preserves the caller's input array and other arguments that share it.).
 
-[^16]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/inst/include/Rcpp/r_cast.h#L66> (retrieved 2027-01-01; return Rf_coerceVector(x, RTYPE);).
+[^16]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/vignettes/quickr-semantics.Rmd#L341> (retrieved 2027-01-01; `NA` values are not supported, in inputs or as literals.).
 
-[^17]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/README.md#L643-L660> (retrieved 2027-01-01; You will also need a C and Fortran compiler, preferably the same ones).
+[^17]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/inst/include/Rcpp/r_cast.h#L66> (retrieved 2027-01-01; return Rf_coerceVector(x, RTYPE);).
+
+[^18]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/README.md#L643-L660> (retrieved 2027-01-01; You will also need a C and Fortran compiler, preferably the same ones).

@@ -1,4 +1,4 @@
-# The functions that k1_loops.R compares: in R, in C++ (kernels.cpp, compiled by Rcpp and by cpp11) and for quickr.
+# The functions that k1_loops.R compares: in R, in C++ (kernels_rcpp.cpp and kernels_cpp11.cpp) and for quickr.
 fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 
 # Data ----
@@ -17,20 +17,26 @@ strings <- function(n) {
 
 # Keep an event if it is `gap` days or more after the last one kept. Sorted by person and day. ----
 keep_r <- function(person, day, gap) {
-  out <- logical(length(person)); who <- NA; last <- 0L
+  out <- logical(length(person)); who <- 0L; last <- 0L  # person ids are positive
   for (i in seq_along(person)) {
-    if (!identical(person[i], who) || day[i] - last >= gap) { out[i] <- TRUE; who <- person[i]; last <- day[i] }
+    p <- person[i]; d <- day[i]
+    if (p != who || d - last >= gap) { out[i] <- TRUE; who <- p; last <- d }
   }
   out
 }
-# Each pass keeps the first remaining event of every person and drops the events that are too close to it
-keep_passes <- function(person, day, gap) {
-  out <- logical(length(person)); rest <- seq_along(person)
-  while (length(rest)) {
-    p <- person[rest]; d <- day[rest]
-    first <- c(TRUE, p[-1L] != p[-length(p)])
-    out[rest[first]] <- TRUE
-    rest <- rest[d - d[first][cumsum(first)] >= gap]
+# Look up the next event to keep after each event, then go from kept event to kept event for all persons at once.
+# One sorted number per event, in which the persons do not overlap; as doubles, so that it cannot overflow.
+keep_jump <- function(person, day, gap) {
+  out <- logical(length(person))
+  if (!length(person)) return(out)
+  day <- day - min(day)
+  key <- as.double(person) * (max(day) + gap + 1) + day
+  nxt <- findInterval(key + gap - 0.5, key) + 1L
+  at <- which(!duplicated(person))
+  while (length(at)) {
+    out[at] <- TRUE
+    to <- nxt[at]; inside <- to <= length(person); at <- at[inside]; to <- to[inside]
+    at <- to[person[to] == person[at]]
   }
   out
 }
@@ -45,10 +51,18 @@ keep_collapse <- function(person, day, gap) {
 }
 
 # Dynamic time warping: cost of the best alignment of two series ----
+# Only the column before and the current one are needed
 dtw_r <- function(x, y) {
-  d <- matrix(Inf, length(x) + 1, length(y) + 1); d[1, 1] <- 0
-  for (j in seq_along(y)) for (i in seq_along(x)) d[i + 1, j + 1] <- abs(x[i] - y[j]) + min(d[i, j + 1], d[i + 1, j], d[i, j])
-  d[length(x) + 1, length(y) + 1]
+  before <- c(0, rep(Inf, length(x)))
+  for (j in seq_along(y)) {
+    now <- c(Inf, numeric(length(x))); last <- Inf; yj <- y[j]
+    for (i in seq_along(x)) {
+      last <- abs(x[i] - yj) + min(before[i + 1L], last, before[i])
+      now[i + 1L] <- last
+    }
+    before <- now
+  }
+  before[length(x) + 1L]
 }
 # The cells with the same i + j do not depend on each other
 dtw_diag <- function(x, y) {
@@ -135,19 +149,27 @@ sir_q <- function(u1, u2, pop, beta, gamma) {
 pairs_q <- function(a) {
   declare(type(a = integer(q, n)))
   out <- matrix(0, ncol(a), ncol(a))
-  for (j in seq_len(ncol(a))) for (i in seq_len(ncol(a))) out[i, j] <- sum(ifelse(a[, i] == a[, j], 1, 0)) / nrow(a)
+  for (j in seq_len(ncol(a))) for (i in seq_len(ncol(a))) {
+    same <- 0L
+    for (k in seq_len(nrow(a))) if (a[k, i] == a[k, j]) same <- same + 1L
+    out[i, j] <- same / nrow(a)
+  }
   out
 }
 pairs_q_parallel <- function(a) {
   declare(type(a = integer(q, n)))
   out <- matrix(0, ncol(a), ncol(a))
   declare(parallel())
-  for (j in seq_len(ncol(a))) for (i in seq_len(ncol(a))) out[i, j] <- sum(ifelse(a[, i] == a[, j], 1, 0)) / nrow(a)
+  for (j in seq_len(ncol(a))) for (i in seq_len(ncol(a))) {
+    same <- 0L
+    for (k in seq_len(nrow(a))) if (a[k, i] == a[k, j]) same <- same + 1L
+    out[i, j] <- same / nrow(a)
+  }
   out
 }
 
 # Compile ----
-# Both C++ versions come from kernels.cpp: the same code, with the types of Rcpp or of cpp11
+# The same loops in both C++ files, with the types of Rcpp or of cpp11
 compile_all <- function() {
   one <- function(pkg, compile) {
     if (!requireNamespace(pkg, quietly = TRUE)) { message("skipping ", pkg, ": not installed"); return(NULL) }
