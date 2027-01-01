@@ -3688,26 +3688,26 @@ Source: benchmark results `web/errors.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| 100 requests, 5 fail once | 100 | a loop of req_perform() | 0.340 |
-| 100 requests, 5 fail once | 100 | a loop with req_retry(max_tries = 3) | 5.451 |
-| 100 requests, 5 fail once | 100 | req_perform_parallel(), defaults | 5.492 |
-| 100 requests, 5 fail once | 100 | req_perform_parallel(on_error = "continue") | 5.475 |
-| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 5.507 |
-| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 5.516 |
-| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 5.514 |
-| 100 requests, 5 fail once | 100 | get_all() of the page, 100 requests per second | 1.483 |
-| 100 requests, 5 fail once | 100 | curl::multi_download() | 0.213 |
-| 100 requests, 5 fail once | 100 | download.file(method = "libcurl") with all addresses | 0.185 |
-| 100 requests, 5 fail always | 100 | a loop of req_perform() | 0.313 |
-| 100 requests, 5 fail always | 100 | a loop with req_retry(max_tries = 3) | 2.329 |
+| 100 requests, 5 fail once | 100 | a loop of req_perform() | 0.304 |
+| 100 requests, 5 fail once | 100 | a loop with req_retry(max_tries = 3) | 5.531 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(), defaults | 5.510 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(on_error = "continue") | 5.529 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 5.540 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 5.593 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 5.577 |
+| 100 requests, 5 fail once | 100 | get_all() of the page, 100 requests per second | 1.452 |
+| 100 requests, 5 fail once | 100 | curl::multi_download() | 0.197 |
+| 100 requests, 5 fail once | 100 | download.file(method = "libcurl") with all addresses | 0.166 |
+| 100 requests, 5 fail always | 100 | a loop of req_perform() | 0.282 |
+| 100 requests, 5 fail always | 100 | a loop with req_retry(max_tries = 3) | 2.332 |
 | 100 requests, 5 fail always | 100 | req_perform_parallel(), defaults | 15.140 |
 | 100 requests, 5 fail always | 100 | req_perform_parallel(on_error = "continue") | 15.140 |
 | 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 15.140 |
 | 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 15.140 |
 | 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 15.140 |
-| 100 requests, 5 fail always | 100 | get_all() of the page, 100 requests per second | 4.100 |
-| 100 requests, 5 fail always | 100 | curl::multi_download() | 0.424 |
-| 100 requests, 5 fail always | 100 | download.file(method = "libcurl") with all addresses | 0.404 |
+| 100 requests, 5 fail always | 100 | get_all() of the page, 100 requests per second | 3.549 |
+| 100 requests, 5 fail always | 100 | curl::multi_download() | 0.190 |
+| 100 requests, 5 fail always | 100 | download.file(method = "libcurl") with all addresses | 0.165 |
 
 ## web/large.csv
 
@@ -3715,13 +3715,13 @@ Source: benchmark results `web/large.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(), one after the other | 13.100 | 6.033 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(method = "libcurl") with all addresses | 4.405 | 2.028 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download() | 4.293 | 1.977 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download(multiplex = FALSE) | 2.196 | 1.011 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) | 4.336 | 1.997 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0) | 2.172 | 1.000 | TRUE |
-| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | 6 mirai workers, download.file() in each | 2.264 | 1.043 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(), one after the other | 13.090 | 5.889 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(method = "libcurl") with all addresses | 4.408 | 1.984 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download() | 4.287 | 1.929 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download(multiplex = FALSE) | 2.231 | 1.004 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) | 4.367 | 1.965 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0) | 2.222 | 1.000 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | 6 mirai workers, download.file() in each | 2.324 | 1.046 | TRUE |
 
 ## web/many.csv
 
@@ -3729,18 +3729,18 @@ Source: benchmark results `web/many.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 21.4300 | 30.780 | TRUE |
-| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 21.8000 | 31.310 | TRUE |
-| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 2.1930 | 3.150 | TRUE |
-| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 0.6962 | 1.000 | TRUE |
-| 200 requests of 100 ms | 200 | get_all() of the page, 10 requests per second | 18.8500 | 27.070 | TRUE |
-| 200 requests of 100 ms | 200 | curl::multi_download() | 3.9570 | 5.684 | TRUE |
-| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 3.7970 | 5.454 | TRUE |
-| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 5.5870 | 8.025 | TRUE |
-| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 0.7190 | 1.033 | TRUE |
-| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 1.3830 | 1.000 | TRUE |
-| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 4.0920 | 2.959 | TRUE |
-| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 9.1240 | 6.597 | TRUE |
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 21.8000 | 32.110 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 22.1300 | 32.600 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 2.2900 | 3.373 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 0.6788 | 1.000 | TRUE |
+| 200 requests of 100 ms | 200 | get_all() of the page, 10 requests per second | 18.7000 | 27.540 | TRUE |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 3.9290 | 5.788 | TRUE |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 3.8370 | 5.653 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 5.7150 | 8.420 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 0.6919 | 1.019 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 1.2300 | 1.000 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 3.6760 | 2.989 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 8.0980 | 6.584 | TRUE |
 
 ## web/memory.csv
 
@@ -3767,10 +3767,10 @@ Source: benchmark results `web/rate.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 10, fill_time_s = 1 | 0.389 |
-| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 1, fill_time_s = 0.1 | 18.730 |
-| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 10, fill_time_s = 1 | 1.103 |
-| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 1, fill_time_s = 0.1 | 3.667 |
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 10, fill_time_s = 1 | 0.261 |
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 1, fill_time_s = 0.1 | 18.780 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 10, fill_time_s = 1 | 1.087 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 1, fill_time_s = 0.1 | 3.523 |
 
 ## web/server.csv
 
@@ -3778,4 +3778,4 @@ Source: benchmark results `web/server.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 | task | n | method | median_s |
 |:---|---:|:---|---:|
-| server check: 50 requests of 100 ms at once | 50 | curl::multi_run(), 50 connections | 0.134 |
+| server check: 50 requests of 100 ms at once | 50 | curl::multi_run(), 50 connections | 0.137 |
