@@ -2,10 +2,11 @@
 # Do the pages hold with the results of a run of benchmarks.yml that `latest/` does not have, for example the run of a
 # branch with a new topic? Lays its results over a copy of the branch bench-results, renders references/ and site/ of
 # the last commit with them, and prints the statements that fail. Writes to a temporary folder only.
-# usage: try-run.sh <run id>...      (a later run goes over an earlier one; KEEP=<new folder> keeps the copy)
+# usage: try-run.sh <run id>...      (KEEP=<new folder> keeps the copy)
+# A run replaces the rows of the tasks that it ran, in the results of the runs before it and of the branch.
 # Needs gh, q2, and the R packages of bench/ and site/. Ends with 0 if all pages hold and no script of the runs failed.
 set -euo pipefail
-[ $# -gt 0 ] || { sed -n '2,6p' "$0"; exit 2; }
+[ $# -gt 0 ] || { sed -n '2,7p' "$0"; exit 2; }
 root=$(git rev-parse --show-toplevel)
 work=${KEEP:-}
 [ -z "$work" ] || [ ! -e "$work" ] || { echo "$work is there already" >&2; exit 2; }
@@ -20,6 +21,20 @@ commit() { git -C "$1" init -q && git -C "$1" add -A && git -C "$1" -c user.name
 git -C "$root" fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "not fetched: taking origin/bench-results as it is here" >&2
 git -C "$root" archive origin/bench-results | tar xf - -C "$work/results"
 touch "$work/scripts.tsv" "$work/missing.txt"
+cat >"$work/lay_over.R" <<'END'
+folders <- commandArgs(TRUE)
+for (f in grep("/results/.*[.]csv$", list.files(folders[1], recursive = TRUE), value = TRUE)) {
+  new <- read.csv(file.path(folders[1], f)); to <- file.path(folders[2], f)
+  dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE)
+  if (file.exists(to) && "task" %in% names(new)) {
+    old <- read.csv(to); old <- old[!old$task %in% new$task, , drop = FALSE]
+    for (column in setdiff(names(new), names(old))) old[[column]] <- rep(NA, nrow(old))
+    for (column in setdiff(names(old), names(new))) new[[column]] <- rep(NA, nrow(new))
+    new <- rbind(old[names(new)], new)
+  }
+  write.csv(new, to, row.names = FALSE)
+}
+END
 for run in "$@"; do
   (cd "$root" && gh run download "$run" -p 'bench-*' -D "$work/artifacts/$run")
   # A job that is still running, or whose machine was lost, has stored nothing
@@ -28,12 +43,7 @@ for run in "$@"; do
   for from in "$work/artifacts/$run"/bench-*-s*/; do
     label=$(basename "$from" | sed -E 's/^bench-(.*)-s[0-9]+$/\1/')
     awk -F, -v run="$run" -v label="$label" 'FNR > 1 {gsub(/"/, ""); print run "\t" label "\t" $1 "\t" $3}' "${from}ci/run_log.csv" >>"$work/scripts.tsv"
-    mkdir -p "$work/results/latest/$label"
-    for results in "$from"*/results; do
-      [ -d "$results" ] || continue
-      mkdir -p "$work/results/latest/$label/${results#"$from"}"
-      cp -R "$results/." "$work/results/latest/$label/${results#"$from"}/"
-    done
+    Rscript --no-init-file "$work/lay_over.R" "$from" "$work/results/latest/$label"
   done
 done
 # A script counts as failed if it did in the last run that started it. A status below 0 means skipped.
