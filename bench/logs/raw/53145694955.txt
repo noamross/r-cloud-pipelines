@@ -1,0 +1,13 @@
+RUN|53145694955|841a426|2027-01-01T13:33:42Z|success
+TIME|containers (rocker/r-ver:4.6.2, r_ver_pak, pipeline)|success|2027-01-01T13:33:46Z|2027-01-01T13:35:35Z
+TIME|containers (rocker/r2u:24.04, r2u, pipeline)|success|2027-01-01T13:33:46Z|2027-01-01T13:34:26Z
+TIME|containers (rhub/r-minimal:4.6, r_minimal, small)|success|2027-01-01T13:34:02Z|2027-01-01T13:36:41Z
+STEP|containers (rocker/r-ver:4.6.2, r_ver_pak, pipeline)|Pull image|2027-01-01T13:33:48Z|2027-01-01T13:33:56Z
+STEP|containers (rocker/r-ver:4.6.2, r_ver_pak, pipeline)|Install and smoke test|2027-01-01T13:33:56Z|2027-01-01T13:35:33Z
+STEP|containers (rocker/r2u:24.04, r2u, pipeline)|Pull image|2027-01-01T13:33:49Z|2027-01-01T13:33:55Z
+STEP|containers (rocker/r2u:24.04, r2u, pipeline)|Install and smoke test|2027-01-01T13:33:56Z|2027-01-01T13:34:24Z
+STEP|containers (rhub/r-minimal:4.6, r_minimal, small)|Pull image|2027-01-01T13:34:06Z|2027-01-01T13:34:08Z
+STEP|containers (rhub/r-minimal:4.6, r_minimal, small)|Install and smoke test|2027-01-01T13:34:08Z|2027-01-01T13:36:38Z
+containers (rocker/r-ver:4.6.2, r_ver_pak, pipeline) :: r_ver_pak,pipeline,x86_64,1.7,0.0,68.5,496.5,2325,ok;checks=13;load_s=1.98;peak_mb=480;R=4.6.2,rocker/r-ver:4.6.2,4,15g,2027-01-01T13:35
+containers (rocker/r2u:24.04, r2u, pipeline) :: r2u,pipeline,x86_64,3.2,0.0,13.5,271.6,762,ok;checks=13;load_s=2.32;peak_mb=462;R=4.6.2,rocker/r2u:24.04,4,15g,2027-01-01T13:34
+containers (rhub/r-minimal:4.6, r_minimal, small) :: r_minimal,small,x86_64,0.0,0.0,147.0,135.7,87,ok;checks=4;load_s=0.63;peak_mb=121;R=4.6.2,rhub/r-minimal:4.6,4,15g,2027-01-01T13:36

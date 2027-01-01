@@ -48,7 +48,7 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 | Cloudflare Containers | Containers with the CPU and memory of each instance size, and `wrangler dev` for the Worker in front, the container and R2 |
 | Cloudflare Workers | `wrangler dev`, which runs Cloudflare's own runtime but does not enforce its memory limit. The tests measure memory and compare it with the limit |
 | Supabase Edge Functions | Supabase's open-source runtime with its default limits |
-| AWS Lambda | A container with 2 GB of memory, a read-only disk and an ordinary user. For Node, AWS's own image |
+| AWS Lambda | A container with 2 GB of memory, a read-only disk, no shared memory and an ordinary user. For Node, AWS's own image |
 | Google Cloud Run | A container with `r machine("cloud-run")`. Files went to its disk; on Cloud Run they use the memory |
 | NearlyFreeSpeech.NET | A FreeBSD virtual machine and an ordinary user |
 

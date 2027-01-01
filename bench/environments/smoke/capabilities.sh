@@ -7,5 +7,10 @@ export here
 probes=$("$@" "$here/capabilities.R") && [ -n "$probes" ] || { echo "Could not list the probes with: $*" >&2; exit 1; }
 xargs -P "${JOBS:-4}" -I{} bash -c '
   name=$1; shift
-  out=$(timeout 90 "$@" "$here/capabilities.R" "$name" 2>/dev/null | grep "^CAP|")
-  echo "${out:-CAP|$name|crash|NA|no result (killed, timed out or segfault)}"' _ {} "$@" <<<"$probes" | sort
+  out=$(timeout 180 "$@" "$here/capabilities.R" "$name" 2>/dev/null | grep "^CAP|"; exit "${PIPESTATUS[0]}")
+  case $? in # a probe may print its result and crash after that
+    0) why="it printed nothing" ;;
+    124) out="" why="stopped after 180 s" ;;
+    *) out="" why="killed or segfault" ;;
+  esac
+  echo "${out:-CAP|$name|crash|NA|no result ($why)}"' _ {} "$@" <<<"$probes" | sort
