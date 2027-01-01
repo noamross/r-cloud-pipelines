@@ -3761,6 +3761,17 @@ Source: benchmark results `web/memory.csv` (Linux aarch64, 4 cores, R 4.6.2; run
 | 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 1037 | 904.4 |
 | 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 1065 | 932.4 |
 
+## web/rate.csv
+
+Source: benchmark results `web/rate.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 10, fill_time_s = 1 | 0.389 |
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 1, fill_time_s = 0.1 | 18.730 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 10, fill_time_s = 1 | 1.103 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 1, fill_time_s = 0.1 | 3.667 |
+
 ## web/server.csv
 
 Source: benchmark results `web/server.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
