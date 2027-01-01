@@ -3,8 +3,8 @@
 # Run from bench/: Rscript run_capped.R mcmc/h2_stan.R      (about 5 minutes: rstan and cmdstanr compile C++)
 # Writes mcmc/results/stan.csv. Each package runs in an R session of its own, twice: the first time with nothing
 # built, and again in a new session in the same folder. 4 chains of 1,000 warmup and 1,000 kept draws, up to 4 cores.
-# Same result: posterior means differ from those of the first package by less than 0.2 posterior standard deviations
-# (chance alone gives some hundredths with these numbers of draws).
+# Same result: posterior means differ from those of rstan by less than 0.2 posterior standard deviations (chance alone
+# gives some hundredths with these numbers of draws). Where rstan did not run, nothing is compared (NA).
 source("models/_models.R") # one thread in this process and in all that it starts
 OUT <- "mcmc/results/stan.csv"
 CHAINS <- 4L
@@ -98,9 +98,9 @@ for (i in seq_along(MODELS)) {
     first <- session(way, i, dir); if (is.null(first)) next
     again <- session(way, i, dir)
     s <- posterior::summarise_draws(first$draws, "mean", "sd", "rhat", "ess_bulk")
-    if (is.null(ref)) ref <- s
-    both <- intersect(ref$variable, s$variable)
-    gap <- max(abs(s$mean[match(both, s$variable)] - ref$mean[match(both, ref$variable)]) / ref$sd[match(both, ref$variable)])
+    if (way == "rstan") ref <- s
+    both <- if (is.null(ref)) character() else intersect(ref$variable, s$variable)
+    gap <- if (length(both)) max(abs(s$mean[match(both, s$variable)] - ref$mean[match(both, ref$variable)]) / ref$sd[match(both, ref$variable)]) else NA_real_
     label <- if (i == 3) sprintf("brms::brm(backend = \"%s\")", way) else LABEL[[way]]
     rows[[way]] <- data.frame(topic = "mcmc", task = task, n = MODELS[[i]]$n, method = label,
       ready_s = first$ready, sample_s = first$sample, total_s = first$total,
