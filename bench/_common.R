@@ -104,6 +104,18 @@ pkg_versions <- function(pkgs) {
   paste(pkgs, vapply(pkgs, \(p) as.character(utils::packageVersion(p)), ""), sep = " ", collapse = "; ")
 }
 
+# webR lacks some packages: there a method that fails is left out. Anywhere else it stops the script, so that a
+# missing package or a changed function is noticed.
+in_webr <- function() Sys.info()[["sysname"]] == "Emscripten"
+failed_methods <- function(what, errors, webr = in_webr()) {
+  if (!length(errors)) return(invisible())
+  text <- paste0(what, ": ", paste(names(errors), errors, collapse = " | "))
+  if (!webr) stop("failed: ", text, call. = FALSE)
+  message("FAILED: ", text)
+}
+# The packages to name in the results: all of them, which stops for a missing one, except in webR
+used_pkgs <- function(pkgs, webr = in_webr()) if (webr) Filter(\(p) requireNamespace(p, quietly = TRUE), pkgs) else pkgs
+
 # Turn a bench::mark() result into a plain data frame with ratios to the
 # fastest expression, then append to results/<file>.csv.
 # `same` is a named logical: did each expression's output equal the reference?
@@ -134,7 +146,7 @@ write_result <- function(rows, file) {
   dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
   if (file.exists(file)) {
     old <- utils::read.csv(file, stringsAsFactors = FALSE)
-    key <- \(d) paste(d$topic, d$task, d$n, d$method)
+    key <- \(d) paste(d$topic, d$task, if (is.integer(d$n)) as.numeric(d$n) else d$n, d$method) # 200000L prints as 200000, 2e5 as 2e+05
     old <- old[!key(old) %in% key(rows), , drop = FALSE]
     for (new_col in setdiff(names(rows), names(old))) old[[new_col]] <- rep(NA, nrow(old))
     rows <- rbind(old[, names(rows), drop = FALSE], rows)

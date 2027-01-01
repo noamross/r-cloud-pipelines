@@ -158,6 +158,38 @@ jobs:
     timeout-minutes: 10
     steps: *store
 
+  # GitHub ends a step at its time limit, but not the pipeline that the step has started.
+  stopped:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup-r
+        with:
+          packages: targets crew
+      - run: bash actions/targets-store/test/stop.sh
+      - run: WORKERS=2 bash actions/targets-store/test/stop.sh
+      - uses: ./actions/targets-store/restore
+        with:
+          name: stopped-${{ github.run_id }}
+      - continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          echo 'list(targets::tar_target(i, 1:300), targets::tar_target(slow, {Sys.sleep(1); i}, pattern = map(i)))' >_targets.R
+          Rscript -e 'targets::tar_make()'
+      - name: Does it still run?
+        run: |
+          pid=$(awk -F'|' '$1 == "pid" {print $2}' _targets/meta/process)
+          ps -o pid,etime,command -p "$pid" || echo "::notice::GitHub ended the pipeline together with its step. stop.sh may not be needed any more."
+      - uses: ./actions/targets-store/save
+        with:
+          name: stopped-${{ github.run_id }}
+      - name: Nothing may be built after the store was packed
+        run: |
+          built=$(find _targets/objects -type f | wc -l)
+          sleep 3
+          [ "$built" -gt 20 ] && [ "$(find _targets/objects -type f | wc -l)" -eq "$built" ]
+
   check:
     uses: ./.github/workflows/r-check.yml
     with:

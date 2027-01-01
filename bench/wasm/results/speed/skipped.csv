@@ -1,0 +1,96 @@
+script,what,reason
+compiled,whole script,needs a compiler
+fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 few chr,needs ~7629 MB > free budget 1638 MB
+fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 few int,needs ~3815 MB > free budget 1638 MB
+fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 many chr,needs ~7629 MB > free budget 1638 MB
+fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 many int,needs ~3815 MB > free budget 1638 MB
+fastfns/b1_grouped.R 1e5 1e7,methods of one task,Rfast_group there is no package called ‘Rfast’
+fastfns/b1_grouped.R 1e5 1e7,Rfast,package is not in webR's repository
+fastfns/b2_matrix.R,methods of one task,Rfast there is no package called ‘Rfast’
+fastfns/b2_matrix.R,methods of one task,Rfast_nonNA_unsafe there is no package called ‘Rfast’
+fastfns/b2_matrix.R,Rfast,package is not in webR's repository
+fastfns/b3_sortuniq.R 1e3 1e5,methods of one task,Rfast_Order there is no package called ‘Rfast’ | Rfast_Order_stable there is no package called ‘Rfast’
+fastfns/b3_sortuniq.R 1e3 1e5,methods of one task,Rfast_Sort there is no package called ‘Rfast’
+fastfns/b3_sortuniq.R 1e3 1e5,methods of one task,Rfast_sort_unique_SORTED there is no package called ‘Rfast’
+fastfns/b3_sortuniq.R 1e3 1e5,methods of one task,Rfast_Match_NOT_dropin there is no package called ‘Rfast’
+fastfns/b3_sortuniq.R 1e3 1e5,methods of one task,Rfast_Table there is no package called ‘Rfast’
+fastfns/b3_sortuniq.R 1e3 1e5,Rfast,package is not in webR's repository
+fastfns/b4_join_ifelse.R,ifelse n=1e+07,needs ~4578 MB > free budget 1638 MB
+fastfns/b6_envworkers.R,whole script,needs threads or a second process
+fastfns/b6_identity.R,whole script,measures no time
+fastfns/b6_threads.R,whole script,needs threads or a second process
+mcmc,whole script,needs threads or a second process
+models/m1_linear.R,rest of the script,time limit of 300 s
+models/m1_linear.R,Rfast,package is not in webR's repository
+models/m1_linear.R,Rfast::lmfit(),Rfast not installed
+models/m2_glm.R,"logistic, 300,000 rows x 20 columns / parglm::parglm.fit(), up to 4 threads",thread constructor failed: Not supported
+models/m2_glm.R,Rfast,package is not in webR's repository
+models/m2_glm.R,Rfast::glm_logistic(),Rfast not installed
+models/m3_penalized.R long,adelie,package is not in webR's repository
+models/m3_penalized.R long,adelie::grpnet(),adelie not installed
+models/m3_penalized.R long,rest of the script,webR stopped (exit 1) after: skipping adelie::grpnet(): adelie not installed
+models/m3_penalized.R sparse,adelie,package is not in webR's repository
+models/m3_penalized.R sparse,adelie::grpnet() on the sparse matrix,adelie not installed
+models/m3_penalized.R square,adelie,package is not in webR's repository
+models/m3_penalized.R square,adelie::grpnet(),adelie not installed
+models/m3_penalized.R square,rest of the script,webR stopped (exit 1) after: skipping adelie::grpnet(): adelie not installed
+models/m3_penalized.R wide,adelie,package is not in webR's repository
+models/m3_penalized.R wide,adelie::grpnet(),adelie not installed
+models/m3_penalized.R wide,rest of the script,webR stopped (exit 1) after: skipping adelie::grpnet(): adelie not installed
+models/m5_weights.R,rest of the script,time limit of 300 s
+models/m6_accuracy.R,whole script,measures no time
+models/m7_counts.R,whole script,measures no time
+models/m8_mixed.R,whole script,not tried yet: newer than the last run
+optimize,whole script,not tried yet: newer than the last run
+remote,whole script,needs the network
+repeatable,whole script,measures no time
+startup/multi_download_test.R,whole script,needs the network
+startup/oversubscribe.R,whole script,needs threads or a second process
+startup/pkg_load_time.R,whole script,needs threads or a second process
+storage/s1_ab.R a,_t4 methods,fewer than 4 cores
+storage/s1_ab.R a,a_numdf arrow_snappy,there is no package called ‘arrow’
+storage/s1_ab.R a,a_numdf arrow_zstd,there is no package called ‘arrow’
+storage/s1_ab.R a,a_numdf arrow_zstd_1t,there is no package called ‘arrow’
+storage/s1_ab.R a,a_numdf qd_t1,there is no package called ‘qs2’
+storage/s1_ab.R a,a_numdf qs2_t1,there is no package called ‘qs2’
+storage/s1_ab.R a,a_numdf qs2_t1_l1,there is no package called ‘qs2’
+storage/s1_ab.R a,arrow,package is not in webR's repository
+storage/s1_ab.R a,fst,package is not in webR's repository
+storage/s1_ab.R a,qs2,package is not in webR's repository
+storage/s1_ab.R b,arrow,package is not in webR's repository
+storage/s1_ab.R b,b_chartbl,memory budget too small
+storage/s1_ab.R b,fst,package is not in webR's repository
+storage/s1_ab.R b,qs2,package is not in webR's repository
+storage/s1_ab.R b,whole script,ended without writing a row
+storage/s1_cde.R,_t4 methods,fewer than 4 cores
+storage/s1_cde.R,arrow,package is not in webR's repository
+storage/s1_cde.R,c_listcol qd_t1,there is no package called ‘qs2’
+storage/s1_cde.R,c_listcol qs2_t1,there is no package called ‘qs2’
+storage/s1_cde.R,c_listcol qs2_t1_l1,there is no package called ‘qs2’
+storage/s1_cde.R,c_listdf qd_t1,there is no package called ‘qs2’
+storage/s1_cde.R,c_listdf qs2_t1,there is no package called ‘qs2’
+storage/s1_cde.R,c_listdf qs2_t1_l1,there is no package called ‘qs2’
+storage/s1_cde.R,fst,package is not in webR's repository
+storage/s1_cde.R,qs2,package is not in webR's repository
+storage/s1_cde.R,rest of the script,webR stopped (exit 1) after: skipping _t4 methods: fewer than 4 cores
+storage/s1_threads.R,whole script,needs threads or a second process
+storage/s2_partial.R,arrow,package is not in webR's repository
+storage/s2_partial.R,fst,package is not in webR's repository
+storage/s2_partial.R,peak memory,no second process
+storage/s2_partial.R,qs2,package is not in webR's repository
+storage/s3_fidelity.R,whole script,measures no time
+storage/s5_targets.R,whole script,"measures {targets} with workers and stores, not single functions"
+storage/s6_models.R,whole script,"needs qs2, which is not in webR's repository"
+storage/s7_types.R,whole script,measures no time
+targets_mech,whole script,"measures {targets} with workers and stores, not single functions"
+textfiles/t1_text.R,arrow,package is not in webR's repository
+textfiles/t1_text.R,"arrow::read_csv_arrow(), up to 4 threads",arrow not installed
+vectorize/b1b_rbind_threads.R,whole script,needs threads or a second process
+vectorize/b3_elementwise.R,methods of one task,row mean/sum of 10-col matrix: Rfast_rowmeans there is no package called ‘Rfast’
+vectorize/b3_elementwise.R,methods of one task,row var of 10-col matrix: Rfast_rowVars there is no package called ‘Rfast’
+vectorize/b3_elementwise.R,Rfast,package is not in webR's repository
+vectorize/b4b_threads.R,whole script,needs threads or a second process
+vectorize/b6_text_tricks.R 1e4,rest of the script,time limit of 300 s
+vectorize/b6b_text_tricks.R,rest of the script,time limit of 300 s
+vectorize/b8_sequential.R,compiled C++ methods,no compiler in webR
+web,whole script,needs a server in a second process

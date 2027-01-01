@@ -130,6 +130,28 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 - `glmnet` took at most 1.5x the time of the fastest package on every shape (on the CI platforms at most 1.7x): keep it. Give it a sparse matrix when most cells are zero (574 ms for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties[^1] in `adelie` or data larger than memory[^2] in `biglasso`.
 - Logistic regression, 300,000 rows x 20 columns: `glm()` 854 ms, `fastglm::fastglm(method = 2)` 125 ms (2.7x to 10x faster on 9 CI platforms). If rows repeat, collapsing them saves more.
 
+## Random effects
+
+Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random intercept; the second task adds a crossed factor, the third an uncorrelated random slope.
+
+| function | one intercept | crossed | with slope | largest gap of a fixed effect, in standard errors | of a standard deviation |
+|:---|:---|:---|:---|:---|:---|
+| `lme4::glmer()` | 3.2 s | 9.2 s | 7.1 s | 0.00 | 0.0% |
+| `lme4::glmer(nAGQ = 0)` | 338 ms | 1.1 s | 703 ms | 2.12 | 0.1% |
+| `glmmTMB::glmmTMB()` | 1.9 s | 4.0 s | 2.8 s | 0.00 | 0.0% |
+| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 6.7 s | 8.1 s | 44 s | 2.35 | 5.0% |
+
+Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread; gaps against `glmer()`.
+
+``` r
+fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
+glmmTMB::fixef(fit)$cond  # fixed effects
+```
+
+- `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes was also slower than `glmmTMB` (16x the time here): not suggested.
+- `turboglmm`, a new package that is not on CRAN[^3], was not tested.
+
 ## In a pipeline
 
 - Put many quick fits into one target; each target costs time of its own (`branching.md`). Split by model or region when single fits take seconds.
@@ -146,3 +168,5 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 [^1]: Source: <https://arxiv.org/abs/2405.08631> (retrieved 2026-12-22; solve the group lasso and the group elastic net for generalized linear models along a regularization path).
 
 [^2]: Source: <https://journal.r-project.org/articles/RJ-2021-001/index.html> (retrieved 2026-12-22; It utilizes memory-mapped files to store the massive data on the disk, only reading data into memory when necessary during model fitting.).
+
+[^3]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).

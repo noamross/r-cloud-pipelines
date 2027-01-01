@@ -48,7 +48,7 @@ Only GitHub's runners were used as they are. The rest ran in containers on a Git
 | Cloudflare Containers | Containers with the CPU and memory of each instance size, and `wrangler dev` for the Worker in front, the container and R2 |
 | Cloudflare Workers | `wrangler dev`, which runs Cloudflare's own runtime but does not enforce its memory limit. The tests measure memory and compare it with the limit |
 | Supabase Edge Functions | Supabase's open-source runtime with its default limits |
-| AWS Lambda | A container with 2 GB of memory, a read-only disk and an ordinary user. For Node, AWS's own image |
+| AWS Lambda | A container with 2 GB of memory, a read-only disk, no shared memory and an ordinary user. For Node, AWS's own image |
 | Google Cloud Run | A container with `r machine("cloud-run")`. Files went to its disk; on Cloud Run they use the memory |
 | NearlyFreeSpeech.NET | A FreeBSD virtual machine and an ordinary user |
 
@@ -132,6 +132,7 @@ tribble(
 - **Real sessions and accounts:** Claude, Copilot, Cloudflare, AWS, Google, Supabase and NearlyFreeSpeech.NET.
 - **Runners of private repositories,** which have half the processors, and GitHub's larger runners. Prices per task are estimates.
 - **The comparison of install tools on macOS and Windows.** `setup-r` itself is tested there.
+- **Speed in webR** on GitHub's runners, in Deno, Bun, a browser or an edge worker: [what was measured](/wasm/speed.qmd#how-it-was-measured) ran in Node.
 - **Large data on machines that start empty.** The jobs were small, so the time to get R dominates.
 - **Packages from GitHub, Bioconductor or R-universe** in the package tests, apart from polars.
 - [Several runners](/pipelines/several.qmd#not-tested), [tunnels](/pipelines/tunnels.qmd#not-tested) and [stores](/results/stores.qmd#what-is-not-tested) have lists of their own.

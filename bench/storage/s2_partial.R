@@ -4,6 +4,9 @@ RSS_RES <- "storage/results/storage_rss.csv"
 S2 <- file.path(SCRATCH, "s2"); dir.create(S2, showWarnings = FALSE)
 CUT <- 10000L
 QT <- min(4L, bench_cores())  # qs2 threads for the multi-thread variants
+# webR has no qs2 and no arrow, so their methods are left out there; memory needs a second process.
+have <- function(fns) if (in_webr()) fns[vapply(sub("_.*", "", names(fns)), \(p) !p %in% c("qs2", "arrow") || requireNamespace(p, quietly = TRUE), NA)] else fns
+HAVE_CHILD <- !in_webr()
 # Peak RSS of a fresh R child, sampled every 10 ms with ps (peak working set on Windows).
 peak_rss <- function(m, p, fcol, cols, th = NULL) {
   env <- c("current", THREADS = if (is.null(th)) "" else as.character(th), CUT = as.character(CUT), QS_NT = as.character(QT),
@@ -29,7 +32,7 @@ run_obj <- function(x, tag, fcol, cols, n) {
   stopifnot(fcol %in% names(x)); CUT <<- as.integer(quantile(x[[fcol]], 0.01)); Sys.setenv(CUT = CUT)
   ref_n <- sum(x[[fcol]] <= CUT)
   d <- file.path(S2, tag); dir.create(d, showWarnings = FALSE)
-  qsf <- file.path(d, "full.qs2"); qs2::qs_save(x, qsf, nthreads = QT)
+  qsf <- file.path(d, "full.qs2"); if (!in_webr() || requireNamespace("qs2", quietly = TRUE)) qs2::qs_save(x, qsf, nthreads = QT)
   # parquet variants written by duckdb
   vars <- expand.grid(rg = c(1e4, 122880, 1e6), sorted = c(FALSE, TRUE))
   for (i in seq_len(nrow(vars))) {
@@ -52,6 +55,7 @@ run_obj <- function(x, tag, fcol, cols, n) {
     arrow_col_select_1t = \() { arrow_threads(1); arrow::read_parquet(p0, col_select = dplyr::all_of(cs)) },
     duck_select = \() duck_read_q(sprintf("SELECT %s FROM read_parquet('%s')", paste(cs, collapse = ","), p0)),
     duck_select_1t = \() duck_read_q(sprintf("SELECT %s FROM read_parquet('%s')", paste(cs, collapse = ","), p0), 1))
+  fns <- have(fns)
   ref <- as.data.frame(x[, cs])
   same <- vapply(fns, \(f) { r <- as.data.frame(f()); isTRUE(all.equal(ref, r, check.attributes = FALSE)) }, NA)
   mk <- bench::mark(exprs = setNames(lapply(names(fns), \(k) bquote(fns[[.(k)]]())), names(fns)), iterations = ITER, check = FALSE, memory = FALSE, env = environment())
@@ -66,11 +70,13 @@ run_obj <- function(x, tag, fcol, cols, n) {
       duck_where_1t = \() duck_read_q(sprintf("SELECT * FROM read_parquet('%s') WHERE %s <= %d", f, fcol, CUT), 1),
       np_full_then_filter = \() { d <- nanoparquet::read_parquet(f); d[d[[fcol]] <= CUT, ] })
     if (rg == 122880 && s == "unsorted") ff$qs2_full_then_filter <- \() { d <- qs2::qs_read(qsf, nthreads = QT); d[d[[fcol]] <= CUT, ] }
+    ff <- have(ff)
     same <- vapply(ff, \(g) NROW(g()) == ref_n, NA)
     mk <- bench::mark(exprs = setNames(lapply(names(ff), \(k) bquote(ff[[.(k)]]())), names(ff)), iterations = ITER, check = FALSE, memory = FALSE, env = environment())
     rec(mk, sprintf("%s_partial_filter_rg%d_%s", tag, rg, s), same)
   }
   # peak memory (fresh processes)
+  if (!HAVE_CHILD) { message("skipping peak memory: no second process"); unlink(d, recursive = TRUE); return(invisible()) }
   base <- peak_rss("baseline", p0, fcol, cs)
   jobs <- list(
     list("qs2_full", qsf, NULL), list("qs2_full_cols", qsf, NULL), list("qs2_full_cols", qsf, 1),

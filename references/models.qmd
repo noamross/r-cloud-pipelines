@@ -152,6 +152,35 @@ ci_behind <- unlist(lapply(file.path("ci-results", ci_labels, pen), \(p) if (fil
 - `glmnet` took at most `r x(behind)` the time of the fastest package on every shape`r if (length(ci_behind)) sprintf(" (on the CI platforms at most %s)", x(max(ci_behind)))`: keep it. Give it a sparse matrix when most cells are zero (`r tm(pen, task = sp_t, method = "glmnet::glmnet() on the sparse matrix")` for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties`r ffn("adelie_group_penalties")` in `adelie` or data larger than memory`r ffn("biglasso_out_of_core")` in `biglasso`.
 - Logistic regression, 300,000 rows x 20 columns: `glm()` `r tm(logit, task = t_log, method = "glm()")`, `fastglm::fastglm(method = 2)` `r tm(logit, task = t_log, method = "fastglm::fastglm(method = 2)")` (`r ci_span(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` faster on `r ci_count(logit, "glm()", "fastglm::fastglm(method = 2)", task = t_log)` CI platforms). If rows repeat, collapsing them saves more.
 
+## Random effects
+
+Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random intercept; the second task adds a crossed factor, the third an uncorrelated random slope.
+
+```{r}
+mix <- csv("models/results/mixed.csv"); mt <- unique(mix$task); ms <- unique(mix$method)
+short <- c("one intercept", "crossed", "with slope")
+cell <- function(m, col) vapply(mt, \(t) col(mix[mix$task == t & mix$method == m, ]), "")
+out <- data.frame(`function` = code(ms), check.names = FALSE)
+for (i in seq_along(mt)) out[[short[i]]] <- vapply(ms, \(m) { r <- mix[mix$task == mt[i] & mix$method == m, ]; secs(r$median_s) }, "")
+out$`largest gap of a fixed effect, in standard errors` <- vapply(ms, \(m) sprintf("%.2f", max(mix$max_gap_se[mix$method == m])), "")
+out$`of a standard deviation` <- vapply(ms, \(m) sprintf("%.1f%%", 100 * max(mix$max_gap_sd[mix$method == m])), "")
+tbl(out)
+tmb <- "glmmTMB::glmmTMB()"; q <- "lme4::glmer(nAGQ = 0)"; mg <- function(m) mix$max_gap_se[mix$method == m]
+rng <- function(m) paste(sprintf("%.1f", range(mg(m))), collapse = " to "); mgc <- "mgcv::bam(s(g, bs = \"re\"), discrete = TRUE)"; slopes <- function(m) mix$median_s[mix$method == m & grepl("slope", mix$task)]
+stopifnot(max(mg(tmb)) < 0.01, min(mg(q)) > 0.5, mix$ratio_high[mix$method == q] < 1, mg(mgc) >= mg(q), slopes(mgc) > 1.5 * slopes(tmb), all(vapply(mt, \(t) { r <- mix[mix$task == t, ]; r$median_s[r$method == q] * 2 < r$median_s[r$method == "lme4::glmer()"] }, NA)))
+```
+
+`r src_line("models/results/mixed.csv")` One thread; gaps against `glmer()`.
+
+```r
+fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
+glmmTMB::fixef(fit)$cond  # fixed effects
+```
+
+- `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was `r rng(q)` standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and `r rng(mgc)` with `bam()`, which with random slopes was also slower than `glmmTMB` (`r x(slopes(mgc) / slopes(tmb))` the time here): not suggested.
+- `turboglmm`, a new package that is not on CRAN`r ffn("mc_turboglmm")`, was not tested.
+
 ## In a pipeline
 
 - Put many quick fits into one target; each target costs time of its own (`branching.md`). Split by model or region when single fits take seconds.

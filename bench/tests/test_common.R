@@ -8,5 +8,7 @@ d <- read.csv(f)
 stopifnot(nrow(d) == 2, d$wall_s[d$task == "a"] == 9, d$pss_peak_mb[d$task == "a"] == 5, d$wall_s[d$task == "b"] == 2, is.na(d$pss_peak_mb[d$task == "b"]))
 write_result(data.frame(topic = "t", task = c("a", "b"), n = 1, method = "m", wall_s = 3, pss_peak_mb = 6, extra = 7), f) # every old row replaced
 stopifnot(nrow(read.csv(f)) == 2, all(read.csv(f)$extra == 7))
+for (n in list(2e5, 200000L)) write_result(data.frame(topic = "t", task = "big", n = n, method = "m", wall_s = is.integer(n) + 1), f) # the file says 2e+05
+stopifnot(read.csv(f)$wall_s[read.csv(f)$task == "big"] == 2)
 unlink(f)
 cat("ok\n")

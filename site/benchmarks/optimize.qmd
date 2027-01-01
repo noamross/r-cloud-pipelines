@@ -1,0 +1,10 @@
+---
+title: "Optimizers"
+description: "Optimizers, curve fitting and solvers, with the fits and solutions that are wrong marked."
+---
+
+```{r}
+topic_dir <- "optimize"
+```
+
+{{< include _topic.qmd >}}

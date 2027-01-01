@@ -222,6 +222,7 @@ Deno itself has an end date: its makers `r cited("stop its development after ano
 
 ## What to do differently
 
+- **Fast functions:** most of the [common replacements](/wasm/speed.qmd) pay here too. `Rfast` is not there.
 - **Files:** write Parquet with nanoparquet. arrow and qs2 have no WebAssembly build.
 - **targets:** run `tar_make(callr_function = NULL)`. There is no second R process.
 - **Network:** let JavaScript download the data and give R a file. In the bundle, R has no network.

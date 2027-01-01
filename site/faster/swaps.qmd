@@ -24,6 +24,8 @@ for (k in unique(s$section)) {
 
 `r source_note(unique(s$file), seconds = FALSE)`
 
+In R as WebAssembly, the replacements that could be tried pay too, but `Rfast` is not there: [which fast functions stay fast in webR](/wasm/speed.qmd).
+
 The topic pages compare more functions and sizes: [fast functions](/benchmarks/fastfns.qmd) and [vectorization](/benchmarks/vectorize.qmd).
 
 ## Before you replace anything

@@ -1,0 +1,29 @@
+script,status,seconds,host,node,webr,r_version,run_date
+blas/blas.R,ok,95,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+fastfns/b1_grouped.R 1e5 1e7,ok,161,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+fastfns/b2_matrix.R,ok,97,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+fastfns/b3_sortuniq.R 1e3 1e5,ok,97,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+fastfns/b4_join_ifelse.R,ok,96,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m1_linear.R,time limit,300,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m2_glm.R,ok,113,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m3_penalized.R long,crashed,28,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m3_penalized.R sparse,ok,116,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m3_penalized.R square,crashed,66,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m3_penalized.R wide,crashed,30,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m4_repeated.R,ok,39,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+models/m5_weights.R,time limit,300,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+storage/s1_ab.R a,ok,77,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+storage/s1_ab.R b,no rows,13,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+storage/s1_cde.R,crashed,181,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+storage/s2_partial.R,ok,128,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+storage/s8_plots.R,ok,45,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+textfiles/t1_text.R,ok,146,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b1_rbind.R,ok,81,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b2_groups.R,ok,96,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b3_elementwise.R,ok,261,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b4_pairs.R,ok,55,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b5_text.R,ok,154,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b6_text_tricks.R 1e4,time limit,300,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b6b_text_tricks.R,time limit,300,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b7_join_cbind.R,ok,50,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
+vectorize/b8_sequential.R,ok,64,GitHub ubuntu26 x64,v24.24.0,0.6.1,4.6.0,2027-01-01
