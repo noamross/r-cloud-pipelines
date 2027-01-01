@@ -183,14 +183,36 @@ source("../bench/platform_results.R")
 source("../bench/wasm/speed/compare.R")
 speed <- wasm_speed(file.path(root, "bench"))
 ran <- speed$swaps[speed$swaps$verdict != "could not be tried", ]
-lag <- speed$exceptions[speed$exceptions$task == "lag_grouped", ]
-stopifnot(ran$verdict == "holds", c("Rfast", "qs2", "arrow") %in% speed$versions$package[is.na(speed$versions$webr_version) | speed$versions$webr_version == ""], lag$webr == "DT")
+# data.table's time by group divided by that of collapse::flag(), and the reverse
+lags <- \(n) with(speed$webr[speed$webr$task == "lag_grouped" & speed$webr$n == n, ], seconds[method == "collapse_flag"] / seconds[method == "DT"])
+parquet <- \(task, method) speed$webr$seconds[speed$webr$task == task & speed$webr$method == method]
+sorted <- "a_partial_filter_rg122880_sorted"
+absent <- speed$versions$package[is.na(speed$versions$webr_version) | speed$versions$webr_version == ""]
+# One row per method, with the task where it is furthest behind
+behind <- speed$behind[!duplicated(speed$behind$method), ]
+stopifnot(ran$verdict == "holds", c("Rfast", "qs2", "arrow") %in% absent, max(ran$n[ran$task == "lag_grouped"], 0) == 0,
+  lags(2e6) > 2, lags(1e3) < 0.5,
+  parquet(sorted, "duck_where") < parquet(sorted, "np_full_then_filter") / 2, parquet("a_partial_cols", "np_col_select") < parquet("a_partial_cols", "duck_select") / 2,
+  c("collapse_flag", "fixest::feols.fit()") %in% behind$method)
 ```
 
 The common replacements for slow code also pay in webR: all `r nrow(ran)` that ran there were at least 1.5 times faster (base R, `collapse`, `data.table`, `purrr::list_rbind()`). Measured in Node on one computer; compare which function wins, not the times.
 
-- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices, `saveRDS()` for objects and `nanoparquet` for parquet.
-- Grouped lag: `collapse::flag()`, the fastest elsewhere, took `r sprintf("%.1f", lag$loses)` times as long as `DT[, shift(x), by = g]`.
+- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices and `saveRDS()` for objects.
+- Parquet: to select columns, `nanoparquet` was faster than duckdb (`r secs(parquet("a_partial_cols", "np_col_select"))` against `r secs(parquet("a_partial_cols", "duck_select"))`). To read a filtered part of a sorted file, duckdb was faster (`r secs(parquet(sorted, "duck_where"))` against `r secs(parquet(sorted, "np_full_then_filter"))`).
+- Grouped lag: use `DT[, l := shift(x), by = g]`, which keeps the order of the rows. (`DT[, shift(x), by = g]` returns them in the order of the groups.) With 2,000,000 rows `collapse::flag()` took `r sprintf("%.1f", lags(2e6))` times as long as `shift()` by group; with 1,000 rows `flag()` was `r sprintf("%.0f", 1 / lags(1e3))` times faster.
+
+These methods were at least 5 times further from the fastest one in webR than on other platforms, and more than 50 ms behind it:
+
+```{r}
+#| echo: false
+tbl(data.frame(
+  Method = paste0("`", behind$method, "`"), Task = behind$task, `Times the fastest in webR` = x(behind$here),
+  `Elsewhere` = x(behind$usual), `Fastest in webR` = paste0("`", behind$fastest, "`"), check.names = FALSE
+))
+```
+
+Names are those of the scripts in `bench/`; each method is shown with its worst task.
 
 ## V8 flags save memory, not time
 

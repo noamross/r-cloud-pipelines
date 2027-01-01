@@ -2,7 +2,7 @@
 
 **When this matters.** A profile shows one target spending its time in grouped summaries, sorting, counting, joins or row/column statistics on large vectors (≥ 1e5 rows), or the same small operation called thousands of times. Swapping in collapse, data.table, kit or Rfast is often the cheapest big win, but every swap can change the output in small ways, so each one needs an identity check.
 
-**In webR** (R as WebAssembly) the replacements that ran were faster too. The exceptions: `Rfast` and `qs2` are not there, and for a grouped lag data.table's `shift()` beat `collapse::flag()`.
+**In webR** (R as WebAssembly), 19 of the 20 rows of the swap table that could run there were at least 1.5 times faster too. The exception is a join: data.table's `y[x, on = ]` took as long as dplyr's `left_join()` (1.0x at 2e6 rows). `Rfast` and `qs2` are not there. Do not take `collapse::flag()` for a lag there: on one long vector it was 34x as slow as data.table's `shift()`, and on 2e6 rows in groups `shift()` was faster too.
 
 ## How to read the numbers
 

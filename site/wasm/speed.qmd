@@ -20,6 +20,17 @@ older <- there$package[package_version(there$webr_version) < package_version(the
 fmt <- \(r) if_else(is.na(r), "not run", sprintf(if_else(r < 10, "%.1fx", "%.0fx"), r))
 backticked <- \(p) str_flatten_comma(code(sort(p)), last = " and ")
 run <- d$runs
+# One method each, for the sentence on methods that fall far behind
+behind <- unique(d$behind$method)
+here <- \(task, method) d$webr$seconds[d$webr$task == task & d$webr$method == method & d$webr$n == 1e7]
+var_gain <- here("matrix_colVar", "base_apply") / here("matrix_colVar", "collapse")
+median_gain <- here("matrix_rowMedian", "base_apply") / here("matrix_rowMedian", "collapse_t")
+stopifnot(
+  var_gain > 5, median_gain > 5, c("collapse_flag", "fixest::feols.fit()") %in% behind,
+  # What the text says that nothing was measured for
+  !any(grepl("^lasso path, dense|separate fits|factors? with|^[0-9.]+% of cells|smooth terms", d$webr$task)),
+  !any(grepl("^c_listcol|^d_matrix|^e_model|^g?lm_(write|read)", d$webr$task))
+)
 stopifnot(
   # The first paragraph says that every replacement that ran holds
   holds == nrow(tried), nrow(tried) > 10, all(grepl("is not in webR's repository", untried$why)),
@@ -45,6 +56,8 @@ swaps |>
   ), align = "llrrrl")
 ```
 
+For the two `Rfast` rows, `collapse` can be used instead: at 10 million elements in webR, `collapse::fvar(m)` was `r fmt(var_gain)` faster than `apply()` for column variances, and `collapse::fmedian(t(m))` `r fmt(median_gain)` faster for row medians.
+
 ## Where the winner elsewhere is not the one to take {#exceptions}
 
 For `r nrow(compared)` tasks, webR ran the method that wins on the other platforms. In `r close_enough` of them that method was the fastest in webR too, or at most 1.5 times slower. These lost by more than that and by more than 50 ms:
@@ -58,7 +71,11 @@ d$exceptions |>
   table_md(sprintf("Seconds in webR, measured on %s. The names are those of the benchmark scripts.", str_flatten_comma(unique(run$run_date))), align = "llrlrr")
 ```
 
+Some methods also fall at least 5 times further behind the fastest one than they do elsewhere, and more than 50 ms: `r str_flatten_comma(code(behind), last = " and ")`.
+
 ## What could not be tried
+
+Nothing was measured here for dense lasso paths, many small linear fits, models with factors of many levels, sparse linear models, smooth terms, or the storage of list columns, matrices and model objects.
 
 - **Packages that webR's repository does not have:** `r backticked(absent)`. This leaves out `Rfast` for rows and columns of a matrix, `qs2` for stored objects, and `arrow` for files.
 - **Large data.** R in webR can hold 2 GB. Sizes that need more were skipped, for example the grouped statistics on 10 million rows.
@@ -96,5 +113,5 @@ if (!is.null(d$slowdown)) {
 [`bench/wasm/speed/run.mjs`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/speed/run.mjs) runs the benchmark scripts of the other platforms in webR `r str_flatten_comma(unique(run$webr))` (R `r str_flatten_comma(unique(na.omit(run$r_version[run$r_version != ""])))`) on Node `r str_flatten_comma(unique(run$node))`, one Node process for each script. This run was on: `r str_flatten_comma(unique(run$host))`.
 
 - **Which method wins** is compared, not the times: the computers differ.
-- **Timing differs.** webR's clock counts in steps of 1 ms, so the time comes from JavaScript, and a short call is repeated until a timing takes 50 ms. Memory was not measured.
+- **Timing differs.** webR's clock counts in steps of 1 ms, so the time comes from JavaScript, and a short call is repeated until a timing takes 50 ms. Memory was not measured, and these times include garbage collection, which `bench::mark()` leaves out of the times of the fast functions on the other platforms.
 - **One computer, one run** for webR. A ratio near 1.5 can fall on either side in another run.

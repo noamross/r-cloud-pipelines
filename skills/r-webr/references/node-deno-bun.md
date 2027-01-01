@@ -147,8 +147,28 @@ Files: R sees a file system of its own, in memory. JavaScript writes into it wit
 
 The common replacements for slow code also pay in webR: all 17 that ran there were at least 1.5 times faster (base R, `collapse`, `data.table`, `purrr::list_rbind()`). Measured in Node on one computer; compare which function wins, not the times.
 
-- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices, `saveRDS()` for objects and `nanoparquet` for parquet.
-- Grouped lag: `collapse::flag()`, the fastest elsewhere, took 3.3 times as long as `DT[, shift(x), by = g]`.
+- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices and `saveRDS()` for objects.
+- Parquet: to select columns, `nanoparquet` was faster than duckdb (64 ms against 208 ms). To read a filtered part of a sorted file, duckdb was faster (50 ms against 241 ms).
+- Grouped lag: use `DT[, l := shift(x), by = g]`, which keeps the order of the rows. (`DT[, shift(x), by = g]` returns them in the order of the groups.) With 2,000,000 rows `collapse::flag()` took 3.3 times as long as `shift()` by group; with 1,000 rows `flag()` was 11 times faster.
+
+These methods were at least 5 times further from the fastest one in webR than on other platforms, and more than 50 ms behind it:
+
+| Method | Task | Times the fastest in webR | Elsewhere | Fastest in webR |
+|:---|:---|:---|:---|:---|
+| `collapse_flag` | lag_ungrouped | 34x | 1.3x | `DT_shift` |
+| `fixest::feols.fit()` | dense, 30,000 rows x 200 columns | 483x | 25x | `RcppEigen::fastLmPure(method = 2)` |
+| `for loop` | exponential smoothing | 41x | 2.5x | `stats::filter(method = "recursive")` |
+| `duckdb: read_csv() in SQL, up to 4 threads` | read 2 of the 6 columns | 147x | 12x | `nanoparquet::read_parquet() of a parquet copy` |
+| `base_apply` | matrix_colVar | 64x | 5.7x | `collapse` |
+| `fixest::feglm.fit()` | logistic, 300,000 rows x 20 columns | 41x | 5.1x | `speedglm::speedglm.wfit()` |
+| `base_tapply` | grouped_quantile90_int_many | 6,170x | 804x | `collapse_fnth_GRP` |
+| `rowsum_tabulate` | group mean, 1e+06 rows, 100000 groups | 86x | 14x | `collapse_fmean_GRP` |
+| `Reduce_rbind` | rbind 5 dfs x 1e+06 rows | 151x | 26x | `collapse_rowbind` |
+| `split_lapply` | group mean, 1e+06 rows, 100000 groups | 288x | 50x | `collapse_fmean_GRP` |
+| `do_call_rbind` | rbind 5 dfs x 1e+06 rows | 81x | 15x | `collapse_rowbind` |
+| `tapply` | group mean, 1e+06 rows, 10 groups | 58x | 11x | `collapse_fmean_1thread` |
+
+Names are those of the scripts in `bench/`; each method is shown with its worst task.
 
 ## V8 flags save memory, not time
 
