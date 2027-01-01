@@ -14,6 +14,9 @@ for (p in c("mori", "mirai", "callr", "ps")) if (!skip_msg(requireNamespace(p, q
 N <- 2e7
 if (!skip_msg(fits(N * 8 / 2^20, 4), "k3_shared", "not enough memory")) quit(save = "no")
 
+# Without a Fortran compiler quickr compiles nothing: that is not a result about a function
+quickr_works <- requireNamespace("quickr", quietly = TRUE) && tryCatch({
+  quickr::quick(function(x) { declare(type(x = double(NA))); out <- x[1]; out }); TRUE }, error = function(e) FALSE)
 loop <- "double s = 0; for (R_xlen_t i = 0; i < x.size(); i++) s += %s[i]; return s;"
 put <- "%s[0] = 42; return %s[0];"
 rcpp <- function(arg, body) list(pkg = "Rcpp", code = sprintf("double f(%s) { %s }", arg, body))
@@ -104,7 +107,7 @@ case <- function(fn, n, where, measure) {
 
 rows <- list()
 run <- function(task, method, fn, where, write) {
-  if (!requireNamespace(fn$pkg, quietly = TRUE) || (fn$pkg == "cpp11" && !requireNamespace("decor", quietly = TRUE))) {
+  if (!requireNamespace(fn$pkg, quietly = TRUE) || (fn$pkg == "cpp11" && !requireNamespace("decor", quietly = TRUE)) || (fn$pkg == "quickr" && !quickr_works)) {
     message("skipping ", method, ": ", fn$pkg, " cannot compile here"); return(invisible())
   }
   r <- tryCatch(callr::r(case, list(fn, N, where, measure), libpath = .libPaths()), error = function(e) list(crashed = conditionMessage(e)))
