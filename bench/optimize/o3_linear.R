@@ -87,14 +87,15 @@ run_task("reserve selection, 1,000 sites and 50 species (integer)", sites, list(
   }, ok = \(gap, viol) gap <= 0.01 + 1e-9 && viol < 1e-6)
 
 # Portfolio: the weights (not negative, sum 1) with the best return for their risk
-set.seed(1); assets <- 300
+for (assets in c(30, 100, 300)) {
+set.seed(1)
 load <- matrix(rnorm(assets * 5, 0, 0.1), assets); covariance <- tcrossprod(load) + diag(runif(assets, 0.01, 0.05)); returns <- runif(assets, 0, 0.1); risk <- 5
 P <- risk * covariance
 cons <- function() rbind(rep(1, assets), diag(assets))
 lower <- c(1, rep(0, assets)); upper <- c(1, rep(Inf, assets))
 osqp_run <- function(p, ...) osqp::solve_osqp(p$P, -returns, p$A, lower, upper, osqp::osqpSettings(verbose = FALSE, ...))$x
 qp_input <- function() list(P = as(P, "CsparseMatrix"), A = as(cons(), "CsparseMatrix"))
-run_task("portfolio of 300 assets (quadratic)", assets, list(
+run_task(sprintf("portfolio of %d assets (quadratic)", assets), assets, list(
   "quadprog::solve.QP()" = list(pkg = "quadprog", build = \() t(cons()), solve = \(At) quadprog::solve.QP(P, returns, At, lower, meq = 1)$solution),
   "osqp::solve_osqp(), default tolerances" = list(pkg = "osqp", build = qp_input, solve = \(p) osqp_run(p)),
   "osqp::solve_osqp(), tolerances 1e-9" = list(pkg = "osqp", build = qp_input, solve = \(p) osqp_run(p, eps_abs = 1e-9, eps_rel = 1e-9, max_iter = 100000L)),
@@ -109,3 +110,4 @@ run_task("portfolio of 300 assets (quadratic)", assets, list(
     obj <- vapply(x, \(v) drop(crossprod(v, P %*% v)) / 2 - sum(returns * v), 0); viol <- vapply(x, \(v) max(0, -v, abs(sum(v) - 1)), 0)
     best <- min(obj[viol < 1e-6]); list(gap = as.list((obj - best) / abs(best)), violation = as.list(viol))
   }, ok = \(gap, viol) abs(gap) < 1e-6 && viol < 1e-6)
+}

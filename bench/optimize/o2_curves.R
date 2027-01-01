@@ -2,8 +2,10 @@
 # Run from bench/: Rscript run_capped.R optimize/o2_curves.R
 # Writes optimize/results/curves.csv. 1,000 logistic curves of 12 points; a tenth stop before the curve levels off.
 # For each curve the best sum of squares that any method found is the reference. A curve is `failed` when the method
-# stops with an error, and `worse` when its sum of squares is more than 0.01% above the best. A result is the same
-# when no curve failed or is worse. `worse_converged` counts worse curves that the method reported as converged.
+# stops with an error. The distance of a fit from the best one, in standard errors, is the square root of
+# (its sum of squares - the best) / (the best / (12 - 3)): how far the parameters are apart together. A curve is right
+# below 0.1, `unfinished` from 0.1 to 0.5 and `wrong` above 0.5. A result is the same when every curve is right.
+# `converged_not_right` counts unfinished and wrong curves that the method reported as converged.
 source("optimize/_optimize.R")
 OUT <- "optimize/results/curves.csv"
 PKGS <- c("minpack.lm", "gslnls")
@@ -66,8 +68,9 @@ res <- lapply(methods, timed)
 ss <- sapply(res, \(r) vapply(seq_len(curves), \(i) sse(r$value[i, 1:3], Y[i, ]), 0))
 best <- apply(ss, 1, min, na.rm = TRUE)
 for (m in names(res)) {
-  failed <- !is.finite(ss[, m]); worse <- !failed & ss[, m] > best * (1 + 1e-4); converged <- res[[m]]$value[, 4] %in% 1
-  message(sprintf("  %-60s %7.3f s  failed %4d  worse %4d (late %d)  worse but converged %4d", m, res[[m]]$seconds, sum(failed), sum(worse), sum((worse | failed) & late), sum(worse & converged)))
-  save_row(OUT, task, curves, m, res[[m]]$seconds, !any(failed | worse), PKGS,
-    failed = sum(failed), worse = sum(worse), worse_converged = sum(worse & converged), wrong_of_late = sum((worse | failed) & late), late_curves = sum(late))
+  failed <- !is.finite(ss[, m]); away <- sqrt(pmax(0, ss[, m] - best) / (best / (points - 3)))
+  unfinished <- !failed & away >= 0.1 & away <= 0.5; wrong <- !failed & away > 0.5; converged <- res[[m]]$value[, 4] %in% 1
+  message(sprintf("  %-60s %7.3f s  failed %4d  unfinished %4d  wrong %4d  converged but not right %4d", m, res[[m]]$seconds, sum(failed), sum(unfinished), sum(wrong), sum((unfinished | wrong) & converged)))
+  save_row(OUT, task, curves, m, res[[m]]$seconds, !any(failed | unfinished | wrong), PKGS,
+    failed = sum(failed), unfinished = sum(unfinished), wrong = sum(wrong), converged_not_right = sum((unfinished | wrong) & converged), late_curves = sum(late))
 }
