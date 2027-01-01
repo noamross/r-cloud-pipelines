@@ -1,0 +1,10 @@
+compiling two functions took 3.7 s
+running total that never drops below zero
+  for loop                                          0.199 s  same TRUE  gap 0e+00
+  Reduce(accumulate = TRUE)                         1.644 s  same TRUE  gap 0e+00
+  vapply() with <<-                                 0.540 s  same TRUE  gap 0e+00
+  Rcpp function                                     0.003 s  same TRUE  gap 0e+00
+exponential smoothing
+  for loop                                          0.049 s  same TRUE  gap 0e+00
+  stats::filter(method = "recursive")               0.026 s  same TRUE  gap 0e+00
+  Rcpp function                                     0.004 s  same TRUE  gap 0e+00

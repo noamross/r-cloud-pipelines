@@ -1,0 +1,36 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+transport, 100 sources and 200 sinks (linear, 20,000 variables)
+  highs::highs_solve()                         build   0.003  solve   0.046  gap         0  violation         0
+  Rglpk::Rglpk_solve_LP()                      build   0.005  solve   0.153  gap         0  violation         0
+  lpSolve::lp()                                build   0.002  solve   0.257  gap         0  violation   1.4e-14
+  lpSolve::lp.transport()                      build   0.000  solve   0.215  gap         0  violation         0
+  ROI::ROI_solve() with highs                  build   0.009  solve   0.053  gap         0  violation         0
+  CVXR::psolve(), default solver               build   0.001  solve   0.203  gap   2.8e-09  violation   1.7e-10
+reserve selection, 1,000 sites and 50 species (integer)
+  highs::highs_solve(), gap 1%                 build   0.000  solve   1.479  gap    0.0073  violation   6.7e-16
+  Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit build   0.001  solve  10.027  gap     0.016  violation         0
+  lpSolve::lp(), no gap to set, 10 s limit     build   0.000  solve  10.736  gap        NA  violation        62
+  ROI::ROI_solve() with highs, gap 1%          build   0.001  solve   1.523  gap    0.0073  violation   6.7e-16
+  CVXR::psolve() with highs, gap 1%            build   0.001  solve   1.498  gap    0.0073  violation   6.7e-16
+portfolio of 30 assets (quadratic)
+  quadprog::solve.QP()                         build   0.000  solve   0.000  gap   7.4e-11  violation   6.7e-16
+  osqp::solve_osqp(), default tolerances       build   0.000  solve   0.001  gap   -0.0022  violation   0.00073
+  osqp::solve_osqp(), tolerances 1e-9          build   0.000  solve   0.001  gap         0  violation   1.1e-10
+  clarabel::clarabel()                         build   0.000  solve   0.001  gap   2.1e-09  violation   3.6e-15
+  highs::highs_solve()                         build   0.001  solve   0.001  gap   7.4e-11  violation         0
+  CVXR::psolve(), default solver               build   0.001  solve   0.003  gap   7.4e-11  violation         0
+portfolio of 100 assets (quadratic)
+  quadprog::solve.QP()                         build   0.000  solve   0.003  gap   3.7e-09  violation   9.8e-15
+  osqp::solve_osqp(), default tolerances       build   0.001  solve   0.002  gap   -0.0041  violation   0.00023
+  osqp::solve_osqp(), tolerances 1e-9          build   0.001  solve   0.004  gap         0  violation     9e-10
+  clarabel::clarabel()                         build   0.001  solve   0.005  gap   5.3e-09  violation   5.6e-15
+  highs::highs_solve()                         build   0.001  solve   0.003  gap   3.7e-09  violation         0
+  CVXR::psolve(), default solver               build   0.001  solve   0.005  gap   3.7e-09  violation   1.1e-16
+portfolio of 300 assets (quadratic)
+  quadprog::solve.QP()                         build   0.001  solve   0.072  gap   2.3e-10  violation   2.3e-13
+  osqp::solve_osqp(), default tolerances       build   0.003  solve   0.018  gap   -0.0089  violation   0.00019
+  osqp::solve_osqp(), tolerances 1e-9          build   0.002  solve   0.051  gap         0  violation   1.1e-10
+  clarabel::clarabel()                         build   0.003  solve   0.072  gap   6.2e-09  violation   1.1e-15
+  highs::highs_solve()                         build   0.003  solve   0.011  gap   2.3e-10  violation         0
+  CVXR::psolve(), default solver               build   0.012  solve   0.039  gap   2.3e-10  violation   1.1e-16

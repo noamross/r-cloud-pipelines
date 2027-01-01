@@ -1,0 +1,16 @@
+! Project is not synced. Run: rig proj sync
+skipping a package: R CMD INSTALL, then library(): ! in callr subprocess. Caused by error in `force(expr)`: ! ERROR: dependency 'Rcpp' is not available for package 'totalpkg' Perhaps try a variation of: install.packages('Rcpp') * removing 'C:/Users/runneradmin/AppData/Local/Temp/RtmpqUBeJx/compile205012153328/lib/totalpkg'
+one function, the first time
+  Rcpp::cppFunction()                               3.885 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             2.550 s  same TRUE  gap 0e+00
+  quickr::quick()                                   6.344 s  same TRUE  gap 0e+00
+the same code again in the same session
+  Rcpp::cppFunction()                               0.004 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             2.192 s  same TRUE  gap 0e+00
+  quickr::quick()                                   6.035 s  same TRUE  gap 0e+00
+the same function in a new session
+  Rcpp::cppFunction()                               3.893 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             2.609 s  same TRUE  gap 0e+00
+  quickr::quick()                                   6.287 s  same TRUE  gap 0e+00
+in a new session, with a cache folder that lasts
+  Rcpp::cppFunction()                               0.087 s  same TRUE  gap 0e+00

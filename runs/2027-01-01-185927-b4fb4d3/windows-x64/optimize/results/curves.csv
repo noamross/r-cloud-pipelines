@@ -1,0 +1,8 @@
+"topic","task","n","method","median_s","identical_to_ref","failed","unfinished","wrong","converged_not_right","late_curves","notes","packages","machine","cores","r_version","run_date"
+"optimize","1,000 logistic curves of 12 points",1000,"nls() with SSlogis()",4.52756940000017,FALSE,26,0,0,0,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"nls(), one start for all curves",1.60097009999936,FALSE,31,0,0,0,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"minpack.lm::nlsLM(), same start",1.14940560000014,FALSE,0,1,0,0,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"gslnls::gsl_nls(), same start",1.56833480000023,FALSE,0,0,2,2,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"optim() on the sum of squares, same start",0.706747400000495,FALSE,0,2,9,10,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"optim(method = ""BFGS"") on the sum of squares",1.02125069999965,FALSE,0,1,155,48,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"Levenberg-Marquardt, all curves as matrices (hand-written)",0.288366900000256,FALSE,0,1,1,1,100,"BLAS built in","minpack.lm 1.3.1; gslnls 1.4.2","gha-windows-x64",4,"4.6.2","2027-01-01"

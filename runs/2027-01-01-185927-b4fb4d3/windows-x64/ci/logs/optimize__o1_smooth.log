@@ -1,0 +1,91 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+Weibull, 20,000 rows, 12 parameters, predictors of similar size
+  survival::survreg()                                     0.160 s  gap         0  se         0  fn    NA gr    NA  code 0
+  optim() as most write it, default limits                0.716 s  gap  8.77e+03  se      87.2  fn   501 gr     0  code 1
+  optim(method = "BFGS") as most write it, default limits    1.188 s  gap  4.19e-06  se   0.00199  fn   869 gr     0  code 0
+  nlminb() as most write it, default limits               0.503 s  gap  2.47e-10  se  1.31e-05  fn   349 gr     0  code 0
+  optim(method = "Nelder-Mead")                           9.105 s  gap  2.06e+03  se      45.4  fn  6351 gr     0  code 0
+  optim(method = "BFGS")                                  1.189 s  gap  4.19e-06  se   0.00199  fn   869 gr     0  code 0
+  optim(method = "BFGS"), gradient                        0.228 s  gap  4.22e-06  se     0.002  fn   149 gr    30  code 0
+  optim(method = "BFGS"), gradient, parscale              0.221 s  gap  4.22e-06  se     0.002  fn   149 gr    30  code 0
+  optim(method = "L-BFGS-B"), gradient                    0.081 s  gap  1.07e-07  se  0.000236  fn    25 gr    25  code 0
+  nlminb()                                                0.498 s  gap  2.47e-10  se  1.31e-05  fn   349 gr     0  code 0
+  nlminb(), gradient                                      0.104 s  gap  1.13e-10  se  9.36e-06  fn    42 gr    25  code 0
+  nlm()                                                   1.297 s  gap  7.49e-08  se  0.000273  fn   922 gr     0  code 1
+  ucminf::ucminf(), gradient                              0.163 s  gap         0  se  1.77e-07  fn    51 gr    51  code 1
+  nloptr LBFGS, gradient                                  0.095 s  gap         0  se   1.8e-07  fn    35 gr    34  code 4
+  lbfgs::lbfgs(), gradient                                0.090 s  gap         0  se  1.94e-07  fn    28 gr    28  code 0
+  gradient descent, fixed step (hand-written)             0.322 s  gap  7.98e-07  se    0.0012  fn     0 gr   177  code 0
+  Newton without safeguards (hand-written)                0.310 s  gap  3.08e+05  se  6.74e+09  fn     0 gr   169  code not finite
+  RTMB::MakeADFun() + nlminb()                            0.439 s  gap  1.13e-10  se  9.39e-06  fn    42 gr    25  code 0
+  RTMB::MakeADFun() + nlminb() with Hessian               1.600 s  gap         0  se  1.77e-07  fn    13 gr     9  code 0
+  optim(method = "BFGS"), Rcpp objective                  0.786 s  gap  4.19e-06  se   0.00199  fn   866 gr     0  code 0
+  optim(method = "BFGS"), Rcpp objective and gradient     0.153 s  gap  4.22e-06  se     0.002  fn   147 gr    30  code 0
+  nlminb(), Rcpp objective and gradient                   0.073 s  gap  1.13e-10  se  9.34e-06  fn    42 gr    25  code 0
+Weibull, 10,000 rows, 50 parameters, predictors as they are
+  survival::survreg()                                     0.247 s  gap         0  se  2.95e-12  fn    NA gr    NA  code 0
+  optim() as most write it, default limits                0.583 s  gap  2.92e+03  se      40.3  fn   501 gr     0  code 1
+  optim(method = "BFGS") as most write it, default limits    1.715 s  gap  6.18e+04  se  1.02e+03  fn  1528 gr     0  code 0
+  nlminb() as most write it, default limits               4.606 s  gap   1.5e+03  se      23.1  fn  3956 gr     0  code 1
+  optim(method = "Nelder-Mead")                          96.731 s  gap  1.54e+03  se      30.3  fn 82501 gr     0  code 0
+  optim(method = "BFGS")                                  1.729 s  gap  6.18e+04  se  1.02e+03  fn  1528 gr     0  code 0
+  optim(method = "BFGS"), gradient                        0.857 s  gap    0.0622  se     0.147  fn   605 gr   108  code 0
+  optim(method = "BFGS"), gradient, parscale              0.633 s  gap  0.000254  se   0.00942  fn   404 gr    89  code 0
+  optim(method = "L-BFGS-B"), gradient                   14.105 s  gap       265  se      7.62  fn  4339 gr  4339  code 0
+  nlminb()                                               34.045 s  gap  5.49e-08  se  0.000174  fn 28998 gr     0  code 0
+  nlminb(), gradient                                      2.257 s  gap  2.88e-08  se   8.4e-05  fn  1028 gr   504  code 0
+  nlm()                                                   0.625 s  gap  2.73e+03  se      36.7  fn   542 gr     0  code 2
+  ucminf::ucminf(), gradient                              0.015 s  gap  1.18e+05  se       320  fn     6 gr     6  code 4
+  nloptr LBFGS, gradient                                  0.034 s  gap  1.18e+05  se       320  fn    14 gr    13  code -1
+  lbfgs::lbfgs(), gradient                               39.381 s  gap       203  se      5.48  fn 12193 gr 12193  code -997
+  gradient descent, fixed step (hand-written)            15.448 s  gap  6.49e+08  se  9.36e+09  fn     0 gr 10000  code 1
+  Newton without safeguards (hand-written)                1.375 s  gap  1.14e+05  se  1.09e+09  fn     0 gr   663  code not finite
+  RTMB::MakeADFun() + nlminb()                            8.451 s  gap  8.91e-08  se  0.000159  fn   913 gr   419  code 0
+  RTMB::MakeADFun() + nlminb() with Hessian              15.782 s  gap         0  se  3.73e-11  fn    35 gr    17  code 0
+  optim(method = "BFGS"), Rcpp objective                  1.178 s  gap  6.18e+04  se  1.02e+03  fn  1526 gr     0  code 0
+  optim(method = "BFGS"), Rcpp objective and gradient     0.519 s  gap     0.091  se     0.156  fn   517 gr   102  code 0
+  nlminb(), Rcpp objective and gradient                   1.482 s  gap   5.2e-08  se   0.00011  fn  1020 gr   496  code 0
+Weibull, 10,000 rows, 50 parameters, predictors centred and scaled
+  survival::survreg()                                     0.231 s  gap         0  se         0  fn    NA gr    NA  code 0
+  optim() as most write it, default limits                0.599 s  gap  5.27e+04  se       303  fn   501 gr     0  code 1
+  optim(method = "BFGS") as most write it, default limits    8.565 s  gap   0.00133  se    0.0261  fn  7295 gr     0  code 0
+  nlminb() as most write it, default limits               1.768 s  gap  1.06e-10  se  8.39e-06  fn  1503 gr     0  code 0
+  optim(method = "Nelder-Mead")                          83.398 s  gap  1.21e+03  se        22  fn 70487 gr     0  code 0
+  optim(method = "BFGS")                                  8.534 s  gap   0.00133  se    0.0261  fn  7295 gr     0  code 0
+  optim(method = "BFGS"), gradient                        0.582 s  gap  5.23e-06  se   0.00116  fn   396 gr    72  code 0
+  optim(method = "BFGS"), gradient, parscale              0.572 s  gap  5.23e-06  se   0.00116  fn   396 gr    72  code 0
+  optim(method = "L-BFGS-B"), gradient                    0.076 s  gap  4.88e-07  se  0.000753  fn    24 gr    24  code 0
+  nlminb()                                                1.773 s  gap  1.06e-10  se  8.39e-06  fn  1503 gr     0  code 0
+  nlminb(), gradient                                      0.077 s  gap  2.73e-11  se  4.97e-06  fn    32 gr    20  code 0
+  nlm()                                                   4.613 s  gap  1.17e-07  se  0.000245  fn  3937 gr     0  code 1
+  ucminf::ucminf(), gradient                              0.369 s  gap         0  se  1.09e-09  fn   114 gr   114  code 1
+  nloptr LBFGS, gradient                                  0.129 s  gap         0  se  1.72e-07  fn    41 gr    40  code 3
+  lbfgs::lbfgs(), gradient                                0.098 s  gap  1.82e-12  se  7.35e-08  fn    30 gr    30  code 0
+  gradient descent, fixed step (hand-written)             0.378 s  gap   1.4e-06  se   0.00125  fn     0 gr   184  code 0
+  Newton without safeguards (hand-written)                1.473 s  gap  1.34e+05  se  2.88e+09  fn     0 gr   714  code not finite
+  RTMB::MakeADFun() + nlminb()                            0.692 s  gap  2.73e-11  se  4.97e-06  fn    32 gr    20  code 0
+  RTMB::MakeADFun() + nlminb() with Hessian               7.979 s  gap         0  se  2.62e-11  fn    11 gr     8  code 0
+  optim(method = "BFGS"), Rcpp objective                  5.684 s  gap   0.00133  se    0.0261  fn  7297 gr     0  code 0
+  optim(method = "BFGS"), Rcpp objective and gradient     0.395 s  gap  5.23e-06  se   0.00116  fn   395 gr    72  code 0
+  nlminb(), Rcpp objective and gradient                   0.052 s  gap  2.73e-11  se  4.97e-06  fn    32 gr    20  code 0
+Weibull, 10,000 rows, 5 parameters, by size
+  nlminb()                                                0.103 s  gap  1.64e-11  se  5.32e-06  fn   162 gr     0  code 0
+  nlminb(), gradient                                      0.038 s  gap  3.26e-09  se   6.3e-05  fn    32 gr    19  code 0
+  RTMB::MakeADFun() + nlminb()                            0.088 s  gap  3.26e-09  se   6.3e-05  fn    32 gr    19  code 0
+Weibull, 10,000 rows, 12 parameters, by size
+  nlminb()                                                0.263 s  gap  5.35e-09  se  5.92e-05  fn   371 gr     0  code 0
+  nlminb(), gradient                                      0.040 s  gap  1.18e-09  se  3.56e-05  fn    33 gr    17  code 0
+  RTMB::MakeADFun() + nlminb()                            0.177 s  gap  1.18e-09  se  3.56e-05  fn    33 gr    17  code 0
+Weibull, 10,000 rows, 25 parameters, by size
+  nlminb()                                                0.584 s  gap  1.62e-09  se  3.33e-05  fn   657 gr     0  code 0
+  nlminb(), gradient                                      0.060 s  gap  1.17e-09  se   3.4e-05  fn    36 gr    22  code 0
+  RTMB::MakeADFun() + nlminb()                            0.396 s  gap  1.16e-09  se  3.39e-05  fn    36 gr    22  code 0
+Weibull, 10,000 rows, 50 parameters, by size
+  nlminb()                                                1.769 s  gap  2.09e-10  se  1.55e-05  fn  1513 gr     0  code 0
+  nlminb(), gradient                                      0.082 s  gap  6.24e-10  se  2.69e-05  fn    32 gr    20  code 0
+  RTMB::MakeADFun() + nlminb()                            0.733 s  gap  6.24e-10  se  2.69e-05  fn    32 gr    20  code 0
+Weibull, 10,000 rows, 100 parameters, by size
+  nlminb()                                                6.242 s  gap  1.46e-11  se  1.49e-06  fn  3434 gr     0  code 0
+  nlminb(), gradient                                      0.138 s  gap  1.11e-10  se  5.16e-06  fn    37 gr    21  code 0
+  RTMB::MakeADFun() + nlminb()                            1.513 s  gap  1.11e-10  se  5.16e-06  fn    37 gr    21  code 0

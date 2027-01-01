@@ -1,0 +1,18 @@
+one function, the first time
+  Rcpp::cppFunction()                               1.578 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             1.264 s  same TRUE  gap 0e+00
+  quickr::quick()                                   1.073 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          2.947 s  same TRUE  gap 0e+00
+the same code again in the same session
+  Rcpp::cppFunction()                               0.002 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             1.116 s  same TRUE  gap 0e+00
+  quickr::quick()                                   0.796 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.000 s  same TRUE  gap 0e+00
+the same function in a new session
+  Rcpp::cppFunction()                               1.668 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             1.222 s  same TRUE  gap 0e+00
+  quickr::quick()                                   1.055 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.054 s  same TRUE  gap 0e+00
+in a new session, with a cache folder that lasts
+  Rcpp::cppFunction()                               0.057 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.058 s  same TRUE  gap 0e+00

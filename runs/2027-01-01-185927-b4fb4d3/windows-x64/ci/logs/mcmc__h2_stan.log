@@ -1,0 +1,12 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+skipping cmdstanr: the package, its compiler or its runtime is not here
+8 schools
+rstan failed: ! Project is not synced. Run: rig proj sync Error in rstan::stan_model(file) : Boost not found; call install.packages('BH') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.3 s, sample    0.4 s, total    0.8 s, again    0.8 s, ESS  2765, gap 0.00 sd
+hierarchical logistic regression, 5,000 rows, 50 groups
+rstan failed: ! Project is not synced. Run: rig proj sync Error in rstan::stan_model(file) : Boost not found; call install.packages('BH') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.4 s, sample    4.0 s, total    4.4 s, again    4.4 s, ESS   712, gap 0.00 sd
+brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows
+rstan failed: ! Project is not synced. Run: rig proj sync Error in .fun(model_code = .x1) : Boost not found; call install.packages('BH') Error in .fun(model_code = .x1) : Boost not found; call install.packages('BH') Calls: fit_once ... eval -> eval -> do_call -> eval2 -> eval -> eval -> .fun Execution halted 
+  brms::brm(backend = "stanli")    ready     NA s, sample     NA s, total    6.2 s, again    6.2 s, ESS   668, gap 0.00 sd

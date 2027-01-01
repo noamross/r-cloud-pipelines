@@ -1,0 +1,7 @@
+  nls() with SSlogis()                                           4.378 s  failed   26  unfinished    0  wrong    0  converged but not right    0
+  nls(), one start for all curves                                1.513 s  failed   31  unfinished    0  wrong    0  converged but not right    0
+  minpack.lm::nlsLM(), same start                                1.460 s  failed    0  unfinished    1  wrong    0  converged but not right    0
+  gslnls::gsl_nls(), same start                                  2.109 s  failed    0  unfinished    0  wrong    2  converged but not right    2
+  optim() on the sum of squares, same start                      0.868 s  failed    0  unfinished    2  wrong    9  converged but not right   10
+  optim(method = "BFGS") on the sum of squares                   1.547 s  failed    0  unfinished    1  wrong  154  converged but not right   48
+  Levenberg-Marquardt, all curves as matrices (hand-written)     0.302 s  failed    0  unfinished    1  wrong    1  converged but not right    1

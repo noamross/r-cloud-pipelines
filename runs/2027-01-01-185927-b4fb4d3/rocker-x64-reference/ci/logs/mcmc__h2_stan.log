@@ -1,0 +1,10 @@
+skipping cmdstanr: the package, its compiler or its runtime is not here
+8 schools
+rstan failed: Error in rstan::stan_model(file) : Boost not found; call install.packages('BH') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.3 s, sample    0.3 s, total    0.6 s, again    0.6 s, ESS  2238, gap 0.00 sd
+hierarchical logistic regression, 5,000 rows, 50 groups
+rstan failed: Error in rstan::stan_model(file) : Boost not found; call install.packages('BH') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.3 s, sample    3.3 s, total    3.5 s, again    3.5 s, ESS   791, gap 0.00 sd
+brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows
+rstan failed: Error in .fun(model_code = .x1) : Boost not found; call install.packages('BH') Error in .fun(model_code = .x1) : Boost not found; call install.packages('BH') Calls: fit_once ... eval -> eval -> do_call -> eval2 -> eval -> eval -> .fun Execution halted 
+  brms::brm(backend = "stanli")    ready     NA s, sample     NA s, total    5.2 s, again    5.2 s, ESS   741, gap 0.00 sd

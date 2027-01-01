@@ -1,0 +1,22 @@
+                                  method wall_s pss_peak_mb computed_first
+1 one target, chains one after the other 28.978    1027.967              2
+  computed_after_failure computed_for_4_more matrix_shared identical_to_ref
+1                      4                   8         FALSE             TRUE
+                                         method wall_s pss_peak_mb
+1 one target, 4 processes inside, shared memory 19.903    2629.488
+  computed_first computed_after_failure computed_for_4_more matrix_shared
+1              3                      4                   8          TRUE
+  identical_to_ref
+1             TRUE
+                                          method wall_s pss_peak_mb
+1 one branch per chain, model an ordinary target 23.533    3467.201
+  computed_first computed_after_failure computed_for_4_more matrix_shared
+1              3                      1                   4         FALSE
+  identical_to_ref
+1             TRUE
+                                                            method wall_s
+1 one branch per chain, model and matrix in a shared-memory target 23.409
+  pss_peak_mb computed_first computed_after_failure computed_for_4_more
+1    2888.685              3                      1                   4
+  matrix_shared identical_to_ref
+1          TRUE             TRUE

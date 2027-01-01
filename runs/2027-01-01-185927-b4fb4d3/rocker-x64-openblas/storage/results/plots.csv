@@ -1,0 +1,5 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"storage","scatter plot of 500,000 points to a PNG file",500000,"geom_point()",7.17215514183044,1,TRUE,0,"a different picture, not the same one drawn faster","ggplot2 4.0.5",19.977260924598,"gha-rocker-x64-openblas",4,"4.6.2","2027-01-01"
+"storage","scatter plot of 500,000 points to a PNG file",500000,"geom_point(shape = ""."")",0.934078693389893,3,FALSE,25692,"a different picture, not the same one drawn faster","ggplot2 4.0.5",2.60177497738777,"gha-rocker-x64-openblas",4,"4.6.2","2027-01-01"
+"storage","scatter plot of 500,000 points to a PNG file",500000,"geom_bin2d(bins = 200)",0.523497104644775,3,FALSE,11706,"a different picture, not the same one drawn faster","ggplot2 4.0.5",1.45814445532075,"gha-rocker-x64-openblas",4,"4.6.2","2027-01-01"
+"storage","scatter plot of 500,000 points to a PNG file",500000,"geom_point() on a sample of 20,000",0.359015941619873,3,FALSE,22263,"a different picture, not the same one drawn faster","ggplot2 4.0.5",1,"gha-rocker-x64-openblas",4,"4.6.2","2027-01-01"

@@ -1,0 +1,5 @@
+"topic","task","n","method","seconds","per_second","packages","machine","cores","r_version","run_date"
+"web","20 requests, at most 10 per second",20,"req_perform_parallel(), capacity = 10, fill_time_s = 1",0.485,41.2371134020618,"httr2 1.3.0; curl 8.3.0; webfakes 1.5.0","gha-linux-arm64",4,"4.6.2","2027-01-01"
+"web","20 requests, at most 10 per second",20,"req_perform_parallel(), capacity = 1, fill_time_s = 0.1",18.754,1.06643915964594,"httr2 1.3.0; curl 8.3.0; webfakes 1.5.0","gha-linux-arm64",4,"4.6.2","2027-01-01"
+"web","20 requests, at most 10 per second",20,"a loop of req_perform(), capacity = 10, fill_time_s = 1",1.041,19.2122958693564,"httr2 1.3.0; curl 8.3.0; webfakes 1.5.0","gha-linux-arm64",4,"4.6.2","2027-01-01"
+"web","20 requests, at most 10 per second",20,"a loop of req_perform(), capacity = 1, fill_time_s = 0.1",3.842,5.20562207183758,"httr2 1.3.0; curl 8.3.0; webfakes 1.5.0","gha-linux-arm64",4,"4.6.2","2027-01-01"

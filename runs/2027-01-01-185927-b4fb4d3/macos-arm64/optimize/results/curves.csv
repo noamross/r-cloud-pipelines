@@ -1,0 +1,8 @@
+"topic","task","n","method","median_s","identical_to_ref","failed","unfinished","wrong","converged_not_right","late_curves","notes","packages","machine","cores","r_version","run_date"
+"optimize","1,000 logistic curves of 12 points",1000,"nls() with SSlogis()",2.02248440800008,FALSE,26,0,0,0,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"nls(), one start for all curves",0.735521837000078,FALSE,31,0,0,0,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"minpack.lm::nlsLM(), same start",0.634729815000128,FALSE,0,1,0,0,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"gslnls::gsl_nls(), same start",0.821134634000146,FALSE,0,0,2,2,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"optim() on the sum of squares, same start",0.401089141999819,FALSE,0,2,9,10,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"optim(method = ""BFGS"") on the sum of squares",0.619795401000147,FALSE,0,0,154,48,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"
+"optimize","1,000 logistic curves of 12 points",1000,"Levenberg-Marquardt, all curves as matrices (hand-written)",0.143149983000058,FALSE,0,1,1,1,100,"BLAS libRblas.0.dylib","minpack.lm 1.3.1; gslnls 1.4.2","gha-macos-arm64",3,"4.6.2","2027-01-01"

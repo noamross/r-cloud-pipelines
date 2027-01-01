@@ -1,0 +1,35 @@
+  gam.mh(), one chain after the other               7.028 s  same TRUE  gap 0e+00
+  4 mirai workers, model sent                       4.113 s  same TRUE  gap 0e+00
+  4 mirai workers, model shared                     4.145 s  same TRUE  gap 0e+00
+  4 mirai workers, model and model matrix shared    3.952 s  same TRUE  gap 0e+00
+  4 mirai workers, shared, model cut down to what gam.mh() reads    3.898 s  same TRUE  gap 0e+00
+  parallel::mclapply(), 4 forked processes          2.882 s  same TRUE  gap 0e+00
+  parallel::mclapply(), model matrix built and gc() before the fork    2.813 s  same TRUE  gap 0e+00
+                                        method seconds rhat_max  ess_min
+1                           gam.mh(), 4 chains  15.893 1.001286 5872.781
+2          mgcv::rmvn() from coef() and vcov()   0.012       NA       NA
+3 mgcv::rmvn() with vcov(unconditional = TRUE)   0.012       NA       NA
+  mean_gap_sd end_gap_sd sd_ratio_low sd_ratio_high halves_mean_gap_sd
+1  0.00000000  0.0000000    1.0000000      1.000000         0.07805126
+2  0.05390138  0.1477068    0.9647553      1.030965         0.07805126
+3  0.05830110  0.2855594    1.0043275      1.140081         0.07805126
+  halves_end_gap_sd
+1         0.2041988
+2         0.2041988
+3         0.2041988
+                                        method seconds rhat_max  ess_min
+1                           gam.mh(), 4 chains   7.632 1.000366 8595.823
+2          mgcv::rmvn() from coef() and vcov()   0.025       NA       NA
+3 mgcv::rmvn() with vcov(unconditional = TRUE)   0.025       NA       NA
+  mean_gap_sd end_gap_sd sd_ratio_low sd_ratio_high halves_mean_gap_sd
+1   0.0000000   0.000000    1.0000000      1.000000         0.03882626
+2   0.6824367   1.254715    0.8445901      1.011084         0.03882626
+3   0.6830518   1.260657    0.8843401      1.284168         0.03882626
+  halves_end_gap_sd
+1         0.2832961
+2         0.2832961
+3         0.2832961
+model 30 MB, model matrix 103 MB
+  gam.mh(), one chain after the other                                    sent   0.00 MB, worker + 805 MB (peak 1048), all  1055 MB, same TRUE
+  4 mirai workers, model sent                                            sent  29.82 MB, worker + 687 MB (peak  826), all  3106 MB, same TRUE
+Terminated

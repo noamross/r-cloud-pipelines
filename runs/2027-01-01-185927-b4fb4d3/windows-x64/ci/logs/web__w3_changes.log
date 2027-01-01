@@ -1,0 +1,44 @@
+! Project is not synced. Run: rig proj sync
+  plain target                                   first run                          requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  plain target                                   nothing changed                    requests 0, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  plain target                                   the data changed                   requests 0, 0.0 MB, downstream 0, new data FALSE, stopped FALSE
+  plain target                                   no ETag, no Last-Modified: first run requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  plain target                                   no ETag, no Last-Modified: the data changed requests 0, 0.0 MB, downstream 0, new data FALSE, stopped FALSE
+  plain target                                   the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped FALSE
+  tar_cue(mode = "always"), full download        first run                          requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always"), full download        nothing changed                    requests 1, 2.1 MB, downstream 0, new data TRUE, stopped FALSE
+  tar_cue(mode = "always"), full download        the data changed                   requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always"), full download        no ETag, no Last-Modified: first run requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always"), full download        no ETag, no Last-Modified: the data changed requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always"), full download        the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped TRUE
+  format = "url" and a target that downloads     first run                          requests 2, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  format = "url" and a target that downloads     nothing changed                    requests 1, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  format = "url" and a target that downloads     the data changed                   requests 3, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  format = "url" and a target that downloads     no ETag, no Last-Modified: first run requests 1, 0.0 MB, downstream 0, new data FALSE, stopped TRUE
+  format = "url" and a target that downloads     no ETag, no Last-Modified: the data changed requests 1, 0.0 MB, downstream 0, new data FALSE, stopped TRUE
+  format = "url" and a target that downloads     the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped TRUE
+  tarchetypes::tar_download()                    first run                          requests 2, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tarchetypes::tar_download()                    nothing changed                    requests 1, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  tarchetypes::tar_download()                    the data changed                   requests 3, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tarchetypes::tar_download()                    no ETag, no Last-Modified: first run requests 1, 0.0 MB, downstream 0, new data FALSE, stopped TRUE
+  tarchetypes::tar_download()                    no ETag, no Last-Modified: the data changed requests 1, 0.0 MB, downstream 0, new data FALSE, stopped TRUE
+  tarchetypes::tar_download()                    the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped TRUE
+  tar_cue(mode = "always") with httr2::req_cache() first run                          requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always") with httr2::req_cache() nothing changed                    requests 1, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  tar_cue(mode = "always") with httr2::req_cache() the data changed                   requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always") with httr2::req_cache() no ETag, no Last-Modified: first run requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always") with httr2::req_cache() no ETag, no Last-Modified: the data changed requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tar_cue(mode = "always") with httr2::req_cache() the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped TRUE
+  the same, req_cache(use_on_error = TRUE)       first run                          requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  the same, req_cache(use_on_error = TRUE)       nothing changed                    requests 1, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  the same, req_cache(use_on_error = TRUE)       the data changed                   requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  the same, req_cache(use_on_error = TRUE)       no ETag, no Last-Modified: first run requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  the same, req_cache(use_on_error = TRUE)       no ETag, no Last-Modified: the data changed requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  the same, req_cache(use_on_error = TRUE)       the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped FALSE
+  tarchetypes::tar_age()                         first run                          requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tarchetypes::tar_age()                         nothing changed                    requests 0, 0.0 MB, downstream 0, new data TRUE, stopped FALSE
+  tarchetypes::tar_age()                         the data changed                   requests 0, 0.0 MB, downstream 0, new data FALSE, stopped FALSE
+  tarchetypes::tar_age()                         the data changed, and the age has passed requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tarchetypes::tar_age()                         no ETag, no Last-Modified: first run requests 1, 2.1 MB, downstream 1, new data TRUE, stopped FALSE
+  tarchetypes::tar_age()                         no ETag, no Last-Modified: the data changed requests 0, 0.0 MB, downstream 0, new data FALSE, stopped FALSE
+  tarchetypes::tar_age()                         the server is down                 requests NA, NA MB, downstream 0, new data NA, stopped TRUE

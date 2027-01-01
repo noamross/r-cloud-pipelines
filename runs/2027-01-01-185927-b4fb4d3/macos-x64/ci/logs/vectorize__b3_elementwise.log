@@ -1,0 +1,138 @@
+                  task    n        method     median_s ratio_to_fastest
+ scalar op over vector 1000        sapply 0.0014949105       147.021096
+ scalar op over vector 1000        vapply 0.0009171010        90.194827
+ scalar op over vector 1000       map_dbl 0.0006557065        64.487264
+ scalar op over vector 1000 lapply_unlist 0.0007287895        71.674813
+ scalar op over vector 1000    vectorized 0.0000602735         5.927764
+ scalar op over vector 1000   vec_fifelse 0.0000101680         1.000000
+ scalar op over vector 1000     vec_arith 0.0000607075         5.970446
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             task    n        method    median_s ratio_to_fastest
+ sqrt over vector 1000 lapply_unlist 0.000485306         31.99328
+ sqrt over vector 1000       map_dbl 0.000407613         26.87145
+ sqrt over vector 1000    vectorized 0.000015169          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+                  task     n        method    median_s ratio_to_fastest
+ scalar op over vector 1e+05        sapply 0.132046837        82.054409
+ scalar op over vector 1e+05        vapply 0.086271623        53.609516
+ scalar op over vector 1e+05       map_dbl 0.061688017        38.333169
+ scalar op over vector 1e+05 lapply_unlist 0.123170256        76.538468
+ scalar op over vector 1e+05    vectorized 0.006815448         4.235146
+ scalar op over vector 1e+05   vec_fifelse 0.001609259         1.000000
+ scalar op over vector 1e+05     vec_arith 0.006856215         4.260478
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             task     n        method    median_s ratio_to_fastest
+ sqrt over vector 1e+05 lapply_unlist 0.059906907         29.43548
+ sqrt over vector 1e+05       map_dbl 0.027361697         13.44427
+ sqrt over vector 1e+05    vectorized 0.002035193          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+                  task     n        method   median_s ratio_to_fastest
+ scalar op over vector 1e+06        sapply 1.34321449        67.329553
+ scalar op over vector 1e+06        vapply 1.07702435        53.986589
+ scalar op over vector 1e+06       map_dbl 0.76003212        38.097134
+ scalar op over vector 1e+06 lapply_unlist 1.60436319        80.419812
+ scalar op over vector 1e+06    vectorized 0.06160171         3.087828
+ scalar op over vector 1e+06   vec_fifelse 0.01994985         1.000000
+ scalar op over vector 1e+06     vec_arith 0.05674162         2.844213
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             TRUE
+             task     n        method    median_s ratio_to_fastest
+ sqrt over vector 1e+06 lapply_unlist 0.646582828         69.20390
+ sqrt over vector 1e+06       map_dbl 0.267738767         28.65614
+ sqrt over vector 1e+06    vectorized 0.009343155          1.00000
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+                          task    n           method    median_s
+ row mean/sum of 10-col matrix 1000       apply_mean 0.007222340
+ row mean/sum of 10-col matrix 1000    apply_sum_div 0.001966837
+ row mean/sum of 10-col matrix 1000         rowMeans 0.000034538
+ row mean/sum of 10-col matrix 1000   Rfast_rowmeans 0.000016857
+ row mean/sum of 10-col matrix 1000 collapse_fmean_t 0.000061017
+ row mean/sum of 10-col matrix 1000      reduce_plus 0.000348446
+ ratio_to_fastest identical_to_ref
+       428.447529             TRUE
+       116.677760             TRUE
+         2.048882             TRUE
+         1.000000             TRUE
+         3.619683             TRUE
+        20.670701             TRUE
+                     task    n         method    median_s ratio_to_fastest
+ row var of 10-col matrix 1000      apply_var 0.010505942       195.889432
+ row var of 10-col matrix 1000  Rfast_rowVars 0.000053632         1.000000
+ row var of 10-col matrix 1000 vector_formula 0.000084365         1.573035
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+                          task     n           method    median_s
+ row mean/sum of 10-col matrix 1e+05       apply_mean 0.887458807
+ row mean/sum of 10-col matrix 1e+05    apply_sum_div 0.309720739
+ row mean/sum of 10-col matrix 1e+05         rowMeans 0.003330649
+ row mean/sum of 10-col matrix 1e+05   Rfast_rowmeans 0.002522340
+ row mean/sum of 10-col matrix 1e+05 collapse_fmean_t 0.007197698
+ row mean/sum of 10-col matrix 1e+05      reduce_plus 0.034255844
+ ratio_to_fastest identical_to_ref
+        351.83949             TRUE
+        122.79103             TRUE
+          1.32046             TRUE
+          1.00000             TRUE
+          2.85358             TRUE
+         13.58098             TRUE
+                     task     n         method   median_s ratio_to_fastest
+ row var of 10-col matrix 1e+05      apply_var 1.56477010       417.115248
+ row var of 10-col matrix 1e+05  Rfast_rowVars 0.00375141         1.000000
+ row var of 10-col matrix 1e+05 vector_formula 0.01086867         2.897224
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE
+                          task     n           method   median_s
+ row mean/sum of 10-col matrix 1e+06       apply_mean 8.46530786
+ row mean/sum of 10-col matrix 1e+06    apply_sum_div 2.54256981
+ row mean/sum of 10-col matrix 1e+06         rowMeans 0.03364578
+ row mean/sum of 10-col matrix 1e+06   Rfast_rowmeans 0.02797461
+ row mean/sum of 10-col matrix 1e+06 collapse_fmean_t 0.07066025
+ row mean/sum of 10-col matrix 1e+06      reduce_plus 0.36180911
+ ratio_to_fastest identical_to_ref
+       302.606856             TRUE
+        90.888491             TRUE
+         1.202726             TRUE
+         1.000000             TRUE
+         2.525871             TRUE
+        12.933483             TRUE
+                     task     n         method    median_s ratio_to_fastest
+ row var of 10-col matrix 1e+06      apply_var 14.23466454       334.285458
+ row var of 10-col matrix 1e+06  Rfast_rowVars  0.04258236         1.000000
+ row var of 10-col matrix 1e+06 vector_formula  0.12276152         2.882919
+ identical_to_ref
+             TRUE
+             TRUE
+             TRUE

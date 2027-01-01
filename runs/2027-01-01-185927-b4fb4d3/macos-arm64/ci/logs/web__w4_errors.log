@@ -1,0 +1,24 @@
+  once     a loop of req_perform()                                                          kept   9, error TRUE  requests  10, ended TRUE  0.6 s
+  once     a loop with req_retry(max_tries = 3)                                             kept 100, error FALSE requests 105, ended TRUE  6.0 s
+  once     req_perform_parallel(), defaults                                                 kept 100, error FALSE requests 105, ended TRUE  5.2 s
+  once     req_perform_parallel(on_error = "continue")                                      kept 100, error FALSE requests 105, ended TRUE  6.6 s
+  once     req_perform_parallel() with req_retry(max_tries = 3)                             kept 100, error FALSE requests 105, ended TRUE  6.2 s
+  once     req_perform_parallel() with req_retry(max_seconds = 5)                           kept 100, error FALSE requests 105, ended TRUE  6.5 s
+  once     req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3)      kept 100, error FALSE requests 105, ended TRUE  6.2 s
+  once     get_all() of the page, 100 requests per second                                   kept 100, error FALSE requests 105, ended TRUE  1.9 s
+  once     curl::multi_download()                                                           kept  95, error FALSE requests 100, ended TRUE  0.4 s
+  once     download.file(method = "libcurl") with all addresses                             kept  95, error FALSE requests 100, ended TRUE  0.3 s
+  always   a loop of req_perform()                                                          kept   9, error TRUE  requests  10, ended TRUE  0.5 s
+  always   a loop with req_retry(max_tries = 3)                                             kept   9, error TRUE  requests  12, ended TRUE  2.7 s
+  always   req_perform_parallel(), defaults                                                 kept   0, error FALSE requests 144, ended FALSE 15.4 s
+  always   req_perform_parallel(on_error = "continue")                                      kept   0, error FALSE requests 145, ended FALSE 15.4 s
+  always   req_perform_parallel() with req_retry(max_tries = 3)                             kept   0, error FALSE requests 139, ended FALSE 15.4 s
+  always   req_perform_parallel() with req_retry(max_seconds = 5)                           kept   0, error FALSE requests 138, ended FALSE 15.5 s
+  always   req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3)      kept   0, error FALSE requests 138, ended FALSE 15.4 s
+  always   get_all() of the page, 100 requests per second                                   kept   0, error TRUE  requests 110, ended TRUE  4.2 s
+  always   curl::multi_download()                                                           kept  95, error FALSE requests 100, ended TRUE  0.3 s
+  always   download.file(method = "libcurl") with all addresses                             kept  95, error FALSE requests 100, ended TRUE  0.3 s
+  req_perform_parallel(), capacity = 10, fill_time_s = 1       28.7 requests per second
+  req_perform_parallel(), capacity = 1, fill_time_s = 0.1      1.1 requests per second
+  a loop of req_perform(), capacity = 10, fill_time_s = 1      40.4 requests per second
+  a loop of req_perform(), capacity = 1, fill_time_s = 0.1     4.5 requests per second

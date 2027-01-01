@@ -1,0 +1,108 @@
+Registered S3 method overwritten by 'generics':
+  method                 from   
+  as.character.dev_topic butcher
+ task           method                        median_s     file_mb  object_mb
+ lm_write       as_fitted                     0.1341135502 30.95000 39.68    
+ lm_write       axe_env                       0.0369334221 16.11000 21.37    
+ lm_write       butcher                       0.0311207771 14.82000 19.84    
+ lm_write       clean_formula_env             0.0351123810 16.11000 21.37    
+ lm_write       clean_formula_env_model_FALSE 0.0234942436  9.36000 13.74    
+ lm_read        as_fitted                     0.0235459805 30.95000 39.68    
+ lm_read        axe_env                       0.0145232677 16.11000 21.37    
+ lm_read        butcher                       0.0133817196 14.82000 19.84    
+ lm_read        clean_formula_env             0.0144553185 16.11000 21.37    
+ lm_read        clean_formula_env_model_FALSE 0.0112035275  9.36000 13.74    
+ glm_write      as_fitted                     0.1556031704 39.54000 54.20    
+ glm_write      axe_env                       0.1554141045 39.59000 54.20    
+ glm_write      butcher                       0.1399524212 31.65000 42.76    
+ glm_write      clean_formula_env             0.0696275234 24.67000 35.89    
+ glm_write      clean_formula_env_model_FALSE 0.0520136356 19.27000 29.03    
+ glm_read       as_fitted                     0.0306236744 39.54000 54.20    
+ glm_read       axe_env                       0.0309073925 39.59000 54.20    
+ glm_read       butcher                       0.0268199444 31.65000 42.76    
+ glm_read       clean_formula_env             0.0215053558 24.67000 35.89    
+ glm_read       clean_formula_env_model_FALSE 0.0189344883 19.27000 29.03    
+ ggmeans_write  plot_built_in_data_function   0.0498950481 15.16974 22.47    
+ ggmeans_write  plot_built_by_small_function  0.0059752464  0.10359  0.73    
+ ggmeans_write  plot_data_only_drawn_later    0.0003166199  0.00021  0.00    
+ ggmeans_write  png_file                      0.0699276924  0.01010    NA    
+ ggmeans_read   plot_built_in_data_function   0.0287430286 15.16974 22.47    
+ ggmeans_read   plot_built_by_small_function  0.0029816628  0.10359  0.73    
+ ggmeans_read   plot_data_only_drawn_later    0.0001549721  0.00021  0.00    
+ ggpoints_write plot_built_in_data_function   0.1600358486 29.02060 42.65    
+ ggpoints_write plot_built_by_small_function  0.0217888355  8.26199  9.84    
+ ggpoints_write plot_data_only_drawn_later    0.0039341450  2.71132  3.05    
+ ggpoints_write png_file                      2.2393193245  0.18767    NA    
+ ggpoints_read  plot_built_in_data_function   0.0533897877 29.02060 42.65    
+ ggpoints_read  plot_built_by_small_function  0.0071034431  8.26199  9.84    
+ ggpoints_read  plot_data_only_drawn_later    0.0015034676  2.71132  3.05    
+ identical_to_ref summary_works fitted_works residuals_works
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE             FALSE         FALSE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE             FALSE         FALSE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE             FALSE         FALSE        FALSE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE             FALSE         FALSE        FALSE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE              TRUE          TRUE         TRUE          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+   NA                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+   NA                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ TRUE                NA            NA           NA          
+ butcher_disabled                      
+                                       
+                                       
+ print() summary() fitted()            
+                                       
+                                       
+                                       
+                                       
+ print() summary() fitted()            
+                                       
+                                       
+                                       
+                                       
+ print() summary() fitted() residuals()
+                                       
+                                       
+                                       
+                                       
+ print() summary() fitted() residuals()
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       
+                                       

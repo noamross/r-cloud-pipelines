@@ -1,0 +1,24 @@
+skipping _t4 methods: fewer than 4 cores
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    94.1    0.57   0.19      TRUE                 TRUE
+         qd_t1    94.1    0.52   0.17      TRUE                 TRUE
+    arrow_zstd   117.1    0.85   0.10     FALSE                 TRUE
+ arrow_zstd_1t   117.1    0.94   0.24     FALSE                 TRUE
+     duck_zstd   106.3    0.89   0.30      TRUE                 TRUE
+  duck_zstd_1t   106.3    0.85   0.29      TRUE                 TRUE
+       np_zstd   127.3    0.47   0.07     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 1174452 62.8    1866795  99.7         NA  1866795  99.7
+Vcells 2018500 15.4   53537054 408.5      16384 58489278 446.3
+skipping _t4 methods: fewer than 4 cores
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    37.8    0.78   0.48      TRUE                 TRUE
+         qd_t1    37.5    0.76   0.27      TRUE                 TRUE
+    arrow_zstd    42.6    0.86   0.28      TRUE                 TRUE
+ arrow_zstd_1t    42.6    0.96   0.19      TRUE                 TRUE
+     duck_zstd    12.8    0.56   0.43     FALSE                FALSE
+  duck_zstd_1t    12.8    0.50   0.42     FALSE                FALSE
+       np_zstd   129.9    0.39   0.46     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 1186822 63.4    2502948 133.7         NA  1866795  99.7
+Vcells 2111394 16.2   17543024 133.9      16384 58489278 446.3

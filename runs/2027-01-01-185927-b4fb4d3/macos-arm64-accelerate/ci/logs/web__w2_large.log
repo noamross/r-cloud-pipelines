@@ -1,0 +1,26 @@
+  download.file(), one after the other             22.415 s  same TRUE  gap NA
+  download.file(method = "libcurl") with all addresses    7.348 s  same TRUE  gap NA
+  curl::multi_download()                            7.254 s  same TRUE  gap NA
+  curl::multi_download(multiplex = FALSE)           3.780 s  same TRUE  gap NA
+  httr2::req_perform_parallel(paths = )             7.098 s  same TRUE  gap NA
+  httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0)    3.638 s  same TRUE  gap NA
+  6 mirai workers, download.file() in each          4.009 s  same TRUE  gap NA
+  download.file()                                                states the length  told: error              left 12.0 MB, sent in two calls 32
+  download.file()                                                states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  download.file(method = "libcurl") with all addresses           states the length  told: only in the value  left 12.0 MB, sent in two calls 32
+  download.file(method = "libcurl") with all addresses           states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  curl::curl_download()                                          states the length  told: error              left  0.0 MB, sent in two calls 32
+  curl::curl_download()                                          states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  curl::multi_download()                                         states the length  told: only in the value  left 12.0 MB, sent in two calls 32
+  curl::multi_download()                                         states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  curl::multi_download(resume = TRUE)                            states the length  told: only in the value  left 12.0 MB, sent in two calls 20
+  curl::multi_download(resume = TRUE)                            states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  httr2::req_perform(path = )                                    states the length  told: error              left 12.0 MB, sent in two calls 32
+  httr2::req_perform(path = )                                    states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  httr2::req_perform_parallel(paths = )                          states the length  told: error              left 12.0 MB, sent in two calls 32
+  httr2::req_perform_parallel(paths = )                          states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  httr2::req_perform_parallel(paths = , on_error = "continue")   states the length  told: only in the value  left 12.0 MB, sent in two calls 32
+  httr2::req_perform_parallel(paths = , on_error = "continue")   states no length   told: nothing            left 12.0 MB, sent in two calls NA
+  download.file() in a mirai worker                              states the length  told: only in the value  left 12.0 MB, sent in two calls 32
+  download.file() in a mirai worker                              states no length   told: nothing            left 12.0 MB, sent in two calls NA
+[1] TRUE

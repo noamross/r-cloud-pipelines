@@ -1,0 +1,22 @@
+raking, 9,000 cells, 230 totals, 20 bootstrap samples
+  loop over margins with collapse::fsum(), warm start     0.054 s  margin error  2.9e-10  weight difference  0.0e+00
+  the same loop, cold start                               0.070 s  margin error  2.2e-10  weight difference  4.1e-10
+  ipfp::ipfp()                                            2.566 s  margin error  6.0e-15  weight difference  4.7e-10
+  dual with nloptr LBFGS, warm start                      0.333 s  margin error  6.9e-07  weight difference  1.6e-06
+  dual with lbfgs::lbfgs(), warm start                    0.551 s  margin error  2.3e-07  weight difference  3.6e-07
+one wave in a noisy series (3 parameters), 20 seeds
+  optim() once, from a random point           0.003 s  found  4 of 20
+  nlminb() once, from a random point          0.001 s  found  1 of 20
+  best of 20 nlminb() starts                  0.034 s  found  8 of 20
+  best of 200 nlminb() starts                 0.314 s  found 20 of 20
+  optim(method = "SANN"), then nlminb()       0.140 s  found  6 of 20
+  DEoptim::DEoptim(), then nlminb()           0.081 s  found 20 of 20
+  nloptr CRS2 (global), then nlminb()         0.029 s  found  8 of 20
+two waves in a noisy series (6 parameters), 20 seeds
+  optim() once, from a random point           0.007 s  found  0 of 20
+  nlminb() once, from a random point          0.004 s  found  0 of 20
+  best of 20 nlminb() starts                  0.124 s  found  0 of 20
+  best of 200 nlminb() starts                 1.460 s  found  5 of 20
+  optim(method = "SANN"), then nlminb()       0.151 s  found  1 of 20
+  DEoptim::DEoptim(), then nlminb()           0.204 s  found 20 of 20
+  nloptr CRS2 (global), then nlminb()         0.075 s  found  4 of 20

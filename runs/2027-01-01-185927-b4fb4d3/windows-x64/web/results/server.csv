@@ -1,0 +1,2 @@
+"topic","task","n","method","median_s","packages","machine","cores","r_version","run_date"
+"web","server check: 50 requests of 100 ms at once",50,"curl::multi_run(), 50 connections",0.19,"curl 8.3.0; webfakes 1.5.0","gha-windows-x64",4,"4.6.2","2027-01-01"

@@ -1,0 +1,25 @@
+b: 26.8 Mb
+        method size_mb write_s read_s identical equal_ignoring_attrs
+      rds_gzip    29.3    2.46   0.46      TRUE                 TRUE
+      rds_none    87.9    0.28   0.19      TRUE                 TRUE
+        qs2_t1    25.2    0.41   0.25      TRUE                 TRUE
+        qs2_t4    25.2    0.13   0.16      TRUE                 TRUE
+     qs2_t1_l1    28.1    0.37   0.24      TRUE                 TRUE
+     qs2_t4_l1    28.1    0.16   0.16      TRUE                 TRUE
+         qd_t1    25.0    0.36   0.11      TRUE                 TRUE
+         qd_t4    25.0    0.12   0.03      TRUE                 TRUE
+   qd_t1_noalt    25.0    0.36   0.24      TRUE                 TRUE
+           rws     6.5    0.08   0.06      TRUE                 TRUE
+      rws_fast     6.6    0.07   0.06      TRUE                 TRUE
+   rws_compact     5.6    1.56   0.07      TRUE                 TRUE
+      rws_none    19.4    0.08   0.05      TRUE                 TRUE
+     np_snappy    43.0    0.35   0.27     FALSE                 TRUE
+       np_zstd    86.6    0.34   0.23     FALSE                 TRUE
+  arrow_snappy    42.7    0.43   0.11      TRUE                 TRUE
+    arrow_zstd    28.4    0.51   0.13      TRUE                 TRUE
+     duck_zstd     6.2    0.21   0.27     FALSE                FALSE
+ arrow_zstd_1t    28.4    0.51   0.13      TRUE                 TRUE
+  duck_zstd_1t     6.2    0.21   0.28     FALSE                FALSE
+          used (Mb) gc trigger  (Mb) max used (Mb)
+Ncells 1188190 63.5    2651241 141.6  1669294 89.2
+Vcells 2114577 16.2   10280190  78.5 10280190 78.5

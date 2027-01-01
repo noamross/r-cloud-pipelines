@@ -1,0 +1,27 @@
+! Project is not synced. Run: rig proj sync
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    94.1    0.56   0.16      TRUE                 TRUE
+        qs2_t4    94.1    0.27   0.07      TRUE                 TRUE
+         qd_t1    94.1    0.58   0.16      TRUE                 TRUE
+         qd_t4    94.1    0.28   0.07      TRUE                 TRUE
+    arrow_zstd   117.2    0.95   0.36     FALSE                 TRUE
+ arrow_zstd_1t   117.2    0.94   0.35     FALSE                 TRUE
+     duck_zstd   106.3    0.91   0.29      TRUE                 TRUE
+  duck_zstd_1t   106.3    0.91   0.28      TRUE                 TRUE
+       np_zstd   127.3    0.53   0.08     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 1168752 62.5    1860760  99.4  1860760  99.4
+Vcells 1993297 15.3   53582464 408.9 66978079 511.1
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    37.8    0.85   0.36      TRUE                 TRUE
+        qs2_t4    37.8    0.33   0.26      TRUE                 TRUE
+         qd_t1    37.5    0.82   0.18      TRUE                 TRUE
+         qd_t4    37.5    0.33   0.08      TRUE                 TRUE
+    arrow_zstd    42.7    0.88   0.27      TRUE                 TRUE
+ arrow_zstd_1t    42.7    0.88   0.26      TRUE                 TRUE
+     duck_zstd    12.8    0.45   0.41     FALSE                FALSE
+  duck_zstd_1t    12.8    0.46   0.42     FALSE                FALSE
+       np_zstd   129.9    0.21   0.33     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 1181544 63.2    2494057 133.2  1860760  99.4
+Vcells 2087225 16.0   17557904 134.0 66978079 511.1

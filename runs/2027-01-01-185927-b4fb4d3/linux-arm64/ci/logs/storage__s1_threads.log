@@ -1,0 +1,26 @@
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    94.1    0.62   0.13      TRUE                 TRUE
+        qs2_t4    94.1    0.39   0.04      TRUE                 TRUE
+         qd_t1    94.1    0.63   0.11      TRUE                 TRUE
+         qd_t4    94.1    0.38   0.04      TRUE                 TRUE
+    arrow_zstd   117.1    0.91   0.08     FALSE                 TRUE
+ arrow_zstd_1t   117.1    1.01   0.24     FALSE                 TRUE
+     duck_zstd   106.3    0.96   0.26      TRUE                 TRUE
+  duck_zstd_1t   106.3    0.87   0.24      TRUE                 TRUE
+       np_zstd   127.3    0.66   0.05     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 1174469 62.8    1864232  99.6  1864232  99.6
+Vcells 2018555 15.5   53602680 409.0 67003350 511.2
+        method size_mb write_s read_s identical equal_ignoring_attrs
+        qs2_t1    37.8    0.64   0.37      TRUE                 TRUE
+        qs2_t4    37.8    0.22   0.24      TRUE                 TRUE
+         qd_t1    37.5    0.60   0.16      TRUE                 TRUE
+         qd_t4    37.5    0.22   0.05      TRUE                 TRUE
+    arrow_zstd    42.6    0.77   0.21      TRUE                 TRUE
+ arrow_zstd_1t    42.6    0.76   0.22      TRUE                 TRUE
+     duck_zstd    12.8    0.34   0.43     FALSE                FALSE
+  duck_zstd_1t    12.8    0.33   0.43     FALSE                FALSE
+       np_zstd   129.9    0.51   0.34     FALSE                 TRUE
+          used (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 1187254 63.5    2507131 133.9  1864232  99.6
+Vcells 2112430 16.2   17564528 134.1 67003350 511.2

@@ -1,0 +1,17 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+logistic, 50,000 rows, random intercept for 1,000 groups
+  lme4::glmer()                                    18.869 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             1.907 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                               14.539 s  same TRUE  gap 2e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      10.065 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups)
+  lme4::glmer()                                    33.151 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             4.701 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                               28.177 s  same TRUE  gap 3e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      12.846 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, random intercept and slope for 1,000 groups
+  lme4::glmer()                                    37.964 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             3.568 s  same FALSE  gap 2e+00
+  glmmTMB::glmmTMB()                               19.570 s  same TRUE  gap 1e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      60.105 s  same FALSE  gap 2e+00

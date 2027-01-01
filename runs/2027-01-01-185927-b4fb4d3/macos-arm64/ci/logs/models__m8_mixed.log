@@ -1,0 +1,15 @@
+logistic, 50,000 rows, random intercept for 1,000 groups
+  lme4::glmer()                                     4.988 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             0.473 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                                3.380 s  same TRUE  gap 2e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      11.619 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups)
+  lme4::glmer()                                    14.891 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             1.675 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                                6.960 s  same TRUE  gap 2e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      12.206 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, random intercept and slope for 1,000 groups
+  lme4::glmer()                                    11.792 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             1.040 s  same FALSE  gap 2e+00
+  glmmTMB::glmmTMB()                                5.030 s  same TRUE  gap 2e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      64.848 s  same FALSE  gap 2e+00

@@ -1,0 +1,22 @@
+server check: 50 requests of 100 ms at once took 0.15 s
+  jsonlite::fromJSON(url) in a loop                20.640 s  same TRUE  gap 0e+00
+  httr2::req_perform() in a loop                   29.265 s  same TRUE  gap 0e+00
+  httr2::req_perform_parallel(), 10 at once (default)    2.894 s  same TRUE  gap 0e+00
+  httr2::req_perform_parallel(max_active = 50)      0.838 s  same TRUE  gap 0e+00
+  get_all() of the page, 10 requests per second    18.369 s  same TRUE  gap 0e+00
+  curl::multi_download()                            4.987 s  same TRUE  gap 0e+00
+  download.file(method = "libcurl") with all addresses    4.933 s  same TRUE  gap 0e+00
+  4 mirai workers, 1 request at a time in each      7.345 s  same TRUE  gap 0e+00
+  4 mirai workers, 10 at once in each               0.876 s  same TRUE  gap 0e+00
+  memory jsonlite::fromJSON(url) in a loop                       68 MB
+  memory httr2::req_perform() in a loop                          70 MB
+  memory httr2::req_perform_parallel(), 10 at once (default)     72 MB
+  memory httr2::req_perform_parallel(max_active = 50)            72 MB
+  memory get_all() of the page, 10 requests per second           79 MB
+  memory curl::multi_download()                                  69 MB
+  memory download.file(method = "libcurl") with all addresses    68 MB
+  memory 4 mirai workers, 1 request at a time in each           349 MB
+  memory 4 mirai workers, 10 at once in each                    335 MB
+  one target, 50 at once                            1.587 s  same TRUE  gap 0e+00
+  20 branches of 10 requests, 4 crew workers        4.413 s  same TRUE  gap 0e+00
+  one branch per request, 4 crew workers            8.744 s  same TRUE  gap 0e+00

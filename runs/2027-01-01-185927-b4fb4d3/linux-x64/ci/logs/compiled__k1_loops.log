@@ -1,0 +1,40 @@
+events 30 days apart, 100,000 persons with 10 events each
+  loop in R                                         0.061 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.046 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     0.052 s  same TRUE  gap NA
+  Rcpp                                              0.004 s  same TRUE  gap NA
+  cpp11                                             0.004 s  same TRUE  gap NA
+  quickr                                            0.003 s  same TRUE  gap NA
+events 30 days apart, 1,000 persons with 1,000 events each
+  loop in R                                         0.060 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.078 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     3.288 s  same TRUE  gap NA
+  Rcpp                                              0.005 s  same TRUE  gap NA
+  cpp11                                             0.004 s  same TRUE  gap NA
+  quickr                                            0.003 s  same TRUE  gap NA
+dynamic time warping, two series of 2,000 values
+  loop in R                                         1.419 s  same TRUE  gap 0e+00
+  vectorized along the diagonals                    0.211 s  same TRUE  gap 0e+00
+  Rcpp                                              0.018 s  same TRUE  gap 0e+00
+  cpp11                                             0.018 s  same TRUE  gap 0e+00
+  quickr                                            0.008 s  same TRUE  gap 0e+00
+2,000 epidemics over 300 days
+  loop in R                                         0.090 s  same TRUE  gap 0e+00
+  loop over days, all runs at once                  0.021 s  same TRUE  gap 0e+00
+  Rcpp                                              0.013 s  same TRUE  gap 0e+00
+  cpp11                                             0.013 s  same TRUE  gap 0e+00
+  quickr                                            0.010 s  same TRUE  gap 0e+00
+share of equal answers, all pairs of 1,500 people
+  one colSums() per person                          0.417 s  same TRUE  gap 0e+00
+  one crossprod() per answer level                  0.057 s  same TRUE  gap 0e+00
+  Rcpp                                              0.112 s  same TRUE  gap 0e+00
+  cpp11                                             0.115 s  same TRUE  gap 0e+00
+  quickr                                            0.021 s  same TRUE  gap 0e+00
+  quickr with OpenMP, up to 4 threads               0.016 s  same TRUE  gap 0e+00
+split 200,000 strings into named vectors
+  strsplit() and lapply()                           1.640 s  same TRUE  gap NA
+  stringi, one split of all strings                 0.349 s  same TRUE  gap NA
+  Rcpp                                              0.068 s  same TRUE  gap NA
+  cpp11                                             0.234 s  same TRUE  gap NA
+Error: !is.na(q$dtw(c(1, NA, 3), c(1, 2))) is not TRUE
+Execution halted
