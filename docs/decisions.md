@@ -183,6 +183,9 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2027-01-01 | All optimizers run with the same generous limits. The default limits are rows of their own, because they alone make some of the usual calls fail. | proposed | `bench/optimize/o1_smooth.R` |
 | 2027-01-01 | New topic `web`, page `web-requests`. All tests talk to a server on the same computer that speaks HTTP/1.1, so that no public service is loaded and every failure can be made on purpose. HTTPS and HTTP/2 are not tested. | proposed | `bench/web/_web.R`, [issue 5](https://github.com/noamross/r-cloud-pipelines/issues/5) |
 | 2027-01-01 | Parallel requests with httr2 do not retry by themselves, because a lasting 503 would then be sent without end. What failed is sent again in a loop that ends. The rate is a whole number of requests per second, because httr2 counts time in whole seconds. | proposed | `bench/web/results/errors.csv` |
+| 2027-01-01 | New topic `mcmc`, page of the same name. Parallel chains of `gam.mh()` share the model and its model matrix with mori. Sharing the model alone saves nothing, because each chain builds the matrix again, and it is the large part. | proposed | `bench/mcmc/results/chains_linux.csv`, [issue 2](https://github.com/noamross/r-cloud-pipelines/issues/2) |
+| 2027-01-01 | Chains run as one target with its own processes by default. Long chains, or chains that may be extended later, are one branch each. | proposed | `bench/mcmc/results/pipeline.csv` |
+| 2027-01-01 | Large objects go to mirai by name, not through `.args` of `mirai_map()`: an error then takes seconds to minutes to arrive, which looks like a hang. The example in `parallelism` is changed. | proposed | `bench/mcmc/results/chains_errors.csv` |
 
 ## Open questions
 

@@ -36,3 +36,6 @@
 "highs","1.15.1.2","","4.6.2","aarch64-apple-darwin23","2027-01-01"
 "minpack.lm","1.3.1","","4.6.2","aarch64-apple-darwin23","2027-01-01"
 "DEoptim","2.2.8","","4.6.2","aarch64-apple-darwin23","2027-01-01"
+"stanli","0.48.1","","4.6.2","aarch64-apple-darwin23","2027-01-01"
+"brms","2.24.3","","4.6.2","aarch64-apple-darwin23","2027-01-01"
+"posterior","1.8.1","","4.6.2","aarch64-apple-darwin23","2027-01-01"
