@@ -74,7 +74,7 @@ measure <- function(fn, x) {
 
 # Runs in a new R process (the one that shares), which starts a worker when the case asks for one
 case <- function(fn, n, where, measure) {
-  x <- as.numeric(seq_len(n)) / 7
+  x <- seq_len(n) / 7  # one allocation: a freed vector could hide a copy
   total <- sum(x)
   first <- x[1]
   environment(measure) <- globalenv()
@@ -92,14 +92,16 @@ case <- function(fn, n, where, measure) {
     return(c(r, list(total = total, unchanged = x[1] == first)))
   }
   if (where == "ordinary") return(c(measure(fn, x), list(total = total, unchanged = x[1] == first)))
-  x <- mori::share(x)
+  # The sharer keeps the ordinary vector: freed memory would take in a copy without a trace
+  plain <- x; on.exit(stopifnot(length(plain) == n), add = TRUE)
+  x <- mori::share(plain)
   if (where == "sharer") {
     r <- measure(fn, x)
     # What does another process see that maps the same memory now?
     seen <- callr::r(function(name) mori::map_shared(name)[1], list(mori::shared_name(x)), libpath = .libPaths())
     return(c(r, list(total = total, unchanged = seen == first)))
   }
-  mirai::daemons(1); on.exit(mirai::daemons(0))
+  mirai::daemons(1); on.exit(mirai::daemons(0), add = TRUE)
   r <- mirai::mirai(measure(fn, x), x = x, fn = fn, measure = measure)[]
   if (mirai::is_error_value(r) || mirai::is_mirai_error(r)) return(list(crashed = paste(format(r), collapse = " ")))
   c(r, list(total = total, unchanged = x[1] == first))

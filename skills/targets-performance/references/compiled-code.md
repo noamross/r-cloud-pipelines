@@ -113,7 +113,7 @@ Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.
 | `Rcpp, NumericVector` | no copy | no copy | no copy |
 | `cpp11, doubles` | no copy | no copy | no copy |
 | `cpp11, doubles read through REAL_RO()` | no copy | no copy | no copy |
-| `quickr` | no copy | copied, 153 MB | copied, 153 MB |
+| `quickr` | copied, 153 MB | copied, 153 MB | copied, 153 MB |
 
 | function writes to its argument | ordinary vector | mori, sharer | mori, worker | mizu, worker |
 |:---|:---|:---|:---|:---|

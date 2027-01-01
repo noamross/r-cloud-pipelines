@@ -304,56 +304,56 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.142 |
-| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.200 |
-| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.024 |
-| mori, reads, in the process that shares | 2e+07 | quickr | 0.045 |
-| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.115 |
-| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.208 |
+| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.117 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.176 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.021 |
+| mori, reads, in the process that shares | 2e+07 | quickr | 0.052 |
+| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.114 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.188 |
 | mori, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.024 |
-| mori, reads, in a worker | 2e+07 | quickr | 0.040 |
+| mori, reads, in a worker | 2e+07 | quickr | 0.067 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.000 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.017 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.060 |
 | mori, writes, in the process that shares | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mori, writes, in the process that shares | 2e+07 | cpp11, doubles | NA |
-| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.048 |
-| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.021 |
-| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.039 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.053 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.179 |
+| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.121 |
 | mori, writes, in the process that shares | 2e+07 | quickr, returns one value of x | NA |
 | mori, writes, in a worker | 2e+07 | Rcpp, NumericVector | NA |
 | mori, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | NA |
-| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.036 |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.039 |
 | mori, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mori, writes, in a worker | 2e+07 | cpp11, doubles | NA |
-| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.042 |
-| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.028 |
-| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.114 |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.071 |
+| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.033 |
+| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.150 |
 | mori, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
 | ordinary vector, writes | 2e+07 | Rcpp, NumericVector | 0.000 |
 | ordinary vector, writes | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.016 |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.093 |
 | ordinary vector, writes | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | ordinary vector, writes | 2e+07 | cpp11, doubles | NA |
-| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.026 |
+| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.052 |
 | ordinary vector, writes | 2e+07 | quickr, returns x | 0.000 |
-| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.023 |
+| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.040 |
 | ordinary vector, writes | 2e+07 | quickr, returns one value of x | NA |
-| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.107 |
-| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.177 |
+| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.109 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.185 |
 | mizu, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.022 |
-| mizu, reads, in a worker | 2e+07 | quickr | 0.060 |
-| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector | 0.001 |
+| mizu, reads, in a worker | 2e+07 | quickr | 0.047 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector | 0.000 |
 | mizu, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
-| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.047 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.097 |
 | mizu, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
 | mizu, writes, in a worker | 2e+07 | cpp11, doubles | NA |
-| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.044 |
-| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.022 |
-| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.062 |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.146 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.030 |
+| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.299 |
 | mizu, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
 | mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector | 0.000 |
-| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.023 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.081 |
 | mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles | 0.047 |
 
 ## compiled/targets.csv
