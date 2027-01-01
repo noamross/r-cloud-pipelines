@@ -18,7 +18,7 @@ Since the release, on 2026-12-29: four Alpine environments with binaries from rp
 
 On 2027-01-01 step 5 of the update skill was used for the first time: `check`, `capabilities` and `containers` are current, and all required environments pass, `copilot-r` for the first time.
 
-New topics of the skill `targets-performance`: compiled code ([issue 4](https://github.com/noamross/r-cloud-pipelines/issues/4)). Their results are from one Mac, and for memory from a Linux container, until `benchmarks.yml` has run with them.
+New topics of the skill `targets-performance`: compiled code ([issue 4](https://github.com/noamross/r-cloud-pipelines/issues/4)), optimizers ([issue 3](https://github.com/noamross/r-cloud-pipelines/issues/3)). Their results are from one Mac, and for memory from a Linux container, until `benchmarks.yml` has run with them.
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 

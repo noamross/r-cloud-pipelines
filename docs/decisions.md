@@ -179,6 +179,8 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2027-01-01 | New topic `compiled`, page `compiled-code`: first a function that exists, then vectorized code, then a compiled loop. quickr for numbers, cpp11 or Rcpp for the rest, stringi for many small strings. Compile when the loop takes more than about two seconds in all calls of a session, because no task that we measured pays back in one call. | proposed | `bench/compiled/results/`, [issue 4](https://github.com/noamross/r-cloud-pipelines/issues/4) |
 | 2027-01-01 | A compiled function in a pipeline compiles itself, or lives in a package whose source files are a target and whose install is checked before the run. Compiling at the top of `_targets.R` fails on crew workers. | proposed | `bench/compiled/results/targets.csv` |
 | 2027-01-01 | Compiled code and shared memory: the page names every way that was seen to change data that others read. quickr 0.3.0 and a column taken into `cpp11::writable` also change ordinary data of the caller. | proposed | `bench/compiled/results/shared.csv` |
+| 2027-01-01 | New topic `optimize`, page `optimizers`. A fit counts as right below 0.1 standard errors from the best one, as not finished up to 0.5, and as wrong above, because a 95% interval then no longer holds what it promises. Wrong fits are left out of the ratios on the website. | proposed | `bench/optimize/results/`, [issue 3](https://github.com/noamross/r-cloud-pipelines/issues/3) |
+| 2027-01-01 | All optimizers run with the same generous limits. The default limits are rows of their own, because they alone make some of the usual calls fail. | proposed | `bench/optimize/o1_smooth.R` |
 
 ## Open questions
 
