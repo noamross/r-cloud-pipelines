@@ -7,7 +7,7 @@ Rcpp,Rcpp,vectorize;optimize;compiled,needs a compiler at run time
 readr,readr,textfiles;storage,
 lubridate,lubridate,textfiles,
 glmnet,glmnet,models,
-RcppEigen,RcppEigen,models,
+RcppEigen,RcppEigen,models;mcmc,rstan compiles models with it; pak leaves it out when rstan is a binary
 RcppArmadillo,RcppArmadillo,models,
 fixest,fixest,models,
 fastglm,fastglm,models,
@@ -20,8 +20,7 @@ oem,oem,models,
 picasso,picasso,models,
 posterior,posterior,mcmc,
 rstan,rstan,mcmc,compiles models; needs a compiler
-BH,BH,mcmc,rstan compiles models with it; pak leaves it out when rstan is a binary
-RcppEigen,RcppEigen,mcmc,the same
+BH,BH,mcmc,the same as RcppEigen
 stanli,stanli,mcmc,"young; not on CRAN: install_extra.R adds the repository of the author; compiles for minutes where it has no binaries"
 brms,brms,mcmc,
 lme4,lme4,models,
