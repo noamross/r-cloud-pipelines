@@ -149,7 +149,7 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 ```
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
-- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes also took 16x as long as `glmmTMB`: not suggested here.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes was also slower than `glmmTMB` (16x the time here): not suggested.
 - `turboglmm`, a new package that is not on CRAN[^3], was not tested.
 
 ## In a pipeline

@@ -47,12 +47,12 @@ Source: benchmark results `mcmc/stan.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 - `brms` has this backend from 2.24[^9]. Limits: the `future` argument of `brm()` is rejected[^10]; no standalone generated quantities and no CSV files per chain[^11]; seeded draws repeat only within one installation[^12]. In `brms`, no OpenCL[^13] and single-path Pathfinder only[^14].
 - Agreement: compare `posterior::summarise_draws()` of both: differences of means in posterior standard deviations, as above. Check R-hat below 1.01[^15] and bulk ESS above 100 per chain[^16].
-- If `rstan` stops with `Boost not found`, install `BH`: `pak` leaves it out when it installs `rstan` as a binary ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820/job/164653923111)).
-- In a pipeline, return draws or summaries from the target, not the compiled model. A `brm()` target without `file=` compiled again in each new session with rstan (table). `file=` reuses a saved fit and by default never refits it, even when data change[^17]: leave it out under {targets}.
+- If `rstan` stops with `Boost not found`, install `BH`. `pak` leaves out packages that a binary does not need[^17], but `rstan` needs this one to compile your models.
+- In a pipeline, return draws or summaries from the target, not the compiled model. A `brm()` target without `file=` compiled again in each new session with rstan (table). `file=` reuses a saved fit and by default never refits it, even when data change[^18]: leave it out under {targets}.
 
 ## Chains of `gam.mh()` in parallel, with model and data in shared memory
 
-`mgcv::gam.mh()` runs one chain[^18] and builds the model matrix anew in each call. Put the fitted model **and** its model matrix in shared memory with [mori](https://cran.r-project.org/package=mori). Sharing the model alone saved nothing here, because the matrix is the large part.
+`mgcv::gam.mh()` runs one chain[^19] and builds the model matrix anew in each call. Put the fitted model **and** its model matrix in shared memory with [mori](https://cran.r-project.org/package=mori). Sharing the model alone saved nothing here, because the matrix is the large part.
 
 ``` r
 # The model with its model matrix, once in shared memory. The object has to live until all chains are done.
@@ -110,8 +110,8 @@ list(tar_target(fit, mgcv::gam(y ~ s(x0) + s(x1), family = poisson, data = d)),
 Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms); `mcmc/chains_linux.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Memory: 300,000 rows (model 30 MB, matrix 103 MB), 100 iterations, Linux in a container, private memory per worker and proportional set size of all processes at their peaks. All ways gave identical draws.
 
 - Sharing model and matrix: 2.1x less memory in all than sending the model; the time did not change. The vectors that each step of a chain makes stay private.
-- A fork starts with the limit at which its parent collects garbage, which building the matrix raised, and lets its own garbage grow up to it; a fresh worker with mori never builds the matrix. So forks needed more even with the matrix built first and `gc()` called. Forks also do not work on Windows and are unsafe with threads[^19]: use mori.
-- Cutting the model down to what `gam.mh()` reads gave no clear further gain. `rw_accept` is the share of accepted random walk steps: the help says to increase `rw.scale` if it is above 0.25[^20]. The draws were those of plain `gam.mh()` with an offset, weights, a `by=` factor and `gaulss()` (tested in the skill's source repository). Not tested: Windows.
+- A fork starts with the limit at which its parent collects garbage, which building the matrix raised, and lets its own garbage grow up to it; a fresh worker with mori never builds the matrix. So forks needed more even with the matrix built first and `gc()` called. Forks also do not work on Windows and are unsafe with threads[^20]: use mori.
+- Cutting the model down to what `gam.mh()` reads gave no clear further gain. `rw_accept` is the share of accepted random walk steps: the help says to increase `rw.scale` if it is above 0.25[^21]. The draws were those of plain `gam.mh()` with an offset, weights, a `by=` factor and `gaulss()` (tested in the skill's source repository). Not tested: Windows.
 
 ## Branches or one target
 
@@ -142,14 +142,14 @@ list(
 ## Cores
 
 - Processes that run at once: crew workers x chains at once x threads per chain, at most `parallelly::availableCores()`. Set BLAS threads to 1 for workers (`parallelism.md`).
-- cmdstanr runs one chain at a time unless `parallel_chains` is set, and then uses chains x threads cores[^21]. stantargets puts all chains of a model in one target[^22]. When many fits already run at once, brms advises against any chain parallelism[^23].
+- cmdstanr runs one chain at a time unless `parallel_chains` is set, and then uses chains x threads cores[^22]. stantargets puts all chains of a model in one target[^23]. When many fits already run at once, brms advises against any chain parallelism[^24].
 
 ## Traps
 
-- `gam.mh()` starts every chain at the fitted coefficients and takes no start values[^24], so R-hat says less than with spread starts. Smoothing parameters are held fixed[^25], and the scale too[^26]. `bam()` fits are not supported[^27].
-- mori shares vectors and lists; functions, formulas and environments are copied to each process[^28]. The process that shared an object must keep it until all workers have it[^29]. A container has 64 MB of `/dev/shm` unless you raise it (`--shm-size`, `shared-inputs.md`).
+- `gam.mh()` starts every chain at the fitted coefficients and takes no start values[^25], so R-hat says less than with spread starts. Smoothing parameters are held fixed[^26], and the scale too[^27]. `bam()` fits are not supported[^28].
+- mori shares vectors and lists; functions, formulas and environments are copied to each process[^29]. The process that shared an object must keep it until all workers have it[^30]. A container has 64 MB of `/dev/shm` unless you raise it (`--shm-size`, `shared-inputs.md`).
 - Do not give a worker the model in `mirai_map(.args = )`: an error then looks like a hang (`parallelism.md`).
-- `turboglmm` (fast mixed models, not on CRAN yet[^30]) was not tested. For mixed models see `models.md`.
+- `turboglmm` (fast mixed models, not on CRAN yet[^31]) was not tested. For mixed models see `models.md`.
 
 [^1]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; In many cases the Gaussian approximation to the posterior of the model coefficients is accurate, and samples generated from it can be treated as samples from the posterior for the coefficients.).
 
@@ -183,30 +183,32 @@ list(
 
 [^16]: Source: <https://mc-stan.org/learn-stan/diagnostics-warnings.html> (retrieved 2027-01-01; we recommend requiring that the bulk-ESS is greater than 100 times the number of chains).
 
-[^17]: Source: <https://github.com/paul-buerkner/brms/blob/master/R/brm.R> (retrieved 2027-01-01; For \code{"never"} (default) the fit is always loaded if it).
+[^17]: Source: <https://pak.r-lib.org/reference/pak-config.html> (retrieved 2027-01-01; include_linkingto: Whether to always include LinkingTo dependencies in the solution of and installation, even if they are not needed because the packages are installed from binaries.).
 
-[^18]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; alternating fixed proposal and random walk proposal, both based on Gaussian).
+[^18]: Source: <https://github.com/paul-buerkner/brms/blob/master/R/brm.R> (retrieved 2027-01-01; For \code{"never"} (default) the fit is always loaded if it).
 
-[^19]: Source: <https://github.com/wch/r-source/blob/trunk/src/library/parallel/man/unix/mcfork.Rd> (retrieved 2027-01-01; It is \emph{strongly discouraged} to use \code{mcfork} and the).
+[^19]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; alternating fixed proposal and random walk proposal, both based on Gaussian).
 
-[^20]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; If the random walk acceptance probability is higher than a quarter).
+[^20]: Source: <https://github.com/wch/r-source/blob/trunk/src/library/parallel/man/unix/mcfork.Rd> (retrieved 2027-01-01; It is \emph{strongly discouraged} to use \code{mcfork} and the).
 
-[^21]: Source: <https://mc-stan.org/cmdstanr/reference/model-method-sample.html> (retrieved 2027-01-01; The actual number of CPU cores used is parallel_chains\*threads_per_chain.).
+[^21]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; If the random walk acceptance probability is higher than a quarter).
 
-[^22]: Source: <https://github.com/ropensci/stantargets/blob/main/R/tar_stan_mcmc.R> (retrieved 2027-01-01; `tar_stan_mcmc()` creates targets to run one MCMC).
+[^22]: Source: <https://mc-stan.org/cmdstanr/reference/model-method-sample.html> (retrieved 2027-01-01; The actual number of CPU cores used is parallel_chains\*threads_per_chain.).
 
-[^23]: Source: <https://github.com/paul-buerkner/brms/blob/master/man-roxygen/parallelization.R> (retrieved 2027-01-01; neither chain nor within-chain).
+[^23]: Source: <https://github.com/ropensci/stantargets/blob/main/R/tar_stan_mcmc.R> (retrieved 2027-01-01; `tar_stan_mcmc()` creates targets to run one MCMC).
 
-[^24]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; bp\[1,\] \<- beta \## Don't change this after density step!!).
+[^24]: Source: <https://github.com/paul-buerkner/brms/blob/master/man-roxygen/parallelization.R> (retrieved 2027-01-01; neither chain nor within-chain).
 
-[^25]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; sp \<- if (is.null(b\$full.sp)) b\$sp else b\$full.sp).
+[^25]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; bp\[1,\] \<- beta \## Don't change this after density step!!).
 
-[^26]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; -(devg(b,beta,X)/b\$sig2+bSb(b,beta)/b\$sig2)/2).
+[^26]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; sp \<- if (is.null(b\$full.sp)) b\$sp else b\$full.sp).
 
-[^27]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; {\code{\link{bam}}} fits are not supported.).
+[^27]: Source: <https://github.com/cran/mgcv/blob/master/R/mcmc.r> (retrieved 2027-01-01; -(devg(b,beta,X)/b\$sig2+bSb(b,beta)/b\$sig2)/2).
 
-[^28]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; `share()` returns all other R objects (environments, closures, language objects) unchanged.).
+[^28]: Source: <https://github.com/cran/mgcv/blob/master/man/gam.mh.Rd> (retrieved 2027-01-01; {\code{\link{bam}}} fits are not supported.).
 
-[^29]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; Keep the object returned by `share()` in the creating).
+[^29]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; `share()` returns all other R objects (environments, closures, language objects) unchanged.).
 
-[^30]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
+[^30]: Source: <https://github.com/shikokuchuo/mori> (retrieved 2027-01-01; Keep the object returned by `share()` in the creating).
+
+[^31]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
