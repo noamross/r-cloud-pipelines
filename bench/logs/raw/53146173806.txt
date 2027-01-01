@@ -1,0 +1,123 @@
+RUN|53146173806|841a426|2027-01-01T13:38:03Z|success
+TIME|check / plan|success|2027-01-01T13:38:08Z|2027-01-01T13:38:15Z
+TIME|check-dev / plan|success|2027-01-01T13:38:08Z|2027-01-01T13:38:13Z
+TIME|check-pixi / plan|success|2027-01-01T13:38:08Z|2027-01-01T13:38:13Z
+TIME|check-script / plan|success|2027-01-01T13:38:09Z|2027-01-01T13:38:15Z
+TIME|check-dev / Copilot agent on Actions (required)|success|2027-01-01T13:38:16Z|2027-01-01T13:40:29Z
+TIME|check-dev / GitHub ubuntu-latest (required)|success|2027-01-01T13:38:17Z|2027-01-01T13:38:50Z
+TIME|check-dev / Claude cloud, R hosts allowed (required)|success|2027-01-01T13:38:16Z|2027-01-01T13:40:23Z
+TIME|check-dev / GitHub ubuntu-slim (1 CPU)|success|2027-01-01T13:38:17Z|2027-01-01T13:39:32Z
+TIME|check-dev / GitHub ubuntu-24.04-arm|success|2027-01-01T13:38:19Z|2027-01-01T13:38:49Z
+TIME|check-pixi / GitHub ubuntu-latest|success|2027-01-01T13:38:17Z|2027-01-01T13:38:43Z
+TIME|check-pixi / Copilot cloud sandbox, small|success|2027-01-01T13:38:16Z|2027-01-01T13:40:11Z
+TIME|check-pixi / Claude cloud, default network|success|2027-01-01T13:38:16Z|2027-01-01T13:39:58Z
+TIME|check-script / GitHub ubuntu-24.04-arm|success|2027-01-01T13:38:38Z|2027-01-01T13:38:49Z
+TIME|check-script / Claude cloud, R hosts allowed (required)|success|2027-01-01T13:38:17Z|2027-01-01T13:39:57Z
+TIME|check-script / Cloudflare Container basic|success|2027-01-01T13:38:18Z|2027-01-01T13:38:57Z
+TIME|check-script / Copilot cloud sandbox, small|failure|2027-01-01T13:38:19Z|2027-01-01T13:39:50Z
+TIME|check-script / Claude cloud, default network|failure|2027-01-01T13:38:18Z|2027-01-01T13:39:55Z
+TIME|check-script / Cloudflare Container standard-2|success|2027-01-01T13:38:30Z|2027-01-01T13:39:06Z
+TIME|check-script / Cloudflare Container standard-1|success|2027-01-01T13:38:18Z|2027-01-01T13:39:00Z
+TIME|check-script / GitHub ubuntu-slim (1 CPU)|success|2027-01-01T13:38:43Z|2027-01-01T13:38:59Z
+TIME|check-script / Copilot cloud sandbox, R hosts allowed|success|2027-01-01T13:38:18Z|2027-01-01T13:39:47Z
+TIME|check-script / GitHub ubuntu-latest (required)|success|2027-01-01T13:38:22Z|2027-01-01T13:38:33Z
+TIME|check-script / Cloudflare Container lite|success|2027-01-01T13:39:00Z|2027-01-01T13:39:51Z
+TIME|check-script / Copilot agent on Actions (required)|success|2027-01-01T13:39:06Z|2027-01-01T13:40:18Z
+TIME|check-script / Cloud Run default (1 CPU, 512 MiB)|success|2027-01-01T13:38:18Z|2027-01-01T13:38:58Z
+TIME|check-script / webR in Deno|success|2027-01-01T13:38:18Z|2027-01-01T13:38:40Z
+TIME|check-script / webR in a Cloudflare Worker (required)|success|2027-01-01T13:38:30Z|2027-01-01T13:38:55Z
+TIME|check-script / webR in a Supabase Edge Function|success|2027-01-01T13:38:18Z|2027-01-01T13:38:47Z
+TIME|check-script / webR in Node (required)|success|2027-01-01T13:38:51Z|2027-01-01T13:39:10Z
+TIME|check-script / AWS Lambda container (2 GB)|failure|2027-01-01T13:38:51Z|2027-01-01T13:39:31Z
+TIME|check-script / Alpine container (musl)|failure|2027-01-01T13:38:50Z|2027-01-01T13:39:00Z
+TIME|check / Cloudflare Container standard-2|success|2027-01-01T13:39:34Z|2027-01-01T13:40:47Z
+TIME|check / Cloudflare Container basic|success|2027-01-01T13:39:31Z|2027-01-01T13:40:58Z
+TIME|check / webR in Node|failure|2027-01-01T13:39:12Z|2027-01-01T13:39:45Z
+TIME|check / Claude cloud, R hosts allowed (required)|success|2027-01-01T13:39:37Z|2027-01-01T13:41:04Z
+TIME|check / GitHub ubuntu-latest (required)|success|2027-01-01T13:39:02Z|2027-01-01T13:39:19Z
+TIME|check / webR in a Supabase Edge Function|failure|2027-01-01T13:39:02Z|2027-01-01T13:39:37Z
+TIME|check / webR in Deno|failure|2027-01-01T13:39:35Z|2027-01-01T13:40:11Z
+TIME|check / Cloudflare Container lite|failure|2027-01-01T13:39:47Z|2027-01-01T13:41:19Z
+TIME|check / Alpine container (musl)|failure|2027-01-01T13:40:00Z|2027-01-01T13:40:15Z
+TIME|check / Cloud Run default (1 CPU, 512 MiB)|success|2027-01-01T13:39:33Z|2027-01-01T13:40:58Z
+TIME|check / AWS Lambda container (2 GB)|success|2027-01-01T13:39:54Z|2027-01-01T13:41:29Z
+TIME|check / Cloudflare Container standard-1|success|2027-01-01T13:39:39Z|2027-01-01T13:41:10Z
+TIME|check / Copilot cloud sandbox, R hosts allowed (required)|success|2027-01-01T13:39:08Z|2027-01-01T13:40:49Z
+TIME|check / Copilot agent on Actions (required)|success|2027-01-01T13:39:52Z|2027-01-01T13:41:43Z
+TIME|check / GitHub ubuntu-slim (1 CPU)|success|2027-01-01T13:38:45Z|2027-01-01T13:39:21Z
+TIME|check / Copilot cloud sandbox, small|failure|2027-01-01T13:40:13Z|2027-01-01T13:41:25Z
+TIME|check / Claude cloud, default network|failure|2027-01-01T13:39:54Z|2027-01-01T13:41:20Z
+TIME|check / GitHub ubuntu-24.04-arm|success|2027-01-01T13:39:15Z|2027-01-01T13:39:33Z
+TIME|check / webR in a Cloudflare Worker|failure|2027-01-01T13:40:00Z|2027-01-01T13:40:25Z
+TIME|check-pixi / report|success|2027-01-01T13:40:14Z|2027-01-01T13:40:19Z
+TIME|check-script / report|success|2027-01-01T13:40:21Z|2027-01-01T13:40:27Z
+TIME|check-dev / report|success|2027-01-01T13:40:34Z|2027-01-01T13:40:43Z
+TIME|check / report|success|2027-01-01T13:41:46Z|2027-01-01T13:41:54Z
+check-dev / Copilot agent on Actions (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-dev / Copilot agent on Actions (required) :: ENV|{"environment":"copilot-actions","label":"Copilot agent on Actions","status":"pass","note":"","setup_s":16.0,"run_s":7.5,"background_s":null,"peak_mib":2283,"disk_mb":2559,"denied":[],"required":true}
+check-dev / GitHub ubuntu-latest (required) :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"pass","note":"","setup_s":15.6,"run_s":8.0,"background_s":null,"peak_mib":null,"disk_mb":1621,"denied":[],"required":true}
+check-dev / Claude cloud, R hosts allowed (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-dev / Claude cloud, R hosts allowed (required) :: ENV|{"environment":"claude-r","label":"Claude cloud, R hosts allowed","status":"pass","note":"","setup_s":8.5,"run_s":16.6,"background_s":null,"peak_mib":2306,"disk_mb":2535,"denied":["r-lib.github.io"],"required":true}
+check-dev / GitHub ubuntu-slim (1 CPU) :: ENV|{"environment":"github-slim","label":"GitHub ubuntu-slim (1 CPU)","status":"pass","note":"","setup_s":38.8,"run_s":24.6,"background_s":null,"peak_mib":null,"disk_mb":1619,"denied":[],"required":false}
+check-dev / GitHub ubuntu-24.04-arm :: ENV|{"environment":"github-arm","label":"GitHub ubuntu-24.04-arm","status":"pass","note":"","setup_s":14.5,"run_s":7.4,"background_s":null,"peak_mib":null,"disk_mb":1540,"denied":[],"required":false}
+check-pixi / GitHub ubuntu-latest :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"pass","note":"","setup_s":4.6,"run_s":11.5,"background_s":null,"peak_mib":null,"disk_mb":1945,"denied":[],"required":false}
+check-pixi / Copilot cloud sandbox, small :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-pixi / Copilot cloud sandbox, small :: ENV|{"environment":"copilot-cloud","label":"Copilot cloud sandbox, small","status":"pass","note":"","setup_s":11.7,"run_s":8.0,"background_s":null,"peak_mib":2663,"disk_mb":2905,"denied":[],"required":false}
+check-pixi / Claude cloud, default network :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-pixi / Claude cloud, default network :: ENV|{"environment":"claude","label":"Claude cloud, default network","status":"pass","note":"","setup_s":6.0,"run_s":5.3,"background_s":null,"peak_mib":2672,"disk_mb":2905,"denied":[],"required":false}
+check-script / GitHub ubuntu-24.04-arm :: ENV|{"environment":"github-arm","label":"GitHub ubuntu-24.04-arm","status":"pass","note":"","setup_s":4.5,"run_s":0.2,"background_s":null,"peak_mib":null,"disk_mb":431,"denied":[],"required":false}
+check-script / Claude cloud, R hosts allowed (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-script / Claude cloud, R hosts allowed (required) :: ENV|{"environment":"claude-r","label":"Claude cloud, R hosts allowed","status":"pass","note":"","setup_s":5.1,"run_s":0.2,"background_s":null,"peak_mib":574,"disk_mb":1366,"denied":["r-lib.github.io"],"required":true}
+check-script / Cloudflare Container basic :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / Cloudflare Container basic :: ENV|{"environment":"cloudflare-basic","label":"Cloudflare Container basic","status":"pass","note":"","setup_s":6.9,"run_s":0.9,"background_s":null,"peak_mib":71,"disk_mb":571,"denied":[],"required":false}
+check-script / Copilot cloud sandbox, small :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-script / Copilot cloud sandbox, small :: ENV|{"environment":"copilot-cloud","label":"Copilot cloud sandbox, small","status":"fail","note":"setup failed","setup_s":1.1,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["p3m.dev"],"required":false}
+check-script / Claude cloud, default network :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-script / Claude cloud, default network :: ENV|{"environment":"claude","label":"Claude cloud, default network","status":"fail","note":"setup failed","setup_s":0.5,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["p3m.dev"],"required":false}
+check-script / Cloudflare Container standard-2 :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / Cloudflare Container standard-2 :: ENV|{"environment":"cloudflare-standard-2","label":"Cloudflare Container standard-2","status":"pass","note":"","setup_s":4.2,"run_s":0.2,"background_s":null,"peak_mib":71,"disk_mb":571,"denied":[],"required":false}
+check-script / Cloudflare Container standard-1 :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / Cloudflare Container standard-1 :: ENV|{"environment":"cloudflare-standard-1","label":"Cloudflare Container standard-1","status":"pass","note":"","setup_s":5.5,"run_s":0.3,"background_s":null,"peak_mib":71,"disk_mb":571,"denied":[],"required":false}
+check-script / GitHub ubuntu-slim (1 CPU) :: ENV|{"environment":"github-slim","label":"GitHub ubuntu-slim (1 CPU)","status":"pass","note":"","setup_s":7.4,"run_s":0.2,"background_s":null,"peak_mib":null,"disk_mb":451,"denied":[],"required":false}
+check-script / Copilot cloud sandbox, R hosts allowed :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-script / Copilot cloud sandbox, R hosts allowed :: ENV|{"environment":"copilot-r","label":"Copilot cloud sandbox, R hosts allowed","status":"pass","note":"","setup_s":4.7,"run_s":0.3,"background_s":null,"peak_mib":574,"disk_mb":1366,"denied":["r-lib.github.io"],"required":false}
+check-script / GitHub ubuntu-latest (required) :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"pass","note":"","setup_s":5.0,"run_s":0.2,"background_s":null,"peak_mib":null,"disk_mb":451,"denied":[],"required":true}
+check-script / Cloudflare Container lite :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / Cloudflare Container lite :: ENV|{"environment":"cloudflare-lite","label":"Cloudflare Container lite","status":"pass","note":"","setup_s":6.0,"run_s":2.8,"background_s":null,"peak_mib":71,"disk_mb":571,"denied":[],"required":false}
+check-script / Copilot agent on Actions (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check-script / Copilot agent on Actions (required) :: ENV|{"environment":"copilot-actions","label":"Copilot agent on Actions","status":"pass","note":"","setup_s":3.3,"run_s":0.2,"background_s":null,"peak_mib":679,"disk_mb":1390,"denied":[],"required":true}
+check-script / Cloud Run default (1 CPU, 512 MiB) :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / Cloud Run default (1 CPU, 512 MiB) :: ENV|{"environment":"cloud-run","label":"Cloud Run default (1 CPU, 512 MiB)","status":"pass","note":"","setup_s":5.2,"run_s":0.2,"background_s":null,"peak_mib":71,"disk_mb":571,"denied":[],"required":false}
+check-script / webR in Deno :: ENV|{"environment":"webr-deno","label":"webR in Deno","status":"pass","note":"","setup_s":3.5,"run_s":8.5,"background_s":null,"peak_mib":301,"disk_mb":null,"denied":[],"required":false}
+check-script / webR in a Cloudflare Worker (required) :: ENV|{"environment":"cloudflare-worker","label":"webR in a Cloudflare Worker","status":"pass","note":"","setup_s":6.9,"run_s":0.8,"background_s":null,"peak_mib":98,"disk_mb":24,"denied":[],"required":true}
+check-script / webR in a Supabase Edge Function :: ENV|{"environment":"supabase-edge","label":"webR in a Supabase Edge Function","status":"pass","note":"","setup_s":3.9,"run_s":1.1,"background_s":null,"peak_mib":null,"disk_mb":24,"denied":[],"required":false}
+check-script / webR in Node (required) :: ENV|{"environment":"webr-node","label":"webR in Node","status":"pass","note":"","setup_s":3.7,"run_s":6.0,"background_s":null,"peak_mib":270,"disk_mb":null,"denied":[],"required":true}
+check-script / AWS Lambda container (2 GB) :: Digest: sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+check-script / AWS Lambda container (2 GB) :: ENV|{"environment":"lambda","label":"AWS Lambda container (2 GB)","status":"fail","note":"run failed","setup_s":6.0,"run_s":0.3,"background_s":null,"peak_mib":26,"disk_mb":571,"denied":[],"required":false}
+check-script / Alpine container (musl) :: Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+check-script / Alpine container (musl) :: ENV|{"environment":"alpine","label":"Alpine container (musl)","status":"fail","note":"setup failed","setup_s":0.9,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":[],"required":false}
+check / Cloudflare Container standard-2 :: ENV|{"environment":"cloudflare-standard-2","label":"Cloudflare Container standard-2","status":"pass","note":"","setup_s":49.5,"run_s":4.4,"background_s":null,"peak_mib":531,"disk_mb":1244,"denied":[],"required":false}
+check / Cloudflare Container basic :: ENV|{"environment":"cloudflare-basic","label":"Cloudflare Container basic","status":"pass","note":"","setup_s":45.8,"run_s":21.0,"background_s":null,"peak_mib":507,"disk_mb":1244,"denied":[],"required":false}
+check / webR in Node :: ENV|{"environment":"webr-node","label":"webR in Node","status":"fail","note":"run failed","setup_s":3.2,"run_s":12.7,"background_s":null,"peak_mib":464,"disk_mb":null,"denied":[],"required":false}
+check / Claude cloud, R hosts allowed (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check / Claude cloud, R hosts allowed (required) :: ENV|{"environment":"claude-r","label":"Claude cloud, R hosts allowed","status":"pass","note":"","setup_s":5.1,"run_s":5.7,"background_s":null,"peak_mib":1753,"disk_mb":2058,"denied":["r-lib.github.io"],"required":true}
+check / GitHub ubuntu-latest (required) :: ENV|{"environment":"github","label":"GitHub ubuntu-latest","status":"pass","note":"","setup_s":6.1,"run_s":4.3,"background_s":null,"peak_mib":null,"disk_mb":1143,"denied":[],"required":true}
+check / webR in a Supabase Edge Function :: ENV|{"environment":"supabase-edge","label":"webR in a Supabase Edge Function","status":"fail","note":"run failed: ERROR: worker failed: WorkerResourceExhausted: request cancelled: worker exceeded its resource limits","setup_s":7.6,"run_s":4.6,"background_s":null,"peak_mib":null,"disk_mb":40,"denied":[],"required":false}
+check / webR in Deno :: ENV|{"environment":"webr-deno","label":"webR in Deno","status":"fail","note":"run failed","setup_s":2.5,"run_s":22.6,"background_s":null,"peak_mib":472,"disk_mb":null,"denied":[],"required":false}
+check / Cloudflare Container lite :: ENV|{"environment":"cloudflare-lite","label":"Cloudflare Container lite","status":"fail","note":"out of memory at 256 MiB","setup_s":51.9,"run_s":20.3,"background_s":null,"peak_mib":256,"disk_mb":1238,"denied":[],"required":false}
+check / Alpine container (musl) :: Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+check / Alpine container (musl) :: ENV|{"environment":"alpine","label":"Alpine container (musl)","status":"fail","note":"setup failed","setup_s":2.9,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":[],"required":false}
+check / Cloud Run default (1 CPU, 512 MiB) :: ENV|{"environment":"cloud-run","label":"Cloud Run default (1 CPU, 512 MiB)","status":"pass","note":"","setup_s":59.3,"run_s":7.8,"background_s":null,"peak_mib":512,"disk_mb":1243,"denied":[],"required":false}
+check / AWS Lambda container (2 GB) :: ENV|{"environment":"lambda","label":"AWS Lambda container (2 GB)","status":"pass","note":"","setup_s":64.0,"run_s":6.5,"background_s":null,"peak_mib":742,"disk_mb":1238,"denied":[],"required":false}
+check / Cloudflare Container standard-1 :: ENV|{"environment":"cloudflare-standard-1","label":"Cloudflare Container standard-1","status":"pass","note":"","setup_s":61.1,"run_s":12.4,"background_s":null,"peak_mib":510,"disk_mb":1245,"denied":[],"required":false}
+check / Copilot cloud sandbox, R hosts allowed (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check / Copilot cloud sandbox, R hosts allowed (required) :: ENV|{"environment":"copilot-r","label":"Copilot cloud sandbox, R hosts allowed","status":"pass","note":"","setup_s":5.9,"run_s":7.2,"background_s":null,"peak_mib":1748,"disk_mb":2059,"denied":["r-lib.github.io"],"required":true}
+check / Copilot agent on Actions (required) :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check / Copilot agent on Actions (required) :: ENV|{"environment":"copilot-actions","label":"Copilot agent on Actions","status":"pass","note":"","setup_s":7.1,"run_s":6.6,"background_s":null,"peak_mib":1770,"disk_mb":2081,"denied":[],"required":true}
+check / GitHub ubuntu-slim (1 CPU) :: ENV|{"environment":"github-slim","label":"GitHub ubuntu-slim (1 CPU)","status":"pass","note":"","setup_s":15.4,"run_s":12.0,"background_s":null,"peak_mib":null,"disk_mb":1142,"denied":[],"required":false}
+check / Copilot cloud sandbox, small :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check / Copilot cloud sandbox, small :: ENV|{"environment":"copilot-cloud","label":"Copilot cloud sandbox, small","status":"fail","note":"setup failed","setup_s":2.4,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["api.r-hub.io","p3m.dev"],"required":false}
+check / Claude cloud, default network :: Digest: sha256:1287b9c8624fb66542863408db36775f990404ad3963df85557ad430057e7687
+check / Claude cloud, default network :: ENV|{"environment":"claude","label":"Claude cloud, default network","status":"fail","note":"setup failed","setup_s":2.8,"run_s":null,"background_s":null,"peak_mib":null,"disk_mb":null,"denied":["api.r-hub.io","p3m.dev"],"required":false}
+check / GitHub ubuntu-24.04-arm :: ENV|{"environment":"github-arm","label":"GitHub ubuntu-24.04-arm","status":"pass","note":"","setup_s":5.3,"run_s":6.4,"background_s":null,"peak_mib":null,"disk_mb":1050,"denied":[],"required":false}
+check / webR in a Cloudflare Worker :: ENV|{"environment":"cloudflare-worker","label":"webR in a Cloudflare Worker","status":"fail","note":"run failed: ERROR: Cannot find R executable at `/usr/lib/R/bin/R`","setup_s":10.2,"run_s":3.5,"background_s":null,"peak_mib":121,"disk_mb":40,"denied":[],"required":false}
