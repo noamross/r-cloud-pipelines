@@ -134,7 +134,7 @@ write_result <- function(rows, file) {
   dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
   if (file.exists(file)) {
     old <- utils::read.csv(file, stringsAsFactors = FALSE)
-    key <- \(d) paste(d$topic, d$task, d$n, d$method)
+    key <- \(d) paste(d$topic, d$task, if (is.integer(d$n)) as.numeric(d$n) else d$n, d$method) # 200000L prints as 200000, 2e5 as 2e+05
     old <- old[!key(old) %in% key(rows), , drop = FALSE]
     for (new_col in setdiff(names(rows), names(old))) old[[new_col]] <- rep(NA, nrow(old))
     rows <- rbind(old[, names(rows), drop = FALSE], rows)

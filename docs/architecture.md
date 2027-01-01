@@ -75,6 +75,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/logs/raw/runners/<run>.txt` | `bench/logs/save_runs.sh -r <run>` | logs of `bench-runners-*.yml` and `bench-stores.yml`; so far all from `noamross/rcloud` |
 | `pipeline_runs.csv`, `pipeline_jobs.csv`, `pipeline_tasks.csv` in `bench/runners/results/` | `bench/runners/summarise_run.sh <run>...` | logs and job times, read from GitHub, of runs of `bench-runners-pipeline.yml` and the worker runs that they started |
 | `cpu.csv`, `network.csv`, `silence.csv`, `launch.csv` in `bench/runners/results/`; `store.csv`, `keep.csv` in `bench/stores/results/` | `bench/runners/probe_results.R` | `bench/logs/raw/runners/`; the run ids are in the script |
+| `history.csv`, `history_need.csv`, `history_prune.csv` in `bench/stores/results/` | `bench/stores/history/replay.R` on one computer, with an imitation of GitHub's cache (`cache.R`); `history_github.csv`: `bench-stores.yml` with `what=history`, then `save_runs.sh -r` and `probe_results.R` | `bench/stores/history/project.R`: a small project in 14 steps |
 | `bench/runners/results/runner_placement.csv` | `bench/runners/placement.sh` | the head of every job log of a repository |
 | `bench/runners/results/local_checks.csv`, `bench/stores/results/store_checks.csv` | `local_checks.R`, `store_checks.R` beside them | checks on one computer |
 | `bench/runners/results/idle_model.csv` | `bench/runners/idle_model.R` | a model, with start-up times from `pipeline_*.csv` |
@@ -112,7 +113,7 @@ Only `site.yml` starts on a push, to `main`. It and the three tests start on pul
 | Action | How it works |
 |---|---|
 | `actions/setup-r` | [rig](https://github.com/r-lib/rig) installs R and the packages, from the first of `rproj.lock`, `renv.lock` and `DESCRIPTION` that exists, or from `DESCRIPTION` if `r-version` is set. `rig.sh` installs rig and names the cache of compiled packages, `setup.sh` does the rest. Later steps find `Rscript` on the `PATH` and the packages through `R_LIBS_USER`. R-devel on Linux gets binaries from `cran.r-universe.dev`, and the system libraries that these miss from Ubuntu |
-| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived. `save/summary.sh` writes what was built, what failed and what took longest to the page of the run |
+| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` first stops a pipeline of this folder that still runs (`save/stop.sh`), then looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived. `save/summary.sh` writes what was built, what failed and what took longest to the page of the run |
 | `actions/check-package` | `R CMD build` and `R CMD check`. `check.sh` reads the result and decides, `test.sh` tests that in eight ways with five variants of `templates/package` |
 
 ## The environment check
