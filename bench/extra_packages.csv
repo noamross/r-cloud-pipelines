@@ -20,7 +20,7 @@ oem,oem,models,
 picasso,picasso,models,
 posterior,posterior,mcmc,
 rstan,rstan,mcmc,compiles models; needs a compiler
-stanli,seantalts/stanli,mcmc,"young; binaries with a runtime are on the author's R-universe"
+stanli,stanli,mcmc,"young; a build without a runtime is skipped (use the R-universe of the author)"
 brms,brms,mcmc,
 lme4,lme4,models,
 glmmTMB,glmmTMB,models,
