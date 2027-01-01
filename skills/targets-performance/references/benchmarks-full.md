@@ -238,6 +238,139 @@ Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 | lm_fit_2e5x51    | 2000 | accelerate       |  0.15230 |
 | glm_logit_2e5x51 | 2000 | accelerate       |  1.66000 |
 
+## compiled/compile.csv
+
+Source: benchmark results `compiled/compile.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| one function, the first time | 1 | Rcpp::cppFunction() | 2.1490000 | 1.598 | TRUE |
+| one function, the first time | 1 | cpp11::cpp_function() | 1.7290000 | 1.286 | TRUE |
+| one function, the first time | 1 | quickr::quick() | 1.3440000 | 1.000 | TRUE |
+| one function, the first time | 1 | a package: R CMD INSTALL, then library() | 4.2240000 | 3.142 | TRUE |
+| the same code again in the same session | 1 | Rcpp::cppFunction() | 0.0035210 | 57.580 | TRUE |
+| the same code again in the same session | 1 | cpp11::cpp_function() | 1.4730000 | 24080.000 | TRUE |
+| the same code again in the same session | 1 | quickr::quick() | 1.4350000 | 23470.000 | TRUE |
+| the same code again in the same session | 1 | a package: R CMD INSTALL, then library() | 0.0000612 | 1.000 | TRUE |
+| the same function in a new session | 1 | Rcpp::cppFunction() | 2.7210000 | 46.000 | TRUE |
+| the same function in a new session | 1 | cpp11::cpp_function() | 1.5840000 | 26.780 | TRUE |
+| the same function in a new session | 1 | quickr::quick() | 2.0730000 | 35.040 | TRUE |
+| the same function in a new session | 1 | a package: R CMD INSTALL, then library() | 0.0591500 | 1.000 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | Rcpp::cppFunction() | 0.0833400 | 1.000 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | a package: R CMD INSTALL, then library() | 0.0970800 | 1.165 | TRUE |
+
+## compiled/loops.csv
+
+Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | loop in R | 0.233900 | 176.800 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | passes over all persons at once (base R) | 0.063640 | 48.090 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | collapse::ffirst() in passes over all persons | 0.033530 | 25.340 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | Rcpp | 0.002269 | 1.714 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | cpp11 | 0.002185 | 1.651 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | quickr | 0.001323 | 1.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | loop in R | 0.228900 | 154.800 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | passes over all persons at once (base R) | 3.016000 | 2040.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | collapse::ffirst() in passes over all persons | 1.643000 | 1111.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | Rcpp | 0.002434 | 1.646 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | cpp11 | 0.002377 | 1.607 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | quickr | 0.001479 | 1.000 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | loop in R | 1.418000 | 219.100 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | vectorized along the diagonals | 0.154400 | 23.850 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | Rcpp | 0.017840 | 2.756 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | cpp11 | 0.010720 | 1.656 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | quickr | 0.006474 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop in R | 0.115000 | 11.900 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop over days, all runs at once | 0.009661 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | Rcpp | 0.011980 | 1.240 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | cpp11 | 0.011900 | 1.232 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | quickr | 0.012520 | 1.296 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one colSums() per person | 0.419900 | 26.200 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one crossprod() per answer level | 0.408300 | 25.480 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | Rcpp | 0.016030 | 1.000 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | cpp11 | 0.016040 | 1.001 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr | 0.105300 | 6.571 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr with OpenMP, up to 4 threads | 0.109300 | 6.822 | TRUE |
+| split 200,000 strings into named vectors | 200000 | strsplit() and lapply() | 1.307000 | 21.960 | TRUE |
+| split 200,000 strings into named vectors | 200000 | stringi, one split of all strings | 0.208700 | 3.508 | TRUE |
+| split 200,000 strings into named vectors | 200000 | Rcpp | 0.059500 | 1.000 | TRUE |
+| split 200,000 strings into named vectors | 200000 | cpp11 | 0.575400 | 9.670 | TRUE |
+
+## compiled/shared.csv
+
+Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.142 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.200 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.024 |
+| mori, reads, in the process that shares | 2e+07 | quickr | 0.045 |
+| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.115 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.208 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.024 |
+| mori, reads, in a worker | 2e+07 | quickr | 0.040 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.000 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.017 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mori, writes, in the process that shares | 2e+07 | cpp11, doubles | NA |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.048 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.021 |
+| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.039 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns one value of x | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.036 |
+| mori, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mori, writes, in a worker | 2e+07 | cpp11, doubles | NA |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.042 |
+| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.028 |
+| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.114 |
+| mori, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector | 0.000 |
+| ordinary vector, writes | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.016 |
+| ordinary vector, writes | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| ordinary vector, writes | 2e+07 | cpp11, doubles | NA |
+| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.026 |
+| ordinary vector, writes | 2e+07 | quickr, returns x | 0.000 |
+| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.023 |
+| ordinary vector, writes | 2e+07 | quickr, returns one value of x | NA |
+| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.107 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.177 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.022 |
+| mizu, reads, in a worker | 2e+07 | quickr | 0.060 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector | 0.001 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.047 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mizu, writes, in a worker | 2e+07 | cpp11, doubles | NA |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.044 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.022 |
+| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.062 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector | 0.000 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.023 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles | 0.047 |
+
+## compiled/targets.csv
+
+Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | runs_main | runs_worker | skips | reruns | worker_compiles | next_run_compiles | error |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | the first | the first |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | the first | none |  |
+| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | none | none |  |
+| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | none | none |  |
+| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | none | none |  |
+| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | both | both |  |
+
 ## docker/b7_duckdb_spill.csv
 
 Source: benchmark results `docker/b7_duckdb_spill.csv` (Linux aarch64, R 4.6.2; run 2026-11-03; not run on the CI platforms).

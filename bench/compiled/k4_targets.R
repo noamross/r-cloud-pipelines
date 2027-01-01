@@ -27,7 +27,7 @@ install_package <- function(dir, times) {
   writeLines(c("useDynLib(totalpkg, .registration = TRUE)", "importFrom(Rcpp, sourceCpp)", "export(total)"), file.path(pkg, "NAMESPACE"))
   writeLines(c("#include <Rcpp.h>", "using namespace Rcpp;", "// [[Rcpp::export]]", cpp(times)), file.path(pkg, "src", "total.cpp"))
   Rcpp::compileAttributes(pkg)
-  # --preclean: an object file of the version before would be linked again
+  # --preclean: build all of src/ again
   callr::rcmd("INSTALL", c("--preclean", paste0("--library=", lib), pkg), fail_on_status = TRUE)
 }
 
@@ -45,7 +45,7 @@ ways <- list(
     change = function(dir, times) writeLines(c("#include <Rcpp.h>", "using namespace Rcpp;", "// [[Rcpp::export]]", cpp(times)), file.path(dir, "total.cpp"))),
   "a package" = package(),
   "a package, tar_option_set(imports = )" = package('tar_option_set(imports = "totalpkg")', "total(x)"),
-  "a package, its src/ folder as a file target" = package(call = "{ total_src; totalpkg::total(x) }", targets = 'tar_target(total_src, "totalpkg/src", format = "file")'),
+  "a package, its src/ folder as a file target" = package(call = "{ total_src; totalpkg::total(x) }", targets = 'tar_target(total_src, list.files("totalpkg/src", "[.](cpp|h)$", full.names = TRUE), format = "file")'),
   "quickr::quick() inside the function" = way(function(times) c("total <- function(x) {", paste("  f <- quickr::quick(", quick(times), ")"), "  f(x)", "}")))
 ways[["a package, tar_option_set(imports = )"]]$define <- function(times) c('library(totalpkg)', 'tar_option_set(imports = "totalpkg")')
 
@@ -72,7 +72,7 @@ one <- function(w) {
 
   main <- project(FALSE); write(main, 1L, FALSE); first <- make(main)
   worker <- project(TRUE); write(worker, 1L, TRUE); remote <- make(worker)
-  row <- data.frame(runs_main = is.null(first$error), runs_worker = is.null(remote$error), skips = NA, reruns = NA, worker_compiles = NA_character_, next_run_compiles = NA_character_,
+  row <- data.frame(runs_main = is.null(first$error), runs_worker = is.null(remote$error), skips = NA, reruns = NA, worker_compiles = "-", next_run_compiles = "-",
     error = substr(c(remote$error, "")[1], 1, 160))
   compiled <- function() {
     did <- c(read(worker, "a")$compiled, read(worker, "b")$compiled)

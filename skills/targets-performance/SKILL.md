@@ -54,6 +54,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 |---|---|---|
 | A few targets dominate; profile shows grouped stats, sort, unique, table, joins | collapse/data.table/kit/Rfast swaps; precomputed groupings | `fast-functions.md` |
 | `lapply`/`map`/`apply`/`mapply`/`do.call(rbind)`/`Reduce` in profiles (R-level loops) | vectorized equivalents, one bind, row functions, compiled loops | `vectorization.md` |
+| A loop that no function replaces (each step needs the one before); compiled functions in a pipeline or with shared memory | quickr, cpp11 or Rcpp; a function that compiles itself, or a package | `compiled-code.md` |
 | Long text, many regexes or terms; `gsub`/`grepl`/`stri_*` in profiles | fixed prefilter, compute on unique values, lowercase once, charclass, compute once and share | `vectorization.md`, `case-study.md` |
 | `lm`, `glm`, `gam`, `glmnet` or thousands of small fits in profiles | collapse identical rows and use weights, share work between fits, solver by shape of the data | `models.md` |
 | Filters, joins, aggregates on big tables; big intermediate targets | filter/select early, aggregate before join, distinct first, filter upstream, let duckdb write big results | `query-order.md` |

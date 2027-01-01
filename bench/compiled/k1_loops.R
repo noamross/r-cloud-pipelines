@@ -72,3 +72,10 @@ stopifnot(identical(keep_passes(integer(), integer(), 30L), logical()), identica
 # All agree, except for a value that is empty: "b=" gives NA with strsplit() and "" with the others
 odd <- c("a=1", "", "c=3;", "x=\u00e9")
 for (f in list(cpp$rcpp$parse_rcpp, cpp$cpp11$parse_cpp11, if (requireNamespace("stringi", quietly = TRUE)) parse_stringi)) if (!is.null(f)) stopifnot(identical(f(odd), parse_r(odd)), identical(f("b="), list(c(b = ""))))
+
+# Missing values: plain R stops or returns NA, the compiled loops return an answer
+p <- c(1L, 1L, 1L); d <- c(0L, NA, 50L)
+stopifnot(inherits(try(keep_r(p, d, 30L), silent = TRUE), "try-error"), is.na(dtw_r(c(1, NA, 3), c(1, 2))), is.na(pairs_r(matrix(c(1L, NA, 1L, 1L), 2))[1, 2]))
+for (f in list(cpp$rcpp$keep_rcpp, cpp$cpp11$keep_cpp11, q$keep)) if (!is.null(f)) stopifnot(!anyNA(f(p, d, 30L)))
+for (f in list(cpp$rcpp$pairs_rcpp, cpp$cpp11$pairs_cpp11, q$pairs)) if (!is.null(f)) stopifnot(!anyNA(f(matrix(c(1L, NA, 1L, 1L), 2))))
+if (!is.null(q$dtw)) message("quickr, time warping with a missing value: ", format(q$dtw(c(1, NA, 3), c(1, 2))))
