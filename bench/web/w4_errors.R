@@ -4,6 +4,8 @@
 # Writes web/results/errors.csv: for each way the good answers that the caller holds after the call, whether an R error
 # reached the caller, the requests that the server saw and the seconds. A way that has not ended after 15 seconds is
 # stopped (ended = FALSE). Counts; the seconds are one run each and mostly waiting.
+# Writes web/results/rate.csv: how many requests per second two ways of writing the same limit let through, with
+# parallel requests and in a loop.
 source("_common.R"); source("web/_web.R")
 web_needs(c("webfakes", "curl", "jsonlite", "httr2", "callr"))
 PKGS <- c("httr2", "curl", "webfakes")
@@ -64,5 +66,19 @@ for (fail in c("once", "always")) for (w in names(ways)) {
     packages = pkg_versions(PKGS))
   write_result(cbind(row, bench_env()), OUT)
   message(sprintf("  %-8s %-80s kept %3d, error %-5s requests %3d, ended %-5s %.1f s", fail, w, kept, error, row$requests, ended, s))
+}
+
+# "10 requests per second", written in two ways, each in a fresh process
+limited <- function(u, capacity, fill_time_s, parallel) {
+  reqs <- lapply(u, function(x) httr2::req_throttle(httr2::request(x), capacity = capacity, fill_time_s = fill_time_s))
+  system.time(if (parallel) httr2::req_perform_parallel(reqs, progress = FALSE) else for (r in reqs) httr2::req_perform(r))[["elapsed"]]
+}
+n_rate <- 20
+for (parallel in c(TRUE, FALSE)) for (limit in list(c(10, 1), c(1, 0.1))) {
+  s <- callr::r(limited, list(sprintf("%s/item/%d", srv$url, seq_len(n_rate)), limit[1], limit[2], parallel), libpath = .libPaths())
+  w <- sprintf("%s, capacity = %g, fill_time_s = %g", if (parallel) "req_perform_parallel()" else "a loop of req_perform()", limit[1], limit[2])
+  write_result(cbind(data.frame(topic = "web", task = "20 requests, at most 10 per second", n = n_rate, method = w, seconds = s, per_second = n_rate / s,
+    packages = pkg_versions(PKGS)), bench_env()), "web/results/rate.csv")
+  message(sprintf("  %-60s %.1f requests per second", w, n_rate / s))
 }
 srv$stop()
