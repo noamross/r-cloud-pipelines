@@ -1,7 +1,7 @@
 # Is compiled code worth it, and which tool: loops in R, the best version in plain R, Rcpp, cpp11 and quickr.
 # Run from bench/: Rscript run_capped.R compiled/k1_loops.R
 # Tasks (results/loops.csv). Same result means identical() to the loop in R (the shares of equal answers: within 1e-12).
-# NA and wrong types are not handled: see the page references/compiled-code.qmd.
+# The loops do not handle missing values. results/missing.csv: what each of them returns when one is there.
 # Compiling is not timed here (k2_compile.R does that). Methods of a missing package or compiler are left out.
 # One thread, unless the method name says otherwise: BLAS and OpenMP read these variables when R starts.
 if (Sys.getenv("BENCH_ONE_THREAD") != "1") {
@@ -73,10 +73,22 @@ stopifnot(identical(keep_jump(integer(), integer(), 30L), logical()), identical(
 odd <- c("a=1", "", "c=3;", "x=\u00e9")
 for (f in list(cpp$rcpp$parse_rcpp, cpp$cpp11$parse_cpp11, if (requireNamespace("stringi", quietly = TRUE)) parse_stringi)) if (!is.null(f)) stopifnot(identical(f(odd), parse_r(odd)), identical(f("b="), list(c(b = ""))))
 
-# Missing values: plain R stops or returns NA. The compiled loops return an answer, but for time warping only quickr does.
-p <- c(1L, 1L, 1L); d <- c(0L, NA, 50L)
-stopifnot(inherits(try(keep_r(p, d, 30L), silent = TRUE), "try-error"), is.na(dtw_r(c(1, NA, 3), c(1, 2))), is.na(pairs_r(matrix(c(1L, NA, 1L, 1L), 2))[1, 2]))
-for (f in list(cpp$rcpp$keep_rcpp, cpp$cpp11$keep_cpp11, q$keep)) if (!is.null(f)) stopifnot(!anyNA(f(p, d, 30L)))
-for (f in list(cpp$rcpp$pairs_rcpp, cpp$cpp11$pairs_cpp11, q$pairs)) if (!is.null(f)) stopifnot(!anyNA(f(matrix(c(1L, NA, 1L, 1L), 2))))
-for (f in list(cpp$rcpp$dtw_rcpp, cpp$cpp11$dtw_cpp11)) if (!is.null(f)) stopifnot(is.na(f(c(1, NA, 3), c(1, 2))))
-if (!is.null(q$dtw)) stopifnot(!is.na(q$dtw(c(1, NA, 3), c(1, 2))))
+# Missing values: what comes back. It is written down, not expected: quickr gives a number on one platform and NA on another
+gives <- function(f, ...) {
+  v <- tryCatch(f(...), error = function(e) "stops")
+  if (identical(v, "stops")) v else if (anyNA(v)) "missing" else if (length(v) == 1) format(v) else "an answer"
+}
+pair <- function(f) function(answers) f(answers)[1, 2]
+two <- matrix(c(1L, NA, 1L, 1L), 2)
+missing <- list(
+  "a missing day, events 30 days apart" = lapply(list("loop in R" = keep_r, "Rcpp" = cpp$rcpp$keep_rcpp, "cpp11" = cpp$cpp11$keep_cpp11, "quickr" = q$keep),
+    \(f) if (!is.null(f)) gives(f, c(1L, 1L, 1L), c(0L, NA, 50L), 30L)),
+  "a missing value, dynamic time warping" = lapply(list("loop in R" = dtw_r, "Rcpp" = cpp$rcpp$dtw_rcpp, "cpp11" = cpp$cpp11$dtw_cpp11, "quickr" = q$dtw),
+    \(f) if (!is.null(f)) gives(f, c(1, NA, 3), c(1, 2))),
+  "a missing answer, share of equal answers" = lapply(list("loop in R" = pairs_r, "Rcpp" = cpp$rcpp$pairs_rcpp, "cpp11" = cpp$cpp11$pairs_cpp11, "quickr" = q$pairs),
+    \(f) if (!is.null(f)) gives(pair(f), two)))
+rows <- lapply(names(missing), \(task) { r <- unlist(missing[[task]]); data.frame(topic = "compiled", task = task, n = 3, method = names(r), with_missing = unname(r)) })
+rows <- cbind(do.call(rbind, rows), packages = pkg_versions(Filter(\(p) requireNamespace(p, quietly = TRUE), PKGS)), bench_env())
+print(rows[c("task", "method", "with_missing")])
+stopifnot(rows$with_missing[rows$method == "loop in R"] == c("stops", "missing", "missing"))
+write_result(rows, "compiled/results/missing.csv")

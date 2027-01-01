@@ -28,6 +28,9 @@ vs_best <- saves(c(jump, jump, "vectorized along the diagonals", days, "one cros
 cp <- rows_of(cf); cp <- cp[cp$platform == ref_platform(cp) & cp$task == "one function, the first time", ]
 starts <- cp$median_s[cp$method %in% c("Rcpp::cppFunction()", "cpp11::cpp_function()", "quickr::quick()")]
 stopifnot(max(vs_best) < 0.7 * min(starts))
+miss <- rows_of("compiled/results/missing.csv"); gives <- \(task, m) miss$with_missing[miss$task == task & miss$method %in% m]; loops <- c("Rcpp", "cpp11", "quickr")
+stopifnot(gives("a missing day, events 30 days apart", loops) == "an answer", gives("a missing answer, share of equal answers", loops) == "0.5",
+  gives("a missing value, dynamic time warping", c("Rcpp", "cpp11")) == "missing", gives("a missing value, dynamic time warping", "quickr") %in% c("1e+300", "missing"))
 happened <- function(task, m) { v <- sh$happened[sh$task == task & sh$method == m]; if (length(v)) v else "not run" }
 bold <- function(v) ifelse(v %in% c("changed the shared data", "changed the argument", "crashed"), paste0("**", v, "**"), v)
 stopifnot(happened("mori, writes, in the process that shares", "Rcpp, NumericVector") == "changed the shared data",
@@ -201,7 +204,7 @@ md_table(data.frame(`Function that writes to its argument` = code(writes), `Ordi
 ## Exceptions and traps
 
 - **`quickr` 0.3.0 can change the caller's vector**, also an ordinary one, when a function assigns elements of an argument and returns it. When it does not return it, the function does not compile. Assign the argument to a new name first. The development version says that this is repaired`r cite("cc_quickr_dev_replace")`, so the next release should not have it (not tested here).
-- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values`r cite("cc_quickr_na")`.
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA`. `quickr` returned `1e300` or `NA`: which one depends on the platform ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820/job/164653923111)). The C++ parsers stop on a missing string. `quickr` does not support missing values`r cite("cc_quickr_na")`.
 - **Types.** `cpp11` and `quickr` stop on an integer where they expect a double. `Rcpp` converts, which makes a copy`r cite("cc_rcpp_coerce")`.
 - **Compilers.** `quickr` needs a C and a Fortran compiler`r cite("cc_quickr_compiler")`. Slim container images often have none; see [What goes wrong](/reference/failures.qmd).
 - For linear algebra in C++, look at RcppArmadillo`r cite("cc_linalg")`. Rust code can be used with rextendr`r cite("cc_rust")`. Neither was tested here.
