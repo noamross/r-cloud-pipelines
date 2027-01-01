@@ -1397,12 +1397,12 @@ Source: benchmark results `mcmc/chains_diag.csv` (Darwin arm64, 12 cores, R 4.6.
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | gam.mh(), 4 chains | 14.600 |
+| Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | gam.mh(), 4 chains | 13.570 |
 | Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | mgcv::rmvn() from coef() and vcov() | 0.013 |
 | Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | mgcv::rmvn() with vcov(unconditional = TRUE) | 0.012 |
-| yes/no GAM, 200 rows, 22 of them yes | 200 | gam.mh(), 4 chains | 5.087 |
-| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() from coef() and vcov() | 0.022 |
-| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() with vcov(unconditional = TRUE) | 0.023 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | gam.mh(), 4 chains | 5.084 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() from coef() and vcov() | 0.023 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() with vcov(unconditional = TRUE) | 0.022 |
 
 ## mcmc/chains_errors.csv
 
@@ -1410,12 +1410,12 @@ Source: benchmark results `mcmc/chains_errors.csv` (Darwin arm64, 12 cores, R 4.
 
 | task | n | method | seconds |
 |:---|---:|:---|---:|
-| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(.args = ) | 1.495 |
-| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(), object passed by name | 0.003 |
-| error in a worker that was given a large object | 2e+05 | mirai::mirai() | 0.002 |
-| error in a worker that was given a large object | 4e+05 | mirai::mirai_map(.args = ) | 5.345 |
+| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(.args = ) | 1.367 |
+| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(), object passed by name | 0.001 |
+| error in a worker that was given a large object | 2e+05 | mirai::mirai() | 0.003 |
+| error in a worker that was given a large object | 4e+05 | mirai::mirai_map(.args = ) | 4.951 |
 | error in a worker that was given a large object | 4e+05 | mirai::mirai_map(), object passed by name | 0.004 |
-| error in a worker that was given a large object | 4e+05 | mirai::mirai() | 0.005 |
+| error in a worker that was given a large object | 4e+05 | mirai::mirai() | 0.004 |
 
 ## mcmc/chains_linux.csv
 
@@ -1437,13 +1437,13 @@ Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; ru
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | gam.mh(), one chain after the other | 7.745 | 3.791 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model sent | 2.841 | 1.391 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model shared | 2.803 | 1.372 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model and model matrix shared | 2.733 | 1.337 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, shared, model cut down to what gam.mh() reads | 2.707 | 1.325 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), 4 forked processes | 2.043 | 1.000 | TRUE |
-| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), model matrix built and gc() before the fork | 2.112 | 1.034 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | gam.mh(), one chain after the other | 7.215 | 3.649 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model sent | 2.833 | 1.433 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model shared | 2.780 | 1.406 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model and model matrix shared | 2.721 | 1.376 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, shared, model cut down to what gam.mh() reads | 2.835 | 1.434 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), 4 forked processes | 2.026 | 1.025 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), model matrix built and gc() before the fork | 1.977 | 1.000 | TRUE |
 
 ## mcmc/pipeline.csv
 
@@ -1451,10 +1451,10 @@ Source: benchmark results `mcmc/pipeline.csv` (Linux aarch64, 4 cores, R 4.6.2; 
 
 | task | n | method | wall_s | peak_rss_mb | pss_peak_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
-| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, chains one after the other | 31.47 | 1049 | 1024 | TRUE |
-| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, 4 processes inside, shared memory | 16.65 | 2861 | 2380 | TRUE |
-| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model an ordinary target | 13.76 | 3587 | 3540 | TRUE |
-| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model and matrix in a shared-memory target | 13.82 | 3326 | 2936 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, chains one after the other | 19.750 | 1009 | 979.3 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, 4 processes inside, shared memory | 9.921 | 2875 | 2383.0 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model an ordinary target | 11.930 | 3583 | 3476.0 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model and matrix in a shared-memory target | 12.160 | 3340 | 2831.0 | TRUE |
 
 ## mcmc/stan.csv
 
@@ -1618,18 +1618,18 @@ Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; r
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer() | 3.4100 | 9.334 | TRUE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.3654 | 1.000 | FALSE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.1120 | 5.780 | TRUE |
-| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 7.3200 | 20.030 | FALSE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer() | 10.7700 | 8.123 | TRUE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer(nAGQ = 0) | 1.3260 | 1.000 | FALSE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | glmmTMB::glmmTMB() | 4.9600 | 3.741 | TRUE |
-| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 9.1160 | 6.876 | FALSE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer() | 7.9650 | 10.640 | TRUE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.7484 | 1.000 | FALSE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.8250 | 3.775 | TRUE |
-| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 45.4600 | 60.740 | FALSE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer() | 3.1880 | 9.425 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.3383 | 1.000 | FALSE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 1.9110 | 5.649 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 6.6720 | 19.720 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer() | 9.1910 | 8.439 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer(nAGQ = 0) | 1.0890 | 1.000 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | glmmTMB::glmmTMB() | 4.0130 | 3.684 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 8.1230 | 7.458 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer() | 7.0900 | 10.090 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.7025 | 1.000 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.7930 | 3.976 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 43.7700 | 62.300 | FALSE |
 
 ## models/penalized.csv
 

@@ -12,8 +12,8 @@
 
 | model | means | ends of 95% intervals | means, unconditional = TRUE | ends, unconditional = TRUE | time, gam.mh() | time, rmvn() |
 |:---|:---|:---|:---|:---|:---|:---|
-| Poisson GAM, 10,000 rows, mean count 3.5 | 0.05 (0.08) | 0.15 (0.20) | 0.06 | 0.29 | 15 s | 13 ms |
-| yes/no GAM, 200 rows, 22 of them yes | 0.68 (0.04) | 1.25 (0.28) | 0.68 | 1.26 | 5.1 s | 22 ms |
+| Poisson GAM, 10,000 rows, mean count 3.5 | 0.05 (0.08) | 0.15 (0.20) | 0.06 | 0.29 | 14 s | 13 ms |
+| yes/no GAM, 200 rows, 22 of them yes | 0.68 (0.04) | 1.25 (0.28) | 0.68 | 1.26 | 5.1 s | 23 ms |
 
 Source: benchmark results `mcmc/chains_diag.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). With many counts the approximation was enough, with few events not, and `unconditional = TRUE` did not repair it.
 
@@ -34,14 +34,14 @@ Time from nothing to draws, 4 chains of 1,000 + 1,000 iterations, in a new R ses
 
 | model | package | first time | again | min. bulk ESS | max. R-hat | divergences | largest gap of a mean, in sd |
 |:---|:---|:---|:---|---:|:---|---:|:---|
-| 8 schools | rstan | 22 s | 1.8 s | 2241 | 1.003 | 3 | 0.00 |
-| 8 schools | cmdstanr (CmdStan) | 30 s | 1.0 s | 1984 | 1.002 | 0 | 0.03 |
-| 8 schools | stanli | 296 ms | 303 ms | 2350 | 1.002 | 0 | 0.04 |
-| hierarchical logistic regression, 5,000 rows, 50 groups | rstan | 28 s | 7.1 s | 742 | 1.005 | 0 | 0.00 |
-| hierarchical logistic regression, 5,000 rows, 50 groups | cmdstanr (CmdStan) | 37 s | 5.7 s | 919 | 1.004 | 0 | 0.05 |
-| hierarchical logistic regression, 5,000 rows, 50 groups | stanli | 1.6 s | 4.7 s | 668 | 1.011 | 0 | 0.05 |
-| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | brms::brm(backend = "rstan") | 39 s | 43 s | 905 | 1.006 | 0 | 0.00 |
-| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | brms::brm(backend = "stanli") | 2.2 s | 2.2 s | 989 | 1.003 | 0 | 0.06 |
+| 8 schools | rstan | 21 s | 1.2 s | 2241 | 1.003 | 3 | 0.00 |
+| 8 schools | cmdstanr (CmdStan) | 29 s | 872 ms | 1984 | 1.002 | 0 | 0.03 |
+| 8 schools | stanli | 264 ms | 235 ms | 2350 | 1.002 | 0 | 0.04 |
+| hierarchical logistic regression, 5,000 rows, 50 groups | rstan | 24 s | 5.3 s | 742 | 1.005 | 0 | 0.00 |
+| hierarchical logistic regression, 5,000 rows, 50 groups | cmdstanr (CmdStan) | 32 s | 4.1 s | 919 | 1.004 | 0 | 0.05 |
+| hierarchical logistic regression, 5,000 rows, 50 groups | stanli | 1.3 s | 1.3 s | 668 | 1.011 | 0 | 0.05 |
+| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | brms::brm(backend = "rstan") | 27 s | 40 s | 905 | 1.006 | 0 | 0.00 |
+| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | brms::brm(backend = "stanli") | 2.0 s | 2.0 s | 989 | 1.003 | 0 | 0.06 |
 
 Source: benchmark results `mcmc/stan.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Gaps are against rstan. The largest R-hat of stanli was 1.011: run longer chains when it is above 1.01. Versions: rstan 2.39.1, cmdstanr 1.0.0.9000 ; CmdStan 2.40.0, stanli 0.48.1.
 
@@ -98,13 +98,13 @@ list(tar_target(fit, mgcv::gam(y ~ s(x0) + s(x1), family = poisson, data = d)),
 
 | way | time, 10,000 rows | sent to a worker | added per worker | all processes |
 |:---|:---|:---|:---|:---|
-| gam.mh(), one chain after the other | 7.7 s | \- | \- | 1.2 GB |
+| gam.mh(), one chain after the other | 7.2 s | \- | \- | 1.2 GB |
 | 4 mirai workers, model sent | 2.8 s | 30 MB | 614 MB | 3.1 GB |
 | 4 mirai workers, model shared | 2.8 s | under 0.1 MB | 628 MB | 3.3 GB |
 | 4 mirai workers, model and model matrix shared | 2.7 s | under 0.1 MB | 129 MB | 1.5 GB |
-| 4 mirai workers, shared, model cut down to what gam.mh() reads | 2.7 s | under 0.1 MB | 127 MB | 1.5 GB |
+| 4 mirai workers, shared, model cut down to what gam.mh() reads | 2.8 s | under 0.1 MB | 127 MB | 1.5 GB |
 | parallel::mclapply(), 4 forked processes | 2.0 s | \- | 683 MB | 3.0 GB |
-| parallel::mclapply(), model matrix built and gc() before the fork | 2.1 s | \- | 493 MB | 2.3 GB |
+| parallel::mclapply(), model matrix built and gc() before the fork | 2.0 s | \- | 493 MB | 2.3 GB |
 
 Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms); `mcmc/chains_linux.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Memory: 300,000 rows (model 30 MB, matrix 103 MB), 100 iterations, Linux in a container, private memory per worker and proportional set size of all processes at their peaks. All ways gave identical draws.
 
@@ -118,10 +118,10 @@ Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; ru
 
 | layout | time | memory | chains computed again after one failed | chains computed when 8 are asked for instead of 4 |
 |:---|:---|:---|---:|---:|
-| one target, chains one after the other | 31 s | 1.0 GB | 4 | 8 |
-| one target, 4 processes inside, shared memory | 17 s | 2.4 GB | 4 | 8 |
-| one branch per chain, model an ordinary target | 14 s | 3.5 GB | 1 | 4 |
-| one branch per chain, model and matrix in a shared-memory target | 14 s | 2.9 GB | 1 | 4 |
+| one target, chains one after the other | 20 s | 979 MB | 4 | 8 |
+| one target, 4 processes inside, shared memory | 9.9 s | 2.4 GB | 4 | 8 |
+| one branch per chain, model an ordinary target | 12 s | 3.5 GB | 1 | 4 |
+| one branch per chain, model and matrix in a shared-memory target | 12 s | 2.8 GB | 1 | 4 |
 
 Source: benchmark results `mcmc/pipeline.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). **Rule.** Chains that together take a few minutes: one target (`gam_mh_chains()`), which is the shortest code and needed the least memory of the parallel layouts. Chains that take so long that losing the finished ones hurts, or of which you may want more later: one branch per chain, with `error = "continue"`, and if memory is tight the model as a shared-memory target (`shared-inputs.md`):
 
