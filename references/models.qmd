@@ -166,7 +166,8 @@ out$`largest gap of a fixed effect, in standard errors` <- vapply(ms, \(m) sprin
 out$`of a standard deviation` <- vapply(ms, \(m) sprintf("%.1f%%", 100 * max(mix$max_gap_sd[mix$method == m])), "")
 tbl(out)
 tmb <- "glmmTMB::glmmTMB()"; q <- "lme4::glmer(nAGQ = 0)"; mg <- function(m) mix$max_gap_se[mix$method == m]
-stopifnot(max(mg(tmb)) < 0.01, min(mg(q)) > 0.5, all(vapply(mt, \(t) { r <- mix[mix$task == t, ]; r$median_s[r$method == q] * 2 < r$median_s[r$method == "lme4::glmer()"] }, NA)))
+rng <- function(m) paste(sprintf("%.1f", range(mg(m))), collapse = " to "); mgc <- "mgcv::bam(s(g, bs = \"re\"), discrete = TRUE)"
+stopifnot(max(mg(tmb)) < 0.01, min(mg(q)) > 0.5, mix$ratio_high[mix$method == q] < 1, mg(mgc) >= mg(q), mix$median_s[mix$method == mgc] > 1.25 * mix$median_s[mix$method == tmb], all(vapply(mt, \(t) { r <- mix[mix$task == t, ]; r$median_s[r$method == q] * 2 < r$median_s[r$method == "lme4::glmer()"] }, NA)))
 ```
 
 `r src_line("models/results/mixed.csv")` One thread; gaps against `glmer()`.
@@ -177,7 +178,7 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 ```
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
-- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations: fixed effects moved by more than half a standard error. That is a changed output. `nAGQ = 0` is useful while you develop.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was `r rng(q)` standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and `r rng(mgc)` with `bam()`, which also took longer than `glmmTMB` on all three models: not suggested here.
 - `turboglmm`, a new package that is not on CRAN`r ffn("mc_turboglmm")`, was not tested.
 
 ## In a pipeline

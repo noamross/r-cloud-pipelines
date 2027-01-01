@@ -286,7 +286,14 @@ versus(logit, "logistic, 300,000 rows x 20 columns", "glm()")
 
 ## Random effects
 
-For logistic regression with random effects, try `glmmTMB` if `lme4::glmer()` is slow. It gave the same estimates here. `glmer(nAGQ = 0)` is much faster, but it is a rougher approximation and its fixed effects differ. So does `mgcv::bam(discrete = TRUE)`. Use them while you work on a model, and decide on purpose if you report them.
+```{r}
+d <- rows_of("models/results/mixed.csv"); d <- d[d$platform == ref_platform(d), ]
+of <- function(m) d[d$method == m, ]; q <- of("lme4::glmer(nAGQ = 0)"); tmb <- of("glmmTMB::glmmTMB()"); b <- of("mgcv::bam(s(g, bs = \"re\"), discrete = TRUE)")
+stopifnot(q$ratio_high < 1, q$median_s * 3 < of("lme4::glmer()")$median_s, tmb$max_gap_se < 0.01, b$max_gap_se >= q$max_gap_se, b$median_s > 1.25 * tmb$median_s)
+mixed_q <- sprintf("%.1f", range(q$max_gap_se))
+```
+
+For logistic regression with random effects, try `glmmTMB` if `lme4::glmer()` is slow, and time both: it gave the same estimates here, and how much it saved depended on the model. For drafts, while you work on a model, `glmer(nAGQ = 0)` is much faster. It is a rougher approximation. Here its largest error in a fixed effect was `r mixed_q[1]` to `r mixed_q[2]` standard errors, and it pulled the fixed effects towards zero. Do not report it in place of `glmer()` without saying so. `mgcv::bam(discrete = TRUE)` took longer than `glmmTMB` on all three models and its gaps were as large or larger.
 
 ```{r}
 d <- rows_of("models/results/mixed.csv"); d <- d[d$platform == ref_platform(d), ]

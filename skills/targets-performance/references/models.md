@@ -136,10 +136,10 @@ Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random inter
 
 | function | one intercept | crossed | with slope | largest gap of a fixed effect, in standard errors | of a standard deviation |
 |:---|:---|:---|:---|:---|:---|
-| `lme4::glmer()` | 3.6 s | 10 s | 8.7 s | 0.00 | 0.0% |
-| `lme4::glmer(nAGQ = 0)` | 360 ms | 1.9 s | 879 ms | 2.12 | 0.1% |
-| `glmmTMB::glmmTMB()` | 5.7 s | 5.8 s | 7.6 s | 0.00 | 0.0% |
-| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 10.0 s | 17 s | 52 s | 2.35 | 5.0% |
+| `lme4::glmer()` | 3.4 s | 11 s | 8.0 s | 0.00 | 0.0% |
+| `lme4::glmer(nAGQ = 0)` | 365 ms | 1.3 s | 748 ms | 2.12 | 0.1% |
+| `glmmTMB::glmmTMB()` | 2.1 s | 5.0 s | 2.8 s | 0.00 | 0.0% |
+| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 7.3 s | 9.1 s | 45 s | 2.35 | 5.0% |
 
 Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread; gaps against `glmer()`.
 
@@ -149,7 +149,7 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 ```
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
-- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations: fixed effects moved by more than half a standard error. That is a changed output. `nAGQ = 0` is useful while you develop.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which also took longer than `glmmTMB` on all three models: not suggested here.
 - `turboglmm`, a new package that is not on CRAN[^3], was not tested.
 
 ## In a pipeline

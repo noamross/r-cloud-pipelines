@@ -84,13 +84,29 @@ cases <- list(
     stopifnot(identical(unname(unclass(r$draws)[, 1, ]), unname(alone[[1]])), identical(unname(unclass(r$draws)[, 2, ]), unname(alone[[2]])),
       nrow(r$diagnostics) == length(coef(b)), length(r$rw_accept) == 2, identical(e$mh_streams(2), e$mh_streams(4)[1:2]),
       mori::is_shared(e$gam_shared(b)$X_shared))
+    # the random numbers of the caller stay as they were, also with another kind of generator
+    for (k in c("Mersenne-Twister", "Wichmann-Hill")) {
+      old <- RNGkind(k); set.seed(9); a <- stats::runif(1); invisible(e$mh_streams(4)); after <- stats::runif(1); set.seed(9); stopifnot(identical(c(a, after), stats::runif(2)))
+      set.seed(9); a <- stats::runif(1); invisible(e$gam_mh_chain(e$mh_streams(1)[[1]], b, 20, 10)); after <- stats::runif(1); set.seed(9); stopifnot(identical(c(a, after), stats::runif(2))); RNGkind(old[1])
+    }
+  },
+  "mgcv, mori, mirai, posterior: mcmc, offset, weights, by= factor and gaulss" = function() {
+    e <- run(block("mcmc", "gam_mh_chains <- function")); suppressPackageStartupMessages(library(mgcv))
+    d <- data.frame(x = stats::runif(300), f = factor(rep(c("a", "b"), 150)), o = stats::runif(300), w = sample(3, 300, TRUE)); d$y <- stats::rpois(300, exp(sin(6 * d$x) + d$o)); d$z <- sin(6 * d$x) + stats::rnorm(300, 0, exp(d$x - 1))
+    models <- list(offset = gam(y ~ s(x) + offset(o), family = poisson, data = d), weights = gam(y ~ s(x), family = poisson, data = d, weights = w),
+      by = gam(y ~ f + s(x, by = f), family = poisson, data = d), gaulss = gam(list(z ~ s(x), ~ s(x)), family = gaulss(), data = d))
+    for (what in names(models)) {
+      b <- models[[what]]; r <- e$gam_mh_chains(b, chains = 2, ns = 40, burn = 20)
+      alone <- lapply(e$mh_streams(2), function(s) { kind <- RNGkind(); assign(".Random.seed", s, envir = globalenv()); out <- gam.mh(b, ns = 40, burn = 20)$bs; RNGkind(kind[1]); out })
+      if (!identical(unname(unclass(r$draws)[, 1, ]), unname(alone[[1]])) || !identical(unname(unclass(r$draws)[, 2, ]), unname(alone[[2]]))) stop("draws differ with ", what)
+    }
   },
   "mgcv, mori, mirai, posterior, crew, qs2: mcmc, chains in a pipeline" = function() {
     setup <- c(sprintf("source(%s)", deparse(file.path(skill, "scripts/formats.R"))), block("mcmc", "gam_mh_chains <- function"),
       "set.seed(2); d <- data.frame(x0 = runif(300), x1 = runif(300)); d$y <- rpois(300, 3)")
     small <- function(code) gsub("ns = 10000, burn = 1000", "ns = 100, burn = 50", code, fixed = TRUE)
     build(setup, sub("gam_mh_chains(fit)", "gam_mh_chains(fit, ns = 100, burn = 50)", block("mcmc", "tar_target(mh, gam_mh_chains"), fixed = TRUE))
-    one <- tar_read(mh)$draws; unlink("_targets", recursive = TRUE)
+    stopifnot(nrow(tar_read(mh)$diagnostics) > 10); env <- list2env(list(), parent = globalenv()); sys.source("_targets.R", env); one <- env$gam_mh_chains(tar_read(fit), ns = 100, burn = 50)$draws; unlink("_targets", recursive = TRUE)
     build(setup, "tar_option_set(controller = crew::crew_controller_local(workers = 2))", small(block("mcmc", "tar_target(fit_shared")))
     stopifnot(identical(unname(unclass(tar_read(draws))), unname(unclass(one))))
   },

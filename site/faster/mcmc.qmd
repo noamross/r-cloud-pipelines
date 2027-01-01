@@ -11,42 +11,44 @@ t_ch <- "4 chains of 1,000 draws, Poisson GAM, 10,000 rows"; t_mem <- "memory: 4
 serial <- "gam.mh(), one chain after the other"; sent <- "4 mirai workers, model sent"; both <- "4 mirai workers, model and model matrix shared"
 here <- function(file) { d <- rows_of(file); d[d$platform == ref_platform(d), ] }
 fmt_mb <- function(mb) ifelse(mb >= 1000, sprintf("%.1f GB", mb / 1000), sprintf("%.0f MB", mb))
-waited <- here(er)$seconds
+e <- here(er); e$way <- ifelse(grepl(".args", e$method, fixed = TRUE), "args", ifelse(grepl("by name", e$method), "named", "mirai"))
+waited <- tapply(e$seconds, list(e$way, format(e$n, scientific = TRUE)), identity)
 ```
 
-Do these in order. Ask whether the answer needs MCMC. If it is a Stan or brms model, try stanli. If you run chains of your own, run them in parallel and put the model in shared memory.
+Do these in order. Ask whether the answer needs MCMC. If it is a Stan or brms model, consider stanli. If you run chains of your own, run them in parallel and put the model in shared memory.
 
 ## Does it need MCMC?
 
 MCMC draws from the posterior. Often a cheaper approximation answers the same question. It is then a different output, so say which one you used.
 
-- A `gam` has a normal approximation ready: `mgcv::rmvn(n, coef(b), vcov(b))`. The help of `mgcv::gam.mh()` says that it is often accurate`r cite("mc_gam_mh_when")`. It ignores skewness, and the uncertainty of the smoothing parameters unless you use `vcov(b, unconditional = TRUE)`, which corrects for it`r cite("mc_vcov_unconditional")`.
+- A `gam` has a normal approximation ready: `mgcv::rmvn(n, coef(b), vcov(b))`. The help of `mgcv::gam.mh()` says that it is accurate in many cases`r cite("mc_gam_mh_when")`, and that with a log or logit link and large areas of zeroes it can become useless`r cite("mc_gam_mh_zeroes")`. It ignores skewness, and the uncertainty of the smoothing parameters unless you use `vcov(b, unconditional = TRUE)`, which corrects for it`r cite("mc_vcov_unconditional")`.
 - A Laplace approximation (`glmmTMB`, or your own model in `RTMB`, which needs no compiler`r cite("mc_rtmb")`) gives estimates and standard errors without priors or the shape of the posterior.
 - Stan can sample a normal approximation at the mode`r cite("mc_laplace")` or fit a variational one with Pathfinder`r cite("mc_pathfinder")`. We did not measure either. Compare them with a short MCMC run on your model.
 
 How far the normal approximation was from `gam.mh()`, at 200 points of the fitted curve, in posterior standard deviations. The columns "chance" show how far two chains are from the other two.
 
 ```{r}
-d <- here(dg); a <- d[d$method == "mgcv::rmvn() from coef() and vcov()", ]
+d <- here(dg); a <- d[d$method == "mgcv::rmvn() from coef() and vcov()", ]; u <- d[d$method == "mgcv::rmvn() with vcov(unconditional = TRUE)", ]
+few <- grepl("^yes/no", a$task); stopifnot(u$mean_gap_sd[few] > 3 * a$halves_mean_gap_sd[few])
 md_table(data.frame(Model = a$task, `Means` = sprintf("%.2f", a$mean_gap_sd), `chance` = sprintf("%.2f", a$halves_mean_gap_sd),
   `Ends of 95% intervals` = sprintf("%.2f", a$end_gap_sd), `chance ` = sprintf("%.2f", a$halves_end_gap_sd), check.names = FALSE))
 ```
 
 `r source_note(dg, seconds = FALSE)`
 
-With many counts the two agreed about as well as the chains agree with each other. With few events they did not.
+With many counts the two agreed about as well as the chains agree with each other. With few events they did not, and `vcov(b, unconditional = TRUE)` did not repair that.
 
-## Stan and brms: use stanli
+## Stan and brms: stanli
 
-[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`.
+[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`. It is young, and its draws are not those of CmdStan. The evidence here is three small models on one computer, with posterior means compared with those of rstan. Before you switch, run your own model once with both and compare.
 
 ```{r}
 d <- here(st)
 md_table(data.frame(Model = d$task, Package = d$method, `First time` = fmt_s(d$total_s), `Again, new session` = fmt_s(d$again_total_s),
-  `Largest gap of a mean` = sprintf("%.2f sd", d$max_gap_sd), check.names = FALSE))
+  `Largest gap of a mean` = sprintf("%.2f sd", d$max_gap_sd), `Largest R-hat` = sprintf("%.3f", d$rhat_max), Divergences = d$divergent, check.names = FALSE))
 ```
 
-`r source_note(st)` 4 chains of 1,000 warmup and 1,000 kept draws. The gap is against rstan, in posterior standard deviations.
+`r source_note(st)` 4 chains of 1,000 warmup and 1,000 kept draws. The gap is against rstan, in posterior standard deviations. Where R-hat is above 1.01, run longer chains before you use the draws.
 
 ```r
 # once: install.packages("stanli", repos = c("https://seantalts.r-universe.dev", "https://cloud.r-project.org"))
@@ -63,7 +65,8 @@ Before you rely on it:
 - `brm()` does not take the `future` argument with this backend`r cite("mc_stanli_brms_limits")`.
 - It has no standalone generated quantities and writes no CSV files per chain`r cite("mc_stanli_limits")`.
 - A seed gives the same draws only within one installation`r cite("mc_stanli_repro")`.
-- Run your model once with both backends and compare the posterior means. Check that R-hat is below 1.01`r cite("mc_rhat_threshold")` and that the bulk effective sample size is above 100 per chain`r cite("mc_ess_threshold")`.
+- With `brms` there is no OpenCL`r cite("mc_stanli_brms_opencl")`, and Pathfinder runs a single path only`r cite("mc_stanli_brms_pathfinder")`.
+- Check that R-hat is below 1.01`r cite("mc_rhat_threshold")` and that the bulk effective sample size is above 100 per chain`r cite("mc_ess_threshold")`.
 
 ## Chains of your own in parallel
 
@@ -78,27 +81,32 @@ gam_shared <- function(b) {
   class(b) <- c("gam_shared_X", class(b))
   mori::share(b)
 }
-# One stream of random numbers per chain: chain i gets the same one however many chains there are
+# One stream of random numbers per chain: chain i gets the same one however many chains there are. The default
+# seed gives every model the same streams. The random numbers of the caller stay as they were.
 mh_streams <- function(chains, seed = 1) {
-  old <- RNGkind("L'Ecuyer-CMRG"); on.exit(RNGkind(old[1]))
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
+  RNGkind("L'Ecuyer-CMRG")
   set.seed(seed)
   s <- list(.Random.seed)
   for (i in seq_len(chains - 1)) s[[i + 1]] <- parallel::nextRNGStream(s[[i]])
   s
 }
 # Runs in a worker. model.matrix() of an object with this class returns the matrix that the object carries.
-gam_mh_chain <- function(stream, b, ns, burn) {
+gam_mh_chain <- function(stream, b, ns, burn, rw.scale = 0.25) {
   registerS3method("model.matrix", "gam_shared_X", function(object, ...) object$X_shared, envir = asNamespace("stats"))
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
   assign(".Random.seed", stream, envir = globalenv())
-  mgcv::gam.mh(b, ns = ns, burn = burn)
+  mgcv::gam.mh(b, ns = ns, burn = burn, rw.scale = rw.scale)
 }
-gam_mh_chains <- function(b, chains = 4, ns = 10000, burn = 1000, seed = 1, workers = chains) {
+gam_mh_chains <- function(b, chains = 4, ns = 10000, burn = 1000, seed = 1, workers = chains, rw.scale = 0.25) {
   b <- gam_shared(b)
   mirai::daemons(workers, .compute = "gam_mh")
   on.exit(mirai::daemons(0, .compute = "gam_mh"))
   # mirai() with named objects, not mirai_map(.args = ): see the traps
-  jobs <- lapply(mh_streams(chains, seed), function(s) mirai::mirai(gam_mh_chain(stream, b, ns, burn),
-    gam_mh_chain = gam_mh_chain, stream = s, b = b, ns = ns, burn = burn, .compute = "gam_mh"))
+  jobs <- lapply(mh_streams(chains, seed), function(s) mirai::mirai(gam_mh_chain(stream, b, ns, burn, rw.scale),
+    gam_mh_chain = gam_mh_chain, stream = s, b = b, ns = ns, burn = burn, rw.scale = rw.scale, .compute = "gam_mh"))
   out <- lapply(jobs, function(j) { x <- j[]; if (mirai::is_error_value(x)) stop("a chain failed: ", x); x })
   draws <- posterior::as_draws_array(lapply(out, `[[`, "bs"))
   list(draws = draws, rw_accept = vapply(out, `[[`, 0, "rw.accept"),
@@ -124,14 +132,14 @@ md_table(data.frame(Way = d$method, `Sent to a worker` = ifelse(grepl("workers",
 
 `r source_note(mem, seconds = FALSE)`
 
-Sharing the model alone saved nothing here. Sharing the model matrix as well did: `r fmt_x(here(mem)$total_mb[here(mem)$method == sent] / here(mem)$total_mb[here(mem)$method == both])` less memory than sending the model to each worker.
+Sharing the model alone saved nothing here. Forked processes needed more memory than fresh workers with mori, even with the model matrix built first and `gc()` called: a fork starts with the limit at which its parent collects garbage, which building the matrix raised. Forks also do not work on Windows and are unsafe with threads`r cite("mc_mcfork_threads")`. Sharing the model matrix as well did: `r fmt_x(here(mem)$total_mb[here(mem)$method == sent] / here(mem)$total_mb[here(mem)$method == both])` less memory than sending the model to each worker.
 
 ## In a \{targets\} pipeline
 
 ```r
 list(
   tar_target(fit, mgcv::gam(y ~ s(x0) + s(x1), family = poisson, data = d)),
-  tar_target(mh, gam_mh_chains(fit), deployment = "main")
+  tar_target(mh, gam_mh_chains(fit, seed = targets::tar_seed_get()), deployment = "main")
 )
 ```
 
@@ -151,6 +159,7 @@ list(
   tar_target(fit_shared, gam_shared(fit), format = format_qs_shared,
     memory = "persistent", deployment = "main", storage = "main", retrieval = "main"),
   tar_target(chain, 1:4),
+  # one seed for all branches (the default, 1): tar_seed_get() differs between branches
   tar_target(chain_draws, gam_mh_chain(mh_streams(chain)[[chain]], fit_shared, ns = 10000, burn = 1000)$bs,
     pattern = map(chain), iteration = "list", retrieval = "main"),
   tar_target(draws, posterior::as_draws_array(chain_draws))
@@ -161,7 +170,9 @@ Keep the number of processes (crew workers times chains at once times threads pe
 
 ## What can go wrong
 
-- `gam.mh()` starts every chain at the same place`r cite("mc_gam_mh_start")`. R-hat therefore tells you less than with spread starting points. The smoothing parameters stay fixed`r cite("mc_gam_mh_sp_fixed")`, and `bam()` fits do not work`r cite("mc_gam_mh_bam")`.
+- `gam.mh()` starts every chain at the same place`r cite("mc_gam_mh_start")`. R-hat therefore tells you less than with spread starting points. The smoothing parameters stay fixed`r cite("mc_gam_mh_sp_fixed")`, and so does the scale`r cite("mc_gam_mh_scale")`, and `bam()` fits do not work`r cite("mc_gam_mh_bam")`.
 - The process that shared an object must keep it until every worker has it`r cite("mc_mori_lifetime")`. In a container, raise the size of `/dev/shm` (`--shm-size`).
-- Do not give a worker a large object with `mirai_map(.args = )`. When the worker fails, the error then takes very long to arrive, and it looks as if the code hangs: `r fmt_s(waited[1])` for 200,000 numbers, against `r fmt_s(waited[2])` with `mirai()`.
+- A shared object cannot be saved with `saveRDS()` and read in another session: only the name of the shared memory is written. Save the model itself, and share it again.
+- `rw_accept` in the result is the share of accepted random walk steps. The help says to increase `rw.scale` if it is above 0.25`r cite("mc_gam_mh_rw")`.
+- Do not give a worker a large object with `mirai_map(.args = )`. When the worker fails, the error then takes very long to arrive, and it looks as if the code hangs: `r fmt_s(waited["args", "2e+05"])` for 200,000 numbers and `r fmt_s(waited["args", "4e+05"])` for 400,000. Pass the object by name, or use `mirai()`: `r fmt_s(waited["named", "4e+05"])`.
 - A model read from disk does not load mgcv. Call `loadNamespace("mgcv")` before `model.matrix()`, as the code above does.
