@@ -56,6 +56,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | `lapply`/`map`/`apply`/`mapply`/`do.call(rbind)`/`Reduce` in profiles (R-level loops) | vectorized equivalents, one bind, row functions, compiled loops | `vectorization.md` |
 | Long text, many regexes or terms; `gsub`/`grepl`/`stri_*` in profiles | fixed prefilter, compute on unique values, lowercase once, charclass, compute once and share | `vectorization.md`, `case-study.md` |
 | `lm`, `glm`, `gam`, `glmnet` or thousands of small fits in profiles | collapse identical rows and use weights, share work between fits, solver by shape of the data | `models.md` |
+| `optim`, `nlminb`, `nls`, a solver, or a hand-written gradient descent or Newton loop in profiles; thousands of curve fits | use a fitting function if one exists, a gradient (`RTMB`), scaled parameters, `nlsLM`, a solver for linear problems, iterative fitting for raking; check convergence | `optimizers.md` |
 | Filters, joins, aggregates on big tables; big intermediate targets | filter/select early, aggregate before join, distinct first, filter upstream, let duckdb write big results | `query-order.md` |
 | `read.csv`, `write.csv`, `as.Date` on text in profiles; a raw file that several targets read | `fread()`/`fwrite()`, column selection, one parquet copy, convert unique values | `storage-formats.md` |
 | Much time outside the commands; big `rds` targets | `format = "qs"`, qs2 threads, file targets | `storage-formats.md` |
