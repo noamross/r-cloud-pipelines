@@ -1,13 +1,13 @@
 package,ref,topics,why
-mizu,mizu,targets_mech,experimental
+mizu,mizu,targets_mech;compiled,experimental
 rws,kevinushey/rws,storage,"experimental; GitHub only"
 terra,terra,targets_mech,needs GDAL
 geotargets,geotargets,targets_mech,needs terra
-Rcpp,Rcpp,vectorize,needs a compiler at run time
+Rcpp,Rcpp,vectorize;optimize;compiled,needs a compiler at run time
 readr,readr,textfiles;storage,
 lubridate,lubridate,textfiles,
 glmnet,glmnet,models,
-RcppEigen,RcppEigen,models,
+RcppEigen,RcppEigen,models;mcmc,rstan compiles models with it; pak leaves it out when rstan is a binary
 RcppArmadillo,RcppArmadillo,models,
 fixest,fixest,models,
 fastglm,fastglm,models,
@@ -18,3 +18,37 @@ biglasso,biglasso,models,
 ncvreg,ncvreg,models,
 oem,oem,models,
 picasso,picasso,models,
+posterior,posterior,mcmc,
+rstan,rstan,mcmc,compiles models; needs a compiler
+BH,BH,mcmc,the same as RcppEigen
+stanli,stanli,mcmc,"young; not on CRAN: install_extra.R adds the repository of the author; compiles for minutes where it has no binaries"
+brms,brms,mcmc,
+lme4,lme4,models,
+glmmTMB,glmmTMB,models,
+turboglmm,jaredhuling/turboglmm@a99afaf31389448d6e97bd06541b66d4548f19a0,models,"young; GitHub only, so the commit is fixed; compiles C++"
+cmdstanr,stan-dev/cmdstanr,mcmc,needs CmdStan at run time
+webfakes,webfakes,web,the server of the web benchmarks
+jsonlite,jsonlite,web,
+ucminf,ucminf,optimize,
+nloptr,nloptr,optimize,long source build
+lbfgs,lbfgs,optimize,
+RTMB,RTMB,optimize,long source build
+highs,highs,optimize,long source build
+Rglpk,Rglpk,optimize,needs GLPK
+slam,slam,optimize,
+lpSolve,lpSolve,optimize,
+ROI,ROI,optimize,
+ROI.plugin.highs,ROI.plugin.highs,optimize,
+CVXR,CVXR,optimize,
+quadprog,quadprog,optimize,
+osqp,osqp,optimize,
+clarabel,clarabel,optimize,needs Rust to build from source
+minpack.lm,minpack.lm,optimize,
+gslnls,gslnls,optimize,needs GSL to build from source
+ipfp,ipfp,optimize,
+DEoptim,DEoptim,optimize,
+cpp11,cpp11,compiled,
+brio,brio,compiled,cpp11::cpp_source() needs it
+decor,decor,compiled,cpp11::cpp_source() needs it
+desc,desc,compiled,cpp11::cpp_source() needs it
+quickr,quickr,compiled,needs a Fortran compiler

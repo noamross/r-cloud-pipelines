@@ -31,7 +31,7 @@ The plugin ships seven skills, listed in the `README.md`. They tell agents what 
 | `skills/<name>/` | what the plugin ships: `SKILL.md`, `references/` (generated), and in `targets-performance` also `scripts/` (read-only) |
 | `.claude-plugin/` | plugin and marketplace; raise both versions with every change to a skill |
 | `.agents/skills/` | skill for the maintainer, not shipped; `.claude/skills` links to it |
-| `.agents/shared/scripts/` | helpers: the layout of the website, and work on the packages `tarchive` and `crew.gha` in folders beside this one; usage at the top of each |
+| `.agents/shared/scripts/` | helpers: the layout of the website, the pages with the results of one benchmark run, and work on the packages `tarchive` and `crew.gha` in folders beside this one; usage at the top of each |
 | `.agents/shared/context/` | context for agents, one topic per file |
 | `evals/` | questions, the skills that must load for each, and the script that asks them |
 | `references/` | Quarto sources of the skills' reference pages. The header of each names the skills that get a copy; `render.R` makes them |
@@ -48,12 +48,12 @@ Topics in `bench/`:
 
 | Topics | What | Run by |
 |---|---|---|
-| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
-| `install`, `environments`, `packages`, `containers`, `wasm` | R on machines that start empty | `bench-cloud.yml` |
+| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup`, `compiled`, `optimize`, `web`, `mcmc` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
+| `install`, `environments`, `packages`, `containers`, `wasm` | R on machines that start empty; `wasm/speed/` runs the scripts of the first row in webR | `bench-cloud.yml` |
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
 
-Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `compat_report.R` (what changed about compatibility, and which repairs are open or no longer needed), `unused_facts.R`, `refresh_outputs.R`, `cloud_data.R` (loads the measurements of cloud machines), `markdown.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
+Shared scripts in `bench/`: `run_suite.R` and `run_capped.R` (memory caps; they stop only processes that the benchmark started), `ci_results.R` (import from branch `bench-results`), `ci_vs_local.R` (where the local winner loses on CI), `platform_results.R` (how far platforms agree), `news_since.R`, `known_faults.R` (are the faults that we work around still in the other packages?), `compat_report.R` (what changed about compatibility, and which repairs are open or no longer needed), `unused_facts.R`, `refresh_outputs.R`, `cloud_data.R` (loads the measurements of cloud machines), `markdown.R`, `deps.R`, `install_extra.R`. `bench/tests/` tests them, the shipped scripts and all code examples. `bench/blind_test/` is a pipeline with planted problems for trying the skill on a fresh agent. `bench/docker/` holds optional Linux container runs.
 
 ## How to run
 
@@ -68,6 +68,7 @@ cd bench && Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <top
 bash check/test.sh                               # after a change to check/ (needs Docker, jq, perl, npm and Node)
 bash actions/check-package/test.sh               # after a change to that action
 bash actions/targets-store/test/summary.sh       # after a change to the summary on the page of a run
+bash actions/targets-store/test/stop.sh          # after a change to how `save` stops a pipeline that still runs
 bash templates/app/test.sh                       # builds and calls the container (needs Docker)
 cd templates/webr-function && npm ci && npm test # a function as WebAssembly, in Node and wrangler dev
 bash check/check.sh claude-r templates/pipeline "bash setup.sh" "rig run make"   # tests the last commit
@@ -92,6 +93,7 @@ cd bench && Rscript compat_report.R              # what works where: changes, fa
 git fetch origin && Rscript site/render.R [page]  # the website, with Quarto 2 and the results of the branch bench-results
 Rscript site/check_links.R                       # afterwards: do the links lead to pages, headings and files that exist?
 Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five widths of the window (needs Chrome and chromote)
+bash .agents/shared/scripts/try-run.sh <run id>  # do the pages hold with the results of a run of benchmarks.yml that started on a branch?
 ```
 
 ## Conventions
@@ -106,7 +108,7 @@ Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five wi
 - Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.
 - Any change to the text of the store functions in `bench/stores/` makes every target that uses them out of date.
-- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review. Its base is always `main`: if it builds on another one, open it after that one is merged.
+- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review. Its base is always `main`: if it builds on another one, open it after that one is merged. In an unattended session it may be open before, and its text then names the one to merge first.
 - Before every commit, run `Rscript bench/refresh_outputs.R` and `tests/run_all.R`; the first searches `skills/` for the patterns in `.private-names` (ignored by git), if present.
 
 ## Standing approvals
@@ -119,6 +121,7 @@ Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five wi
 - 2026-12-25: install R packages as needed for the merge, `tarchive` and `crew.gha`.
 - 2026-12-25: one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards. After the merge, rename the maintainer's local folder to `r-cloud-pipelines`.
 - 2026-12-27, once each (done): the tags and releases 0.9.0 here, 0.1.0 of `tarchive` and 0.1.0 of `crew.gha`.
+- 2027-01-01: push feature branches with the token of `gh` over HTTPS, here, in `tarchive` and in `crew.gha`, and file issues for questions and ideas. Once: the merge of pull request 21 (done).
 
 ## Package notes
 

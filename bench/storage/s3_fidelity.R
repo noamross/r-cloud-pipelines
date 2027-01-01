@@ -61,13 +61,23 @@ r_alt <- qs2::qd_read(p, use_alt_rep = TRUE); r_no <- qs2::qd_read(p, use_alt_re
 is_alt <- \(x) any(grepl("ALTREP|altrep|alt", capture.output(.Internal(inspect(x)))[1], ignore.case = TRUE))
 message("qd_read text ALTREP (inspect line 1): ", capture.output(.Internal(inspect(r_alt$text)))[1])
 message("use_alt_rep=FALSE (inspect line 1): ", capture.output(.Internal(inspect(r_no$text)))[1])
-mk <- bench::mark(
+mk <- mark_clean(rlang::exprs(
   qd_alt_read = qs2::qd_read(p, use_alt_rep = TRUE),
   qd_noalt_read = qs2::qd_read(p, use_alt_rep = FALSE),
   qd_alt_read_then_touch = { r <- qs2::qd_read(p, use_alt_rep = TRUE); sum(nchar(r$text)) },
   qd_noalt_read_then_touch = { r <- qs2::qd_read(p, use_alt_rep = FALSE); sum(nchar(r$text)) },
-  qd_alt_read_touch_1pct = { r <- qs2::qd_read(p, use_alt_rep = TRUE); sum(nchar(r$text[1:2000])) },
-  iterations = ITER, check = FALSE, memory = FALSE)
+  qd_alt_read_touch_1pct = { r <- qs2::qd_read(p, use_alt_rep = TRUE); sum(nchar(r$text[1:2000])) }))
 tmp <- tempfile(); out <- record_mark(mk, "storage", "altrep_qd_b2e5", 2e5, tmp, STORAGE_PKGS, notes = "2e5-row version of b"); out$file_mb <- NA_real_; out$equal_ignoring_attrs <- NA
 write_result(out, RES); print(out[, c("method", "median_s", "ratio_to_fastest")])
+# arrow reads text lazily too: the time to read the same table and use every text
+if (requireNamespace("arrow", quietly = TRUE)) {
+  pq <- file.path(SCRATCH, "text.parquet"); qs <- file.path(SCRATCH, "text.qs2"); arrow::write_parquet(b, pq); qs2::qs_save(b, qs)
+  mk <- mark_clean(rlang::exprs(
+    arrow_snappy = sum(nchar(arrow::read_parquet(pq)$text)),
+    qs2_t1 = sum(nchar(qs2::qs_read(qs, nthreads = 1)$text)),
+    qs2_t4 = sum(nchar(qs2::qs_read(qs, nthreads = 4)$text))))
+  tmp <- tempfile(); out <- record_mark(mk, "storage", "b2e5_read_and_use_text", 2e5, tmp, STORAGE_PKGS, notes = "2e5-row version of b"); out$file_mb <- NA_real_; out$equal_ignoring_attrs <- NA
+  write_result(out, RES); print(out[, c("method", "median_s", "ratio_to_fastest")])
+  unlink(c(pq, qs))
+}
 unlink(c(p, file.path(SCRATCH, "fid.bin")))

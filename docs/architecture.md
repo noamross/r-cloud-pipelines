@@ -32,6 +32,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/ci/run_log.csv`, `bench/ci/logs/*.log` (gitignored) | `bench/run_suite.R` | scripts listed in `bench/suite.csv` |
 | `bench-results` branch: `runs/<date>-<HHMMSS>-<sha7>/<label>/`, `latest/<label>/` (replaced per topic directory, so it can mix runs when a shard failed before uploading), `latest/versions.csv`, `index.csv` | `.github/workflows/benchmarks.yml` (`store` job) | per-runner artifacts `bench-<label>-s<shard>` (merged per label; run logs concatenated; `session_info.txt`, `machine_profile.txt`, `versions.csv` kept from the last shard copied, where optional packages of other shards can be old copies from the cached library: their true versions are in the `packages` column of the results): `bench/*/results/`, `bench/ci/` (run log, `session_info.txt`, `machine_profile.txt`, `versions.csv`); `latest/versions.csv` from the `check-updates` job's `versions` artifact, stored only when a runner wrote a run log |
 | NEWS report `news-since-<date>.md` (bench scratch dir, not in repo) | `bench/news_since.R` | `skills/targets-performance/tested-versions.csv`; r-source `doc/NEWS.Rd`, CRAN GitHub mirror `NEWS.md`, `gh release list` |
+| `bench/known_faults.csv` | `bench/known_faults.R` | the packages in the library, or in the one that `lib=` names; the list of faults is in the script, the reasons in `docs/decisions.md` |
 | `bench/ci-results/<label>/`, `bench/ci-results/flags.csv` | `bench/ci_results.R` | `bench-results` branch (`latest/`, previous run via `index.csv`) |
 | `bench/blas/results/blas.csv`, `blas_diffs.csv` (`blas_<variant>.rds` gitignored) | `bench/blas/blas.R`, once per BLAS variant | R's linked BLAS |
 | `gh-pages` branch, served by GitHub Pages; `site/_site/` here (ignored by git) | `site.yml`; here `Rscript site/render.R`, which reads the last fetched copy of the branch `bench-results` | see "The website" |
@@ -58,6 +59,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
 | `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |
+| `bench/wasm/results/speed/`: tables like those of the topics, `runs.csv`, `skipped.csv`, `packages.csv` | `node bench/wasm/speed/run.mjs`, here or as the group `webr-speed` of `bench-cloud.yml`, whose artifact is unpacked there | the scripts of `bench/` in `bench/wasm/speed/scripts.csv`, in webR on Node. `compare.R` beside it compares them with the other platforms for the pages |
 | all other tables in the results of `install`, `environments`, `packages`, `containers`, `wasm` and `logs` | `bench/logs/collect.R` | `bench/logs/raw/`, `bench/install/sets/` |
 | report on the screen, not kept | `bench/compat_report.R` | the results of `environments` and `packages`, `site/reference/failures.csv`, `package_notes.csv`, `check/environments.json`; newest releases from GitHub |
 | `bench/packages/packages.csv`, `bench/install/sets/matrix.txt` | `bench/packages/select.R` | CRAN downloads, and the topics listed in the script |
@@ -72,9 +74,10 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 
 | Path | Made by | From |
 |---|---|---|
-| `bench/logs/raw/runners/<run>.txt` | `bench/logs/save_runs.sh -r <run>` | logs of `bench-runners-*.yml` and `bench-stores.yml`; so far all from `noamross/rcloud` |
+| `bench/logs/raw/runners/<run>.txt` | `bench/logs/save_runs.sh -r <run>` | logs of `bench-runners-*.yml` and `bench-stores.yml`; the runs up to 2026-12-25 are from `noamross/rcloud` |
 | `pipeline_runs.csv`, `pipeline_jobs.csv`, `pipeline_tasks.csv` in `bench/runners/results/` | `bench/runners/summarise_run.sh <run>...` | logs and job times, read from GitHub, of runs of `bench-runners-pipeline.yml` and the worker runs that they started |
 | `cpu.csv`, `network.csv`, `silence.csv`, `launch.csv` in `bench/runners/results/`; `store.csv`, `keep.csv` in `bench/stores/results/` | `bench/runners/probe_results.R` | `bench/logs/raw/runners/`; the run ids are in the script |
+| `history.csv`, `history_need.csv`, `history_prune.csv` in `bench/stores/results/` | `bench/stores/history/replay.R` on one computer, with an imitation of GitHub's cache (`cache.R`); `history_github.csv`: `bench-stores.yml` with `what=history`, then `save_runs.sh -r` and `probe_results.R` | `bench/stores/history/project.R`: a small project in 14 steps |
 | `bench/runners/results/runner_placement.csv` | `bench/runners/placement.sh` | the head of every job log of a repository |
 | `bench/runners/results/local_checks.csv`, `bench/stores/results/store_checks.csv` | `local_checks.R`, `store_checks.R` beside them | checks on one computer |
 | `bench/runners/results/idle_model.csv` | `bench/runners/idle_model.R` | a model, with start-up times from `pipeline_*.csv` |
@@ -87,7 +90,7 @@ Known gaps in these data:
 
 ## Sources from the web
 
-`data/sources/facts_*.csv` hold claims, `values_*.csv` numbers, each with its page, a quotation and the date. `A` to `G` and `case` belong to the benchmarks of pipelines, `cloud` to cloud machines, `runners` to several runners and stores (checked with `bench/runners/check_sources.R`). A key that a page uses occurs only once in the files that the page reads; it stops otherwise.
+`data/sources/facts_*.csv` hold claims, `values_*.csv` numbers, each with its page, a quotation and the date. `A` to `G`, `case`, `compiled`, `mcmc`, `optimizers` and `web` belong to the benchmarks of pipelines, `cloud` to cloud machines, `runners` to several runners and stores (checked with `bench/runners/check_sources.R`). A key that a page uses occurs only once in the files that the page reads; it stops otherwise.
 
 ## Workflows
 
@@ -112,7 +115,7 @@ Only `site.yml` starts on a push, to `main`. It and the three tests start on pul
 | Action | How it works |
 |---|---|
 | `actions/setup-r` | [rig](https://github.com/r-lib/rig) installs R and the packages, from the first of `rproj.lock`, `renv.lock` and `DESCRIPTION` that exists, or from `DESCRIPTION` if `r-version` is set. `rig.sh` installs rig and names the cache of compiled packages, `setup.sh` does the rest. Later steps find `Rscript` on the `PATH` and the packages through `R_LIBS_USER`. R-devel on Linux gets binaries from `cran.r-universe.dev`, and the system libraries that these miss from Ubuntu |
-| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived. `save/summary.sh` writes what was built, what failed and what took longest to the page of the run |
+| `actions/targets-store` | `restore` takes the newest entry of the Actions cache whose name begins like the store's, and fails if there is one that it cannot download. The input `also` names files outside the store that are kept with it. `save` first stops a pipeline of this folder that still runs (`save/stop.sh`), then looks in `meta/progress` whether the pipeline did anything, stores the folder under a new name, and looks whether it arrived. `save/summary.sh` writes what was built, what failed and what took longest to the page of the run |
 | `actions/check-package` | `R CMD build` and `R CMD check`. `check.sh` reads the result and decides, `test.sh` tests that in eight ways with five variants of `templates/package` |
 
 ## The environment check

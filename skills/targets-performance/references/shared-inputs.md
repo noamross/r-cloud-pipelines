@@ -36,7 +36,7 @@ A table of 1,200,000 rows and 12 columns, two of them text; 8 readers of 2 colum
 | one parquet file per key | 5.0 s (17) | 2.4 s (8) | 1.8 s (1) | 3.9 s (3) | 1.3 GB |
 | one target, inner pool (mizu) | 5.6 s (2) | 4.0 s (1) | 3.9 s (1) | 5.4 s (2) | 3.2 GB |
 
-Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 - **One parquet file** beat the whole object in every step: 1.6x for the first build, 2.0x after editing the readers (1.6x to 1.9x and 1.5x to 2.5x on 9 CI platforms). nanoparquet (columns only) and duckdb (columns and rows) were about equal here.
 - **One file per key** pays when data changes for a few keys and the readers are slow: 3 targets ran after new data for one key, against 9. With readers of 0.2 s that saved 391 ms.
@@ -80,7 +80,7 @@ list(
 | whole table, retrieval = "worker" | 6.4 s | 1.3 GB | 12 |
 | one parquet file, each branch reads its key | 2.8 s | 905 MB | 0 |
 
-Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C). On 9 CI platforms, `retrieval = "worker"` was 1.9x to 2.6x and one parquet file 3.2x to 7.0x faster than the default.
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). Tables with much text are slow to load and to send; for a purely numeric table expect less gain in time than in memory (`branching.md`, layout C). On 9 CI platforms, `retrieval = "worker"` was 1.9x to 2.6x and one parquet file 3.2x to 7.0x faster than the default.
 
 With workers on this machine, the one-line fix is `retrieval = "worker"` on that pattern (for workers on other machines see `tarchive-and-crew-gha.md`). Reading each key from one parquet file is better, because no process ever holds the whole table. `tar_partial.R` and `tar_dag.R` name such patterns.
 
@@ -94,7 +94,7 @@ With workers on this machine, the one-line fix is `retrieval = "worker"` on that
 | main retrieval | 5.0 s | 3.1 GB | 7.7 s | 4.5 GB |
 | mori (`format_qs_shared`) | 4.8 s | 1.8 GB | 6.3 s | 3.9 GB |
 
-Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23). Peak memory adds up all R processes and counts shared pages once per process, so it overstates mori.
+Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23; CI platforms: 2026-12-23). Peak memory adds up all R processes and counts shared pages once per process, so it overstates mori.
 
 - Time: on 8 CI platforms mori was 1.1x to 1.4x (100 MB) and 1.0x to 1.4x (300 MB) faster than worker retrieval, the default for such readers, and 1.1x to 1.2x and 1.1x to 3.3x faster than main retrieval.
 - Memory: mori keeps one copy for all workers, but with few workers that saves little. With shared pages counted once, the 300 MB object took 2.2 GB with worker retrieval and 2.1 GB with mori on 3 workers, 4.2 GB and 3.4 GB on 6. Every worker also needs memory for its own work, and the main process holds several copies while it makes, shares and writes the object. Source: benchmark results `targets_mech/c5_mori_linux.csv` (Linux aarch64, 6 cores, R 4.6.2; run 2026-12-23; not run on the CI platforms).
@@ -136,6 +136,7 @@ Source: benchmark results `targets_mech/c5b_mori_marshal.csv` (Darwin arm64, 12 
 - mori works on one machine only. Readers cannot change a shared vector; changing it makes a private copy.
 - `tar_format()` functions run on workers: keep helpers inside them and namespace every call, as in `formats.R`. Scripts that read such a target need `TAR_ASK=false` (`storage-formats.md`).
 - Docker's default `/dev/shm` is 64 MB: `share()` of 100 MB failed with "cannot create region ... out of space" until the container ran with `--shm-size=1g`. Shared memory counts toward the container's limit.
+- Some container platforms have no shared memory: AWS Lambda, and by one user's report Cloudflare Containers, where an image that runs as root can create `/dev/shm`. For Cloud Run we found no statement. None of this was tried on an account. Use workers without it there. `scripts/machine_profile.R` shows what a machine has.
 - A crash can leave regions behind; `mori::prune_shared()` removes those of dead processes.
 - Changing a target's format, or replacing it with a file target, reruns it and everything downstream once.
 

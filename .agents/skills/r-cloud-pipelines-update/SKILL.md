@@ -48,7 +48,7 @@ If the stored run is older than the latest package releases, ask the user before
 
 Starting and repairing runs:
 
-- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks.yml --ref <branch> -f force=true -f scripts=<topic>/<script>.R`. The results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. R-devel runs only with `-f devel=true`; it compiles every package, which adds an hour or more.
+- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks.yml --ref <branch> -f scripts=<topic>/<script>.R,<topic>/<other>.R`. One job per platform runs them all, and the results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then `bash .agents/shared/scripts/try-run.sh <run id>` renders all pages with these results and prints the sentences that do not hold on every platform. Then start the full run. R-devel runs only with `-f devel=true`; it compiles every package, which adds an hour or more.
 - `gh run watch <id> --compact --exit-status` follows a run. A failed script stops neither the other jobs nor the storing of results; its log is in the artifact `bench-<label>-s<shard>` under `ci/logs/`.
 - A repair needs a commit and a new run: `gh run rerun --failed` repeats the old commit.
 - Stop a full run with `gh run cancel --force <id>`. Without `--force`, the job that stores results may still run and put unfinished results in the place of complete ones.
@@ -64,6 +64,8 @@ cd bench && Rscript news_since.R        # pkgs=targets,qs2  all=TRUE  r=FALSE  t
 It reads `tested-versions.csv` and lists NEWS items newer than the tested versions for R (r-source `NEWS.Rd`, including R-devel and patched) and each tested package (`NEWS.md` from CRAN's GitHub mirror), flagging items that mention speed, memory, threads, caching, serialization and similar. With `gh` it also lists releases since the tested date for related system libraries (OpenBLAS, duckdb, Arrow, zstd, curl). The flags are broad: read every flagged item and keep those that change what a pipeline author should do. `tested-versions.csv` leaves out the optional packages (glmnet, fixest and others); a second run with `tested=ci-results/linux-x64/ci/versions.csv` covers them, against the versions that CI last used. It lists them from the first CI run after 2026-12-22 on.
 
 Then search the web for developments since the tested date that NEWS files miss: new packages or tools for fast R, `{targets}`/`crew` performance features, duckdb and Arrow R features, BLAS and OpenMP changes on each OS, and posts on the Posit, tidyverse, R Consortium, duckdb, data.table and rOpenSci blogs. Prefer primary sources (NEWS, release notes, docs, the author's post). Look up the packages in `bench/extra_packages.csv` that come from GitHub: one that has reached CRAN gets a new `ref` there, and its warnings in the references change.
+
+`Rscript known_faults.R` reproduces the faults in other packages that our pages work around (`docs/decisions.md`, "Bugs in other packages"). Where it says "repaired", take the workaround off the page, or say from which version on it is not needed.
 
 For each finding that matters:
 

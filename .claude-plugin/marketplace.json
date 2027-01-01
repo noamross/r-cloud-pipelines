@@ -6,7 +6,7 @@
     {
       "name": "r-cloud-pipelines",
       "source": "./",
-      "version": "0.9.1",
+      "version": "0.9.10",
       "description": "Seven skills: faster {targets} pipelines, shared results, R in GitHub Actions, in agents' cloud sessions, in containers, and as WebAssembly."
     }
   ],

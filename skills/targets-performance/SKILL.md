@@ -1,6 +1,6 @@
 ---
 name: targets-performance
-description: "Diagnose and speed up R {targets} pipelines. Profiles the store (slow and large targets, time outside the commands), the build graph (critical path, predicted wall time per worker count), which part of big targets each reader uses, what an edit reruns, and the machine (cores, memory, container limits, BLAS). Then picks measured strategies: fast functions, vectorization, model fitting, query order, storage formats, shared inputs, memory, branching, crew workers, shorter edit loops, remote data, BLAS. Each comes with expected gain, risk to identical output and a regression check. Ships read-only scripts. Use when a targets pipeline is slow, runs out of memory, reruns too much, lives in several git branches or worktrees, or gains little from workers. Keywords: targets, tar_make, tar_meta, crew, mirai, mori, mizu, qs2, parquet, duckdb, collapse, data.table, Rfast, vectorize, lm, glm, glmnet, branching, tar_rep, CAS, worktree, cue, BLAS, renv, profiling, benchmark."
+description: "Diagnose and speed up R {targets} pipelines. Profiles the store (slow and large targets, time outside the commands), the build graph (critical path, predicted wall time per worker count), which part of big targets each reader uses, what an edit reruns, and the machine (cores, memory, container limits, BLAS). Then picks measured strategies: fast functions, vectorization, model fitting, query order, storage formats, shared inputs, memory, branching, crew workers, shorter edit loops, remote data, BLAS. Each comes with expected gain, risk to identical output and a regression check. Ships read-only scripts. Use when a targets pipeline is slow, runs out of memory, reruns too much, lives in several git branches or worktrees, or gains little from workers. Keywords: targets, tar_make, tar_meta, crew, mirai, mori, mizu, qs2, parquet, duckdb, collapse, data.table, Rfast, vectorize, lm, glm, glmnet, branching, tar_rep, CAS, worktree, cue, BLAS, renv, profiling, benchmark, Rcpp, cpp11, quickr, optim, httr2, MCMC, Stan."
 argument-hint: "[path to targets project] [goal, e.g. 'halve wall time' or 'fit in 16 GB']"
 ---
 
@@ -54,8 +54,10 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 |---|---|---|
 | A few targets dominate; profile shows grouped stats, sort, unique, table, joins | collapse/data.table/kit/Rfast swaps; precomputed groupings | `fast-functions.md` |
 | `lapply`/`map`/`apply`/`mapply`/`do.call(rbind)`/`Reduce` in profiles (R-level loops) | vectorized equivalents, one bind, row functions, compiled loops | `vectorization.md` |
+| A loop that no function replaces (each step needs the one before); compiled functions in a pipeline or with shared memory | quickr, cpp11 or Rcpp; a function that compiles itself, or a package | `compiled-code.md` |
 | Long text, many regexes or terms; `gsub`/`grepl`/`stri_*` in profiles | fixed prefilter, compute on unique values, lowercase once, charclass, compute once and share | `vectorization.md`, `case-study.md` |
 | `lm`, `glm`, `gam`, `glmnet` or thousands of small fits in profiles | collapse identical rows and use weights, share work between fits, solver by shape of the data | `models.md` |
+| `optim`, `nlminb`, `nls`, a solver, or a hand-written gradient descent or Newton loop in profiles; thousands of curve fits | use a fitting function if one exists, a gradient (`RTMB`), scaled parameters, `nlsLM`, a solver for linear problems, iterative fitting for raking; check convergence | `optimizers.md` |
 | Filters, joins, aggregates on big tables; big intermediate targets | filter/select early, aggregate before join, distinct first, filter upstream, let duckdb write big results | `query-order.md` |
 | `read.csv`, `write.csv`, `as.Date` on text in profiles; a raw file that several targets read | `fread()`/`fwrite()`, column selection, one parquet copy, convert unique values | `storage-formats.md` |
 | Much time outside the commands; big `rds` targets | `format = "qs"`, qs2 threads, file targets | `storage-formats.md` |
@@ -64,6 +66,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Rasters, tensors, connections and other objects that cannot be saved as they are | a file or a format made for them | `storage-formats.md` |
 | Small edits rerun a lot or take long; several versions of the code (branches, worktrees); code edits repeat a fetch | edit-loop commands, fewer dependencies, cues, content-addressed store with committed metadata | `iteration.md` |
 | Many tiny branches; wall ≫ work | batch (`tar_rep`, `tar_group_count`), fewer bigger branches, `deployment = "main"` | `branching.md` |
+| Targets that fetch from an API or download files: slow, refused, failing, half files, or changes on the server not noticed | many requests at once in one target, resume and check downloads, a cue or `tar_download()` | `web-requests.md` |
 | Adding/removing branches at all | weigh organization and incremental caching first | `branching.md` |
 | Idle cores; wide DAG; speedup bound well above 1 | crew sized by env var; threads in a single bottleneck target | `parallelism.md` |
 | One target is a long R-level loop over independent elements that cannot be vectorized; cores idle | parallel map inside the target: chunked mirai or a mizu pool, shared inputs, seed and a fixed number of chunks for random numbers | `parallelism.md` |
@@ -73,6 +76,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Killed / swapping / OOM; big object × many workers | memory budget, retrieval settings, partial reads, fewer workers for heavy targets, backup controller | `memory.md` |
 | Remote parquet or many downloads; one duckdb file used by several workers | projection, partitions, sorted row groups, duckdb caches, one connection per process, download vs range read, parallel downloads, per-host controllers, read-only opens | `remote-data.md` |
 | `%*%`, `solve`, `lm.fit`, `La_*` in profiles; every worker slow to start; container limits | BLAS and its threads (OpenBLAS on Linux and Windows, MKL on Linux, Accelerate on macOS), OpenMP builds, `.Rprofile`/renv, package placement, upgrades | `environment.md` |
+| `gam.mh()`, `brm()`, Stan or another sampler takes most of the time | ask whether it needs MCMC; stanli for Stan; chains in parallel with model and model matrix in shared memory | `mcmc.md` |
 | A result changes from run to run without a change in code or data | `ORDER BY`, exact sums, seeds with fixed chunks | `query-order.md`, `parallelism.md` |
 | Where a number came from; whether it holds on this machine | machines, versions, how far results carry over | `benchmarks.md`; for single rows search `benchmarks-full.md`, never read it whole |
 

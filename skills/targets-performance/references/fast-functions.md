@@ -2,6 +2,8 @@
 
 **When this matters.** A profile shows one target spending its time in grouped summaries, sorting, counting, joins or row/column statistics on large vectors (≥ 1e5 rows), or the same small operation called thousands of times. Swapping in collapse, data.table, kit or Rfast is often the cheapest big win, but every swap can change the output in small ways, so each one needs an identity check.
 
+**In webR** (R as WebAssembly), 19 of the 20 rows of the swap table that could run there were at least 1.5 times faster too. The exception is a join: data.table's `y[x, on = ]` gained little over dplyr's `left_join()` (1.46 times as fast at 2e6 rows). `Rfast` and `qs2` are not there. Do not take `collapse::flag()` for a lag there: on one long vector it was 22x as slow as data.table's `shift()`, and on 2e6 rows in groups `shift()` was faster too.
+
 ## How to read the numbers
 
 Speedup = time of the usual call / time of the replacement, same input, one thread unless stated, median of several runs. The first number comes from one machine (Apple Silicon, see the source lines); the range shows the same ratio on the CI platforms (Linux, macOS, Windows; x64 and arm64) and how many of them ran it. A big advantage holds everywhere, a small one can turn around: when the range includes 1.0x, or the user's platform is not Apple Silicon, trust the range. Re-measure on real data with `bench::mark()` before adopting.
@@ -56,7 +58,7 @@ On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show i
 | grouped lag (`ave`) | `collapse::flag(x, g = g)` | 1e7 | 69x | 33x to 68x (7) | name `g =`; needs sorted data or `t =` |
 | grouped cumsum (`ave`) | `collapse::fcumsum(x, g)` | 1e7 | 42x | 21x to 51x (7) | skips NA instead of propagating |
 
-Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
+Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20; CI platforms: 2026-12-23).
 
 Small inputs: at 1e3 rows collapse beat dplyr by 143x on a grouped mean and `kit::countOccur` beat `table()` by 20x, while data.table's `unique()` was slower than base (0.09x of base speed). For small data called often, collapse and kit win; data.table and dplyr pay their per-call setup.
 
@@ -81,7 +83,7 @@ Several of these functions can run multithreaded. Speedup from 1 to k threads at
 | Rfast_colMedians          | 3.8x    | 6.5x    | 3.9x    | 5.3x    |
 | Rfast_colVars             | 3.6x    | 4.6x    | 3.3x    | 4.4x    |
 
-Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Linux = ARM64 container limited to 6 CPUs.
+Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23); `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Linux = ARM64 container limited to 6 CPUs.
 
 - data.table defaults to half the logical CPUs; collapse, kit and qs2 default to 1 thread; Rfast threads only with `parallel = TRUE` (`cores = 0` means all cores).
 - kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux and Windows (3.1x to 3.6x faster with 4 threads on 6 CI platforms), not on macOS: OpenMP is off there, and the one-step drop is not threading, since the time stays flat from 2 to 8 threads. `machine_profile.R` reports which build you have.

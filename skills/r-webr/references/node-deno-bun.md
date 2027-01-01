@@ -143,6 +143,27 @@ terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
 
 Files: R sees a file system of its own, in memory. JavaScript writes into it with `webR.FS.writeFile()` (npm package) or `R.Module.FS.writeFile()` (bundle).
 
+## Which fast functions stay fast
+
+The common replacements for slow code also pay in webR: all 17 that ran there were at least 1.5 times faster (base R, `collapse`, `data.table`, `purrr::list_rbind()`). Measured in Node on one computer; compare which function wins, not the times.
+
+- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices and `saveRDS()` for objects.
+- Parquet: to select columns, `nanoparquet` was faster than duckdb (67 ms against 270 ms). To read a filtered part of a sorted file, duckdb was faster (85 ms against 374 ms).
+- Grouped lag: use `DT[, l := shift(x), by = g]`, which keeps the order of the rows. (`DT[, shift(x), by = g]` returns them in the order of the groups.) With 2,000,000 rows `collapse::flag()` took 2.7 times as long as `shift()` by group; with 1,000 rows `flag()` was 17 times faster.
+
+These methods were at least 5 times further from the fastest one in webR than on other platforms, and more than 50 ms behind it:
+
+| Method | Task | Times the fastest in webR | Elsewhere | Fastest in webR |
+|:---|:---|:---|:---|:---|
+| `fixest::feols.fit()` | dense, 30,000 rows x 200 columns | 427x | 25x | `RcppEigen::fastLmPure(method = 2)` |
+| `collapse_flag` | lag_ungrouped | 22x | 1.3x | `DT_shift` |
+| `fixest::feglm.fit()` | logistic, 300,000 rows x 20 columns | 76x | 5.1x | `speedglm::speedglm.wfit()` |
+| `for loop` | exponential smoothing | 30x | 2.5x | `stats::filter(method = "recursive")` |
+| `duckdb: read_csv() in SQL, up to 4 threads` | read 2 of the 6 columns | 138x | 12x | `nanoparquet::read_parquet() of a parquet copy` |
+| `base_apply` | matrix_colVar | 50x | 5.7x | `collapse` |
+
+Names are those of the scripts in `bench/`; each method is shown with its worst task.
+
 ## V8 flags save memory, not time
 
 Without the flags, V8 compiles R a second time in the background. With the flags, the process took 49% to 62% less memory with the bundle and 28% to 36% less with the npm package. R started in about the same time. The first dplyr call took 1.5x to 1.6x as long with the npm package, and 1.0x to 1.2x with the bundle. Bun has another engine and does not need the flags.

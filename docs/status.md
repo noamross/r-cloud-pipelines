@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-27. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Part of what was done since the release waits in nine pull requests, see [next](#next). In work: a skill for fitting models, with its plan in `docs/model-fitting-plan.md` on branch `topic-model-fitting`. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -10,22 +10,29 @@ As of 2026-12-27. Everything in the plan is merged and released. Only its last t
 | 2. Actions and templates | merged, pull request 7 |
 | 3. tarchive | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/tarchive) |
 | 4. crew.gha | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/crew.gha). An extra runner runs the script of the installed package, so both sides always have the same version |
-| 5. Skills | merged: seven skills with 39 pages. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
+| 5. Skills | merged: seven skills, with 39 pages at the release. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
 | 7. Release | released on 2026-12-27: this repository as 0.9.0 with the tag `v0`, and both packages, which are also registered at r-universe. All versions stay below 1.0. Left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15) |
 
-Since the release, on 2026-12-29: four Alpine environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
+Since the release:
+
+- **Alpine** (2026-12-29): four environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
+- **Compatibility** (2027-01-01): step 5 of the update skill was used for the first time. `check`, `capabilities` and `containers` are current, and all required environments pass, `copilot-r` for the first time. The groups `matrix`, `workflows`, `cloudflare` and `edge` did not run again; `Rscript compat_report.R` in `bench/` says how old each is.
+- **Four new topics** of the skill `targets-performance` (2027-01-01): compiled code ([issue 4](https://github.com/noamross/r-cloud-pipelines/issues/4)), optimizers ([issue 3](https://github.com/noamross/r-cloud-pipelines/issues/3)), web requests ([issue 5](https://github.com/noamross/r-cloud-pipelines/issues/5)) and MCMC ([issue 2](https://github.com/noamross/r-cloud-pipelines/issues/2)). Their tables show one Mac, and for memory a Linux container. Runs [53168836820](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820), [53181748387](https://github.com/noamross/r-cloud-pipelines/actions/runs/53181748387) and [53194377858](https://github.com/noamross/r-cloud-pipelines/actions/runs/53194377858) of `benchmarks.yml` ran their scripts on GitHub's eight platforms (three of the MCMC scripts on six, because the macOS runners with arm64 have three processors). All pages hold with these results. They are in `runs/` of the branch `bench-results`. The next full run, monthly or by hand, brings them to `latest/` and from there onto the pages.
+- **webR** (2027-01-01): which of the recommended functions are fast there too ([issue 17](https://github.com/noamross/r-cloud-pipelines/issues/17)), in `bench/wasm/speed/`. The four new topics are not part of it.
+- **Many runs of a project that changes** (2027-01-01, [issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12)): replayed on one computer with an imitation of GitHub's cache (`bench/stores/history/`). On GitHub itself, `bench-stores.yml` with `what=history` runs the first 11 steps for four of the ways. Run 53166187248 gave the same numbers as the imitation in all jobs.
+- **Storage** (2027-01-01, [issue 28](https://github.com/noamross/r-cloud-pipelines/issues/28)): the scripts count garbage collections in another way. What looked like a slower qs2 in December was garbage collection. The next monthly run will report changed storage times that come from this.
 
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
 
-1. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done.
-2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
-3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
-4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date; step 5 of the skill `r-cloud-pipelines-update` has the procedure, and no refresh has used it yet) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
-5. **Release 0.9.1 at once after the branch `rig-cache` is merged,** and move `v0`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
-6. The [open questions](decisions.md#open-questions).
+1. **Merge the pull requests in this order:** 27, 29, 30, 31, 32, 33, 34, 35, 41. Each builds on the one before. A merge publishes the website.
+2. **Release 0.9.10 and move `v0`.** Pages and skills describe two things that `v0` does not have before: the input `cache` of `actions/setup-r`, and `targets-store/save` stopping a pipeline that outlives its step. Notes are in `notes/v0.9.10.md`.
+3. **A full run of the benchmarks**, by hand or the one of 28 January. It now has a fifth group for the new topics. If a sentence on a page no longer holds afterwards, `site.yml` fails and the website stays as it was.
+4. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done. The package crew.gha needs a new public repository for it.
+5. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts, also for the shared memory of [issue 25](https://github.com/noamross/r-cloud-pipelines/issues/25)) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores, its pull request 7).
+6. The [open questions](decisions.md#open-questions), and the ideas in issues [37](https://github.com/noamross/r-cloud-pipelines/issues/37) to [40](https://github.com/noamross/r-cloud-pipelines/issues/40).
 
 ## Work in parallel
 
@@ -42,14 +49,15 @@ Rules that keep parallel work safe:
 
 ## What needs the maintainer
 
+- **Answers:** [issue 36](https://github.com/noamross/r-cloud-pipelines/issues/36) has the merges, approvals and questions that came up on 2027-01-01.
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **Accounts:** [issue 16](https://github.com/noamross/r-cloud-pipelines/issues/16). Keys and OAuth clients must not be pasted into a chat.
-- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`, `check-without-qpdf`, `release-0.9`, `review-0.9`, `after-release`. In tarchive: `first-version`, `actions-main`, `layers-changed-later`, `release-0.1`, `open-questions`. In crew.gha: `first-version`, `same-group`, `release-0.1`.
+- **To delete, if wanted:** the merged branches. Here: `merge-rcloud`, `actions-templates`, `skills`, `website`, `check-without-qpdf`, `release-0.9`, `review-0.9`, `after-release`, `rig-cache`, `alpine-packages`, `update-skill-compat`, `update-skill-name`, `butcher`, `public-resource`, and those of the pull requests above after their merge. In tarchive: `first-version`, `actions-main`, `layers-changed-later`, `release-0.1`, `open-questions`. In crew.gha: `first-version`, `same-group`, `release-0.1`.
 
 ## Left from step 2
 
-- `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25).
+- `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25). Since 2027-01-01 it first stops the pipeline, which can outlive its step; tried on macOS and Linux and with `act`.
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
 - Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
 - Other repositories get the actions as an archive of the whole repository, and GitHub stops at a link in it that leads nowhere. The tests here use the actions by their path and did not notice. `test-actions.yml` now looks for such links; the live tests of tarchive and crew.gha use the actions from outside.
@@ -116,6 +124,7 @@ Rules that keep parallel work safe:
 - The pages in `site/reference/` stop with an error if a failed probe has no row in `failures.csv`, or a package that fails has none in `package_notes.csv`. That is on purpose: write down the reason. The other lists by hand (`site/faster/*.csv`, `site/benchmarks/*.csv`, `site/wasm/platforms.csv`) are checked in the same way or by `bench/tests/test_site.R`.
 - `site/wasm/index.qmd` compares two runs by their numbers, to show what V8's flags save.
 - Measurements that change can stop a page, because its sentences hold only for the old ones (`stopifnot()` in its first chunk). The monthly run of `benchmarks.yml` then fails in `site.yml`, and the website stays as it was. Read the new numbers and correct the sentence.
+- A new page is written with the numbers of one computer, and some of its sentences do not hold on others. Before the merge, run its scripts with `scripts=` and try the pages with `try-run.sh`. On 2027-01-01 this found wrong sentences on two pages, and scripts that stopped on Linux and Windows.
 - `runs.csv` exists twice, in `bench/logs/results/` and in `bench/repeatable/results/`. Look results up by topic, not by name alone.
 - The maintainer's git has `core.symlinks=false`, so `.claude/skills` is a text file in their checkouts and not a link.
 

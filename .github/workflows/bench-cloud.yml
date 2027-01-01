@@ -7,7 +7,7 @@ on:
       group:
         description: Which jobs to run
         type: choice
-        options: [bare, r-lib-actions, workflows, containers, alpine, freebsd, cloudflare, cloudflare-container, check, capabilities, edge, prebuilt, cache, matrix, all]
+        options: [bare, r-lib-actions, workflows, containers, alpine, freebsd, cloudflare, cloudflare-container, check, capabilities, edge, webr-speed, prebuilt, cache, matrix, all]
         default: bare
       environments:
         description: For the check group, names from check/environments.json. For the matrix group, one of github, arm, slim, conda, webr, or a JSON list of them; Alpine with rpkgs.com is alpine, r-alpine, r-minimal, r-minimal-4.5.
@@ -322,6 +322,23 @@ jobs:
           for memory in 512m 256m; do bench/wasm/edge/runtimes.sh dplyr $memory node deno bun; done
           for memory in 2g 1g; do bench/wasm/edge/runtimes.sh dplyr $memory node-default deno-default; done
           for memory in 1769 1024 512; do bench/wasm/edge/lambda.sh $memory; done
+
+  # The speed benchmarks of bench/ in webR on Node. The results are the artifact: unpack it into bench/wasm/results/speed/.
+  webr-speed:
+    if: inputs.group == 'webr-speed' || inputs.group == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci --no-audit --no-fund
+        working-directory: check/wasm
+      # Only what this run measured goes into the artifact
+      - run: rm -rf bench/wasm/results/speed && node bench/wasm/speed/run.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: webr-speed
+          path: bench/wasm/results/speed
 
   prebuilt:
     if: inputs.group == 'prebuilt' || inputs.group == 'all'

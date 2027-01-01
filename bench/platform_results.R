@@ -5,8 +5,8 @@ DIFF_MARK <- " †" # follows the name of a method whose output was not identica
 
 # Rows with a time, at the largest n that each platform ran per task. `ratio` is the time relative to the fastest
 # method for that task on that platform. With `stopped = TRUE`: the rows without a time instead, because the method
-# was stopped at the memory cap.
-platform_results <- function(dir, labels, stopped = FALSE) {
+# was stopped at the memory cap. With `all_sizes = TRUE`: every size, and `ratio` within a size.
+platform_results <- function(dir, labels, stopped = FALSE, all_sizes = FALSE) {
   rows <- list()
   for (label in labels) {
     files <- list.files(file.path(dir, label), pattern = "\\.csv$", recursive = TRUE, full.names = TRUE)
@@ -30,8 +30,8 @@ platform_results <- function(dir, labels, stopped = FALSE) {
   # Mark methods whose output was recorded as not identical to the reference on any platform.
   differs <- stats::ave(d$same %in% FALSE, d$file, d$task, d$method, FUN = any)
   d$method <- paste0(d$method, ifelse(differs, DIFF_MARK, ""))
-  d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
-  key <- paste(d$label, d$task, d$file)
+  if (!all_sizes) d <- d[d$n == stats::ave(d$n, d$label, d$task, d$file, FUN = max), ]
+  key <- paste(d$label, d$task, d$file, d$n)
   d$ratio <- d$seconds / stats::ave(d$seconds, key, FUN = min)
   d$dir <- sub("/.*", "", d$file)
   d

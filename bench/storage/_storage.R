@@ -10,6 +10,16 @@ STORAGE_PKGS <- STORAGE_PKGS[vapply(STORAGE_PKGS, requireNamespace, logical(1), 
 RES <- "storage/results/storage.csv"
 ITER <- 3L
 
+# Times expressions. bench::mark() leaves out repetitions with a garbage collection, unless all had one, and with
+# very many small objects chance then decides the time. Here each repetition starts after a full collection and pays
+# for the collections that it causes. Returns the columns of bench::mark() that record_mark() reads.
+mark_clean <- function(exprs, env = parent.frame()) {
+  force(env)
+  once <- function(e) { gc(full = TRUE); clock(function() eval(e, env)) }
+  s <- lapply(exprs, function(e) replicate(ITER, once(e)))
+  data.frame(expression = names(exprs), median = vapply(s, stats::median, 0), mem_alloc = NA_real_, n_itr = ITER, row.names = NULL)
+}
+
 duck_con <- function(threads = NULL) {
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   DBI::dbExecute(con, "SET memory_limit='1GB'")
@@ -90,7 +100,7 @@ bench_object <- function(x, tag, methods, n, check = identical, notes = "") {
   good <- names(ok)[ok]
   size_mb <- vapply(good, \(m) file.size(paths[[m]]) / 2^20, 0)
   wexprs <- setNames(lapply(good, \(m) bquote(M_ALL[[.(m)]]$w(x, paths[[.(m)]]))), good)
-  wm <- bench::mark(exprs = wexprs, iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+  wm <- mark_clean(wexprs)
   # read + fidelity
   same <- setNames(rep(NA, length(good)), good); eq <- same; rd_ok <- setNames(rep(TRUE, length(good)), good)
   for (m in good) {
@@ -102,7 +112,7 @@ bench_object <- function(x, tag, methods, n, check = identical, notes = "") {
   }
   rgood <- names(rd_ok)[rd_ok]
   rexprs <- setNames(lapply(rgood, \(m) bquote({r <- M_ALL[[.(m)]]$r(paths[[.(m)]]); NULL})), rgood)
-  rm_ <- bench::mark(exprs = rexprs, iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+  rm_ <- mark_clean(rexprs)
   for (kind in c("write", "read")) {
     mk <- if (kind == "write") wm else rm_
     tmp <- tempfile(fileext = ".csv")

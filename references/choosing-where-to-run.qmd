@@ -106,7 +106,7 @@ rows |>
 
 `r measured(rows, "environments.csv")`
 
-In a container platform, the setup is done once, when the image is built. A single script on `ubuntu-slim`, R included, took `r seconds(sum(select(took("check-script", "github-slim"), setup_s, run_s)))`.
+On a container platform, the setup is `docker build`, storing the image included. It is done once. A single script on `ubuntu-slim`, R included, took `r seconds(sum(select(took("check-script", "github-slim"), setup_s, run_s)))`.
 
 ## Traps
 

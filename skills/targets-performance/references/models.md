@@ -30,7 +30,7 @@ se <- sqrt(diag(summary(fit)$cov.unscaled) * rss / (nrow(d) - length(coef(fit)))
 | logistic, 2 continuous predictors, 50 bins each: coefficients move by up to 0.58 standard errors | 370 ms | 20 ms | 19x | 10x to 21x (9) |
 | logistic, 2 continuous predictors, 10 bins each: coefficients move by up to 12 standard errors | 370 ms | 18 ms | 21x | 11x to 28x (9) |
 
-Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Counting the rows is included in the time.
+Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). Counting the rows is included in the time.
 
 - **Continuous predictors** repeat only after rounding. Fit with one grid and with bins half as wide: if the coefficients move by a small part of a standard error, the grid is fine enough. More rows need a finer grid. It is a changed output: report it.
 - **Standard errors of `lm()` on group means** rest on the differences between groups only: 0.4% too small with 1,000 groups, but with 6 groups below 0.45 or above 1.53 times the right ones in a tenth of 200 simulations. The last two lines of the code repair them.
@@ -58,7 +58,7 @@ Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1;
 | `rpart::rpart(minsplit = 2, minbucket = 1)` | same |  |
 | `sandwich::vcovHC() of a glm` | same | **up to 11 times too large** |
 
-Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). 5,000 rows.
+Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). 5,000 rows.
 
 - `lm()`, `nls()` and every `glm()` family with an estimated dispersion (gaussian, Gamma, quasi) take the number of distinct rows for the number of observations. If the outcome is one of the columns that define a row, `se * sqrt(df.residual(fit) / (sum(u$n) - length(coef(fit))))` repairs them.
 - `gam()` with a numeric outcome also uses that number to choose the smoothness, so the curve itself changes. Fit group means.
@@ -74,7 +74,7 @@ Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 | 500 refits on resampled rows | `lm(formula, d[i, ])` | `model.matrix()` once, then `.lm.fit(X[i, ], y[i])` | 6.3x | 5.6x to 16x (9) |
 | same | same | `w <- tabulate(i, nrow(X)); solve(crossprod(X, w * X), crossprod(X, w * y))` | 8.5x | 8.7x to 23x (9) |
 
-Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 - With a matrix of outcomes, `lm()` drops every row in which any outcome is missing, and `.lm.fit()` stops.
 - `.lm.fit()` checks nothing. When a resample misses a level of a factor, it returns the coefficients in another order, without a warning: use the result only if `fit$rank == ncol(X)`.
@@ -91,7 +91,7 @@ Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1
 | two factors with very many levels | two factors with 5,000 and 100 levels, 1,000,000 rows | `sparse.model.matrix() + Cholesky (Matrix)` 358 ms | `fixest::feols(y ~ x1 + x2 \| f1 + f2)` 131 ms | 2.7x | 2.1x to 6.3x (9) |
 | mostly zeros | 1% of cells filled, 20,000 rows x 400 columns | `lm.fit() on the dense matrix` 2.0 s | `Cholesky of crossprod(X) (Matrix)` 14 ms | 150x | 35x to 174x (9) |
 
-Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). One BLAS thread, R's reference BLAS. Coefficients agreed to within 1e-6; with factors, only the slopes were compared.
+Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). One BLAS thread, R's reference BLAS. Coefficients agreed to within 1e-6; with factors, only the slopes were compared.
 
 - **Dense data: the winner depends on R's BLAS**, which `machine_profile.R` names. RcppEigen brings its own routines; `lm()`, `crossprod()`, collapse and most other packages use R's BLAS. With the reference BLAS (4 CI platforms, among them Windows and macOS as installed), `fastLmPure(method = 2)` took at most 1.0x the time of the fastest method on the three dense shapes, `collapse::flm(method = "chol")` up to 22x. With OpenBLAS or Accelerate (5 platforms) it was at most 1.2x for `collapse::flm(method = "chol")` and up to 4.8x for `fastLmPure(method = 2)`. With many columns a faster BLAS also speeds up `lm()` itself (`environment.md`), without a change of code.
 - The solvers got a finished model matrix. From a data frame, `model.matrix()` takes time as well, so the gain is smaller.
@@ -110,7 +110,7 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 | `fixest::feols.fit()` | 1e-14 | 3e-09 | 8e-03 |
 | `glmnet::glmnet(lambda = 0)` | 1e-07 | did not converge | 5e-01 |
 
-Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with `lm()`. `glmnet(lambda = 0)` is not made for unpenalized fits.
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). Check `rcond(crossprod(X))` before you use a Cholesky solver; below about 1e-10 stay with `lm()`. `glmnet(lambda = 0)` is not made for unpenalized fits.
 
 ## Penalized and logistic models
 
@@ -125,10 +125,49 @@ A path of 100 lasso penalties:
 | `picasso::picasso()` | 236 ms | 1.1 s | 547 ms |
 | `ncvreg::ncvreg(penalty = "lasso")` | 1.9 s | 3.2 s | 1.7 s |
 
-Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). `oem` suits only data with many more rows than columns.
+Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). `oem` suits only data with many more rows than columns.
 
 - `glmnet` took at most 1.5x the time of the fastest package on every shape (on the CI platforms at most 1.7x): keep it. Give it a sparse matrix when most cells are zero (574 ms for 50,000 x 5,000 with 1% filled). Other packages are for other needs, such as group penalties[^1] in `adelie` or data larger than memory[^2] in `biglasso`.
 - Logistic regression, 300,000 rows x 20 columns: `glm()` 854 ms, `fastglm::fastglm(method = 2)` 125 ms (2.7x to 10x faster on 9 CI platforms). If rows repeat, collapsing them saves more.
+
+## Random effects
+
+Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random intercept; the second task adds a crossed factor, the third an uncorrelated random slope.
+
+| function | one intercept | crossed | with slope | largest gap of a fixed effect, in standard errors | of a standard deviation |
+|:---|:---|:---|:---|:---|:---|
+| `lme4::glmer()` | 3.0 s | 8.8 s | 6.7 s | 0.00 | 0.0% |
+| `lme4::glmer(nAGQ = 0)` | 301 ms | 1.0 s | 685 ms | 2.12 | 0.1% |
+| `glmmTMB::glmmTMB()` | 1.8 s | 3.9 s | 2.5 s | 0.00 | 0.0% |
+| `turboglmm::turboglmm(nAGQ = 1)` | 93 ms | 227 ms | 163 ms | 0.00 | 0.0% |
+| `turboglmm::turboglmm(nAGQ = 1), up to 4 threads` | 61 ms | 112 ms | 84 ms | 0.00 | 0.0% |
+| `turboglmm::turboglmm()` | 181 ms | 227 ms | 510 ms | 0.01 | 1.6% |
+| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 6.5 s | 8.0 s | 41 s | 2.35 | 5.0% |
+
+Source: benchmark results `models/mixed.csv`, `models/mixed_data.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread, unless the name says more; gaps against `glmer()`. The second file has the data sets named below.
+
+``` r
+fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
+glmmTMB::fixef(fit)$cond  # fixed effects
+```
+
+- `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
+- `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes was also slower than `glmmTMB` (16x the time here): not suggested.
+- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in 1/15 to 1/20 of the time of `glmmTMB`. On 12 models for data sets that come with `lme4` and `glmmTMB` (linear, yes/no, Poisson and negative binomial, with zero inflation, nested and crossed groups, and slopes) it reached the log likelihood of the one of these two that it was compared with. No fixed effect differed by more than 0.002 standard errors, and no standard error by more than 0.0%.
+
+``` r
+# once: pak::pak("jaredhuling/turboglmm@a99afaf")   it compiles C++
+fit <- turboglmm::turboglmm(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial, nAGQ = 1,
+  control = turboglmm::turboglmm_control(threads = 1))
+turboglmm::check_fit(fit)  # convergence, and whether the approximation is good enough
+```
+
+- `turboglmm` is young: version 0.0.1, first commit on 2026-12-25[^3], not on CRAN[^4]. Propose it where a model is fitted many times (simulation, bootstrap, a search for a model) or takes minutes, install a fixed commit, and fit the final model once with `glmmTMB` or `lme4` too. Its fits are not `merMod` objects: check what later targets call on them.
+- Its defaults differ from `glmer()` and `glmmTMB`:
+  - Tests use a t distribution with few degrees of freedom[^5], so p-values are larger with few groups. `summary(fit, ddf = "asymptotic")` gives the z tests of the other two.
+  - Without `nAGQ = 1` it fits models with one grouping factor and up to three random coefficients again with quadrature, where it finds the approximation too rough[^6]. That is closer to the exact likelihood and a changed output (here up to 0.009 standard errors and 1.6% of a standard deviation).
+  - If a yes/no outcome is separated by the predictors, it fits with a mild penalty and says so[^7].
+  - It uses half of the physical cores, up to 8[^8]: set `threads = 1` in workers.
 
 ## In a pipeline
 
@@ -146,3 +185,15 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 [^1]: Source: <https://arxiv.org/abs/2405.08631> (retrieved 2026-12-22; solve the group lasso and the group elastic net for generalized linear models along a regularization path).
 
 [^2]: Source: <https://journal.r-project.org/articles/RJ-2021-001/index.html> (retrieved 2026-12-22; It utilizes memory-mapped files to store the massive data on the disk, only reading data into memory when necessary during model fitting.).
+
+[^3]: Source: <https://github.com/jaredhuling/turboglmm/commits/main> (retrieved 2027-01-01; oldest of 71 commits: 2026-12-25T19:18:18Z (GitHub API)).
+
+[^4]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
+
+[^5]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Tests of fixed effects use a t distribution, with between-within degrees of freedom for models that are not Gaussian).
+
+[^6]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Eligible models with one grouping factor and up to three random coefficients per level use quadrature if predicted changes reach 0.05 standard errors).
+
+[^7]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Binary and binomial models with separation are refitted with the mild penalty of Sterzinger and Kosmidis (2023), and a message reports this).
+
+[^8]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/R/threads.R> (retrieved 2027-01-01; The default is half of the physical cores, up to 8,).

@@ -217,7 +217,7 @@ Source: benchmark results `blas/blas_workers_linux.csv` (Linux aarch64, 12 cores
 
 ## blas/blas.csv
 
-Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task             |    n | method           | median_s |
 |:-----------------|-----:|:-----------------|---------:|
@@ -238,6 +238,177 @@ Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 | lm_fit_2e5x51    | 2000 | accelerate       |  0.15230 |
 | glm_logit_2e5x51 | 2000 | accelerate       |  1.66000 |
 
+## compiled/compile.csv
+
+Source: benchmark results `compiled/compile.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| one function, the first time | 1 | Rcpp::cppFunction() | 1.2730000 | 1.509 | TRUE |
+| one function, the first time | 1 | cpp11::cpp_function() | 0.9015000 | 1.069 | TRUE |
+| one function, the first time | 1 | quickr::quick() | 0.8436000 | 1.000 | TRUE |
+| one function, the first time | 1 | a package: R CMD INSTALL, then library() | 2.5700000 | 3.046 | TRUE |
+| the same code again in the same session | 1 | Rcpp::cppFunction() | 0.0024530 | 93.960 | TRUE |
+| the same code again in the same session | 1 | cpp11::cpp_function() | 0.7490000 | 28690.000 | TRUE |
+| the same code again in the same session | 1 | quickr::quick() | 0.6934000 | 26560.000 | TRUE |
+| the same code again in the same session | 1 | a package: R CMD INSTALL, then library() | 0.0000261 | 1.000 | TRUE |
+| the same function in a new session | 1 | Rcpp::cppFunction() | 1.2190000 | 33.280 | TRUE |
+| the same function in a new session | 1 | cpp11::cpp_function() | 0.8919000 | 24.360 | TRUE |
+| the same function in a new session | 1 | quickr::quick() | 0.8298000 | 22.660 | TRUE |
+| the same function in a new session | 1 | a package: R CMD INSTALL, then library() | 0.0366200 | 1.000 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | Rcpp::cppFunction() | 0.0364800 | 1.011 | TRUE |
+| in a new session, with a cache folder that lasts | 1 | a package: R CMD INSTALL, then library() | 0.0361000 | 1.000 | TRUE |
+
+## compiled/loops.csv
+
+Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | loop in R | 0.077200 | 66.260 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | next event by findInterval(), all persons at once | 0.032460 | 27.860 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | collapse::ffirst() in passes over all persons | 0.028810 | 24.730 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | Rcpp | 0.001996 | 1.713 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | cpp11 | 0.001928 | 1.655 | TRUE |
+| events 30 days apart, 100,000 persons with 10 events each | 1000000 | quickr | 0.001165 | 1.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | loop in R | 0.073470 | 58.280 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | next event by findInterval(), all persons at once | 0.032150 | 25.500 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | collapse::ffirst() in passes over all persons | 1.368000 | 1085.000 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | Rcpp | 0.002103 | 1.669 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | cpp11 | 0.002116 | 1.679 | TRUE |
+| events 30 days apart, 1,000 persons with 1,000 events each | 1000000 | quickr | 0.001261 | 1.000 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | loop in R | 1.117000 | 190.500 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | vectorized along the diagonals | 0.128300 | 21.880 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | Rcpp | 0.016000 | 2.730 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | cpp11 | 0.018340 | 3.128 | TRUE |
+| dynamic time warping, two series of 2,000 values | 2000 | quickr | 0.005863 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop in R | 0.107400 | 13.150 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | loop over days, all runs at once | 0.008168 | 1.000 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | Rcpp | 0.010720 | 1.312 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | cpp11 | 0.010640 | 1.303 | TRUE |
+| 2,000 epidemics over 300 days | 2000 | quickr | 0.012620 | 1.545 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one colSums() per person | 0.363400 | 23.800 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | one crossprod() per answer level | 0.358600 | 23.480 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | Rcpp | 0.015490 | 1.014 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | cpp11 | 0.015270 | 1.000 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr | 0.068400 | 4.479 | TRUE |
+| share of equal answers, all pairs of 1,500 people | 1500 | quickr with OpenMP, up to 4 threads | 0.074670 | 4.890 | TRUE |
+| split 200,000 strings into named vectors | 200000 | strsplit() and lapply() | 0.998900 | 15.670 | TRUE |
+| split 200,000 strings into named vectors | 200000 | stringi, one split of all strings | 0.234500 | 3.679 | TRUE |
+| split 200,000 strings into named vectors | 200000 | Rcpp | 0.063730 | 1.000 | TRUE |
+| split 200,000 strings into named vectors | 200000 | cpp11 | 0.579500 | 9.092 | TRUE |
+
+## compiled/missing.csv
+
+Source: benchmark results `compiled/missing.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | with_missing |
+|:---|:---|:---|:---|
+| a missing day, events 30 days apart | 3 | loop in R | stops |
+| a missing day, events 30 days apart | 3 | Rcpp | an answer |
+| a missing day, events 30 days apart | 3 | cpp11 | an answer |
+| a missing day, events 30 days apart | 3 | quickr | an answer |
+| a missing value, dynamic time warping | 3 | loop in R | missing |
+| a missing value, dynamic time warping | 3 | Rcpp | missing |
+| a missing value, dynamic time warping | 3 | cpp11 | missing |
+| a missing value, dynamic time warping | 3 | quickr | 1e+300 |
+| a missing answer, share of equal answers | 3 | loop in R | missing |
+| a missing answer, share of equal answers | 3 | Rcpp | 0.5 |
+| a missing answer, share of equal answers | 3 | cpp11 | 0.5 |
+| a missing answer, share of equal answers | 3 | quickr | 0.5 |
+| both answers missing, share of equal answers | 3 | loop in R | missing |
+| both answers missing, share of equal answers | 3 | Rcpp | 1 |
+| both answers missing, share of equal answers | 3 | cpp11 | 1 |
+| both answers missing, share of equal answers | 3 | quickr | 1 |
+| a missing string, split into named vectors | 3 | strsplit() and lapply() | missing |
+| a missing string, split into named vectors | 3 | stringi, one split of all strings | an answer |
+| a missing string, split into named vectors | 3 | Rcpp | stops |
+| a missing string, split into named vectors | 3 | cpp11 | stops |
+
+## compiled/shared.csv
+
+Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| mori, reads, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.106 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles | 0.166 |
+| mori, reads, in the process that shares | 2e+07 | cpp11, doubles read through REAL_RO() | 0.022 |
+| mori, reads, in the process that shares | 2e+07 | quickr | 0.042 |
+| mori, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.104 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles | 0.170 |
+| mori, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.021 |
+| mori, reads, in a worker | 2e+07 | quickr | 0.054 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector | 0.000 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.033 |
+| mori, writes, in the process that shares | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mori, writes, in the process that shares | 2e+07 | cpp11, doubles | NA |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles | 0.030 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.015 |
+| mori, writes, in the process that shares | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.038 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns x | 0.023 |
+| mori, writes, in the process that shares | 2e+07 | quickr, y \<- x and then changes y | 0.068 |
+| mori, writes, in the process that shares | 2e+07 | quickr, returns one value of x | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | NA |
+| mori, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.035 |
+| mori, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mori, writes, in a worker | 2e+07 | cpp11, doubles | NA |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.043 |
+| mori, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.022 |
+| mori, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.037 |
+| mori, writes, in a worker | 2e+07 | quickr, returns x | 0.022 |
+| mori, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.067 |
+| mori, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector | 0.000 |
+| ordinary vector, writes | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| ordinary vector, writes | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.021 |
+| ordinary vector, writes | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| ordinary vector, writes | 2e+07 | cpp11, doubles | NA |
+| ordinary vector, writes | 2e+07 | cpp11, writable::doubles | 0.026 |
+| ordinary vector, writes | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.000 |
+| ordinary vector, writes | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.032 |
+| ordinary vector, writes | 2e+07 | quickr, returns x | 0.000 |
+| ordinary vector, writes | 2e+07 | quickr, y \<- x and then changes y | 0.029 |
+| ordinary vector, writes | 2e+07 | quickr, returns one value of x | NA |
+| mizu, reads, in a worker | 2e+07 | Rcpp, NumericVector | 0.101 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles | 0.169 |
+| mizu, reads, in a worker | 2e+07 | cpp11, doubles read through REAL_RO() | 0.021 |
+| mizu, reads, in a worker | 2e+07 | quickr | 0.039 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector | 0.000 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, const NumericVector& and then NumericVector y = x | 0.000 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.031 |
+| mizu, writes, in a worker | 2e+07 | Rcpp, const double\* p = REAL_RO(x) | NA |
+| mizu, writes, in a worker | 2e+07 | cpp11, doubles | NA |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles | 0.034 |
+| mizu, writes, in a worker | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.022 |
+| mizu, writes, in a worker | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.034 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns x | 0.030 |
+| mizu, writes, in a worker | 2e+07 | quickr, y \<- x and then changes y | 0.072 |
+| mizu, writes, in a worker | 2e+07 | quickr, returns one value of x | NA |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector | 0.000 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | Rcpp, NumericVector y = Rcpp::clone(x) | 0.018 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles | 0.020 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, writable::doubles v(x\["a"\]) of a data_frame | 0.000 |
+| mizu, one argument for two tasks of mizu_map() | 2e+07 | cpp11, doubles r(x\["a"\]) first, then writable::doubles v(r) | 0.019 |
+
+## compiled/targets.csv
+
+Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | runs_main | runs_worker | skips | reruns | older_file | worker_compiles | next_run_compiles | error |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | NA | the first | the first |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | FALSE | the first | none |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder per content | TRUE | TRUE | TRUE | TRUE | TRUE | the first | none |  |
+| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | NA | both | both |  |
+
 ## docker/b7_duckdb_spill.csv
 
 Source: benchmark results `docker/b7_duckdb_spill.csv` (Linux aarch64, R 4.6.2; run 2026-11-03; not run on the CI platforms).
@@ -251,7 +422,7 @@ Source: benchmark results `docker/b7_duckdb_spill.csv` (Linux aarch64, R 4.6.2; 
 
 ## fastfns/b1_grouped.csv
 
-Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -523,7 +694,7 @@ Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.
 
 ## fastfns/b2_matrix.csv
 
-Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -611,7 +782,7 @@ Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6
 
 ## fastfns/b3_sortuniq.csv
 
-Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -930,7 +1101,7 @@ Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4
 
 ## fastfns/b4_ifelse_lag.csv
 
-Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
+Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1017,7 +1188,7 @@ Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R
 
 ## fastfns/b4_join_rowcount.csv
 
-Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA).
+Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA; CI platforms: ).
 
 | task | n | dplyr | DT_default | DT_allow_cartesian | collapse_default | collapse_multiple_TRUE | x_rows |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1027,7 +1198,7 @@ Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA).
 
 ## fastfns/b4_join.csv
 
-Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1055,7 +1226,7 @@ Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## fastfns/b6_envworkers.csv
 
-Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03).
+Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03; CI platforms: 2026-12-23).
 
 | engine | condition | OMP | RDT | MYVAR | dt_threads | dt_after_setDTthreads1 | run_date | parent_default_dt_threads |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
@@ -1071,7 +1242,7 @@ Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03).
 
 ## fastfns/b6_identity.csv
 
-Source: benchmark results `fastfns/b6_identity.csv` (run NA).
+Source: benchmark results `fastfns/b6_identity.csv` (run NA; CI platforms: ).
 
 | id | section | claim | result | detail |
 |:---|:---|:---|:---|:---|
@@ -1179,7 +1350,7 @@ Source: benchmark results `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 core
 
 ## fastfns/b6_threads.csv
 
-Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1248,9 +1419,89 @@ Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.
 | Rfast_colsums | 1e+07 | threads_4 | 0.0010350 | 1.259 | TRUE |
 | Rfast_colsums | 1e+07 | threads_8 | 0.0008222 | 1.000 | TRUE |
 
+## mcmc/chains_diag.csv
+
+Source: benchmark results `mcmc/chains_diag.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | gam.mh(), 4 chains | 13.570 |
+| Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | mgcv::rmvn() from coef() and vcov() | 0.013 |
+| Poisson GAM, 10,000 rows, mean count 3.5 | 10000 | mgcv::rmvn() with vcov(unconditional = TRUE) | 0.012 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | gam.mh(), 4 chains | 5.084 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() from coef() and vcov() | 0.023 |
+| yes/no GAM, 200 rows, 22 of them yes | 200 | mgcv::rmvn() with vcov(unconditional = TRUE) | 0.022 |
+
+## mcmc/chains_errors.csv
+
+Source: benchmark results `mcmc/chains_errors.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(.args = ) | 1.367 |
+| error in a worker that was given a large object | 2e+05 | mirai::mirai_map(), object passed by name | 0.001 |
+| error in a worker that was given a large object | 2e+05 | mirai::mirai() | 0.003 |
+| error in a worker that was given a large object | 4e+05 | mirai::mirai_map(.args = ) | 4.951 |
+| error in a worker that was given a large object | 4e+05 | mirai::mirai_map(), object passed by name | 0.004 |
+| error in a worker that was given a large object | 4e+05 | mirai::mirai() | 0.004 |
+
+## mcmc/chains_linux.csv
+
+Source: benchmark results `mcmc/chains_linux.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | identical_to_ref |
+|:---|---:|:---|:---|
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | gam.mh(), one chain after the other | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | 4 mirai workers, model sent | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | 4 mirai workers, model shared | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | 4 mirai workers, model and model matrix shared | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | 4 mirai workers, shared, model cut down to what gam.mh() reads | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | parallel::mclapply(), 4 forked processes | TRUE |
+| memory: 4 chains, Gaussian GAM, 300,000 rows | 3e+05 | parallel::mclapply(), model matrix built and gc() before the fork | TRUE |
+
+## mcmc/chains.csv
+
+Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | gam.mh(), one chain after the other | 7.215 | 3.649 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model sent | 2.833 | 1.433 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model shared | 2.780 | 1.406 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, model and model matrix shared | 2.721 | 1.376 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | 4 mirai workers, shared, model cut down to what gam.mh() reads | 2.835 | 1.434 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), 4 forked processes | 2.026 | 1.025 | TRUE |
+| 4 chains of 1,000 draws, Poisson GAM, 10,000 rows | 10000 | parallel::mclapply(), model matrix built and gc() before the fork | 1.977 | 1.000 | TRUE |
+
+## mcmc/pipeline.csv
+
+Source: benchmark results `mcmc/pipeline.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | wall_s | peak_rss_mb | pss_peak_mb | identical_to_ref |
+|:---|---:|:---|---:|---:|---:|:---|
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, chains one after the other | 19.750 | 1009 | 979.3 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one target, 4 processes inside, shared memory | 9.921 | 2875 | 2383.0 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model an ordinary target | 11.930 | 3583 | 3476.0 | TRUE |
+| 4 chains in a pipeline, Gaussian GAM, 300,000 rows | 3e+05 | one branch per chain, model and matrix in a shared-memory target | 12.160 | 3340 | 2831.0 | TRUE |
+
+## mcmc/stan.csv
+
+Source: benchmark results `mcmc/stan.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | identical_to_ref |
+|:---|---:|:---|:---|
+| 8 schools | 8 | rstan | TRUE |
+| 8 schools | 8 | cmdstanr (CmdStan) | TRUE |
+| 8 schools | 8 | stanli | TRUE |
+| hierarchical logistic regression, 5,000 rows, 50 groups | 5000 | rstan | TRUE |
+| hierarchical logistic regression, 5,000 rows, 50 groups | 5000 | cmdstanr (CmdStan) | TRUE |
+| hierarchical logistic regression, 5,000 rows, 50 groups | 5000 | stanli | TRUE |
+| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | 5000 | brms::brm(backend = "rstan") | TRUE |
+| brms: y \~ x1 + x2 + x3 + (1 \| g), 5,000 rows | 5000 | brms::brm(backend = "stanli") | TRUE |
+
 ## models/accuracy.csv
 
-Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | condition | rcond | max_error | outcome |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -1287,7 +1538,7 @@ Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/counts.csv
 
-Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | rows_fitted | max_diff | shift_in_se | se_low | se_high |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1311,7 +1562,7 @@ Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 
 ## models/criteria.csv
 
-Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | aic_all | aic_distinct | bic_all | bic_distinct | bic_repaired |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1321,7 +1572,7 @@ Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/glm.csv
 
-Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1335,7 +1586,7 @@ Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run
 
 ## models/linear.csv
 
-Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1389,9 +1640,68 @@ Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 | 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | Cholesky of crossprod(X) (Matrix) | 0.675900 | 22.250 | TRUE |
 | 0.2% of cells filled, 300,000 rows x 2,000 columns | 3e+05 | glmnet::glmnet(lambda = 0) | 0.030380 | 1.000 | TRUE |
 
+## models/mixed_data.csv
+
+Source: benchmark results `models/mixed_data.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| cbpp: binomial, one intercept | 56 | lme4::glmer() | 0.027630 | 10.320 | TRUE |
+| cbpp: binomial, one intercept | 56 | turboglmm::turboglmm(nAGQ = 1) | 0.002677 | 1.000 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | lme4::glmer() | 1.958000 | 47.690 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | turboglmm::turboglmm(nAGQ = 1) | 0.041060 | 1.000 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | lme4::glmer() | 0.233100 | 2.957 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | turboglmm::turboglmm(nAGQ = 1) | 0.078830 | 1.000 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | lme4::lmer() | 0.005382 | 3.021 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | turboglmm::turboglmm(nAGQ = 1) | 0.001781 | 1.000 | TRUE |
+| Penicillin: linear, crossed | 144 | lme4::lmer() | 0.006061 | 3.300 | TRUE |
+| Penicillin: linear, crossed | 144 | turboglmm::turboglmm(nAGQ = 1) | 0.001837 | 1.000 | TRUE |
+| Pastes: linear, nested | 60 | lme4::lmer() | 0.005566 | 2.896 | TRUE |
+| Pastes: linear, nested | 60 | turboglmm::turboglmm(nAGQ = 1) | 0.001922 | 1.000 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | lme4::lmer() | 6.763000 | 12.880 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 0.525300 | 1.000 | TRUE |
+| Salamanders: negative binomial | 644 | glmmTMB::glmmTMB() | 0.102500 | 11.910 | TRUE |
+| Salamanders: negative binomial | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.008601 | 1.000 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | glmmTMB::glmmTMB() | 0.091720 | 2.187 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.041930 | 1.000 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | glmmTMB::glmmTMB() | 0.082870 | 3.755 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | turboglmm::turboglmm(nAGQ = 1) | 0.022070 | 1.000 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | glmmTMB::glmmTMB() | 0.140900 | 14.230 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | turboglmm::turboglmm(nAGQ = 1) | 0.009897 | 1.000 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | glmmTMB::glmmTMB() | 21.740000 | 15.970 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 1.362000 | 1.000 | TRUE |
+
+## models/mixed.csv
+
+Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer() | 2.99900 | 49.000 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.30080 | 4.914 | FALSE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 1.83000 | 29.910 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.09323 | 1.523 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.06121 | 1.000 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | turboglmm::turboglmm() | 0.18120 | 2.960 | TRUE |
+| logistic, 50,000 rows, random intercept for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 6.50900 | 106.300 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer() | 8.78400 | 78.660 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | lme4::glmer(nAGQ = 0) | 1.02100 | 9.140 | FALSE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | glmmTMB::glmmTMB() | 3.91600 | 35.070 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.22690 | 2.032 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.11170 | 1.000 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | turboglmm::turboglmm() | 0.22710 | 2.033 | TRUE |
+| logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups) | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 7.98900 | 71.540 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer() | 6.74500 | 80.570 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | lme4::glmer(nAGQ = 0) | 0.68500 | 8.183 | FALSE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | glmmTMB::glmmTMB() | 2.52700 | 30.180 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1) | 0.16310 | 1.948 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm(nAGQ = 1), up to 4 threads | 0.08371 | 1.000 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | turboglmm::turboglmm() | 0.50980 | 6.091 | TRUE |
+| logistic, 50,000 rows, random intercept and slope for 1,000 groups | 50000 | mgcv::bam(s(g, bs = "re"), discrete = TRUE) | 40.67000 | 485.800 | FALSE |
+
 ## models/penalized.csv
 
-Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1417,7 +1727,7 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## models/repeated.csv
 
-Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1430,7 +1740,7 @@ Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/weights_check.csv
 
-Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | rows_fitted | max_coef_diff | max_shift_in_se | se_ratio | aic_diff | df_residual |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1446,7 +1756,7 @@ Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 
 
 ## models/weights.csv
 
-Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1469,9 +1779,173 @@ Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1;
 | logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::gam(weights = n), 30 bins per predictor | 0.046020 | 1.000 | TRUE |
 | logistic with 2 smooth terms, 100,000 rows (compares fitted probabilities) | 1e+05 | mgcv::bam(discrete = TRUE) | 0.128300 | 2.788 | TRUE |
 
+## optimize/curves.csv
+
+Source: benchmark results `optimize/curves.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | identical_to_ref |
+|:---|---:|:---|---:|:---|
+| 1,000 logistic curves of 12 points | 1000 | nls() with SSlogis() | 1.28400 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | nls(), one start for all curves | 0.44500 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | minpack.lm::nlsLM(), same start | 0.33520 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | gslnls::gsl_nls(), same start | 0.46590 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim() on the sum of squares, same start | 0.23510 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim(method = "BFGS") on the sum of squares | 0.38620 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | Levenberg-Marquardt, all curves as matrices (hand-written) | 0.05317 | FALSE |
+
+## optimize/linear.csv
+
+Source: benchmark results `optimize/linear.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | identical_to_ref |
+|:---|---:|:---|---:|:---|
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | highs::highs_solve() | 2.609e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | Rglpk::Rglpk_solve_LP() | 9.003e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp() | 6.066e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp.transport() | 5.032e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | ROI::ROI_solve() with highs | 3.855e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | CVXR::psolve(), default solver | 1.336e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | highs::highs_solve(), gap 1% | 6.168e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit | 9.852e+00 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | lpSolve::lp(), no gap to set, 10 s limit | 1.081e+01 | FALSE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | ROI::ROI_solve() with highs, gap 1% | 6.118e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | CVXR::psolve() with highs, gap 1% | 6.021e-01 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | quadprog::solve.QP() | 5.450e-05 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), default tolerances | 3.515e-04 | FALSE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), tolerances 1e-9 | 3.885e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | clarabel::clarabel() | 4.278e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | highs::highs_solve() | 5.382e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | CVXR::psolve(), default solver | 1.205e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | quadprog::solve.QP() | 1.767e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), default tolerances | 1.288e-03 | FALSE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), tolerances 1e-9 | 3.151e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | clarabel::clarabel() | 2.928e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | highs::highs_solve() | 1.850e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | CVXR::psolve(), default solver | 2.681e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | quadprog::solve.QP() | 5.682e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), default tolerances | 1.352e-02 | FALSE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), tolerances 1e-9 | 3.648e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | clarabel::clarabel() | 4.165e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | highs::highs_solve() | 6.285e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | CVXR::psolve(), default solver | 2.800e-02 | TRUE |
+
+## optimize/smooth.csv
+
+Source: benchmark results `optimize/smooth.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | identical_to_ref |
+|:---|---:|:---|---:|:---|
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | survival::survreg() | 0.104300 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim() as most write it, default limits | 0.122300 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") as most write it, default limits | 0.216600 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() as most write it, default limits | 0.084020 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "Nelder-Mead") | 1.516000 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") | 0.205500 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient | 0.050380 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient, parscale | 0.050340 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "L-BFGS-B"), gradient | 0.018800 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() | 0.080840 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), gradient | 0.022600 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlm() | 0.099620 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | ucminf::ucminf(), gradient | 0.043830 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nloptr LBFGS, gradient | 0.024890 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | lbfgs::lbfgs(), gradient | 0.035560 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | gradient descent, fixed step (hand-written) | 0.090920 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | Newton without safeguards (hand-written) | 0.082180 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() | 0.163800 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() with Hessian | 0.483200 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective | 0.186400 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.044430 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), Rcpp objective and gradient | 0.018550 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | survival::survreg() | 0.104400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim() as most write it, default limits | 0.147400 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") as most write it, default limits | 0.445400 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() as most write it, default limits | 1.230000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "Nelder-Mead") | 25.220000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") | 0.449000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient | 0.257600 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient, parscale | 0.218200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "L-BFGS-B"), gradient | 2.369000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() | 9.166000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), gradient | 0.874300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlm() | 0.158500 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | ucminf::ucminf(), gradient | 0.007078 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nloptr LBFGS, gradient | 0.015710 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | lbfgs::lbfgs(), gradient | 1.149000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | gradient descent, fixed step (hand-written) | 8.825000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | Newton without safeguards (hand-written) | 0.600900 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() | 4.273000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 4.607000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective | 0.535700 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.270300 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), Rcpp objective and gradient | 0.674500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | survival::survreg() | 0.167300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim() as most write it, default limits | 0.147700 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") as most write it, default limits | 2.193000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() as most write it, default limits | 0.444800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "Nelder-Mead") | 21.620000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") | 2.227000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient | 0.194200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient, parscale | 0.186400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "L-BFGS-B"), gradient | 0.028790 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() | 0.447600 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), gradient | 0.027600 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlm() | 1.165000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | ucminf::ucminf(), gradient | 0.151800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nloptr LBFGS, gradient | 0.048850 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | lbfgs::lbfgs(), gradient | 0.061410 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | gradient descent, fixed step (hand-written) | 0.167800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | Newton without safeguards (hand-written) | 0.644800 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() | 0.253100 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 2.237000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective | 2.150000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.170200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), Rcpp objective and gradient | 0.023750 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb() | 0.017100 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb(), gradient | 0.007156 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.045040 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb() | 0.060580 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb(), gradient | 0.011070 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.085110 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb() | 0.169100 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb(), gradient | 0.022120 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.173400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb() | 0.471100 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb(), gradient | 0.028540 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.277500 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb() | 1.971000 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb(), gradient | 0.060950 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.610600 | TRUE |
+
+## optimize/special.csv
+
+Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | identical_to_ref |
+|:---|---:|:---|---:|:---|
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | loop over margins with collapse::fsum(), warm start | 0.0294400 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | the same loop, cold start | 0.0297000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | ipfp::ipfp() | 1.3280000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with nloptr LBFGS, warm start | 0.1528000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with lbfgs::lbfgs(), warm start | 0.2594000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0022040 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0006984 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0201500 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.2004000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.0900400 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.0566300 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0186600 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0050580 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0029870 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0912000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.8747000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.1174000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.1429000 | TRUE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0575300 | FALSE |
+
 ## remote/b12.csv
 
-Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task          | method                         | seconds | mb_fetched |
 |:--------------|:-------------------------------|--------:|-----------:|
@@ -1487,7 +1961,7 @@ Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 ## remote/b3.csv
 
-Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | method | seconds | mb_fetched |
 |:---|:---|---:|---:|
@@ -1524,7 +1998,7 @@ Source: benchmark results `remote/b4.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 ## remote/b5.csv
 
-Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task        | method                                         | seconds |
 |:------------|:-----------------------------------------------|--------:|
@@ -1539,7 +2013,7 @@ Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 ## remote/b67.csv
 
-Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | method | seconds | mb_fetched |
 |:---|:---|---:|---:|
@@ -1555,7 +2029,7 @@ Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 ## remote/copy.csv
 
-Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1574,7 +2048,7 @@ Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; ru
 
 ## remote/ordering_store_size.csv
 
-Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03).
+Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03; CI platforms: ).
 
 | object | rows | cols | ram_mb | qs2_mb | parquet_mb | as_of | notes |
 |:---|---:|---:|---:|---:|---:|:---|:---|
@@ -1586,7 +2060,7 @@ Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03).
 
 ## remote/ordering.csv
 
-Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1642,7 +2116,7 @@ Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 ## repeatable/platforms.csv
 
-Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | hash | value | locale | long_double_bytes |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -1674,7 +2148,7 @@ Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 
 
 ## repeatable/runs.csv
 
-Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | runs | distinct | max_diff |
 |:---|:---|:---|:---|:---|:---|
@@ -1702,7 +2176,7 @@ Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## startup/oversubscribe.csv
 
-Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03).
+Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03; CI platforms: ).
 
 | setting            |  wall | threads | workers | ncpu | date       |
 |:-------------------|------:|--------:|--------:|-----:|:-----------|
@@ -1712,7 +2186,7 @@ Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03).
 
 ## startup/pkg_load_time.csv
 
-Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03).
+Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03; CI platforms: ).
 
 | pkg        | attach_s | namespace_s | attach2_s | bare_rscript_s | r_version | date       |
 |:-----------|---------:|------------:|----------:|---------------:|:----------|:-----------|
@@ -1730,7 +2204,7 @@ Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03).
 
 ## storage/fidelity.csv
 
-Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task                       |   n | method      | status    |
 |:---------------------------|----:|:------------|:----------|
@@ -1817,510 +2291,532 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## storage/models.csv
 
-Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
-| lm_write | 2e+05 | as_fitted | 0.0724400 | 2.788 | 30.95000 | TRUE |
-| lm_write | 2e+05 | axe_env | 0.0437900 | 1.685 | 16.11000 | TRUE |
-| lm_write | 2e+05 | butcher | 0.0370400 | 1.426 | 14.82000 | TRUE |
-| lm_write | 2e+05 | clean_formula_env | 0.0403600 | 1.553 | 16.11000 | TRUE |
-| lm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0259800 | 1.000 | 9.36000 | TRUE |
-| lm_read | 2e+05 | as_fitted | 0.0275400 | 2.303 | 30.95000 | TRUE |
-| lm_read | 2e+05 | axe_env | 0.0158500 | 1.325 | 16.11000 | TRUE |
-| lm_read | 2e+05 | butcher | 0.0137900 | 1.153 | 14.82000 | TRUE |
-| lm_read | 2e+05 | clean_formula_env | 0.0152200 | 1.272 | 16.11000 | TRUE |
-| lm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0119600 | 1.000 | 9.36000 | TRUE |
-| glm_write | 2e+05 | as_fitted | 0.1032000 | 2.215 | 39.54000 | TRUE |
-| glm_write | 2e+05 | axe_env | 0.1003000 | 2.153 | 39.59000 | TRUE |
-| glm_write | 2e+05 | butcher | 0.0851300 | 1.828 | 31.65000 | TRUE |
-| glm_write | 2e+05 | clean_formula_env | 0.0510100 | 1.095 | 24.67000 | TRUE |
-| glm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0465800 | 1.000 | 19.27000 | TRUE |
-| glm_read | 2e+05 | as_fitted | 0.0338800 | 1.743 | 39.54000 | TRUE |
-| glm_read | 2e+05 | axe_env | 0.0331900 | 1.707 | 39.59000 | TRUE |
-| glm_read | 2e+05 | butcher | 0.0278000 | 1.430 | 31.65000 | TRUE |
-| glm_read | 2e+05 | clean_formula_env | 0.0222400 | 1.144 | 24.67000 | TRUE |
-| glm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0194400 | 1.000 | 19.27000 | TRUE |
-| ggmeans_write | 2e+05 | plot_built_in_data_function | 0.0572500 | 657.100 | 15.17000 | TRUE |
-| ggmeans_write | 2e+05 | plot_built_by_small_function | 0.0055620 | 63.840 | 0.10340 | TRUE |
-| ggmeans_write | 2e+05 | plot_data_only_drawn_later | 0.0000871 | 1.000 | 0.00021 | TRUE |
-| ggmeans_write | 2e+05 | png_file | 0.0448200 | 514.500 | 0.00901 | NA |
-| ggmeans_read | 2e+05 | plot_built_in_data_function | 0.0269900 | 975.200 | 15.17000 | TRUE |
-| ggmeans_read | 2e+05 | plot_built_by_small_function | 0.0024680 | 89.180 | 0.10340 | TRUE |
-| ggmeans_read | 2e+05 | plot_data_only_drawn_later | 0.0000277 | 1.000 | 0.00021 | TRUE |
-| ggpoints_write | 2e+05 | plot_built_in_data_function | 0.1092000 | 18.820 | 29.02000 | TRUE |
-| ggpoints_write | 2e+05 | plot_built_by_small_function | 0.0251200 | 4.331 | 8.26200 | TRUE |
-| ggpoints_write | 2e+05 | plot_data_only_drawn_later | 0.0058000 | 1.000 | 2.71100 | TRUE |
-| ggpoints_write | 2e+05 | png_file | 1.0740000 | 185.100 | 0.17850 | NA |
-| ggpoints_read | 2e+05 | plot_built_in_data_function | 0.0516100 | 34.740 | 29.02000 | TRUE |
-| ggpoints_read | 2e+05 | plot_built_by_small_function | 0.0072210 | 4.861 | 8.26200 | TRUE |
-| ggpoints_read | 2e+05 | plot_data_only_drawn_later | 0.0014860 | 1.000 | 2.71100 | TRUE |
+| lm_write | 2e+05 | as_fitted | 0.0388100 | 2.396 | 30.95000 | TRUE |
+| lm_write | 2e+05 | axe_env | 0.0252300 | 1.558 | 16.11000 | TRUE |
+| lm_write | 2e+05 | butcher | 0.0207000 | 1.278 | 14.82000 | TRUE |
+| lm_write | 2e+05 | clean_formula_env | 0.0231800 | 1.431 | 16.11000 | TRUE |
+| lm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0161900 | 1.000 | 9.36000 | TRUE |
+| lm_read | 2e+05 | as_fitted | 0.0242200 | 2.103 | 30.95000 | TRUE |
+| lm_read | 2e+05 | axe_env | 0.0151600 | 1.317 | 16.11000 | TRUE |
+| lm_read | 2e+05 | butcher | 0.0137500 | 1.195 | 14.82000 | TRUE |
+| lm_read | 2e+05 | clean_formula_env | 0.0149200 | 1.296 | 16.11000 | TRUE |
+| lm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0115100 | 1.000 | 9.36000 | TRUE |
+| glm_write | 2e+05 | as_fitted | 0.0567100 | 1.558 | 39.54000 | TRUE |
+| glm_write | 2e+05 | axe_env | 0.0614600 | 1.688 | 39.59000 | TRUE |
+| glm_write | 2e+05 | butcher | 0.0523600 | 1.438 | 31.65000 | TRUE |
+| glm_write | 2e+05 | clean_formula_env | 0.0364100 | 1.000 | 24.67000 | TRUE |
+| glm_write | 2e+05 | clean_formula_env_model_FALSE | 0.0366600 | 1.007 | 19.27000 | TRUE |
+| glm_read | 2e+05 | as_fitted | 0.0309100 | 1.634 | 39.54000 | TRUE |
+| glm_read | 2e+05 | axe_env | 0.0316900 | 1.675 | 39.59000 | TRUE |
+| glm_read | 2e+05 | butcher | 0.0277700 | 1.468 | 31.65000 | TRUE |
+| glm_read | 2e+05 | clean_formula_env | 0.0219100 | 1.158 | 24.67000 | TRUE |
+| glm_read | 2e+05 | clean_formula_env_model_FALSE | 0.0189200 | 1.000 | 19.27000 | TRUE |
+| ggmeans_write | 2e+05 | plot_built_in_data_function | 0.0390600 | 215.100 | 15.17000 | TRUE |
+| ggmeans_write | 2e+05 | plot_built_by_small_function | 0.0049960 | 27.520 | 0.10340 | TRUE |
+| ggmeans_write | 2e+05 | plot_data_only_drawn_later | 0.0001815 | 1.000 | 0.00021 | TRUE |
+| ggmeans_write | 2e+05 | png_file | 0.0478200 | 263.400 | 0.00901 | NA |
+| ggmeans_read | 2e+05 | plot_built_in_data_function | 0.0273700 | 268.600 | 15.17000 | TRUE |
+| ggmeans_read | 2e+05 | plot_built_by_small_function | 0.0027180 | 26.670 | 0.10340 | TRUE |
+| ggmeans_read | 2e+05 | plot_data_only_drawn_later | 0.0001019 | 1.000 | 0.00021 | TRUE |
+| ggpoints_write | 2e+05 | plot_built_in_data_function | 0.0767000 | 31.140 | 29.02000 | TRUE |
+| ggpoints_write | 2e+05 | plot_built_by_small_function | 0.0150200 | 6.096 | 8.26200 | TRUE |
+| ggpoints_write | 2e+05 | plot_data_only_drawn_later | 0.0024630 | 1.000 | 2.71100 | TRUE |
+| ggpoints_write | 2e+05 | png_file | 1.0090000 | 409.500 | 0.17850 | NA |
+| ggpoints_read | 2e+05 | plot_built_in_data_function | 0.0484200 | 34.060 | 29.02000 | TRUE |
+| ggpoints_read | 2e+05 | plot_built_by_small_function | 0.0065500 | 4.607 | 8.26200 | TRUE |
+| ggpoints_read | 2e+05 | plot_data_only_drawn_later | 0.0014220 | 1.000 | 2.71100 | TRUE |
 
 ## storage/plots.csv
 
-Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point() | 2.6500 | 17.450 | TRUE |
-| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point(shape = ".") | 0.7722 | 5.085 | FALSE |
-| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_bin2d(bins = 200) | 0.2702 | 1.779 | FALSE |
-| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point() on a sample of 20,000 | 0.1518 | 1.000 | FALSE |
+| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point() | 2.4870 | 17.020 | TRUE |
+| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point(shape = ".") | 0.6678 | 4.571 | FALSE |
+| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_bin2d(bins = 200) | 0.2791 | 1.910 | FALSE |
+| scatter plot of 500,000 points to a PNG file | 5e+05 | geom_point() on a sample of 20,000 | 0.1461 | 1.000 | FALSE |
 
 ## storage/storage_rss.csv
 
-Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | peak_rss_mb | net_rss_mb |
 |:---|---:|:---|---:|---:|
-| a_peak_rss_read | 2500000 | qs2_full@full.qs2 | 404.4 | 234.800 |
-| a_peak_rss_read | 2500000 | qs2_full_cols@full.qs2 | 404.3 | 234.800 |
-| a_peak_rss_read | 2500000 | qs2_full_cols_1t@full.qs2 | 303.9 | 134.300 |
-| a_peak_rss_read | 2500000 | np_full@rg122880_unsorted.parquet | 382.8 | 213.200 |
-| a_peak_rss_read | 2500000 | np_cols@rg122880_unsorted.parquet | 208.0 | 38.380 |
-| a_peak_rss_read | 2500000 | arrow_full@rg122880_unsorted.parquet | 559.9 | 390.300 |
-| a_peak_rss_read | 2500000 | arrow_cols@rg122880_unsorted.parquet | 267.2 | 97.610 |
-| a_peak_rss_read | 2500000 | duck_cols@rg122880_unsorted.parquet | 289.1 | 119.500 |
-| a_peak_rss_read | 2500000 | duck_cols_1t@rg122880_unsorted.parquet | 252.5 | 82.920 |
-| a_peak_rss_read | 2500000 | arrow_cols_1t@rg122880_unsorted.parquet | 262.5 | 92.920 |
-| a_peak_rss_read | 2500000 | arrow_filter@rg122880_unsorted.parquet | 439.6 | 270.000 |
-| a_peak_rss_read | 2500000 | duck_filter@rg122880_unsorted.parquet | 431.6 | 262.000 |
-| a_peak_rss_read | 2500000 | arrow_filter@rg122880_sorted.parquet | 200.7 | 31.110 |
-| a_peak_rss_read | 2500000 | duck_filter@rg122880_sorted.parquet | 205.2 | 35.660 |
-| a_peak_rss_read | 2500000 | np_full_filter@rg122880_sorted.parquet | 391.1 | 221.500 |
-| a_peak_rss_read | 2500000 | qs2_full_filter@full.qs2 | 414.3 | 244.700 |
-| b_peak_rss_read | 150000 | qs2_full@full.qs2 | 319.5 | 149.900 |
-| b_peak_rss_read | 150000 | qs2_full_cols@full.qs2 | 320.2 | 150.600 |
-| b_peak_rss_read | 150000 | qs2_full_cols_1t@full.qs2 | 203.9 | 34.270 |
-| b_peak_rss_read | 150000 | np_full@rg122880_unsorted.parquet | 324.7 | 155.100 |
-| b_peak_rss_read | 150000 | np_cols@rg122880_unsorted.parquet | 174.3 | 4.703 |
-| b_peak_rss_read | 150000 | arrow_full@rg122880_unsorted.parquet | 715.6 | 546.000 |
-| b_peak_rss_read | 150000 | arrow_cols@rg122880_unsorted.parquet | 176.8 | 7.172 |
-| b_peak_rss_read | 150000 | duck_cols@rg122880_unsorted.parquet | 190.8 | 21.170 |
-| b_peak_rss_read | 150000 | duck_cols_1t@rg122880_unsorted.parquet | 191.2 | 21.590 |
-| b_peak_rss_read | 150000 | arrow_cols_1t@rg122880_unsorted.parquet | 175.6 | 6.031 |
-| b_peak_rss_read | 150000 | arrow_filter@rg122880_unsorted.parquet | 602.0 | 432.400 |
-| b_peak_rss_read | 150000 | duck_filter@rg122880_unsorted.parquet | 247.5 | 77.920 |
-| b_peak_rss_read | 150000 | arrow_filter@rg122880_sorted.parquet | 540.9 | 371.300 |
-| b_peak_rss_read | 150000 | duck_filter@rg122880_sorted.parquet | 222.6 | 52.970 |
-| b_peak_rss_read | 150000 | np_full_filter@rg122880_sorted.parquet | 324.7 | 155.100 |
-| b_peak_rss_read | 150000 | qs2_full_filter@full.qs2 | 324.0 | 154.400 |
+| a_peak_rss_read | 2500000 | qs2_full@full.qs2 | 400.5 | 232.400 |
+| a_peak_rss_read | 2500000 | qs2_full_cols@full.qs2 | 403.1 | 235.000 |
+| a_peak_rss_read | 2500000 | qs2_full_cols_1t@full.qs2 | 303.9 | 135.700 |
+| a_peak_rss_read | 2500000 | np_full@rg122880_unsorted.parquet | 380.1 | 212.000 |
+| a_peak_rss_read | 2500000 | np_cols@rg122880_unsorted.parquet | 206.8 | 38.640 |
+| a_peak_rss_read | 2500000 | arrow_full@rg122880_unsorted.parquet | 516.1 | 348.000 |
+| a_peak_rss_read | 2500000 | arrow_cols@rg122880_unsorted.parquet | 239.3 | 71.140 |
+| a_peak_rss_read | 2500000 | duck_cols@rg122880_unsorted.parquet | 285.6 | 117.500 |
+| a_peak_rss_read | 2500000 | duck_cols_1t@rg122880_unsorted.parquet | 252.9 | 84.750 |
+| a_peak_rss_read | 2500000 | arrow_cols_1t@rg122880_unsorted.parquet | 244.2 | 76.080 |
+| a_peak_rss_read | 2500000 | arrow_filter@rg122880_unsorted.parquet | 440.3 | 272.200 |
+| a_peak_rss_read | 2500000 | duck_filter@rg122880_unsorted.parquet | 430.8 | 262.700 |
+| a_peak_rss_read | 2500000 | arrow_filter@rg122880_sorted.parquet | 196.8 | 28.690 |
+| a_peak_rss_read | 2500000 | duck_filter@rg122880_sorted.parquet | 204.1 | 35.970 |
+| a_peak_rss_read | 2500000 | np_full_filter@rg122880_sorted.parquet | 390.6 | 222.500 |
+| a_peak_rss_read | 2500000 | qs2_full_filter@full.qs2 | 414.3 | 246.100 |
+| b_peak_rss_read | 150000 | qs2_full@full.qs2 | 304.5 | 136.300 |
+| b_peak_rss_read | 150000 | qs2_full_cols@full.qs2 | 320.9 | 152.700 |
+| b_peak_rss_read | 150000 | qs2_full_cols_1t@full.qs2 | 202.8 | 34.560 |
+| b_peak_rss_read | 150000 | np_full@rg122880_unsorted.parquet | 323.2 | 155.000 |
+| b_peak_rss_read | 150000 | np_cols@rg122880_unsorted.parquet | 173.2 | 5.031 |
+| b_peak_rss_read | 150000 | arrow_full@rg122880_unsorted.parquet | 714.3 | 546.100 |
+| b_peak_rss_read | 150000 | arrow_cols@rg122880_unsorted.parquet | 174.0 | 5.781 |
+| b_peak_rss_read | 150000 | duck_cols@rg122880_unsorted.parquet | 190.0 | 21.770 |
+| b_peak_rss_read | 150000 | duck_cols_1t@rg122880_unsorted.parquet | 190.4 | 22.170 |
+| b_peak_rss_read | 150000 | arrow_cols_1t@rg122880_unsorted.parquet | 171.7 | 3.484 |
+| b_peak_rss_read | 150000 | arrow_filter@rg122880_unsorted.parquet | 599.5 | 431.300 |
+| b_peak_rss_read | 150000 | duck_filter@rg122880_unsorted.parquet | 246.5 | 78.280 |
+| b_peak_rss_read | 150000 | arrow_filter@rg122880_sorted.parquet | 541.1 | 372.900 |
+| b_peak_rss_read | 150000 | duck_filter@rg122880_sorted.parquet | 221.8 | 53.580 |
+| b_peak_rss_read | 150000 | np_full_filter@rg122880_sorted.parquet | 323.6 | 155.400 |
+| b_peak_rss_read | 150000 | qs2_full_filter@full.qs2 | 323.0 | 154.800 |
 
 ## storage/storage.csv
 
-Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-02, 2026-11-03, 2026-12-20).
+Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
-| a_numdf_write | 1.0e+07 | rds_gzip | 2.408e+01 | 90.860 | 407.70 | TRUE |
-| a_numdf_write | 1.0e+07 | rds_none | 4.333e-01 | 1.635 | 534.10 | TRUE |
-| a_numdf_write | 1.0e+07 | qs2_t1 | 1.228e+00 | 4.636 | 375.80 | TRUE |
-| a_numdf_write | 1.0e+07 | qs2_t4 | 3.953e-01 | 1.492 | 375.80 | TRUE |
-| a_numdf_write | 1.0e+07 | qs2_t1_l1 | 8.164e-01 | 3.081 | 386.10 | TRUE |
-| a_numdf_write | 1.0e+07 | qs2_t4_l1 | 2.650e-01 | 1.000 | 386.10 | TRUE |
-| a_numdf_write | 1.0e+07 | qd_t1 | 1.241e+00 | 4.684 | 376.00 | TRUE |
-| a_numdf_write | 1.0e+07 | qd_t4 | 4.001e-01 | 1.510 | 376.00 | TRUE |
-| a_numdf_write | 1.0e+07 | zap | 7.702e-01 | 2.907 | 362.40 | TRUE |
-| a_numdf_write | 1.0e+07 | np_snappy | 1.494e+00 | 5.639 | 487.90 | FALSE |
-| a_numdf_write | 1.0e+07 | np_zstd | 1.238e+00 | 4.671 | 509.20 | FALSE |
-| a_numdf_write | 1.0e+07 | arrow_snappy | 1.316e+00 | 4.968 | 516.70 | FALSE |
-| a_numdf_write | 1.0e+07 | arrow_zstd | 1.555e+00 | 5.868 | 462.90 | FALSE |
-| a_numdf_write | 1.0e+07 | duck_zstd | 1.929e+00 | 7.282 | 425.30 | TRUE |
-| a_numdf_read | 1.0e+07 | rds_gzip | 1.286e+00 | 8.872 | 407.70 | TRUE |
-| a_numdf_read | 1.0e+07 | rds_none | 3.622e-01 | 2.498 | 534.10 | TRUE |
-| a_numdf_read | 1.0e+07 | qs2_t1 | 4.365e-01 | 3.011 | 375.80 | TRUE |
-| a_numdf_read | 1.0e+07 | qs2_t4 | 1.566e-01 | 1.080 | 375.80 | TRUE |
-| a_numdf_read | 1.0e+07 | qs2_t1_l1 | 3.559e-01 | 2.455 | 386.10 | TRUE |
-| a_numdf_read | 1.0e+07 | qs2_t4_l1 | 1.449e-01 | 1.000 | 386.10 | TRUE |
-| a_numdf_read | 1.0e+07 | qd_t1 | 4.329e-01 | 2.986 | 376.00 | TRUE |
-| a_numdf_read | 1.0e+07 | qd_t4 | 1.610e-01 | 1.111 | 376.00 | TRUE |
-| a_numdf_read | 1.0e+07 | zap | 5.474e-01 | 3.777 | 362.40 | TRUE |
-| a_numdf_read | 1.0e+07 | np_snappy | 3.580e-01 | 2.470 | 487.90 | FALSE |
-| a_numdf_read | 1.0e+07 | np_zstd | 2.830e-01 | 1.952 | 509.20 | FALSE |
-| a_numdf_read | 1.0e+07 | arrow_snappy | 1.989e-01 | 1.373 | 516.70 | FALSE |
-| a_numdf_read | 1.0e+07 | arrow_zstd | 1.946e-01 | 1.342 | 462.90 | FALSE |
-| a_numdf_read | 1.0e+07 | duck_zstd | 8.228e-01 | 5.676 | 425.30 | TRUE |
-| a_numdf_write | 1.0e+07 | fst | NA | NA | NA | NA |
-| a_numdf_write | 1.0e+07 | fst_c0 | NA | NA | NA | NA |
-| b_chartbl_write | 1.0e+06 | rds_gzip | 1.911e+01 | 25.800 | 292.40 | TRUE |
-| b_chartbl_write | 1.0e+06 | rds_none | 8.033e-01 | 1.085 | 879.00 | TRUE |
-| b_chartbl_write | 1.0e+06 | qs2_t1 | 3.200e+00 | 4.320 | 251.00 | TRUE |
-| b_chartbl_write | 1.0e+06 | qs2_t4 | 9.001e-01 | 1.215 | 251.00 | TRUE |
-| b_chartbl_write | 1.0e+06 | qs2_t1_l1 | 2.558e+00 | 3.453 | 280.80 | TRUE |
-| b_chartbl_write | 1.0e+06 | qs2_t4_l1 | 7.407e-01 | 1.000 | 280.80 | TRUE |
-| b_chartbl_write | 1.0e+06 | qd_t1 | 3.152e+00 | 4.256 | 249.60 | TRUE |
-| b_chartbl_write | 1.0e+06 | qd_t4 | 8.675e-01 | 1.171 | 249.60 | TRUE |
-| b_chartbl_write | 1.0e+06 | qd_t1_noalt | 3.164e+00 | 4.271 | 249.60 | TRUE |
-| b_chartbl_write | 1.0e+06 | zap | 2.892e+00 | 3.904 | 225.10 | TRUE |
-| b_chartbl_write | 1.0e+06 | np_snappy | 2.270e+00 | 3.065 | 430.00 | FALSE |
-| b_chartbl_write | 1.0e+06 | np_zstd | 8.531e-01 | 1.152 | 865.80 | FALSE |
-| b_chartbl_write | 1.0e+06 | arrow_snappy | 2.525e+00 | 3.409 | 425.10 | TRUE |
-| b_chartbl_write | 1.0e+06 | arrow_zstd | 3.420e+00 | 4.618 | 282.00 | TRUE |
-| b_chartbl_write | 1.0e+06 | duck_zstd | 1.221e+00 | 1.648 | 56.33 | FALSE |
-| b_chartbl_read | 1.0e+06 | rds_gzip | 3.202e+00 | 6.103 | 292.40 | TRUE |
-| b_chartbl_read | 1.0e+06 | rds_none | 1.441e+00 | 2.747 | 879.00 | TRUE |
-| b_chartbl_read | 1.0e+06 | qs2_t1 | 1.858e+00 | 3.541 | 251.00 | TRUE |
-| b_chartbl_read | 1.0e+06 | qs2_t4 | 1.127e+00 | 2.147 | 251.00 | TRUE |
-| b_chartbl_read | 1.0e+06 | qs2_t1_l1 | 1.785e+00 | 3.402 | 280.80 | TRUE |
-| b_chartbl_read | 1.0e+06 | qs2_t4_l1 | 1.115e+00 | 2.125 | 280.80 | TRUE |
-| b_chartbl_read | 1.0e+06 | qd_t1 | 1.773e+00 | 3.380 | 249.60 | TRUE |
-| b_chartbl_read | 1.0e+06 | qd_t4 | 1.038e+00 | 1.979 | 249.60 | TRUE |
-| b_chartbl_read | 1.0e+06 | qd_t1_noalt | 1.879e+00 | 3.582 | 249.60 | TRUE |
-| b_chartbl_read | 1.0e+06 | zap | 1.982e+00 | 3.778 | 225.10 | TRUE |
-| b_chartbl_read | 1.0e+06 | np_snappy | 1.589e+00 | 3.029 | 430.00 | FALSE |
-| b_chartbl_read | 1.0e+06 | np_zstd | 1.367e+00 | 2.606 | 865.80 | FALSE |
-| b_chartbl_read | 1.0e+06 | arrow_snappy | 5.247e-01 | 1.000 | 425.10 | TRUE |
-| b_chartbl_read | 1.0e+06 | arrow_zstd | 9.617e-01 | 1.833 | 282.00 | TRUE |
-| b_chartbl_read | 1.0e+06 | duck_zstd | 1.566e+00 | 2.985 | 56.33 | FALSE |
-| b_chartbl_write | 1.0e+06 | fst | NA | NA | NA | NA |
-| b_chartbl_write | 1.0e+06 | fst_c0 | NA | NA | NA | NA |
-| c_listcol_write | 1.0e+05 | fst | NA | NA | NA | NA |
-| a_numdf_threads_write | 2.5e+06 | qs2_t1 | 2.990e-01 | 3.106 | 94.06 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | qs2_t4 | 9.626e-02 | 1.000 | 94.06 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | qd_t1 | 3.079e-01 | 3.199 | 94.09 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | qd_t4 | 9.857e-02 | 1.024 | 94.09 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | arrow_zstd | 4.153e-01 | 4.315 | 117.10 | FALSE |
-| a_numdf_threads_write | 2.5e+06 | arrow_zstd_1t | 4.161e-01 | 4.323 | 117.10 | FALSE |
-| a_numdf_threads_write | 2.5e+06 | duck_zstd | 5.047e-01 | 5.243 | 106.30 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | duck_zstd_1t | 4.796e-01 | 4.982 | 106.30 | TRUE |
-| a_numdf_threads_write | 2.5e+06 | np_zstd | 3.170e-01 | 3.293 | 127.30 | FALSE |
-| a_numdf_threads_read | 2.5e+06 | qs2_t1 | 1.024e-01 | 4.176 | 94.06 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | qs2_t4 | 3.863e-02 | 1.575 | 94.06 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | qd_t1 | 9.937e-02 | 4.053 | 94.09 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | qd_t4 | 3.876e-02 | 1.581 | 94.09 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | arrow_zstd | 2.452e-02 | 1.000 | 117.10 | FALSE |
-| a_numdf_threads_read | 2.5e+06 | arrow_zstd_1t | 1.205e-01 | 4.913 | 117.10 | FALSE |
-| a_numdf_threads_read | 2.5e+06 | duck_zstd | 1.492e-01 | 6.084 | 106.30 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | duck_zstd_1t | 1.712e-01 | 6.981 | 106.30 | TRUE |
-| a_numdf_threads_read | 2.5e+06 | np_zstd | 3.190e-02 | 1.301 | 127.30 | FALSE |
-| b_chartbl_threads_write | 1.5e+05 | qs2_t1 | 4.707e-01 | 3.704 | 37.78 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | qs2_t4 | 1.344e-01 | 1.058 | 37.78 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | qd_t1 | 4.780e-01 | 3.761 | 37.50 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | qd_t4 | 1.271e-01 | 1.000 | 37.50 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | arrow_zstd | 5.138e-01 | 4.043 | 42.59 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | arrow_zstd_1t | 5.008e-01 | 3.940 | 42.59 | TRUE |
-| b_chartbl_threads_write | 1.5e+05 | duck_zstd | 2.292e-01 | 1.804 | 12.82 | FALSE |
-| b_chartbl_threads_write | 1.5e+05 | duck_zstd_1t | 2.433e-01 | 1.915 | 12.82 | FALSE |
-| b_chartbl_threads_write | 1.5e+05 | np_zstd | 1.279e-01 | 1.006 | 129.90 | FALSE |
-| b_chartbl_threads_read | 1.5e+05 | qs2_t1 | 2.558e-01 | 3.004 | 37.78 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | qs2_t4 | 1.524e-01 | 1.789 | 37.78 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | qd_t1 | 2.692e-01 | 3.161 | 37.50 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | qd_t4 | 1.580e-01 | 1.856 | 37.50 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | arrow_zstd | 8.515e-02 | 1.000 | 42.59 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | arrow_zstd_1t | 9.340e-02 | 1.097 | 42.59 | TRUE |
-| b_chartbl_threads_read | 1.5e+05 | duck_zstd | 2.233e-01 | 2.622 | 12.82 | FALSE |
-| b_chartbl_threads_read | 1.5e+05 | duck_zstd_1t | 2.239e-01 | 2.630 | 12.82 | FALSE |
-| b_chartbl_threads_read | 1.5e+05 | np_zstd | 1.864e-01 | 2.189 | 129.90 | FALSE |
-| a_partial_cols | 2.5e+06 | qs2_full_then_subset | 4.030e-02 | 2.215 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | qs2_t1_full_then_subset | 1.088e-01 | 5.981 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | np_full_then_subset | 1.693e-01 | 9.305 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | np_col_select | 6.098e-02 | 3.351 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | arrow_col_select | 1.820e-02 | 1.000 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | arrow_col_select_1t | 3.075e-02 | 1.689 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | duck_select | 3.690e-02 | 2.027 | NA | TRUE |
-| a_partial_cols | 2.5e+06 | duck_select_1t | 3.692e-02 | 2.029 | NA | TRUE |
-| a_partial_filter_rg10000_unsorted | 2.5e+06 | arrow_open_dataset_filter | 4.390e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg10000_unsorted | 2.5e+06 | arrow_filter_1t | 1.739e-01 | 3.962 | NA | TRUE |
-| a_partial_filter_rg10000_unsorted | 2.5e+06 | duck_where | 1.418e-01 | 3.230 | NA | TRUE |
-| a_partial_filter_rg10000_unsorted | 2.5e+06 | duck_where_1t | 1.363e-01 | 3.104 | NA | TRUE |
-| a_partial_filter_rg10000_unsorted | 2.5e+06 | np_full_then_filter | 2.019e-01 | 4.600 | NA | TRUE |
-| a_partial_filter_rg10000_sorted | 2.5e+06 | arrow_open_dataset_filter | 1.142e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg10000_sorted | 2.5e+06 | arrow_filter_1t | 1.767e-02 | 1.547 | NA | TRUE |
-| a_partial_filter_rg10000_sorted | 2.5e+06 | duck_where | 1.665e-02 | 1.458 | NA | TRUE |
-| a_partial_filter_rg10000_sorted | 2.5e+06 | duck_where_1t | 1.649e-02 | 1.444 | NA | TRUE |
-| a_partial_filter_rg10000_sorted | 2.5e+06 | np_full_then_filter | 2.102e-01 | 18.410 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | arrow_open_dataset_filter | 3.384e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | arrow_filter_1t | 1.453e-01 | 4.293 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | duck_where | 1.300e-01 | 3.842 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | duck_where_1t | 1.238e-01 | 3.659 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | np_full_then_filter | 1.902e-01 | 5.620 | NA | TRUE |
-| a_partial_filter_rg122880_unsorted | 2.5e+06 | qs2_full_then_filter | 5.465e-02 | 1.615 | NA | TRUE |
-| a_partial_filter_rg122880_sorted | 2.5e+06 | arrow_open_dataset_filter | 1.046e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg122880_sorted | 2.5e+06 | arrow_filter_1t | 2.028e-02 | 1.940 | NA | TRUE |
-| a_partial_filter_rg122880_sorted | 2.5e+06 | duck_where | 1.710e-02 | 1.636 | NA | TRUE |
-| a_partial_filter_rg122880_sorted | 2.5e+06 | duck_where_1t | 1.612e-02 | 1.542 | NA | TRUE |
-| a_partial_filter_rg122880_sorted | 2.5e+06 | np_full_then_filter | 1.552e-01 | 14.850 | NA | TRUE |
-| a_partial_filter_rg1000000_unsorted | 2.5e+06 | arrow_open_dataset_filter | 3.165e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg1000000_unsorted | 2.5e+06 | arrow_filter_1t | 1.386e-01 | 4.380 | NA | TRUE |
-| a_partial_filter_rg1000000_unsorted | 2.5e+06 | duck_where | 1.339e-01 | 4.229 | NA | TRUE |
-| a_partial_filter_rg1000000_unsorted | 2.5e+06 | duck_where_1t | 1.326e-01 | 4.189 | NA | TRUE |
-| a_partial_filter_rg1000000_unsorted | 2.5e+06 | np_full_then_filter | 1.541e-01 | 4.870 | NA | TRUE |
-| a_partial_filter_rg1000000_sorted | 2.5e+06 | arrow_open_dataset_filter | 2.496e-02 | 1.000 | NA | TRUE |
-| a_partial_filter_rg1000000_sorted | 2.5e+06 | arrow_filter_1t | 6.292e-02 | 2.521 | NA | TRUE |
-| a_partial_filter_rg1000000_sorted | 2.5e+06 | duck_where | 5.981e-02 | 2.396 | NA | TRUE |
-| a_partial_filter_rg1000000_sorted | 2.5e+06 | duck_where_1t | 5.929e-02 | 2.375 | NA | TRUE |
-| a_partial_filter_rg1000000_sorted | 2.5e+06 | np_full_then_filter | 1.496e-01 | 5.992 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | qs2_full_then_subset | 1.676e-01 | 219.500 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | qs2_t1_full_then_subset | 2.733e-01 | 358.000 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | np_full_then_subset | 9.929e-02 | 130.000 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | np_col_select | 7.635e-04 | 1.000 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | arrow_col_select | 2.179e-03 | 2.854 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | arrow_col_select_1t | 7.318e-03 | 9.584 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | duck_select | 9.311e-03 | 12.190 | NA | TRUE |
-| b_partial_cols | 1.5e+05 | duck_select_1t | 9.591e-03 | 12.560 | NA | TRUE |
-| b_partial_filter_rg10000_unsorted | 1.5e+05 | arrow_open_dataset_filter | 2.597e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg10000_unsorted | 1.5e+05 | arrow_filter_1t | 9.371e-02 | 3.609 | NA | TRUE |
-| b_partial_filter_rg10000_unsorted | 1.5e+05 | duck_where | 1.136e-01 | 4.374 | NA | TRUE |
-| b_partial_filter_rg10000_unsorted | 1.5e+05 | duck_where_1t | 1.123e-01 | 4.324 | NA | TRUE |
-| b_partial_filter_rg10000_unsorted | 1.5e+05 | np_full_then_filter | 2.566e-01 | 9.881 | NA | TRUE |
-| b_partial_filter_rg10000_sorted | 1.5e+05 | arrow_open_dataset_filter | 1.362e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg10000_sorted | 1.5e+05 | arrow_filter_1t | 1.859e-02 | 1.365 | NA | TRUE |
-| b_partial_filter_rg10000_sorted | 1.5e+05 | duck_where | 1.899e-02 | 1.394 | NA | TRUE |
-| b_partial_filter_rg10000_sorted | 1.5e+05 | duck_where_1t | 1.866e-02 | 1.370 | NA | TRUE |
-| b_partial_filter_rg10000_sorted | 1.5e+05 | np_full_then_filter | 2.883e-01 | 21.180 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | arrow_open_dataset_filter | 3.839e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | arrow_filter_1t | 6.037e-02 | 1.573 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | duck_where | 4.769e-02 | 1.242 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | duck_where_1t | 4.953e-02 | 1.290 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | np_full_then_filter | 9.594e-02 | 2.499 | NA | TRUE |
-| b_partial_filter_rg122880_unsorted | 1.5e+05 | qs2_full_then_filter | 1.691e-01 | 4.403 | NA | TRUE |
-| b_partial_filter_rg122880_sorted | 1.5e+05 | arrow_open_dataset_filter | 3.735e-02 | 1.278 | NA | TRUE |
-| b_partial_filter_rg122880_sorted | 1.5e+05 | arrow_filter_1t | 4.724e-02 | 1.616 | NA | TRUE |
-| b_partial_filter_rg122880_sorted | 1.5e+05 | duck_where | 2.983e-02 | 1.021 | NA | TRUE |
-| b_partial_filter_rg122880_sorted | 1.5e+05 | duck_where_1t | 2.923e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg122880_sorted | 1.5e+05 | np_full_then_filter | 9.547e-02 | 3.266 | NA | TRUE |
-| b_partial_filter_rg1000000_unsorted | 1.5e+05 | arrow_open_dataset_filter | 4.447e-02 | 1.431 | NA | TRUE |
-| b_partial_filter_rg1000000_unsorted | 1.5e+05 | arrow_filter_1t | 5.313e-02 | 1.710 | NA | TRUE |
-| b_partial_filter_rg1000000_unsorted | 1.5e+05 | duck_where | 3.206e-02 | 1.032 | NA | TRUE |
-| b_partial_filter_rg1000000_unsorted | 1.5e+05 | duck_where_1t | 3.107e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg1000000_unsorted | 1.5e+05 | np_full_then_filter | 5.150e-02 | 1.658 | NA | TRUE |
-| b_partial_filter_rg1000000_sorted | 1.5e+05 | arrow_open_dataset_filter | 4.122e-02 | 1.394 | NA | TRUE |
-| b_partial_filter_rg1000000_sorted | 1.5e+05 | arrow_filter_1t | 5.234e-02 | 1.771 | NA | TRUE |
-| b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where | 2.974e-02 | 1.006 | NA | TRUE |
-| b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where_1t | 2.956e-02 | 1.000 | NA | TRUE |
-| b_partial_filter_rg1000000_sorted | 1.5e+05 | np_full_then_filter | 5.531e-02 | 1.871 | NA | TRUE |
-| c_listdf_write | 1.0e+05 | rds_gzip | 9.451e-01 | 13.380 | 11.29 | TRUE |
-| c_listdf_write | 1.0e+05 | rds_none | 2.455e-01 | 3.475 | 33.09 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t1 | 1.510e-01 | 2.137 | 10.38 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t4 | 8.452e-02 | 1.196 | 10.38 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t1_l1 | 1.370e-01 | 1.939 | 10.52 | TRUE |
-| c_listdf_write | 1.0e+05 | qs2_t4_l1 | 8.231e-02 | 1.165 | 10.52 | TRUE |
-| c_listdf_write | 1.0e+05 | qd_t1 | 1.066e-01 | 1.509 | 8.95 | TRUE |
-| c_listdf_write | 1.0e+05 | qd_t4 | 7.065e-02 | 1.000 | 8.95 | TRUE |
-| c_listdf_write | 1.0e+05 | zap | 5.300e-01 | 7.501 | 10.08 | TRUE |
-| c_listdf_write | 1.0e+05 | rws | 1.356e-01 | 1.919 | 8.34 | TRUE |
-| c_listdf_write | 1.0e+05 | rws_fast | 1.105e-01 | 1.564 | 10.14 | TRUE |
-| c_listdf_write | 1.0e+05 | rws_compact | 1.608e-01 | 2.276 | 8.34 | TRUE |
-| c_listdf_write | 1.0e+05 | rws_none | 7.752e-02 | 1.097 | 15.45 | TRUE |
-| c_listdf_read | 1.0e+05 | rds_gzip | 3.181e-01 | 7.442 | 11.29 | TRUE |
-| c_listdf_read | 1.0e+05 | rds_none | 4.586e-01 | 10.730 | 33.09 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t1 | 1.078e-01 | 2.522 | 10.38 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t4 | 3.306e-01 | 7.735 | 10.38 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t1_l1 | 1.025e-01 | 2.398 | 10.52 | TRUE |
-| c_listdf_read | 1.0e+05 | qs2_t4_l1 | 3.008e-01 | 7.038 | 10.52 | TRUE |
-| c_listdf_read | 1.0e+05 | qd_t1 | 7.368e-02 | 1.724 | 8.95 | TRUE |
-| c_listdf_read | 1.0e+05 | qd_t4 | 3.386e-01 | 7.924 | 8.95 | TRUE |
-| c_listdf_read | 1.0e+05 | zap | 4.355e-01 | 10.190 | 10.08 | TRUE |
-| c_listdf_read | 1.0e+05 | rws | 4.546e-02 | 1.064 | 8.34 | TRUE |
-| c_listdf_read | 1.0e+05 | rws_fast | 6.518e-02 | 1.525 | 10.14 | TRUE |
-| c_listdf_read | 1.0e+05 | rws_compact | 4.274e-02 | 1.000 | 8.34 | TRUE |
-| c_listdf_read | 1.0e+05 | rws_none | 5.564e-02 | 1.302 | 15.45 | TRUE |
-| c_listcol_write | 1.0e+05 | rds_gzip | 9.569e-01 | 10.820 | 11.29 | TRUE |
-| c_listcol_write | 1.0e+05 | rds_none | 2.487e-01 | 2.811 | 33.09 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t1 | 1.595e-01 | 1.803 | 10.38 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t4 | 9.035e-02 | 1.021 | 10.38 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t1_l1 | 1.392e-01 | 1.573 | 10.52 | TRUE |
-| c_listcol_write | 1.0e+05 | qs2_t4_l1 | 9.280e-02 | 1.049 | 10.52 | TRUE |
-| c_listcol_write | 1.0e+05 | qd_t1 | 1.213e-01 | 1.372 | 9.20 | TRUE |
-| c_listcol_write | 1.0e+05 | qd_t4 | 8.846e-02 | 1.000 | 9.20 | TRUE |
-| c_listcol_write | 1.0e+05 | zap | 5.232e-01 | 5.914 | 10.08 | TRUE |
-| c_listcol_write | 1.0e+05 | rws | 1.348e-01 | 1.524 | 8.34 | TRUE |
-| c_listcol_write | 1.0e+05 | rws_fast | 1.045e-01 | 1.182 | 10.14 | TRUE |
-| c_listcol_write | 1.0e+05 | rws_compact | 1.426e-01 | 1.612 | 8.34 | TRUE |
-| c_listcol_write | 1.0e+05 | rws_none | 9.039e-02 | 1.022 | 15.45 | TRUE |
-| c_listcol_write | 1.0e+05 | arrow_zstd | 1.970e-01 | 2.227 | 9.44 | FALSE |
-| c_listcol_write | 1.0e+05 | duck_zstd | 1.368e+00 | 15.470 | 8.99 | FALSE |
-| c_listcol_read | 1.0e+05 | rds_gzip | 3.349e-01 | 7.064 | 11.29 | TRUE |
-| c_listcol_read | 1.0e+05 | rds_none | 3.271e-01 | 6.899 | 33.09 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t1 | 3.360e-01 | 7.088 | 10.38 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t4 | 7.686e-02 | 1.621 | 10.38 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t1_l1 | 3.720e-01 | 7.846 | 10.52 | TRUE |
-| c_listcol_read | 1.0e+05 | qs2_t4_l1 | 8.155e-02 | 1.720 | 10.52 | TRUE |
-| c_listcol_read | 1.0e+05 | qd_t1 | 3.503e-01 | 7.388 | 9.20 | TRUE |
-| c_listcol_read | 1.0e+05 | qd_t4 | 8.564e-02 | 1.806 | 9.20 | TRUE |
-| c_listcol_read | 1.0e+05 | zap | 6.264e-01 | 13.210 | 10.08 | TRUE |
-| c_listcol_read | 1.0e+05 | rws | 1.526e-01 | 3.217 | 8.34 | TRUE |
-| c_listcol_read | 1.0e+05 | rws_fast | 4.756e-02 | 1.003 | 10.14 | TRUE |
-| c_listcol_read | 1.0e+05 | rws_compact | 4.741e-02 | 1.000 | 8.34 | TRUE |
-| c_listcol_read | 1.0e+05 | rws_none | 6.131e-02 | 1.293 | 15.45 | TRUE |
-| c_listcol_read | 1.0e+05 | arrow_zstd | 1.496e+00 | 31.550 | 9.44 | FALSE |
-| c_listcol_read | 1.0e+05 | duck_zstd | 2.940e-01 | 6.201 | 8.99 | FALSE |
+| a_numdf_write | 2.5e+06 | rds_gzip | 5.830e+00 | 112.900 | 101.90 | TRUE |
+| a_numdf_write | 2.5e+06 | rds_none | 9.974e-02 | 1.932 | 133.50 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t1 | 2.612e-01 | 5.058 | 94.06 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t4 | 8.984e-02 | 1.740 | 94.06 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t1_l1 | 1.683e-01 | 3.259 | 96.65 | TRUE |
+| a_numdf_write | 2.5e+06 | qs2_t4_l1 | 5.163e-02 | 1.000 | 96.65 | TRUE |
+| a_numdf_write | 2.5e+06 | qd_t1 | 2.833e-01 | 5.487 | 94.09 | TRUE |
+| a_numdf_write | 2.5e+06 | qd_t4 | 8.230e-02 | 1.594 | 94.09 | TRUE |
+| a_numdf_write | 2.5e+06 | zap | 1.773e-01 | 3.434 | 90.60 | TRUE |
+| a_numdf_write | 2.5e+06 | rws | 9.850e-02 | 1.908 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_fast | 9.403e-02 | 1.821 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_compact | 3.373e-01 | 6.533 | 88.11 | TRUE |
+| a_numdf_write | 2.5e+06 | rws_none | 5.699e-02 | 1.104 | 133.50 | TRUE |
+| a_numdf_write | 2.5e+06 | np_snappy | 3.194e-01 | 6.187 | 122.00 | FALSE |
+| a_numdf_write | 2.5e+06 | np_zstd | 2.633e-01 | 5.100 | 127.30 | FALSE |
+| a_numdf_write | 2.5e+06 | arrow_snappy | 3.122e-01 | 6.046 | 130.60 | FALSE |
+| a_numdf_write | 2.5e+06 | arrow_zstd | 3.724e-01 | 7.213 | 117.10 | FALSE |
+| a_numdf_write | 2.5e+06 | duck_zstd | 4.339e-01 | 8.404 | 106.30 | TRUE |
+| a_numdf_write | 2.5e+06 | arrow_zstd_1t | 3.883e-01 | 7.520 | 117.10 | FALSE |
+| a_numdf_write | 2.5e+06 | duck_zstd_1t | 4.339e-01 | 8.404 | 106.30 | TRUE |
+| a_numdf_read | 2.5e+06 | rds_gzip | 3.045e-01 | 16.420 | 101.90 | TRUE |
+| a_numdf_read | 2.5e+06 | rds_none | 8.442e-02 | 4.553 | 133.50 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t1 | 9.353e-02 | 5.045 | 94.06 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t4 | 3.784e-02 | 2.041 | 94.06 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t1_l1 | 8.143e-02 | 4.392 | 96.65 | TRUE |
+| a_numdf_read | 2.5e+06 | qs2_t4_l1 | 3.533e-02 | 1.906 | 96.65 | TRUE |
+| a_numdf_read | 2.5e+06 | qd_t1 | 9.270e-02 | 5.000 | 94.09 | TRUE |
+| a_numdf_read | 2.5e+06 | qd_t4 | 3.771e-02 | 2.034 | 94.09 | TRUE |
+| a_numdf_read | 2.5e+06 | zap | 9.256e-02 | 4.992 | 90.60 | TRUE |
+| a_numdf_read | 2.5e+06 | rws | 4.217e-02 | 2.275 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_fast | 4.255e-02 | 2.295 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_compact | 4.412e-02 | 2.380 | 88.11 | TRUE |
+| a_numdf_read | 2.5e+06 | rws_none | 2.614e-02 | 1.410 | 133.50 | TRUE |
+| a_numdf_read | 2.5e+06 | np_snappy | 5.601e-02 | 3.021 | 122.00 | FALSE |
+| a_numdf_read | 2.5e+06 | np_zstd | 3.293e-02 | 1.776 | 127.30 | FALSE |
+| a_numdf_read | 2.5e+06 | arrow_snappy | 1.854e-02 | 1.000 | 130.60 | FALSE |
+| a_numdf_read | 2.5e+06 | arrow_zstd | 2.288e-02 | 1.234 | 117.10 | FALSE |
+| a_numdf_read | 2.5e+06 | duck_zstd | 1.440e-01 | 7.766 | 106.30 | TRUE |
+| a_numdf_read | 2.5e+06 | arrow_zstd_1t | 1.130e-01 | 6.094 | 117.10 | FALSE |
+| a_numdf_read | 2.5e+06 | duck_zstd_1t | 1.424e-01 | 7.679 | 106.30 | TRUE |
+| b_chartbl_write | 1.0e+05 | rds_gzip | 1.772e+00 | 167.700 | 29.26 | TRUE |
+| b_chartbl_write | 1.0e+05 | rds_none | 7.058e-02 | 6.680 | 87.92 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t1 | 3.011e-01 | 28.490 | 25.18 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t4 | 8.384e-02 | 7.935 | 25.18 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t1_l1 | 2.421e-01 | 22.910 | 28.13 | TRUE |
+| b_chartbl_write | 1.0e+05 | qs2_t4_l1 | 7.214e-02 | 6.827 | 28.13 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t1 | 3.220e-01 | 30.470 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t4 | 8.270e-02 | 7.827 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | qd_t1_noalt | 2.928e-01 | 27.710 | 25.00 | TRUE |
+| b_chartbl_write | 1.0e+05 | zap | 2.926e-01 | 27.690 | 22.51 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws | 5.102e-02 | 4.829 | 6.46 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_fast | 4.913e-02 | 4.650 | 6.58 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_compact | 1.305e+00 | 123.500 | 5.58 | TRUE |
+| b_chartbl_write | 1.0e+05 | rws_none | 1.057e-02 | 1.000 | 19.42 | TRUE |
+| b_chartbl_write | 1.0e+05 | np_snappy | 1.802e-01 | 17.060 | 43.03 | FALSE |
+| b_chartbl_write | 1.0e+05 | np_zstd | 4.120e-02 | 3.899 | 86.60 | FALSE |
+| b_chartbl_write | 1.0e+05 | arrow_snappy | 2.141e-01 | 20.260 | 42.74 | TRUE |
+| b_chartbl_write | 1.0e+05 | arrow_zstd | 3.108e-01 | 29.410 | 28.40 | TRUE |
+| b_chartbl_write | 1.0e+05 | duck_zstd | 1.285e-01 | 12.160 | 6.19 | FALSE |
+| b_chartbl_write | 1.0e+05 | arrow_zstd_1t | 3.132e-01 | 29.640 | 28.40 | TRUE |
+| b_chartbl_write | 1.0e+05 | duck_zstd_1t | 1.258e-01 | 11.900 | 6.19 | FALSE |
+| b_chartbl_read | 1.0e+05 | rds_gzip | 2.797e-01 | 12.450 | 29.26 | TRUE |
+| b_chartbl_read | 1.0e+05 | rds_none | 1.181e-01 | 5.257 | 87.92 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t1 | 1.549e-01 | 6.895 | 25.18 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t4 | 9.912e-02 | 4.413 | 25.18 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t1_l1 | 1.618e-01 | 7.202 | 28.13 | TRUE |
+| b_chartbl_read | 1.0e+05 | qs2_t4_l1 | 9.522e-02 | 4.240 | 28.13 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t1 | 6.648e-02 | 2.960 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t4 | 2.246e-02 | 1.000 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | qd_t1_noalt | 1.502e-01 | 6.688 | 25.00 | TRUE |
+| b_chartbl_read | 1.0e+05 | zap | 1.976e-01 | 8.798 | 22.51 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws | 3.687e-02 | 1.642 | 6.46 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_fast | 3.833e-02 | 1.707 | 6.58 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_compact | 5.270e-02 | 2.347 | 5.58 | TRUE |
+| b_chartbl_read | 1.0e+05 | rws_none | 2.545e-02 | 1.133 | 19.42 | TRUE |
+| b_chartbl_read | 1.0e+05 | np_snappy | 1.460e-01 | 6.502 | 43.03 | FALSE |
+| b_chartbl_read | 1.0e+05 | np_zstd | 1.089e-01 | 4.851 | 86.60 | FALSE |
+| b_chartbl_read | 1.0e+05 | arrow_snappy | 3.368e-02 | 1.500 | 42.74 | TRUE |
+| b_chartbl_read | 1.0e+05 | arrow_zstd | 6.446e-02 | 2.870 | 28.40 | TRUE |
+| b_chartbl_read | 1.0e+05 | duck_zstd | 1.379e-01 | 6.138 | 6.19 | FALSE |
+| b_chartbl_read | 1.0e+05 | arrow_zstd_1t | 7.078e-02 | 3.152 | 28.40 | TRUE |
+| b_chartbl_read | 1.0e+05 | duck_zstd_1t | 1.334e-01 | 5.938 | 6.19 | FALSE |
+| c_listdf_write | 1.0e+05 | rds_gzip | 8.711e-01 | 14.000 | 11.29 | TRUE |
+| c_listdf_write | 1.0e+05 | rds_none | 2.293e-01 | 3.684 | 33.09 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t1 | 1.336e-01 | 2.146 | 10.38 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t4 | 7.652e-02 | 1.230 | 10.38 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t1_l1 | 1.202e-01 | 1.931 | 10.52 | TRUE |
+| c_listdf_write | 1.0e+05 | qs2_t4_l1 | 7.434e-02 | 1.195 | 10.52 | TRUE |
+| c_listdf_write | 1.0e+05 | qd_t1 | 8.847e-02 | 1.422 | 8.95 | TRUE |
+| c_listdf_write | 1.0e+05 | qd_t4 | 6.358e-02 | 1.022 | 8.95 | TRUE |
+| c_listdf_write | 1.0e+05 | zap | 4.871e-01 | 7.827 | 10.08 | TRUE |
+| c_listdf_write | 1.0e+05 | rws | 1.170e-01 | 1.880 | 8.34 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_fast | 9.267e-02 | 1.489 | 10.14 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_compact | 1.290e-01 | 2.073 | 8.34 | TRUE |
+| c_listdf_write | 1.0e+05 | rws_none | 6.223e-02 | 1.000 | 15.45 | TRUE |
+| c_listdf_read | 1.0e+05 | rds_gzip | 2.996e-01 | 9.024 | 11.29 | TRUE |
+| c_listdf_read | 1.0e+05 | rds_none | 2.362e-01 | 7.116 | 33.09 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t1 | 9.049e-02 | 2.726 | 10.38 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t4 | 7.321e-02 | 2.205 | 10.38 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t1_l1 | 8.931e-02 | 2.690 | 10.52 | TRUE |
+| c_listdf_read | 1.0e+05 | qs2_t4_l1 | 7.383e-02 | 2.224 | 10.52 | TRUE |
+| c_listdf_read | 1.0e+05 | qd_t1 | 7.145e-02 | 2.152 | 8.95 | TRUE |
+| c_listdf_read | 1.0e+05 | qd_t4 | 6.219e-02 | 1.873 | 8.95 | TRUE |
+| c_listdf_read | 1.0e+05 | zap | 1.742e-01 | 5.249 | 10.08 | TRUE |
+| c_listdf_read | 1.0e+05 | rws | 4.049e-02 | 1.220 | 8.34 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_fast | 4.320e-02 | 1.301 | 10.14 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_compact | 3.916e-02 | 1.180 | 8.34 | TRUE |
+| c_listdf_read | 1.0e+05 | rws_none | 3.320e-02 | 1.000 | 15.45 | TRUE |
+| c_listcol_write | 1.0e+05 | rds_gzip | 9.251e-01 | 14.310 | 11.29 | TRUE |
+| c_listcol_write | 1.0e+05 | rds_none | 2.302e-01 | 3.560 | 33.09 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t1 | 1.372e-01 | 2.121 | 10.38 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t4 | 7.729e-02 | 1.195 | 10.38 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t1_l1 | 1.229e-01 | 1.900 | 10.52 | TRUE |
+| c_listcol_write | 1.0e+05 | qs2_t4_l1 | 7.789e-02 | 1.205 | 10.52 | TRUE |
+| c_listcol_write | 1.0e+05 | qd_t1 | 9.252e-02 | 1.431 | 9.20 | TRUE |
+| c_listcol_write | 1.0e+05 | qd_t4 | 6.555e-02 | 1.014 | 9.20 | TRUE |
+| c_listcol_write | 1.0e+05 | zap | 4.884e-01 | 7.552 | 10.08 | TRUE |
+| c_listcol_write | 1.0e+05 | rws | 1.143e-01 | 1.767 | 8.34 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_fast | 9.562e-02 | 1.479 | 10.14 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_compact | 1.295e-01 | 2.003 | 8.34 | TRUE |
+| c_listcol_write | 1.0e+05 | rws_none | 6.466e-02 | 1.000 | 15.45 | TRUE |
+| c_listcol_write | 1.0e+05 | arrow_zstd | 1.688e-01 | 2.610 | 9.44 | FALSE |
+| c_listcol_write | 1.0e+05 | duck_zstd | 1.529e+00 | 23.640 | 8.99 | FALSE |
+| c_listcol_read | 1.0e+05 | rds_gzip | 2.965e-01 | 8.769 | 11.29 | TRUE |
+| c_listcol_read | 1.0e+05 | rds_none | 2.301e-01 | 6.806 | 33.09 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t1 | 9.075e-02 | 2.684 | 10.38 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t4 | 7.473e-02 | 2.210 | 10.38 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t1_l1 | 9.104e-02 | 2.693 | 10.52 | TRUE |
+| c_listcol_read | 1.0e+05 | qs2_t4_l1 | 7.418e-02 | 2.194 | 10.52 | TRUE |
+| c_listcol_read | 1.0e+05 | qd_t1 | 7.227e-02 | 2.137 | 9.20 | TRUE |
+| c_listcol_read | 1.0e+05 | qd_t4 | 6.172e-02 | 1.825 | 9.20 | TRUE |
+| c_listcol_read | 1.0e+05 | zap | 1.828e-01 | 5.405 | 10.08 | TRUE |
+| c_listcol_read | 1.0e+05 | rws | 3.994e-02 | 1.181 | 8.34 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_fast | 4.325e-02 | 1.279 | 10.14 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_compact | 3.979e-02 | 1.177 | 8.34 | TRUE |
+| c_listcol_read | 1.0e+05 | rws_none | 3.381e-02 | 1.000 | 15.45 | TRUE |
+| c_listcol_read | 1.0e+05 | arrow_zstd | 6.897e-01 | 20.400 | 9.44 | FALSE |
+| c_listcol_read | 1.0e+05 | duck_zstd | 2.689e-01 | 7.953 | 8.99 | FALSE |
 | c_listcol_write | 1.0e+05 | np_zstd | NA | NA | NA | NA |
-| d_matrix_write | 2.5e+07 | rds_gzip | 5.494e+00 | 109.400 | 183.10 | TRUE |
-| d_matrix_write | 2.5e+07 | rds_none | 1.583e-01 | 3.152 | 190.70 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t1 | 3.005e-01 | 5.983 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t4 | 1.337e-01 | 2.662 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t1_l1 | 2.950e-01 | 5.874 | 168.20 | TRUE |
-| d_matrix_write | 2.5e+07 | qs2_t4_l1 | 1.475e-01 | 2.937 | 168.20 | TRUE |
-| d_matrix_write | 2.5e+07 | qd_t1 | 3.450e-01 | 6.870 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | qd_t4 | 1.579e-01 | 3.145 | 168.10 | TRUE |
-| d_matrix_write | 2.5e+07 | zap | 4.091e-01 | 8.145 | 170.00 | TRUE |
-| d_matrix_write | 2.5e+07 | rws | 1.502e-01 | 2.991 | 168.30 | TRUE |
-| d_matrix_write | 2.5e+07 | rws_fast | 1.765e-01 | 3.514 | 168.30 | TRUE |
-| d_matrix_write | 2.5e+07 | rws_compact | 3.092e-01 | 6.157 | 168.30 | TRUE |
-| d_matrix_write | 2.5e+07 | rws_none | 5.022e-02 | 1.000 | 190.70 | TRUE |
-| d_matrix_write | 2.5e+07 | np_zstd_df | 1.252e+00 | 24.920 | 191.50 | FALSE |
-| d_matrix_write | 2.5e+07 | arrow_zstd_df | 1.199e+00 | 23.860 | 222.40 | FALSE |
-| d_matrix_read | 2.5e+07 | rds_gzip | 5.207e-01 | 13.180 | 183.10 | TRUE |
-| d_matrix_read | 2.5e+07 | rds_none | 1.253e-01 | 3.173 | 190.70 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t1 | 1.006e-01 | 2.548 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t4 | 4.682e-02 | 1.185 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t1_l1 | 1.003e-01 | 2.539 | 168.20 | TRUE |
-| d_matrix_read | 2.5e+07 | qs2_t4_l1 | 5.020e-02 | 1.271 | 168.20 | TRUE |
-| d_matrix_read | 2.5e+07 | qd_t1 | 9.566e-02 | 2.422 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | qd_t4 | 5.223e-02 | 1.322 | 168.10 | TRUE |
-| d_matrix_read | 2.5e+07 | zap | 1.442e-01 | 3.652 | 170.00 | TRUE |
-| d_matrix_read | 2.5e+07 | rws | 7.573e-02 | 1.917 | 168.30 | TRUE |
-| d_matrix_read | 2.5e+07 | rws_fast | 7.444e-02 | 1.885 | 168.30 | TRUE |
-| d_matrix_read | 2.5e+07 | rws_compact | 7.552e-02 | 1.912 | 168.30 | TRUE |
-| d_matrix_read | 2.5e+07 | rws_none | 3.950e-02 | 1.000 | 190.70 | TRUE |
-| d_matrix_read | 2.5e+07 | np_zstd_df | 1.285e-01 | 3.253 | 191.50 | FALSE |
-| d_matrix_read | 2.5e+07 | arrow_zstd_df | 4.054e-01 | 10.260 | 222.40 | FALSE |
-| e_model_write | 1.0e+00 | rds_gzip | 3.080e+00 | 46.050 | 94.69 | TRUE |
-| e_model_write | 1.0e+00 | rds_none | 1.508e-01 | 2.255 | 114.40 | TRUE |
-| e_model_write | 1.0e+00 | qs2_t1 | 1.646e-01 | 2.461 | 86.72 | TRUE |
-| e_model_write | 1.0e+00 | qs2_t4 | 6.688e-02 | 1.000 | 86.72 | TRUE |
-| e_model_write | 1.0e+00 | qd_t1 | 1.250e-01 | 1.868 | 33.77 | FALSE |
-| e_model_write | 1.0e+00 | zap | 1.605e-01 | 2.400 | 87.62 | TRUE |
-| e_model_write | 1.0e+00 | rws | 1.301e-01 | 1.946 | 39.94 | TRUE |
-| e_model_read | 1.0e+00 | rds_gzip | 3.433e-01 | 16.070 | 94.69 | TRUE |
-| e_model_read | 1.0e+00 | rds_none | 1.422e-01 | 6.655 | 114.40 | TRUE |
-| e_model_read | 1.0e+00 | qs2_t1 | 8.186e-02 | 3.832 | 86.72 | TRUE |
-| e_model_read | 1.0e+00 | qs2_t4 | 3.752e-02 | 1.756 | 86.72 | TRUE |
-| e_model_read | 1.0e+00 | qd_t1 | 8.076e-02 | 3.780 | 33.77 | FALSE |
-| e_model_read | 1.0e+00 | zap | 1.009e-01 | 4.723 | 87.62 | TRUE |
-| e_model_read | 1.0e+00 | rws | 2.136e-02 | 1.000 | 39.94 | TRUE |
+| d_matrix_write | 2.5e+07 | rds_gzip | 4.926e+00 | 114.700 | 183.10 | TRUE |
+| d_matrix_write | 2.5e+07 | rds_none | 1.346e-01 | 3.135 | 190.70 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t1 | 1.430e-01 | 3.330 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t4 | 5.970e-02 | 1.390 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t1_l1 | 1.317e-01 | 3.066 | 168.20 | TRUE |
+| d_matrix_write | 2.5e+07 | qs2_t4_l1 | 5.958e-02 | 1.387 | 168.20 | TRUE |
+| d_matrix_write | 2.5e+07 | qd_t1 | 1.823e-01 | 4.243 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | qd_t4 | 5.919e-02 | 1.378 | 168.10 | TRUE |
+| d_matrix_write | 2.5e+07 | zap | 1.826e-01 | 4.251 | 170.00 | TRUE |
+| d_matrix_write | 2.5e+07 | rws | 1.565e-01 | 3.644 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_fast | 1.472e-01 | 3.426 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_compact | 2.973e-01 | 6.921 | 168.30 | TRUE |
+| d_matrix_write | 2.5e+07 | rws_none | 4.295e-02 | 1.000 | 190.70 | TRUE |
+| d_matrix_write | 2.5e+07 | np_zstd_df | 1.022e+00 | 23.800 | 191.50 | FALSE |
+| d_matrix_write | 2.5e+07 | arrow_zstd_df | 1.061e+00 | 24.700 | 222.40 | FALSE |
+| d_matrix_read | 2.5e+07 | rds_gzip | 5.013e-01 | 12.480 | 183.10 | TRUE |
+| d_matrix_read | 2.5e+07 | rds_none | 1.133e-01 | 2.821 | 190.70 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t1 | 8.662e-02 | 2.157 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t4 | 4.324e-02 | 1.077 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t1_l1 | 8.995e-02 | 2.240 | 168.20 | TRUE |
+| d_matrix_read | 2.5e+07 | qs2_t4_l1 | 4.434e-02 | 1.104 | 168.20 | TRUE |
+| d_matrix_read | 2.5e+07 | qd_t1 | 8.702e-02 | 2.167 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | qd_t4 | 4.371e-02 | 1.088 | 168.10 | TRUE |
+| d_matrix_read | 2.5e+07 | zap | 1.342e-01 | 3.342 | 170.00 | TRUE |
+| d_matrix_read | 2.5e+07 | rws | 7.132e-02 | 1.776 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_fast | 7.085e-02 | 1.764 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_compact | 7.337e-02 | 1.827 | 168.30 | TRUE |
+| d_matrix_read | 2.5e+07 | rws_none | 4.016e-02 | 1.000 | 190.70 | TRUE |
+| d_matrix_read | 2.5e+07 | np_zstd_df | 1.155e-01 | 2.875 | 191.50 | FALSE |
+| d_matrix_read | 2.5e+07 | arrow_zstd_df | 3.805e-01 | 9.473 | 222.40 | FALSE |
+| e_model_write | 1.0e+00 | rds_gzip | 3.468e+00 | 41.070 | 94.69 | TRUE |
+| e_model_write | 1.0e+00 | rds_none | 4.153e-01 | 4.918 | 114.40 | TRUE |
+| e_model_write | 1.0e+00 | qs2_t1 | 2.494e-01 | 2.953 | 86.72 | TRUE |
+| e_model_write | 1.0e+00 | qs2_t4 | 1.273e-01 | 1.508 | 86.72 | TRUE |
+| e_model_write | 1.0e+00 | qd_t1 | 8.444e-02 | 1.000 | 33.77 | FALSE |
+| e_model_write | 1.0e+00 | zap | 3.688e-01 | 4.368 | 88.86 | TRUE |
+| e_model_write | 1.0e+00 | rws | 1.602e-01 | 1.898 | 40.48 | TRUE |
+| e_model_read | 1.0e+00 | rds_gzip | 7.092e-01 | 17.550 | 94.69 | TRUE |
+| e_model_read | 1.0e+00 | rds_none | 4.610e-01 | 11.410 | 114.40 | TRUE |
+| e_model_read | 1.0e+00 | qs2_t1 | 2.099e-01 | 5.193 | 86.72 | TRUE |
+| e_model_read | 1.0e+00 | qs2_t4 | 1.514e-01 | 3.748 | 86.72 | TRUE |
+| e_model_read | 1.0e+00 | qd_t1 | 4.041e-02 | 1.000 | 33.77 | FALSE |
+| e_model_read | 1.0e+00 | zap | 2.421e-01 | 5.991 | 88.86 | TRUE |
+| e_model_read | 1.0e+00 | rws | 6.565e-02 | 1.625 | 40.48 | TRUE |
 | e_model_write | 1.0e+00 | np_zstd | NA | NA | NA | NA |
 | e_model_write | 1.0e+00 | arrow_zstd | NA | NA | NA | NA |
-| f_shared10_write | 1.0e+06 | rds_none | 2.035e-01 | 30.520 | 267.00 | TRUE |
-| f_shared10_write | 1.0e+06 | qs2_t1 | 3.643e-01 | 54.640 | 210.40 | TRUE |
-| f_shared10_write | 1.0e+06 | qs2_t4 | 1.549e-01 | 23.230 | 210.40 | TRUE |
-| f_shared10_write | 1.0e+06 | qd_t1 | 3.398e-01 | 50.960 | 209.70 | TRUE |
-| f_shared10_write | 1.0e+06 | zap | 3.519e-01 | 52.780 | 213.00 | TRUE |
-| f_shared10_write | 1.0e+06 | rws | 2.031e-02 | 3.046 | 21.00 | TRUE |
-| f_shared10_write | 1.0e+06 | rws_fast | 1.976e-02 | 2.964 | 21.00 | TRUE |
-| f_shared10_write | 1.0e+06 | rws_none | 6.667e-03 | 1.000 | 26.70 | TRUE |
-| f_shared10_read | 1.0e+06 | rds_none | 2.342e-01 | 20.290 | 267.00 | TRUE |
-| f_shared10_read | 1.0e+06 | qs2_t1 | 1.731e-01 | 15.000 | 210.40 | TRUE |
-| f_shared10_read | 1.0e+06 | qs2_t4 | 8.183e-02 | 7.090 | 210.40 | TRUE |
-| f_shared10_read | 1.0e+06 | qd_t1 | 2.170e-01 | 18.800 | 209.70 | TRUE |
-| f_shared10_read | 1.0e+06 | zap | 2.849e-01 | 24.690 | 213.00 | TRUE |
-| f_shared10_read | 1.0e+06 | rws | 2.902e-02 | 2.515 | 21.00 | TRUE |
-| f_shared10_read | 1.0e+06 | rws_fast | 3.088e-02 | 2.675 | 21.00 | TRUE |
-| f_shared10_read | 1.0e+06 | rws_none | 1.154e-02 | 1.000 | 26.70 | TRUE |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 3.698e-01 | 1.000 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 3.785e-01 | 1.024 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 4.680e-01 | 1.266 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 4.682e-01 | 1.267 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 3.697e-01 | 1.000 | NA | NA |
-| a_numdf_write | 2.5e+06 | rds_gzip | 6.164e+00 | 224.900 | 101.90 | TRUE |
-| a_numdf_write | 2.5e+06 | rds_none | 1.031e-01 | 3.763 | 133.50 | TRUE |
-| a_numdf_write | 2.5e+06 | qs2_t1 | 3.171e-01 | 11.570 | 94.06 | TRUE |
-| a_numdf_write | 2.5e+06 | qs2_t4 | 1.075e-01 | 3.922 | 94.06 | TRUE |
-| a_numdf_write | 2.5e+06 | qs2_t1_l1 | 2.103e-01 | 7.675 | 96.65 | TRUE |
-| a_numdf_write | 2.5e+06 | qs2_t4_l1 | 7.477e-02 | 2.728 | 96.65 | TRUE |
-| a_numdf_write | 2.5e+06 | qd_t1 | 3.244e-01 | 11.840 | 94.09 | TRUE |
-| a_numdf_write | 2.5e+06 | qd_t4 | 1.065e-01 | 3.886 | 94.09 | TRUE |
-| a_numdf_write | 2.5e+06 | zap | 1.957e-01 | 7.143 | 90.60 | TRUE |
-| a_numdf_write | 2.5e+06 | rws | 8.701e-02 | 3.175 | 88.11 | TRUE |
-| a_numdf_write | 2.5e+06 | rws_fast | 8.514e-02 | 3.107 | 88.11 | TRUE |
-| a_numdf_write | 2.5e+06 | rws_compact | 3.365e-01 | 12.280 | 88.11 | TRUE |
-| a_numdf_write | 2.5e+06 | rws_none | 2.740e-02 | 1.000 | 133.50 | TRUE |
-| a_numdf_write | 2.5e+06 | np_snappy | 3.942e-01 | 14.380 | 122.00 | FALSE |
-| a_numdf_write | 2.5e+06 | np_zstd | 3.316e-01 | 12.100 | 127.30 | FALSE |
-| a_numdf_write | 2.5e+06 | arrow_snappy | 3.507e-01 | 12.800 | 130.60 | FALSE |
-| a_numdf_write | 2.5e+06 | arrow_zstd | 4.286e-01 | 15.640 | 117.10 | FALSE |
-| a_numdf_write | 2.5e+06 | duck_zstd | 5.007e-01 | 18.270 | 106.30 | TRUE |
-| a_numdf_write | 2.5e+06 | arrow_zstd_1t | 4.334e-01 | 15.820 | 117.10 | FALSE |
-| a_numdf_write | 2.5e+06 | duck_zstd_1t | 4.944e-01 | 18.040 | 106.30 | TRUE |
-| a_numdf_read | 2.5e+06 | rds_gzip | 3.283e-01 | 15.840 | 101.90 | TRUE |
-| a_numdf_read | 2.5e+06 | rds_none | 8.935e-02 | 4.312 | 133.50 | TRUE |
-| a_numdf_read | 2.5e+06 | qs2_t1 | 1.067e-01 | 5.151 | 94.06 | TRUE |
-| a_numdf_read | 2.5e+06 | qs2_t4 | 4.065e-02 | 1.961 | 94.06 | TRUE |
-| a_numdf_read | 2.5e+06 | qs2_t1_l1 | 9.323e-02 | 4.499 | 96.65 | TRUE |
-| a_numdf_read | 2.5e+06 | qs2_t4_l1 | 3.627e-02 | 1.750 | 96.65 | TRUE |
-| a_numdf_read | 2.5e+06 | qd_t1 | 1.110e-01 | 5.356 | 94.09 | TRUE |
-| a_numdf_read | 2.5e+06 | qd_t4 | 4.164e-02 | 2.009 | 94.09 | TRUE |
-| a_numdf_read | 2.5e+06 | zap | 9.626e-02 | 4.645 | 90.60 | TRUE |
-| a_numdf_read | 2.5e+06 | rws | 4.841e-02 | 2.336 | 88.11 | TRUE |
-| a_numdf_read | 2.5e+06 | rws_fast | 4.874e-02 | 2.352 | 88.11 | TRUE |
-| a_numdf_read | 2.5e+06 | rws_compact | 4.673e-02 | 2.255 | 88.11 | TRUE |
-| a_numdf_read | 2.5e+06 | rws_none | 2.740e-02 | 1.322 | 133.50 | TRUE |
-| a_numdf_read | 2.5e+06 | np_snappy | 5.879e-02 | 2.837 | 122.00 | FALSE |
-| a_numdf_read | 2.5e+06 | np_zstd | 3.451e-02 | 1.665 | 127.30 | FALSE |
-| a_numdf_read | 2.5e+06 | arrow_snappy | 2.072e-02 | 1.000 | 130.60 | FALSE |
-| a_numdf_read | 2.5e+06 | arrow_zstd | 2.597e-02 | 1.253 | 117.10 | FALSE |
-| a_numdf_read | 2.5e+06 | duck_zstd | 1.618e-01 | 7.808 | 106.30 | TRUE |
-| a_numdf_read | 2.5e+06 | arrow_zstd_1t | 1.202e-01 | 5.798 | 117.10 | FALSE |
-| a_numdf_read | 2.5e+06 | duck_zstd_1t | 1.603e-01 | 7.736 | 106.30 | TRUE |
-| b_chartbl_write | 1.0e+05 | rds_gzip | 1.930e+00 | 160.200 | 29.26 | TRUE |
-| b_chartbl_write | 1.0e+05 | rds_none | 8.656e-02 | 7.185 | 87.92 | TRUE |
-| b_chartbl_write | 1.0e+05 | qs2_t1 | 3.428e-01 | 28.460 | 25.18 | TRUE |
-| b_chartbl_write | 1.0e+05 | qs2_t4 | 1.107e-01 | 9.191 | 25.18 | TRUE |
-| b_chartbl_write | 1.0e+05 | qs2_t1_l1 | 2.612e-01 | 21.680 | 28.13 | TRUE |
-| b_chartbl_write | 1.0e+05 | qs2_t4_l1 | 7.853e-02 | 6.518 | 28.13 | TRUE |
-| b_chartbl_write | 1.0e+05 | qd_t1 | 3.296e-01 | 27.360 | 25.00 | TRUE |
-| b_chartbl_write | 1.0e+05 | qd_t4 | 9.152e-02 | 7.597 | 25.00 | TRUE |
-| b_chartbl_write | 1.0e+05 | qd_t1_noalt | 3.357e-01 | 27.860 | 25.00 | TRUE |
-| b_chartbl_write | 1.0e+05 | zap | 3.461e-01 | 28.730 | 22.51 | TRUE |
-| b_chartbl_write | 1.0e+05 | rws | 5.945e-02 | 4.935 | 6.46 | TRUE |
-| b_chartbl_write | 1.0e+05 | rws_fast | 5.376e-02 | 4.463 | 6.58 | TRUE |
-| b_chartbl_write | 1.0e+05 | rws_compact | 1.423e+00 | 118.100 | 5.58 | TRUE |
-| b_chartbl_write | 1.0e+05 | rws_none | 1.205e-02 | 1.000 | 19.42 | TRUE |
-| b_chartbl_write | 1.0e+05 | np_snappy | 2.309e-01 | 19.170 | 43.03 | FALSE |
-| b_chartbl_write | 1.0e+05 | np_zstd | 8.866e-02 | 7.359 | 86.60 | FALSE |
-| b_chartbl_write | 1.0e+05 | arrow_snappy | 2.730e-01 | 22.660 | 42.74 | TRUE |
-| b_chartbl_write | 1.0e+05 | arrow_zstd | 3.606e-01 | 29.930 | 28.40 | TRUE |
-| b_chartbl_write | 1.0e+05 | duck_zstd | 1.632e-01 | 13.540 | 6.19 | FALSE |
-| b_chartbl_write | 1.0e+05 | arrow_zstd_1t | 3.657e-01 | 30.350 | 28.40 | TRUE |
-| b_chartbl_write | 1.0e+05 | duck_zstd_1t | 1.637e-01 | 13.590 | 6.19 | FALSE |
-| b_chartbl_read | 1.0e+05 | rds_gzip | 3.171e-01 | 11.160 | 29.26 | TRUE |
-| b_chartbl_read | 1.0e+05 | rds_none | 1.364e-01 | 4.800 | 87.92 | TRUE |
-| b_chartbl_read | 1.0e+05 | qs2_t1 | 1.876e-01 | 6.604 | 25.18 | TRUE |
-| b_chartbl_read | 1.0e+05 | qs2_t4 | 1.079e-01 | 3.797 | 25.18 | TRUE |
-| b_chartbl_read | 1.0e+05 | qs2_t1_l1 | 1.751e-01 | 6.162 | 28.13 | TRUE |
-| b_chartbl_read | 1.0e+05 | qs2_t4_l1 | 1.053e-01 | 3.708 | 28.13 | TRUE |
-| b_chartbl_read | 1.0e+05 | qd_t1 | 1.739e-01 | 6.120 | 25.00 | TRUE |
-| b_chartbl_read | 1.0e+05 | qd_t4 | 1.051e-01 | 3.700 | 25.00 | TRUE |
-| b_chartbl_read | 1.0e+05 | qd_t1_noalt | 1.759e-01 | 6.193 | 25.00 | TRUE |
-| b_chartbl_read | 1.0e+05 | zap | 1.991e-01 | 7.009 | 22.51 | TRUE |
-| b_chartbl_read | 1.0e+05 | rws | 4.007e-02 | 1.410 | 6.46 | TRUE |
-| b_chartbl_read | 1.0e+05 | rws_fast | 3.881e-02 | 1.366 | 6.58 | TRUE |
-| b_chartbl_read | 1.0e+05 | rws_compact | 5.517e-02 | 1.942 | 5.58 | TRUE |
-| b_chartbl_read | 1.0e+05 | rws_none | 2.841e-02 | 1.000 | 19.42 | TRUE |
-| b_chartbl_read | 1.0e+05 | np_snappy | 1.622e-01 | 5.709 | 43.03 | FALSE |
-| b_chartbl_read | 1.0e+05 | np_zstd | 1.208e-01 | 4.253 | 86.60 | FALSE |
-| b_chartbl_read | 1.0e+05 | arrow_snappy | 4.130e-02 | 1.454 | 42.74 | TRUE |
-| b_chartbl_read | 1.0e+05 | arrow_zstd | 6.049e-02 | 2.129 | 28.40 | TRUE |
-| b_chartbl_read | 1.0e+05 | duck_zstd | 1.534e-01 | 5.400 | 6.19 | FALSE |
-| b_chartbl_read | 1.0e+05 | arrow_zstd_1t | 6.285e-02 | 2.212 | 28.40 | TRUE |
-| b_chartbl_read | 1.0e+05 | duck_zstd_1t | 1.469e-01 | 5.170 | 6.19 | FALSE |
+| f_shared10_write | 1.0e+06 | rds_none | 2.059e-01 | 17.050 | 267.00 | TRUE |
+| f_shared10_write | 1.0e+06 | qs2_t1 | 2.553e-01 | 21.140 | 210.40 | TRUE |
+| f_shared10_write | 1.0e+06 | qs2_t4 | 7.801e-02 | 6.460 | 210.40 | TRUE |
+| f_shared10_write | 1.0e+06 | qd_t1 | 2.290e-01 | 18.960 | 209.70 | TRUE |
+| f_shared10_write | 1.0e+06 | zap | 3.988e-01 | 33.020 | 213.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws | 2.029e-02 | 1.680 | 21.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws_fast | 1.956e-02 | 1.620 | 21.00 | TRUE |
+| f_shared10_write | 1.0e+06 | rws_none | 1.208e-02 | 1.000 | 26.70 | TRUE |
+| f_shared10_read | 1.0e+06 | rds_none | 1.681e-01 | 31.730 | 267.00 | TRUE |
+| f_shared10_read | 1.0e+06 | qs2_t1 | 1.251e-01 | 23.610 | 210.40 | TRUE |
+| f_shared10_read | 1.0e+06 | qs2_t4 | 5.647e-02 | 10.660 | 210.40 | TRUE |
+| f_shared10_read | 1.0e+06 | qd_t1 | 1.138e-01 | 21.480 | 209.70 | TRUE |
+| f_shared10_read | 1.0e+06 | zap | 2.040e-01 | 38.500 | 213.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws | 1.026e-02 | 1.937 | 21.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws_fast | 1.046e-02 | 1.973 | 21.00 | TRUE |
+| f_shared10_read | 1.0e+06 | rws_none | 5.298e-03 | 1.000 | 26.70 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | qs2_t1 | 2.677e-01 | 3.452 | 94.06 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | qs2_t4 | 7.868e-02 | 1.014 | 94.06 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | qd_t1 | 2.730e-01 | 3.520 | 94.09 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | qd_t4 | 7.756e-02 | 1.000 | 94.09 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | arrow_zstd | 3.845e-01 | 4.957 | 117.10 | FALSE |
+| a_numdf_threads_write | 2.5e+06 | arrow_zstd_1t | 3.951e-01 | 5.094 | 117.10 | FALSE |
+| a_numdf_threads_write | 2.5e+06 | duck_zstd | 4.356e-01 | 5.616 | 106.30 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | duck_zstd_1t | 4.381e-01 | 5.648 | 106.30 | TRUE |
+| a_numdf_threads_write | 2.5e+06 | np_zstd | 2.600e-01 | 3.352 | 127.30 | FALSE |
+| a_numdf_threads_read | 2.5e+06 | qs2_t1 | 9.343e-02 | 3.753 | 94.06 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | qs2_t4 | 3.963e-02 | 1.592 | 94.06 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | qd_t1 | 9.320e-02 | 3.744 | 94.09 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | qd_t4 | 3.772e-02 | 1.515 | 94.09 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | arrow_zstd | 2.489e-02 | 1.000 | 117.10 | FALSE |
+| a_numdf_threads_read | 2.5e+06 | arrow_zstd_1t | 1.140e-01 | 4.578 | 117.10 | FALSE |
+| a_numdf_threads_read | 2.5e+06 | duck_zstd | 1.430e-01 | 5.743 | 106.30 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | duck_zstd_1t | 1.449e-01 | 5.820 | 106.30 | TRUE |
+| a_numdf_threads_read | 2.5e+06 | np_zstd | 3.197e-02 | 1.284 | 127.30 | FALSE |
+| b_chartbl_threads_write | 1.5e+05 | qs2_t1 | 4.552e-01 | 6.980 | 37.78 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | qs2_t4 | 1.255e-01 | 1.924 | 37.78 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | qd_t1 | 4.452e-01 | 6.826 | 37.50 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | qd_t4 | 1.271e-01 | 1.949 | 37.50 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | arrow_zstd | 4.708e-01 | 7.219 | 42.59 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | arrow_zstd_1t | 4.822e-01 | 7.394 | 42.59 | TRUE |
+| b_chartbl_threads_write | 1.5e+05 | duck_zstd | 2.124e-01 | 3.258 | 12.82 | FALSE |
+| b_chartbl_threads_write | 1.5e+05 | duck_zstd_1t | 2.195e-01 | 3.366 | 12.82 | FALSE |
+| b_chartbl_threads_write | 1.5e+05 | np_zstd | 6.521e-02 | 1.000 | 129.90 | FALSE |
+| b_chartbl_threads_read | 1.5e+05 | qs2_t1 | 2.397e-01 | 7.166 | 37.78 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | qs2_t4 | 1.471e-01 | 4.396 | 37.78 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | qd_t1 | 9.980e-02 | 2.983 | 37.50 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | qd_t4 | 3.345e-02 | 1.000 | 37.50 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | arrow_zstd | 9.775e-02 | 2.922 | 42.59 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | arrow_zstd_1t | 1.023e-01 | 3.059 | 42.59 | TRUE |
+| b_chartbl_threads_read | 1.5e+05 | duck_zstd | 2.203e-01 | 6.585 | 12.82 | FALSE |
+| b_chartbl_threads_read | 1.5e+05 | duck_zstd_1t | 2.123e-01 | 6.345 | 12.82 | FALSE |
+| b_chartbl_threads_read | 1.5e+05 | np_zstd | 1.704e-01 | 5.092 | 129.90 | FALSE |
+| a_partial_cols | 2.5e+06 | qs2_full_then_subset | 3.763e-02 | 2.075 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | qs2_t1_full_then_subset | 9.462e-02 | 5.217 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | np_full_then_subset | 1.348e-01 | 7.434 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | np_col_select | 2.799e-02 | 1.543 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | arrow_col_select | 1.814e-02 | 1.000 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | arrow_col_select_1t | 2.499e-02 | 1.378 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | duck_select | 3.474e-02 | 1.916 | NA | TRUE |
+| a_partial_cols | 2.5e+06 | duck_select_1t | 3.498e-02 | 1.928 | NA | TRUE |
+| a_partial_filter_rg10000_unsorted | 2.5e+06 | arrow_open_dataset_filter | 4.426e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg10000_unsorted | 2.5e+06 | arrow_filter_1t | 1.751e-01 | 3.956 | NA | TRUE |
+| a_partial_filter_rg10000_unsorted | 2.5e+06 | duck_where | 1.359e-01 | 3.069 | NA | TRUE |
+| a_partial_filter_rg10000_unsorted | 2.5e+06 | duck_where_1t | 1.348e-01 | 3.045 | NA | TRUE |
+| a_partial_filter_rg10000_unsorted | 2.5e+06 | np_full_then_filter | 1.660e-01 | 3.750 | NA | TRUE |
+| a_partial_filter_rg10000_sorted | 2.5e+06 | arrow_open_dataset_filter | 1.095e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg10000_sorted | 2.5e+06 | arrow_filter_1t | 1.229e-02 | 1.122 | NA | TRUE |
+| a_partial_filter_rg10000_sorted | 2.5e+06 | duck_where | 1.583e-02 | 1.446 | NA | TRUE |
+| a_partial_filter_rg10000_sorted | 2.5e+06 | duck_where_1t | 1.586e-02 | 1.449 | NA | TRUE |
+| a_partial_filter_rg10000_sorted | 2.5e+06 | np_full_then_filter | 1.630e-01 | 14.890 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | arrow_open_dataset_filter | 3.194e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | arrow_filter_1t | 1.447e-01 | 4.530 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | duck_where | 1.203e-01 | 3.766 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | duck_where_1t | 1.191e-01 | 3.729 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | np_full_then_filter | 1.504e-01 | 4.709 | NA | TRUE |
+| a_partial_filter_rg122880_unsorted | 2.5e+06 | qs2_full_then_filter | 5.022e-02 | 1.572 | NA | TRUE |
+| a_partial_filter_rg122880_sorted | 2.5e+06 | arrow_open_dataset_filter | 1.048e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg122880_sorted | 2.5e+06 | arrow_filter_1t | 1.467e-02 | 1.400 | NA | TRUE |
+| a_partial_filter_rg122880_sorted | 2.5e+06 | duck_where | 1.494e-02 | 1.426 | NA | TRUE |
+| a_partial_filter_rg122880_sorted | 2.5e+06 | duck_where_1t | 1.534e-02 | 1.464 | NA | TRUE |
+| a_partial_filter_rg122880_sorted | 2.5e+06 | np_full_then_filter | 1.478e-01 | 14.110 | NA | TRUE |
+| a_partial_filter_rg1000000_unsorted | 2.5e+06 | arrow_open_dataset_filter | 3.474e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg1000000_unsorted | 2.5e+06 | arrow_filter_1t | 1.479e-01 | 4.256 | NA | TRUE |
+| a_partial_filter_rg1000000_unsorted | 2.5e+06 | duck_where | 1.299e-01 | 3.738 | NA | TRUE |
+| a_partial_filter_rg1000000_unsorted | 2.5e+06 | duck_where_1t | 1.251e-01 | 3.599 | NA | TRUE |
+| a_partial_filter_rg1000000_unsorted | 2.5e+06 | np_full_then_filter | 1.469e-01 | 4.229 | NA | TRUE |
+| a_partial_filter_rg1000000_sorted | 2.5e+06 | arrow_open_dataset_filter | 2.368e-02 | 1.000 | NA | TRUE |
+| a_partial_filter_rg1000000_sorted | 2.5e+06 | arrow_filter_1t | 6.181e-02 | 2.610 | NA | TRUE |
+| a_partial_filter_rg1000000_sorted | 2.5e+06 | duck_where | 5.620e-02 | 2.373 | NA | TRUE |
+| a_partial_filter_rg1000000_sorted | 2.5e+06 | duck_where_1t | 5.594e-02 | 2.363 | NA | TRUE |
+| a_partial_filter_rg1000000_sorted | 2.5e+06 | np_full_then_filter | 1.454e-01 | 6.143 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | qs2_full_then_subset | 1.452e-01 | 170.600 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | qs2_t1_full_then_subset | 2.411e-01 | 283.300 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | np_full_then_subset | 8.907e-02 | 104.700 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | np_col_select | 8.509e-04 | 1.000 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | arrow_col_select | 2.296e-03 | 2.698 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | arrow_col_select_1t | 2.428e-03 | 2.853 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | duck_select | 8.919e-03 | 10.480 | NA | TRUE |
+| b_partial_cols | 1.5e+05 | duck_select_1t | 9.399e-03 | 11.050 | NA | TRUE |
+| b_partial_filter_rg10000_unsorted | 1.5e+05 | arrow_open_dataset_filter | 2.872e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg10000_unsorted | 1.5e+05 | arrow_filter_1t | 1.217e-01 | 4.237 | NA | TRUE |
+| b_partial_filter_rg10000_unsorted | 1.5e+05 | duck_where | 1.247e-01 | 4.342 | NA | TRUE |
+| b_partial_filter_rg10000_unsorted | 1.5e+05 | duck_where_1t | 1.140e-01 | 3.971 | NA | TRUE |
+| b_partial_filter_rg10000_unsorted | 1.5e+05 | np_full_then_filter | 2.465e-01 | 8.583 | NA | TRUE |
+| b_partial_filter_rg10000_sorted | 1.5e+05 | arrow_open_dataset_filter | 1.428e-02 | 1.006 | NA | TRUE |
+| b_partial_filter_rg10000_sorted | 1.5e+05 | arrow_filter_1t | 1.419e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg10000_sorted | 1.5e+05 | duck_where | 1.867e-02 | 1.316 | NA | TRUE |
+| b_partial_filter_rg10000_sorted | 1.5e+05 | duck_where_1t | 1.747e-02 | 1.231 | NA | TRUE |
+| b_partial_filter_rg10000_sorted | 1.5e+05 | np_full_then_filter | 2.534e-01 | 17.850 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | arrow_open_dataset_filter | 4.199e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | arrow_filter_1t | 6.317e-02 | 1.504 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | duck_where | 4.609e-02 | 1.098 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | duck_where_1t | 4.857e-02 | 1.157 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | np_full_then_filter | 9.161e-02 | 2.182 | NA | TRUE |
+| b_partial_filter_rg122880_unsorted | 1.5e+05 | qs2_full_then_filter | 1.515e-01 | 3.609 | NA | TRUE |
+| b_partial_filter_rg122880_sorted | 1.5e+05 | arrow_open_dataset_filter | 3.897e-02 | 1.470 | NA | TRUE |
+| b_partial_filter_rg122880_sorted | 1.5e+05 | arrow_filter_1t | 4.051e-02 | 1.529 | NA | TRUE |
+| b_partial_filter_rg122880_sorted | 1.5e+05 | duck_where | 2.650e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg122880_sorted | 1.5e+05 | duck_where_1t | 2.758e-02 | 1.041 | NA | TRUE |
+| b_partial_filter_rg122880_sorted | 1.5e+05 | np_full_then_filter | 9.143e-02 | 3.450 | NA | TRUE |
+| b_partial_filter_rg1000000_unsorted | 1.5e+05 | arrow_open_dataset_filter | 4.343e-02 | 1.491 | NA | TRUE |
+| b_partial_filter_rg1000000_unsorted | 1.5e+05 | arrow_filter_1t | 4.778e-02 | 1.640 | NA | TRUE |
+| b_partial_filter_rg1000000_unsorted | 1.5e+05 | duck_where | 3.103e-02 | 1.065 | NA | TRUE |
+| b_partial_filter_rg1000000_unsorted | 1.5e+05 | duck_where_1t | 2.913e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg1000000_unsorted | 1.5e+05 | np_full_then_filter | 4.784e-02 | 1.642 | NA | TRUE |
+| b_partial_filter_rg1000000_sorted | 1.5e+05 | arrow_open_dataset_filter | 4.388e-02 | 1.622 | NA | TRUE |
+| b_partial_filter_rg1000000_sorted | 1.5e+05 | arrow_filter_1t | 4.683e-02 | 1.731 | NA | TRUE |
+| b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where | 2.705e-02 | 1.000 | NA | TRUE |
+| b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where_1t | 2.723e-02 | 1.007 | NA | TRUE |
+| b_partial_filter_rg1000000_sorted | 1.5e+05 | np_full_then_filter | 4.737e-02 | 1.751 | NA | TRUE |
+| a_numdf_write | 1.0e+07 | rds_gzip | 2.428e+01 | 193.300 | 407.70 | TRUE |
+| a_numdf_write | 1.0e+07 | rds_none | 4.162e-01 | 3.313 | 534.10 | TRUE |
+| a_numdf_write | 1.0e+07 | qs2_t1 | 1.070e+00 | 8.519 | 375.80 | TRUE |
+| a_numdf_write | 1.0e+07 | qs2_t4 | 3.170e-01 | 2.523 | 375.80 | TRUE |
+| a_numdf_write | 1.0e+07 | qs2_t1_l1 | 6.295e-01 | 5.011 | 386.10 | TRUE |
+| a_numdf_write | 1.0e+07 | qs2_t4_l1 | 1.940e-01 | 1.544 | 386.10 | TRUE |
+| a_numdf_write | 1.0e+07 | qd_t1 | 1.090e+00 | 8.679 | 376.00 | TRUE |
+| a_numdf_write | 1.0e+07 | qd_t4 | 3.151e-01 | 2.508 | 376.00 | TRUE |
+| a_numdf_write | 1.0e+07 | zap | 7.363e-01 | 5.861 | 362.40 | TRUE |
+| a_numdf_write | 1.0e+07 | rws | 3.815e-01 | 3.037 | 352.40 | TRUE |
+| a_numdf_write | 1.0e+07 | rws_fast | 3.451e-01 | 2.747 | 352.40 | TRUE |
+| a_numdf_write | 1.0e+07 | rws_compact | 1.267e+00 | 10.080 | 352.40 | TRUE |
+| a_numdf_write | 1.0e+07 | rws_none | 1.256e-01 | 1.000 | 534.10 | TRUE |
+| a_numdf_write | 1.0e+07 | np_snappy | 1.261e+00 | 10.030 | 487.90 | FALSE |
+| a_numdf_write | 1.0e+07 | np_zstd | 1.039e+00 | 8.267 | 509.20 | FALSE |
+| a_numdf_write | 1.0e+07 | arrow_snappy | 1.236e+00 | 9.842 | 516.70 | FALSE |
+| a_numdf_write | 1.0e+07 | arrow_zstd | 1.482e+00 | 11.800 | 462.90 | FALSE |
+| a_numdf_write | 1.0e+07 | duck_zstd | 1.784e+00 | 14.200 | 425.30 | TRUE |
+| a_numdf_write | 1.0e+07 | arrow_zstd_1t | 1.507e+00 | 12.000 | 462.90 | FALSE |
+| a_numdf_write | 1.0e+07 | duck_zstd_1t | 1.725e+00 | 13.730 | 425.30 | TRUE |
+| a_numdf_read | 1.0e+07 | rds_gzip | 1.265e+00 | 13.750 | 407.70 | TRUE |
+| a_numdf_read | 1.0e+07 | rds_none | 3.399e-01 | 3.694 | 534.10 | TRUE |
+| a_numdf_read | 1.0e+07 | qs2_t1 | 3.772e-01 | 4.099 | 375.80 | TRUE |
+| a_numdf_read | 1.0e+07 | qs2_t4 | 1.492e-01 | 1.621 | 375.80 | TRUE |
+| a_numdf_read | 1.0e+07 | qs2_t1_l1 | 3.271e-01 | 3.555 | 386.10 | TRUE |
+| a_numdf_read | 1.0e+07 | qs2_t4_l1 | 1.336e-01 | 1.452 | 386.10 | TRUE |
+| a_numdf_read | 1.0e+07 | qd_t1 | 3.731e-01 | 4.055 | 376.00 | TRUE |
+| a_numdf_read | 1.0e+07 | qd_t4 | 1.582e-01 | 1.719 | 376.00 | TRUE |
+| a_numdf_read | 1.0e+07 | zap | 3.651e-01 | 3.968 | 362.40 | TRUE |
+| a_numdf_read | 1.0e+07 | rws | 1.818e-01 | 1.976 | 352.40 | TRUE |
+| a_numdf_read | 1.0e+07 | rws_fast | 1.805e-01 | 1.962 | 352.40 | TRUE |
+| a_numdf_read | 1.0e+07 | rws_compact | 1.820e-01 | 1.977 | 352.40 | TRUE |
+| a_numdf_read | 1.0e+07 | rws_none | 1.063e-01 | 1.155 | 534.10 | TRUE |
+| a_numdf_read | 1.0e+07 | np_snappy | 2.289e-01 | 2.488 | 487.90 | FALSE |
+| a_numdf_read | 1.0e+07 | np_zstd | 1.287e-01 | 1.399 | 509.20 | FALSE |
+| a_numdf_read | 1.0e+07 | arrow_snappy | 9.335e-02 | 1.014 | 516.70 | FALSE |
+| a_numdf_read | 1.0e+07 | arrow_zstd | 9.202e-02 | 1.000 | 462.90 | FALSE |
+| a_numdf_read | 1.0e+07 | duck_zstd | 5.555e-01 | 6.037 | 425.30 | TRUE |
+| a_numdf_read | 1.0e+07 | arrow_zstd_1t | 4.508e-01 | 4.899 | 462.90 | FALSE |
+| a_numdf_read | 1.0e+07 | duck_zstd_1t | 5.478e-01 | 5.953 | 425.30 | TRUE |
+| b_chartbl_write | 3.0e+05 | rds_gzip | 5.529e+00 | 329.200 | 87.71 | TRUE |
+| b_chartbl_write | 3.0e+05 | rds_none | 2.333e-01 | 13.890 | 263.70 | TRUE |
+| b_chartbl_write | 3.0e+05 | qs2_t1 | 9.014e-01 | 53.660 | 75.43 | TRUE |
+| b_chartbl_write | 3.0e+05 | qs2_t4 | 2.446e-01 | 14.560 | 75.43 | TRUE |
+| b_chartbl_write | 3.0e+05 | qs2_t1_l1 | 7.284e-01 | 43.360 | 84.30 | TRUE |
+| b_chartbl_write | 3.0e+05 | qs2_t4_l1 | 1.974e-01 | 11.750 | 84.30 | TRUE |
+| b_chartbl_write | 3.0e+05 | qd_t1 | 8.886e-01 | 52.900 | 74.88 | TRUE |
+| b_chartbl_write | 3.0e+05 | qd_t4 | 2.374e-01 | 14.130 | 74.88 | TRUE |
+| b_chartbl_write | 3.0e+05 | qd_t1_noalt | 8.921e-01 | 53.110 | 74.88 | TRUE |
+| b_chartbl_write | 3.0e+05 | zap | 9.090e-01 | 54.120 | 67.60 | TRUE |
+| b_chartbl_write | 3.0e+05 | rws | 6.151e-02 | 3.662 | 8.48 | TRUE |
+| b_chartbl_write | 3.0e+05 | rws_fast | 5.769e-02 | 3.435 | 8.84 | TRUE |
+| b_chartbl_write | 3.0e+05 | rws_compact | 1.441e+00 | 85.810 | 7.49 | TRUE |
+| b_chartbl_write | 3.0e+05 | rws_none | 1.680e-02 | 1.000 | 25.08 | TRUE |
+| b_chartbl_write | 3.0e+05 | np_snappy | 5.559e-01 | 33.090 | 129.00 | FALSE |
+| b_chartbl_write | 3.0e+05 | np_zstd | 1.198e-01 | 7.132 | 259.80 | FALSE |
+| b_chartbl_write | 3.0e+05 | arrow_snappy | 6.592e-01 | 39.240 | 128.00 | TRUE |
+| b_chartbl_write | 3.0e+05 | arrow_zstd | 9.364e-01 | 55.750 | 85.02 | TRUE |
+| b_chartbl_write | 3.0e+05 | duck_zstd | 4.128e-01 | 24.580 | 25.64 | FALSE |
+| b_chartbl_write | 3.0e+05 | arrow_zstd_1t | 9.237e-01 | 54.990 | 85.02 | TRUE |
+| b_chartbl_write | 3.0e+05 | duck_zstd_1t | 4.139e-01 | 24.640 | 25.64 | FALSE |
+| b_chartbl_read | 3.0e+05 | rds_gzip | 8.713e-01 | 22.920 | 87.71 | TRUE |
+| b_chartbl_read | 3.0e+05 | rds_none | 3.661e-01 | 9.629 | 263.70 | TRUE |
+| b_chartbl_read | 3.0e+05 | qs2_t1 | 4.730e-01 | 12.440 | 75.43 | TRUE |
+| b_chartbl_read | 3.0e+05 | qs2_t4 | 2.929e-01 | 7.705 | 75.43 | TRUE |
+| b_chartbl_read | 3.0e+05 | qs2_t1_l1 | 4.760e-01 | 12.520 | 84.30 | TRUE |
+| b_chartbl_read | 3.0e+05 | qs2_t4_l1 | 2.880e-01 | 7.576 | 84.30 | TRUE |
+| b_chartbl_read | 3.0e+05 | qd_t1 | 1.987e-01 | 5.227 | 74.88 | TRUE |
+| b_chartbl_read | 3.0e+05 | qd_t4 | 6.664e-02 | 1.753 | 74.88 | TRUE |
+| b_chartbl_read | 3.0e+05 | qd_t1_noalt | 4.599e-01 | 12.100 | 74.88 | TRUE |
+| b_chartbl_read | 3.0e+05 | zap | 5.408e-01 | 14.220 | 67.60 | TRUE |
+| b_chartbl_read | 3.0e+05 | rws | 5.035e-02 | 1.324 | 8.48 | TRUE |
+| b_chartbl_read | 3.0e+05 | rws_fast | 4.873e-02 | 1.282 | 8.84 | TRUE |
+| b_chartbl_read | 3.0e+05 | rws_compact | 7.188e-02 | 1.891 | 7.49 | TRUE |
+| b_chartbl_read | 3.0e+05 | rws_none | 3.802e-02 | 1.000 | 25.08 | TRUE |
+| b_chartbl_read | 3.0e+05 | np_snappy | 4.338e-01 | 11.410 | 129.00 | FALSE |
+| b_chartbl_read | 3.0e+05 | np_zstd | 3.302e-01 | 8.685 | 259.80 | FALSE |
+| b_chartbl_read | 3.0e+05 | arrow_snappy | 1.040e-01 | 2.735 | 128.00 | TRUE |
+| b_chartbl_read | 3.0e+05 | arrow_zstd | 2.220e-01 | 5.841 | 85.02 | TRUE |
+| b_chartbl_read | 3.0e+05 | duck_zstd | 4.127e-01 | 10.850 | 25.64 | FALSE |
+| b_chartbl_read | 3.0e+05 | arrow_zstd_1t | 2.304e-01 | 6.060 | 85.02 | TRUE |
+| b_chartbl_read | 3.0e+05 | duck_zstd_1t | 4.172e-01 | 10.970 | 25.64 | FALSE |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 1.538e-01 | 1.079 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 3.198e-01 | 2.243 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 4.118e-01 | 2.889 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 4.152e-01 | 2.913 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 1.426e-01 | 1.000 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | arrow_snappy | 3.493e-01 | 1.158 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | qs2_t1 | 4.172e-01 | 1.383 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | qs2_t4 | 3.016e-01 | 1.000 | NA | NA |
 
 ## storage/targets_store.csv
 
-Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | seconds_meta | bytes_meta | wall_tar_make_s | tar_read_s |
 |:---|:---|:---|:---|:---|:---|:---|
-| b_targets_store | 2e+05 | noop | 0.001 | 48 | 0.025 | NA |
-| b_targets_store | 2e+05 | sav_qs | 0 | 52730000 | 1.165 | 0.383 |
-| b_targets_store | 2e+05 | sav_qs4 | 0.001 | 52730000 | 0.623 | 0.391 |
-| b_targets_store | 2e+05 | sav_qs4_l1 | 0 | 58940000 | 0.601 | 0.368 |
-| b_targets_store | 2e+05 | sav_rds | 0 | 61310000 | 4.429 | 0.663 |
-| b_targets_store | 2e+05 | sav_np | 0 | 90200000 | 0.929 | 0.421 |
-| b_targets_store | 2e+05 | sav_fmt_np | 0 | 181600000 | 0.747 | 0.3 |
-| b_targets_store | 2e+05 | sav_fmt_rws | 0.001 | 7865000 | 0.46 | 0.074 |
-| b_targets_store | 2e+05 | d_qs | 0 | 50 | 0.396 | NA |
-| b_targets_store | 2e+05 | d_qs4 | 0 | 50 | 0.263 | NA |
-| b_targets_store | 2e+05 | d_qs4_l1 | 0 | 50 | 0.269 | NA |
-| b_targets_store | 2e+05 | d_rds | 0 | 50 | 0.728 | NA |
-| b_targets_store | 2e+05 | d_np | 0 | 50 | 0.398 | NA |
-| b_targets_store | 2e+05 | d_fmt_np | 0 | 50 | 0.308 | NA |
-| b_targets_store | 2e+05 | d_fmt_rws | 0.001 | 50 | 0.08 | NA |
+| b_targets_store | 2e+05 | noop | 0 | 48 | 0.023 | NA |
+| b_targets_store | 2e+05 | sav_qs | 0 | 52730000 | 1.025 | 0.332 |
+| b_targets_store | 2e+05 | sav_qs4 | 0 | 52730000 | 0.519 | 0.319 |
+| b_targets_store | 2e+05 | sav_qs4_l1 | 0 | 58940000 | 0.501 | 0.314 |
+| b_targets_store | 2e+05 | sav_rds | 0 | 61310000 | 4.124 | 0.608 |
+| b_targets_store | 2e+05 | sav_np | 0 | 90200000 | 0.723 | 0.301 |
+| b_targets_store | 2e+05 | sav_fmt_np | 0 | 181600000 | 0.465 | 0.228 |
+| b_targets_store | 2e+05 | sav_fmt_rws | 0 | 7865000 | 0.392 | 0.047 |
+| b_targets_store | 2e+05 | d_qs | 0 | 51 | 0.346 | NA |
+| b_targets_store | 2e+05 | d_qs4 | 0 | 51 | 0.212 | NA |
+| b_targets_store | 2e+05 | d_qs4_l1 | 0 | 51 | 0.213 | NA |
+| b_targets_store | 2e+05 | d_rds | 0 | 51 | 0.592 | NA |
+| b_targets_store | 2e+05 | d_np | 0 | 51 | 0.35 | NA |
+| b_targets_store | 2e+05 | d_fmt_np | 0 | 51 | 0.287 | NA |
+| b_targets_store | 2e+05 | d_fmt_rws | 0 | 51 | 0.07 | NA |
 
 ## storage/types.csv
 
-Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | outcome | detail |
 |:---|:---|:---|:---|:---|
@@ -2418,7 +2914,7 @@ Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 
 ## targets_mech/c1_nproc.csv
 
-Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2437,7 +2933,7 @@ Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c10_mizu.csv
 
-Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2479,7 +2975,7 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c11_partial_readers.csv
 
-Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2514,7 +3010,7 @@ Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 
 
 ## targets_mech/c12_keys_filter.csv
 
-Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2524,7 +3020,7 @@ Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 c
 
 ## targets_mech/c13_edit_loop.csv
 
-Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -2535,7 +3031,7 @@ Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cor
 
 ## targets_mech/c14_versions.csv
 
-Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -2558,7 +3054,7 @@ Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 core
 
 ## targets_mech/c15_rasters.csv
 
-Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2573,7 +3069,7 @@ Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores
 
 ## targets_mech/c2_startup.csv
 
-Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2588,7 +3084,7 @@ Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores,
 
 ## targets_mech/c3_memory.csv
 
-Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2625,7 +3121,7 @@ Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, 
 
 ## targets_mech/c4_gc.csv
 
-Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task      |   n | method             | wall_s | peak_rss_mb | loads |
 |:----------|----:|:-------------------|-------:|------------:|------:|
@@ -2670,7 +3166,7 @@ Source: benchmark results `targets_mech/c5_mori_linux.csv` (Linux aarch64, 6 cor
 
 ## targets_mech/c5_mori.csv
 
-Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23).
+Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2710,7 +3206,7 @@ Source: benchmark results `targets_mech/c5b_mori_marshal.csv` (Darwin arm64, 12 
 
 ## targets_mech/c6_branching.csv
 
-Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task          |    n | method               | wall_s | peak_rss_mb | loads |
 |:--------------|-----:|:---------------------|-------:|------------:|------:|
@@ -2731,7 +3227,7 @@ Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 core
 
 ## targets_mech/c6b_tar_rep.csv
 
-Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2749,7 +3245,7 @@ Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores
 
 ## targets_mech/c6c_bigmap.csv
 
-Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2772,7 +3268,7 @@ Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores,
 
 ## targets_mech/c7_static.csv
 
-Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task            |   n | method              | wall_s | peak_rss_mb | loads |
 |:----------------|----:|:--------------------|-------:|------------:|------:|
@@ -2791,7 +3287,7 @@ Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, 
 
 ## targets_mech/c8_level.csv
 
-Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2810,7 +3306,7 @@ Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c9_partial.csv
 
-Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2840,7 +3336,7 @@ Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores,
 
 ## textfiles/text.csv
 
-Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2867,7 +3363,7 @@ Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1;
 
 ## vectorize/b1_rbind.csv
 
-Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03).
+Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2921,7 +3417,7 @@ Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.
 
 ## vectorize/b2_groups.csv
 
-Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2992,7 +3488,7 @@ Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4
 
 ## vectorize/b3_elementwise.csv
 
-Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3056,7 +3552,7 @@ Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores
 
 ## vectorize/b4_pairs.csv
 
-Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3121,7 +3617,7 @@ Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.
 
 ## vectorize/b5_text.csv
 
-Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3163,7 +3659,7 @@ Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6
 
 ## vectorize/b6_text_tricks.csv
 
-Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3226,7 +3722,7 @@ Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores
 
 ## vectorize/b7_join_cbind.csv
 
-Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3272,7 +3768,7 @@ Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores,
 
 ## vectorize/b8_sequential.csv
 
-Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3283,3 +3779,192 @@ Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores,
 | exponential smoothing | 1e+06 | for loop | 0.064980 | 27.660 | TRUE |
 | exponential smoothing | 1e+06 | stats::filter(method = "recursive") | 0.011700 | 4.983 | TRUE |
 | exponential smoothing | 1e+06 | Rcpp function | 0.002349 | 1.000 | TRUE |
+
+## web/at_once.csv
+
+Source: benchmark results `web/at_once.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | at_once |
+|:---|:---|:---|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 1 |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 1 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 11 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 51 |
+| 200 requests of 100 ms | 200 | get_all() of the page, 10 requests per second | 10 |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 6 |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 6 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 4 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 44 |
+
+## web/broken.csv
+
+Source: benchmark results `web/broken.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | r_error | told | file_mb_left | silent_half_file | sent_mb_until_complete | complete_after_second_call |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file() | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file(method = "libcurl") with all addresses | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file(method = "libcurl") with all addresses | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::curl_download() | TRUE | error | 0 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::curl_download() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::multi_download() | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::multi_download() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::multi_download(resume = TRUE) | FALSE | only in the value | 12 | TRUE | 20 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::multi_download(resume = TRUE) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform(path = ) | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform(path = ) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform_parallel(paths = ) | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform_parallel(paths = ) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform_parallel(paths = , on_error = "continue") | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform_parallel(paths = , on_error = "continue") | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file() in a mirai worker | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file() in a mirai worker | FALSE | nothing | 12 | TRUE | NA | NA |
+
+## web/changes.csv
+
+Source: benchmark results `web/changes.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | requests | mb_moved | downstream_ran | has_new_data | stopped |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| first run | 1 | plain target | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | plain target | 0 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | plain target | 0 | 0 | 0 | FALSE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | plain target | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | plain target | 0 | 0 | 0 | FALSE | FALSE |
+| the server is down | 1 | plain target | NA | NA | 0 | NA | FALSE |
+| first run | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 0 | TRUE | FALSE |
+| the data changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | tar_cue(mode = "always"), full download | NA | NA | 0 | NA | TRUE |
+| first run | 1 | format = "url" and a target that downloads | 2 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | format = "url" and a target that downloads | 3 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | FALSE | TRUE |
+| no ETag, no Last-Modified: the data changed | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | FALSE | TRUE |
+| the server is down | 1 | format = "url" and a target that downloads | NA | NA | 0 | NA | TRUE |
+| first run | 1 | tarchetypes::tar_download() | 2 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tarchetypes::tar_download() | 3 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | FALSE | TRUE |
+| no ETag, no Last-Modified: the data changed | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | FALSE | TRUE |
+| the server is down | 1 | tarchetypes::tar_download() | NA | NA | 0 | NA | TRUE |
+| first run | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | tar_cue(mode = "always") with httr2::req_cache() | NA | NA | 0 | NA | TRUE |
+| first run | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | the same, req_cache(use_on_error = TRUE) | NA | NA | 0 | NA | FALSE |
+| first run | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | FALSE | FALSE |
+| the data changed, and the age has passed | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | FALSE | FALSE |
+| the server is down | 1 | tarchetypes::tar_age() | NA | NA | 0 | NA | TRUE |
+
+## web/errors.csv
+
+Source: benchmark results `web/errors.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| 100 requests, 5 fail once | 100 | a loop of req_perform() | 0.304 |
+| 100 requests, 5 fail once | 100 | a loop with req_retry(max_tries = 3) | 5.531 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(), defaults | 5.510 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(on_error = "continue") | 5.529 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 5.540 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 5.593 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 5.577 |
+| 100 requests, 5 fail once | 100 | get_all() of the page, 100 requests per second | 1.452 |
+| 100 requests, 5 fail once | 100 | curl::multi_download() | 0.197 |
+| 100 requests, 5 fail once | 100 | download.file(method = "libcurl") with all addresses | 0.166 |
+| 100 requests, 5 fail always | 100 | a loop of req_perform() | 0.282 |
+| 100 requests, 5 fail always | 100 | a loop with req_retry(max_tries = 3) | 2.332 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel(), defaults | 15.140 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel(on_error = "continue") | 15.140 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 15.140 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 15.140 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 15.140 |
+| 100 requests, 5 fail always | 100 | get_all() of the page, 100 requests per second | 3.549 |
+| 100 requests, 5 fail always | 100 | curl::multi_download() | 0.190 |
+| 100 requests, 5 fail always | 100 | download.file(method = "libcurl") with all addresses | 0.165 |
+
+## web/large.csv
+
+Source: benchmark results `web/large.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(), one after the other | 13.090 | 5.889 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(method = "libcurl") with all addresses | 4.408 | 1.984 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download() | 4.287 | 1.929 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download(multiplex = FALSE) | 2.231 | 1.004 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) | 4.367 | 1.965 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0) | 2.222 | 1.000 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | 6 mirai workers, download.file() in each | 2.324 | 1.046 | TRUE |
+
+## web/many.csv
+
+Source: benchmark results `web/many.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 21.8000 | 32.110 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 22.1300 | 32.600 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 2.2900 | 3.373 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 0.6788 | 1.000 | TRUE |
+| 200 requests of 100 ms | 200 | get_all() of the page, 10 requests per second | 18.7000 | 27.540 | TRUE |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 3.9290 | 5.788 | TRUE |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 3.8370 | 5.653 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 5.7150 | 8.420 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 0.6919 | 1.019 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 1.2300 | 1.000 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 3.6760 | 2.989 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 8.0980 | 6.584 | TRUE |
+
+## web/memory.csv
+
+Source: benchmark results `web/memory.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | rss_mb | pss_mb |
+|:---|:---|:---|:---|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 88.99 | 74.75 |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 106.2 | 74.09 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 91.85 | 73.74 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 93.86 | 75.76 |
+| 200 requests of 100 ms | 200 | get_all() of the page, 10 requests per second | 99.18 | 79.37 |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 100.7 | 80.97 |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 95.05 | 77 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 579.4 | 479 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 508.8 | 409.6 |
+| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 277.8 | 242 |
+| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 1037 | 904.4 |
+| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 1065 | 932.4 |
+
+## web/rate.csv
+
+Source: benchmark results `web/rate.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 10, fill_time_s = 1 | 0.261 |
+| 20 requests, at most 10 per second | 20 | req_perform_parallel(), capacity = 1, fill_time_s = 0.1 | 18.780 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 10, fill_time_s = 1 | 1.087 |
+| 20 requests, at most 10 per second | 20 | a loop of req_perform(), capacity = 1, fill_time_s = 0.1 | 3.523 |
+
+## web/server.csv
+
+Source: benchmark results `web/server.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s |
+|:---|---:|:---|---:|
+| server check: 50 requests of 100 ms at once | 50 | curl::multi_run(), 50 connections | 0.137 |

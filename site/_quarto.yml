@@ -31,11 +31,15 @@ website:
           - {href: faster/index.qmd, text: Overview}
           - {href: faster/swaps.qmd, text: Common replacements}
           - {href: faster/models.qmd, text: Fitting models}
+          - {href: faster/mcmc.qmd, text: MCMC and slow fits}
+          - {href: faster/optimizers.qmd, text: Optimizers}
           - {href: faster/files.qmd, text: "Reading, writing and storing data"}
           - {href: faster/shared-data.qmd, text: "One big table, many steps"}
           - {href: faster/iteration.qmd, text: Changing code without rebuilding}
           - {href: faster/repeatable.qmd, text: Results that change by themselves}
+          - {href: faster/web.qmd, text: Fetching from the web}
           - {href: faster/platforms.qmd, text: Do the results hold on my machine?}
+          - {href: faster/compiled.qmd, text: When to compile}
       - section: Keep and share results
         contents:
           - {href: results/index.qmd, text: Which way for which case}
@@ -57,6 +61,7 @@ website:
           - {href: containers/index.qmd, text: "Containers: images and jobs"}
           - {href: containers/apps.qmd, text: "Containers: APIs and Shiny apps"}
           - {href: wasm/index.qmd, text: WebAssembly}
+          - {href: wasm/speed.qmd, text: "WebAssembly: fast functions"}
       - section: Reference
         contents:
           - {href: reference/setup.qmd, text: Set up a repository}
@@ -73,10 +78,14 @@ website:
           - {href: benchmarks/vectorize.qmd, text: Vectorization}
           - {href: benchmarks/models.qmd, text: Model fitting}
           - {href: benchmarks/textfiles.qmd, text: Text files}
+          - {href: benchmarks/optimize.qmd, text: Optimizers}
           - {href: benchmarks/storage.qmd, text: Storage formats}
           - {href: benchmarks/targets_mech.qmd, text: Pipeline mechanics}
           - {href: benchmarks/remote.qmd, text: Query order}
           - {href: benchmarks/blas.qmd, text: Linear algebra (BLAS)}
+          - {href: benchmarks/mcmc.qmd, text: MCMC}
+          - {href: benchmarks/web.qmd, text: Web requests}
+          - {href: benchmarks/compiled.qmd, text: Compiled code}
 format:
   html:
     toc: true

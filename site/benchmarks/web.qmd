@@ -1,0 +1,10 @@
+---
+title: "Web requests"
+description: "Many small requests and a few large files, by way of sending them, from a server on the same computer."
+---
+
+```{r}
+topic_dir <- "web"
+```
+
+{{< include _topic.qmd >}}

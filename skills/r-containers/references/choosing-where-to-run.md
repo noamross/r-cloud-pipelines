@@ -76,30 +76,31 @@ Beside it: Cloud Scheduler has 3 jobs free, then 0.1 USD per job per 31 days[^10
 
 The template pipeline with a Quarto report, from a bare machine. Agent sessions and container platforms are imitations on GitHub runners with the published limits and network rules. No real Claude or Copilot session and no real container account was used.
 
-| Environment                        | Result | Setup | Run   | Blocked               |
-|:-----------------------------------|:-------|:------|:------|:----------------------|
-| GitHub ubuntu-24.04-arm            | works  | 4.7 s | 4.6 s |                       |
-| GitHub ubuntu-latest               | works  | 6.2 s | 5.4 s |                       |
-| AWS Lambda container (2 GB)        | works  | 6.8 s | 5.9 s |                       |
-| Claude cloud, R hosts allowed      | works  | 8.0 s | 6.7 s |                       |
-| Copilot agent on Actions           | works  | 8.0 s | 7.1 s |                       |
-| Cloudflare Container standard-2    | works  | 7.9 s | 7.3 s |                       |
-| Cloudflare Container standard-1    | works  | 6.6 s | 12 s  |                       |
-| GitHub ubuntu-slim (1 CPU)         | works  | 14 s  | 15 s  |                       |
-| Cloudflare Container basic         | works  | 5.1 s | 24 s  |                       |
-| Cloud Run default (1 CPU, 512 MiB) | fails  | 7.1 s |       |                       |
-| Cloudflare Container lite          | fails  | 7.5 s |       |                       |
-| Claude cloud, default network      | fails  | 2.5 s |       | api.r-hub.io, p3m.dev |
-| Copilot cloud sandbox, small       | fails  | 2.6 s |       | api.r-hub.io, p3m.dev |
-| Alpine container (musl)            | fails  | 2.9 s |       |                       |
+| Environment | Result | Setup | Run | Blocked |
+|:---|:---|:---|:---|:---|
+| GitHub ubuntu-latest | works | 6.1 s | 4.3 s |  |
+| Claude cloud, R hosts allowed | works | 5.1 s | 5.7 s |  |
+| GitHub ubuntu-24.04-arm | works | 5.3 s | 6.4 s |  |
+| Copilot cloud sandbox, R hosts allowed | works | 5.9 s | 7.2 s |  |
+| Copilot agent on Actions | works | 7.1 s | 6.6 s |  |
+| GitHub ubuntu-slim (1 CPU) | works | 15 s | 12 s |  |
+| Cloudflare Container standard-2 | works | 50 s | 4.4 s |  |
+| Cloudflare Container basic | works | 46 s | 21 s |  |
+| Cloud Run default (1 CPU, 512 MiB) | works | 59 s | 7.8 s |  |
+| AWS Lambda container (2 GB) | works | 64 s | 6.5 s |  |
+| Cloudflare Container standard-1 | works | 61 s | 12 s |  |
+| Cloudflare Container lite | fails | 52 s |  |  |
+| Alpine container (musl) | fails | 2.9 s |  |  |
+| Copilot cloud sandbox, small | fails | 2.4 s |  | api.r-hub.io, p3m.dev |
+| Claude cloud, default network | fails | 2.8 s |  | api.r-hub.io, p3m.dev |
 
-Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
+Source: measurements `environments/environments.csv`, GitHub Actions, 2027-01-01.
 
-In a container platform, the setup is done once, when the image is built. A single script on `ubuntu-slim`, R included, took 6.2 s.
+On a container platform, the setup is `docker build`, storing the image included. It is done once. A single script on `ubuntu-slim`, R included, took 7.6 s.
 
 ## Traps
 
-- **Memory, not time, ends small containers.** At the default of Cloud Run the template passed 2 of 7 runs. Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
+- **Memory, not time, ends small containers.** At the default of Cloud Run the template passed 3 of 8 runs. Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25 to 2027-01-01.
 - **Lambda** can write only to `/tmp`, so R's project cannot be installed at run time: build it into the image. Lambda runs images as another user[^17].
 - **A runner cannot be reached from outside.** Test an API there from a second process of the same job.
 - **Images for Cloud Run and Cloudflare are x86-64**[^18][^19]. An Apple Silicon Mac builds arm64 images, and with `--platform linux/amd64` rig's R crashes there. Build them on `ubuntu-latest` or with the build service of the platform.

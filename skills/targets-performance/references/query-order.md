@@ -25,7 +25,7 @@ Ratio = time with the expensive step first / time with the cheap reduction first
 | `arrange()` first (vs last) | 3.3x | 2.8x | 2.0x | 1.0x |
 | regex on all rows then `distinct()` (vs distinct first) | 30x | 15x | 3.5x | 2.2x |
 
-Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). dplyr and data.table ran in memory; duckplyr and dbplyr read the same table from a local parquet file. All 49 of 49 variants matched the reference result.
+Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23). dplyr and data.table ran in memory; duckplyr and dbplyr read the same table from a local parquet file. All 49 of 49 variants matched the reference result.
 
 What the optimizer does and does not do:
 
@@ -45,7 +45,7 @@ The cache is part of the cost. A target that stores the full table makes every d
 | filtered 5% + 3 cols       | 1.9 MB    | 0.9 MB | 1.1 MB  |
 | filtered 1% + 3 cols       | 0.4 MB    | 0.2 MB | 0.2 MB  |
 
-Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03).
+Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03; CI platforms: ).
 
 Smaller stored targets save write time, every downstream load, memory per worker, and the hidden I/O `tar_profile.R` reports. Split a "clean everything" target into a filtered, selected core plus separate targets for the rarely used columns.
 
@@ -68,7 +68,7 @@ A target whose value differs in row order or in the last digits counts as change
 | `sum(x), 1 thread`, with `ORDER BY` | 1 in 8 runs |  |
 | `stddev(x), 1 thread`, with `ORDER BY` | 1 in 8 runs |  |
 
-Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). 8,000,000 rows, 4 threads where the table does not say 1.
+Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). 8,000,000 rows, 4 threads where the table does not say 1.
 
 - End every stored query with `ORDER BY` over columns that identify a row.
 - For sums and averages of decimal numbers use the exact functions[^3] `fsum()` and `favg()`, a sum of `DECIMAL` values (exact: money, counts) or one thread (`SET threads = 1`), which is also the way for `stddev()` and other statistics that have no exact version. `round()` is no cure: some values lie next to a rounding boundary.
@@ -100,7 +100,7 @@ tar_target(result, write_query(big_file, "data/result.parquet"), format = "file"
 | COPY (...) TO, all on 1 thread | 385 ms | 153 ms |
 | dbGetQuery(), then nanoparquet, all on 1 thread | 502 ms | 160 ms |
 
-Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Up to 4 threads where the table does not say 1.
+Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). Up to 4 threads where the table does not say 1.
 
 Much of the gain is threads: with one thread everywhere it was 1.3x (1.2x to 1.5x on 9 CI platforms). A small result gains nothing. R never holds the rows, so memory falls too. Pass the input path as an argument: a path that stands only inside the SQL text is no dependency for {targets}. Later targets then read the parts they need (`shared-inputs.md`).
 
