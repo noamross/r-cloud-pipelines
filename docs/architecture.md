@@ -58,6 +58,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 | `bench/containers/results/image_sizes.csv` | `bench/containers/image_sizes.sh` | image registries |
 | `bench/environments/results/hosts.csv` | `bench/environments/hosts.sh` | the template, and the template with tarchive, in the imitated machines of Claude and Copilot, on one computer, with four hosts allowed |
 | `bench/install/results/on_the_fly.csv` | `bench/install/on_the_fly.sh` | first runs in local containers; the website does not use them |
+| `bench/wasm/results/speed/`: tables like those of the topics, `runs.csv`, `skipped.csv`, `packages.csv` | `node bench/wasm/speed/run.mjs`, here or as the group `webr-speed` of `bench-cloud.yml`, whose artifact is unpacked there | the scripts of `bench/` in `bench/wasm/speed/scripts.csv`, in webR on Node. `compare.R` beside it compares them with the other platforms for the pages |
 | all other tables in the results of `install`, `environments`, `packages`, `containers`, `wasm` and `logs` | `bench/logs/collect.R` | `bench/logs/raw/`, `bench/install/sets/` |
 | report on the screen, not kept | `bench/compat_report.R` | the results of `environments` and `packages`, `site/reference/failures.csv`, `package_notes.csv`, `check/environments.json`; newest releases from GitHub |
 | `bench/packages/packages.csv`, `bench/install/sets/matrix.txt` | `bench/packages/select.R` | CRAN downloads, and the topics listed in the script |
@@ -72,7 +73,7 @@ bench-stores.yml     -> logs -> bench/logs/save_runs.sh -r -> bench/logs/raw/run
 
 | Path | Made by | From |
 |---|---|---|
-| `bench/logs/raw/runners/<run>.txt` | `bench/logs/save_runs.sh -r <run>` | logs of `bench-runners-*.yml` and `bench-stores.yml`; so far all from `noamross/rcloud` |
+| `bench/logs/raw/runners/<run>.txt` | `bench/logs/save_runs.sh -r <run>` | logs of `bench-runners-*.yml` and `bench-stores.yml`; the runs up to 2026-12-25 are from `noamross/rcloud` |
 | `pipeline_runs.csv`, `pipeline_jobs.csv`, `pipeline_tasks.csv` in `bench/runners/results/` | `bench/runners/summarise_run.sh <run>...` | logs and job times, read from GitHub, of runs of `bench-runners-pipeline.yml` and the worker runs that they started |
 | `cpu.csv`, `network.csv`, `silence.csv`, `launch.csv` in `bench/runners/results/`; `store.csv`, `keep.csv` in `bench/stores/results/` | `bench/runners/probe_results.R` | `bench/logs/raw/runners/`; the run ids are in the script |
 | `history.csv`, `history_need.csv`, `history_prune.csv` in `bench/stores/results/` | `bench/stores/history/replay.R` on one computer, with an imitation of GitHub's cache (`cache.R`); `history_github.csv`: `bench-stores.yml` with `what=history`, then `save_runs.sh -r` and `probe_results.R` | `bench/stores/history/project.R`: a small project in 14 steps |

@@ -45,3 +45,8 @@ storage/s5_targets.R,,"measures {targets} with workers and stores, not single fu
 storage/s7_types.R,,"measures no time"
 models/m6_accuracy.R,,"measures no time"
 models/m7_counts.R,,"measures no time"
+compiled,,needs a compiler
+mcmc,,needs threads or a second process
+web,,needs a server in a second process
+optimize,,"not tried yet: newer than the last run"
+models/m8_mixed.R,,"not tried yet: newer than the last run"
