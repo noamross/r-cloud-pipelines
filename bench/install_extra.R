@@ -12,6 +12,11 @@ missing <- d$package[!d$package %in% rownames(utils::installed.packages(c(.libPa
 cat(sprintf("%d extra packages: %s\nmissing here: %s\n", nrow(d), paste(d$package, collapse = " "), if (length(missing)) paste(missing, collapse = " ") else "none"))
 if (!nrow(d) || identical(toupper(kv("dry")), "TRUE")) quit(save = "no")
 dir.create(lib, showWarnings = FALSE, recursive = TRUE)
+# Packages that are not on CRAN. On Linux the universe has binaries for some distributions and sends the source else.
+universe <- "https://seantalts.r-universe.dev"
+codename <- if (file.exists("/etc/os-release")) sub("^VERSION_CODENAME=", "", grep("^VERSION_CODENAME=", readLines("/etc/os-release"), value = TRUE))
+if (length(codename) == 1) universe <- sprintf("%s/bin/linux/%s-%s/%s.%s", universe, codename, R.version$arch, R.version$major, sub("[.].*", "", R.version$minor))
+options(repos = c(getOption("repos"), stanli = universe))
 install <- function(ref) tryCatch({ pak::pkg_install(ref, lib = lib, ask = FALSE, upgrade = FALSE); "" }, error = function(e) gsub("\\s+", " ", conditionMessage(e)))
 if (nzchar(install(d$ref))) for (i in seq_len(nrow(d))) { # one by one, so that one failure costs one package
   msg <- install(d$ref[i])

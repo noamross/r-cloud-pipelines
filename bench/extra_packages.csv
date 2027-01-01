@@ -20,7 +20,7 @@ oem,oem,models,
 picasso,picasso,models,
 posterior,posterior,mcmc,
 rstan,rstan,mcmc,compiles models; needs a compiler
-stanli,stanli,mcmc,"young; a build without a runtime is skipped (use the R-universe of the author)"
+stanli,stanli,mcmc,"young; not on CRAN: install_extra.R adds the repository of the author; compiles for minutes where it has no binaries"
 brms,brms,mcmc,
 lme4,lme4,models,
 glmmTMB,glmmTMB,models,
