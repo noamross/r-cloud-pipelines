@@ -52,6 +52,21 @@ in_new_folder({
   stopifnot(identical(build(code), "f"))
 })
 
+lint(workflow, step(block("keeping-results", "name: targets-", "yaml")))
+# A change of an own package is seen with `imports`, for a call without `::`, and not without it
+source("stores/history/project.R")
+in_new_folder({
+  libraries <- file.path(getwd(), c("old", "new"))
+  for (i in 1:2) install_own(state(c(1, 11)[i], tempfile()), libraries[i])
+  option <- gsub("mypackage", "mypkg", block("keeping-results", 'imports = "mypackage"'))
+  built <- function(option) {
+    unlink("_targets", recursive = TRUE)
+    writeLines(c("library(targets)", option, "f <- function() adjust(1)", "list(tar_target(a, f()))"), "_targets.R")
+    vapply(libraries, \(library) make(getwd(), library)$built, 0)
+  }
+  stopifnot(built(option) == c(1, 1), built('tar_option_set(packages = "mypkg")') == c(1, 0))
+})
+
 if (have("crew.gha")) {
   in_new_folder({
     utils::capture.output(crew.gha::use_crew_gha(), type = "message")

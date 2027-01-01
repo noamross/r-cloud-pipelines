@@ -38,5 +38,5 @@ cache_find <- function(cache, branches, key, restore_keys = character()) {
 
 cache_restore <- function(cache, entry, path) {
   dir.create(path, recursive = TRUE, showWarnings = FALSE)
-  file.copy(list.files(file.path(cache, entry$id), full.names = TRUE, all.files = TRUE, no.. = TRUE), path, recursive = TRUE)
+  invisible(file.copy(list.files(file.path(cache, entry$id), full.names = TRUE, all.files = TRUE, no.. = TRUE), path, recursive = TRUE))
 }
