@@ -1,0 +1,167 @@
+---
+title: "Optimizers"
+description: "Use a fitting function if there is one. Else give a gradient and scale the parameters. First choices for curves, linear problems and several optima."
+---
+
+```{r}
+source("../_guide.R")
+sm <- "optimize/results/smooth.csv"; cu <- "optimize/results/curves.csv"; li <- "optimize/results/linear.csv"; sp_f <- "optimize/results/special.csv"
+A <- "Weibull, 20,000 rows, 12 parameters, predictors of similar size"
+U <- "Weibull, 10,000 rows, 50 parameters, predictors as they are"
+S <- "Weibull, 10,000 rows, 50 parameters, predictors centred and scaled"
+T_raw <- "raking, 9,000 cells, 230 totals, 20 bootstrap samples"
+T_lp <- "transport, 100 sources and 200 sinks (linear, 20,000 variables)"; T_mip <- "reserve selection, 1,000 sites and 50 species (integer)"; T_qp <- "portfolio of 300 assets (quadratic)"
+T_w1 <- "one wave in a noisy series (3 parameters), 20 seeds"; T_w2 <- "two waves in a noisy series (6 parameters), 20 seeds"
+here <- function(file, task) { d <- pick_rows(file, task); d[d$platform == ref_platform(rows_of(file)), ] }
+one <- function(file, task, method, col) { d <- here(file, task); d[[col]][d$method == method] }
+m_bfgs <- "optim(method = \"BFGS\")"; m_grad <- "optim(method = \"BFGS\"), gradient"; m_cpp <- "optim(method = \"BFGS\"), Rcpp objective"
+curve_rows <- here(cu, "1,000 logistic curves of 12 points")
+stopifnot(times(sm, S, m_bfgs, m_grad) != "not measured",
+  stats::median(gain(sm, S, m_bfgs, m_grad)) > 3, stats::median(gain(sm, S, m_bfgs, m_grad)) > 2 * stats::median(gain(sm, S, m_bfgs, m_cpp)),
+  one(sm, U, m_bfgs, "max_se") > 1, one(sm, U, m_bfgs, "says_converged"),
+  vapply(c(A, U, S), \(t) one(sm, t, "optim() as it comes (Nelder-Mead)", "max_se") > 1 && one(sm, t, "Newton without safeguards (hand-written)", "max_se") > 1, NA),
+  one(sm, U, "survival::survreg()", "max_se") < 0.01,
+  curve_rows$failed[curve_rows$method == "nls() with SSlogis()"] > 0)
+```
+
+1. **Is there a function for your model?** `glm()`, `survival::survreg()`, `glmmTMB` or `mgcv` choose start values and scaling for you. Use it; see [Fitting models faster](/faster/models.qmd).
+2. **A likelihood of your own:** write it with `RTMB`, which computes the gradient from your R code`r cite("op_rtmb_ad")`, centre and scale the predictors, and call `nlminb()`.
+3. **Many curves:** `minpack.lm::nlsLM()`, inside `tryCatch()`.
+4. **Linear or integer problem:** `highs`. **Several optima:** `DEoptim`, then `nlminb()`. **Survey weights to margins:** a short loop, not an optimizer.
+
+The times are from one thread.
+
+## A smooth function: the gradient and the scaling matter most
+
+The test is a Weibull survival regression with censoring. A fit counts as right when no parameter is more than 0.01 standard errors from the best fit that any method found. With 50 parameters and predictors that are centred and scaled, `optim(method = "BFGS")` was `r times(sm, S, m_bfgs, m_grad)` faster with a hand-written gradient. A compiled objective without a gradient made it only `r times(sm, S, m_bfgs, m_cpp)` faster, because the R code of this likelihood was already vectorized. For an objective that loops over rows in R, compiled code can gain much more`r cite("op_jss_compiled_objective")`; that was not tested.
+
+With the predictors as they are (a share, an income, a year), the same call reported success although it was `r format(round(one(sm, U, m_bfgs, "max_se")), big.mark = ",")` standard errors from the fit. Without a gradient, `optim()` takes differences with a step of 1e-3 in every parameter`r cite("op_optim_fd_ndeps")`, which is far too large for the coefficient of a year.
+
+```{r}
+cell <- function(task, m) { d <- here(sm, task); r <- d[d$method == m, ]; if (!nrow(r)) return("not run")
+  paste0(fmt_s(r$median_s), if (r$max_se >= 0.01) if (r$says_converged) ", **wrong, says it converged**" else ", **wrong**" else "") }
+ms <- unique(here(sm, A)$method)
+md_table(data.frame(Method = code(ms), `12 parameters` = vapply(ms, cell, "", task = A), `50, as they are` = vapply(ms, cell, "", task = U), `50, centred and scaled` = vapply(ms, cell, "", task = S), check.names = FALSE))
+```
+
+`r source_note(sm)` 20,000 rows with 12 parameters, 10,000 rows with 50. All start at zero. "Hand-written" marks loops of the kind that are written when no function is used.
+
+Read the table by column. Methods that are right on scaled data can be wrong on the same data as they are, and a short time often belongs to a fit that stopped far from the answer.
+
+### What to write
+
+```r
+Z <- scale(X[, -1])  # X: model matrix with the intercept first
+nll <- function(p) {  # Weibull survival with censoring: logt, event (1 or 0)
+  z <- (logt - drop(cbind(1, Z) %*% p$b)) / exp(p$logs)
+  -sum(event * (z - p$logs) - exp(z))
+}
+obj <- RTMB::MakeADFun(nll, list(b = numeric(ncol(X)), logs = 0), silent = TRUE)
+fit <- nlminb(obj$par, obj$fn, obj$gr, control = list(iter.max = 1000, eval.max = 1000))
+stopifnot(fit$convergence == 0, max(abs(obj$gr(fit$par))) < 0.1)
+b <- fit$par[seq_len(ncol(X))]  # back to the units of X
+b <- c(b[1] - sum(b[-1] * attr(Z, "scaled:center") / attr(Z, "scaled:scale")), b[-1] / attr(Z, "scaled:scale"))
+```
+
+- Make parameters unconstrained: fit `log(sigma)`, and `qlogis()` of a share.
+- Check the convergence code and the gradient at the end, and start a second time from elsewhere.
+- `optim()` stops after 100 iterations (500 for its default method) and says so only in `$convergence` of its result`r cite("op_optim_maxit")`.
+- `optim(method = "SANN")` always reports success`r cite("op_optim_sann")`.
+- An objective that returns `NaN` stops `optim(method = "BFGS")` with an error. A sum over zero rows is 0, so an objective on empty data "converges" at the start values.
+
+## Many curves
+
+```{r}
+d <- curve_rows
+md_table(data.frame(Method = code(d$method), Time = fmt_s(d$median_s), `Stopped with an error` = d$failed, `Ended at a worse fit` = d$worse, check.names = FALSE))
+```
+
+`r source_note(cu)` `r fmt_n(d$n[1])` logistic curves of 12 points, `r d$late_curves[1]` of which stop before the curve levels off.
+
+`nls()` stops with an error on a curve that it cannot fit, and a loop stops with it. Catch the error and keep the convergence flag:
+
+```r
+fit_one <- function(d) {
+  f <- tryCatch(minpack.lm::nlsLM(y ~ Asym / (1 + exp((xmid - x) / scal)), d, start = list(Asym = max(d$y), xmid = mean(d$x), scal = 1)), error = \(e) NULL)
+  p <- if (is.null(f)) c(Asym = NA, xmid = NA, scal = NA) else coef(f)
+  data.frame(id = d$id[1], t(p), converged = !is.null(f) && f$convInfo$isConv)
+}
+list(tar_target(chunks, split(curves, curves$id %% 20), iteration = "list"),
+  tar_target(fits, do.call(rbind, lapply(split(chunks, chunks$id), fit_one)), pattern = map(chunks)),
+  tar_target(failed, fits[!fits$converged, ]))
+```
+
+## Linear, integer and quadratic problems
+
+```{r}
+rows <- do.call(rbind, Map(\(task, label) { d <- here(li, task)
+  result <- ifelse(d$identical_to_ref, "right", ifelse(is.na(d$gap), "**no solution**", ifelse(d$violation > 1e-6, sprintf("**breaks a constraint by %.0e**", d$violation), "**not the best**")))
+  data.frame(Problem = label, Method = code(d$method), Time = fmt_s(d$median_s), Result = result) }, c(T_lp, T_mip, T_qp), c("transport", "reserve sites", "portfolio")))
+md_table(rows)
+```
+
+`r source_note(li)` Transport: 100 sources and 200 sinks. Sites: the cheapest of 1,000 sites for 50 species; solvers that can set it may stop 1% above the best bound. Portfolio: 300 assets.
+
+- `highs` brings its solver with it. `Rglpk` needs the GLPK library`r cite("op_rglpk_system")`.
+- For integer problems set a gap and a time limit.
+- `osqp` stops early with its default tolerances. Set `eps_abs` and `eps_rel` to 1e-9 when digits matter.
+- Commercial solvers such as CPLEX and Gurobi are installed separately`r cite("op_ctv_commercial")` and tended to be fastest in the benchmark of `prioritizr` on reserve problems`r cite("op_prio_commercial")`. They were not tested here.
+- With CVXR 1.9, `sum_entries(v, axis = 2)` is a row: compare it with `t(demand)`. With `demand` itself every column is compared with every demand, without a message.
+
+```r
+# The cheapest sites that hold at least target[i] sites of species i; occurs: species x sites, 0 or 1
+r <- highs::highs_solve(L = cost, A = Matrix::Matrix(occurs, sparse = TRUE), lhs = target, rhs = rep(Inf, nrow(occurs)),
+  lower = rep(0, ncol(occurs)), upper = rep(1, ncol(occurs)), types = rep("I", ncol(occurs)),
+  control = highs::highs_control(threads = 1, mip_rel_gap = 0.01, time_limit = 60))
+stopifnot(r$status_message == "Optimal")  # stops also when the time limit ended the search
+chosen <- which(r$primal_solution > 0.5)
+```
+
+## When the problem has structure
+
+Adjusting survey weights to margins (raking) can be written as an optimization with one unknown per margin total. The simple loop that scales the weights margin by margin was faster than a good optimizer on that form:
+
+```{r}
+d <- here(sp_f, T_raw)
+md_table(data.frame(Method = code(d$method), Time = fmt_s(d$median_s), check.names = FALSE))
+```
+
+`r source_note(sp_f)` 9,000 cells, 5 margins with 230 totals, 20 bootstrap samples. All reached the same weights to within 0.01%.
+
+```r
+# g: one vector of categories per margin; totals: target per category, in the sorted order of the categories
+rake <- function(w, g, totals, tol = 1e-8, maxit = 1000) {
+  g <- lapply(g, collapse::GRP)
+  for (i in seq_len(maxit)) { off <- 0; for (k in seq_along(g)) {
+      r <- totals[[k]] / collapse::fsum(w, g[[k]], use.g.names = FALSE); stopifnot(is.finite(r))  # r: no weight in a category
+      off <- max(off, abs(r - 1)); w <- w * r[g[[k]]$group.id] }
+    if (off < tol) return(w) }
+  stop("raking did not converge")
+}
+```
+
+The same holds for other problems with a known method: least squares (`lm()`), a fixed point that converges slowly (the `SQUAREM` package, not tested here), one parameter (`optimize()` or `uniroot()`).
+
+## Several optima
+
+One run finds the optimum that is nearest to where it starts. The test fits one or two waves of unknown frequency to a noisy series:
+
+```{r}
+d <- here(sp_f, T_w1); e <- here(sp_f, T_w2); e <- e[match(d$method, e$method), ]
+stopifnot(d$found[d$method == "nlminb() once, from a random point"] < 10, e$found[grepl("DEoptim", e$method)] > e$found[e$method == "best of 20 nlminb() starts"] + 5)
+md_table(data.frame(Method = code(d$method), `3 parameters: seeds of 20 that found it` = d$found, `time` = fmt_s(d$median_s), `6 parameters: seeds of 20` = e$found, `time ` = fmt_s(e$median_s), check.names = FALSE))
+```
+
+`r source_note(sp_f)`
+
+```r
+set.seed(1)
+d <- DEoptim::DEoptim(f, lower, upper, DEoptim::DEoptim.control(trace = FALSE))
+fit <- nlminb(d$optim$bestmem, f, lower = lower, upper = upper)
+```
+
+No global search can prove that it found the best point. Run it again with another seed.
+
+## Not tested
+
+Objectives that loop over rows in R, smooth functions with more than 50 parameters or with constraints other than bounds, `optimx`, `trust`, `marqLevAlg`, commercial solvers, `survey::rake()` and expensive black-box functions.
