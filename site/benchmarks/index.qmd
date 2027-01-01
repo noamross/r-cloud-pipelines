@@ -109,6 +109,7 @@ if (nzchar(ff) && file.exists(ff)) {
   if (nrow(shared)) {
     cat("`a: x0.50` means that method a took half the time it took before; `a -> b (x1.50)` that b is now the fastest method and a takes 1.5 times as long; `all methods: x2.00` that the whole topic took twice the time. \"No time any more\" means that a method in the named results file ran before and did not run, or did not finish, this time.\n\n")
     shared$platforms <- paste(shared$platforms, "of", shared$of)
+    shared[c("task", "detail")] <- lapply(shared[c("task", "detail")], verbatim) # names of methods can hold [ and *
     print(knitr::kable(shared[c("topic", "task", "detail", "platforms")], format = "pipe", col.names = c("Topic", "Task", "Change", "Platforms"), row.names = FALSE))
   }
 } else {
