@@ -32,7 +32,7 @@ First numbers, one Mac, one data set, only for orientation (negative binomial, 2
 
 One data set for each family, 2,000 rows, times taken while other programs ran:
 
-- Pathfinder with stanli: the error against the truth was that of `gam()` or up to 1.6 times as large for five families. For the two families with a second smooth predictor it was wrong: 95% intervals covered the truth at 52% and 23% of the points.
+- Pathfinder with stanli: the error against the truth was 1.1 to 1.6 times that of `gam()` for five families. For the two families with a second smooth predictor it was wrong: 95% intervals covered the truth at 52% and 23% of the points.
 - Laplace at the joint mode (brms with stanli): intervals 9 to 23 times as wide as those of `gam()`, and a stop for the hurdle model (the Hessian was not positive definite).
 - `glmmTMB(REML = TRUE)`: the error of `gam()`, 4 to 7 s to fit and 5 to 13 s to predict 1,000 rows with standard errors.
 
@@ -53,3 +53,9 @@ One data set for each family, 2,000 rows, times taken while other programs ran:
 3. **Pages.** `references/gams.qmd` and `site/faster/gams.qmd`: choose by family, size and need (estimates, intervals, draws, priors); a table of time, memory and quality; what the approximations get wrong; code to change from mgcv to each engine; the space by time case. Memory belongs into the tables of `models.qmd` too.
 4. **Skill.** `skills/r-model-fitting/`: owns `models`, `gams`, `mcmc`, `optimizers`; `targets-performance` names it in its table of symptoms. Also to change: `.agents/shared/context/writing-skills.md` (borders), `README.md`, `AGENTS.md` ("seven skills"), `site/index.qmd`, `.claude-plugin/` (texts and version), `evals/prompts.csv`, `bench/tests/test_r-model-fitting.R`. Perhaps one script: compare two fits on new data, as `score()` and `against()` do.
 5. **MCMC page.** Compare `gratia::post_draws(method = "mh", mh_backend = "gratia", chains = 4, n_cores = 4)` with our chains of `gam.mh()` that share the model through {mori}: time and memory. If it is better, the recipe changes.
+
+## For the session that continues
+
+- Worktree `.worktrees/model-fitting`, branch `topic-model-fitting`, on top of `topic-turboglmm` (pull request 41). The next version is 0.9.11.
+- The private folder `notes/handoff-2027-01-01/` of the main checkout has the helper scripts of the last session (checks, push, lock for timings, texts of pull requests and issues, task texts for agents) and the list of R packages in the library that made the measurements. The scripts name a temporary folder that may be gone: change the path first. Rebuild the library with `bench/install_extra.R` and the list.
+- Scripts that measure time run alone on the computer. Agents write engines in files of their own and do not measure.
