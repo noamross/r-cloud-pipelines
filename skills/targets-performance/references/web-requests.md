@@ -15,23 +15,23 @@
 
 ## Many small requests
 
-**The allowed rate sets the time.** If a service allows fewer requests per second than a loop sends (1 divided by the seconds per answer), a loop of `req_perform()` with `req_throttle()` is as fast, and parallel requests gain nothing. Most public services have such a limit. Here each answer took 100 ms and a loop sent 9 per second: `get_all()` with its default of 10 per second took 19 s, the loop without a limit 22 s, and 10 at once without a limit 2.2 s.
+**The allowed rate sets the time.** If a service allows fewer requests per second than a loop sends (1 divided by the seconds per answer), a loop of `req_perform()` with `req_throttle()` is as fast, and parallel requests gain nothing. Most public services have such a limit. Here each answer took 100 ms and a loop sent 9 per second: `get_all()` with its default of 10 per second took 19 s, the loop without a limit 22 s, and 10 at once without a limit 2.3 s.
 
 | way | seconds | memory of all processes | requests open at once |
 |:---|:---|:---|---:|
-| `jsonlite::fromJSON(url) in a loop` | 21 s | 75 MB | 1 |
+| `jsonlite::fromJSON(url) in a loop` | 22 s | 75 MB | 1 |
 | `httr2::req_perform() in a loop` | 22 s | 74 MB | 1 |
-| `httr2::req_perform_parallel(), 10 at once (default)` | 2.2 s | 74 MB | 11 |
-| `httr2::req_perform_parallel(max_active = 50)` | 696 ms | 76 MB | 51 |
+| `httr2::req_perform_parallel(), 10 at once (default)` | 2.3 s | 74 MB | 11 |
+| `httr2::req_perform_parallel(max_active = 50)` | 679 ms | 76 MB | 51 |
 | `get_all() of the page, 10 requests per second` | 19 s | 79 MB | 10 |
-| `curl::multi_download()` | 4.0 s | 81 MB | 6 |
+| `curl::multi_download()` | 3.9 s | 81 MB | 6 |
 | `download.file(method = "libcurl") with all addresses` | 3.8 s | 77 MB | 6 |
-| `4 mirai workers, 1 request at a time in each` | 5.6 s | 479 MB | 4 |
-| `4 mirai workers, 10 at once in each` | 719 ms | 410 MB | 44 |
+| `4 mirai workers, 1 request at a time in each` | 5.7 s | 479 MB | 4 |
+| `4 mirai workers, 10 at once in each` | 692 ms | 410 MB | 44 |
 
 Source: benchmark results `web/many.csv`, `web/at_once.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms); `web/memory.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Memory is the proportional set size.
 
-In a pipeline, one target with 50 at once took 1.4 s, 20 branches of 10 requests on 4 crew workers 4.1 s, and one branch per request 9.1 s, with 242 MB, 904 MB and 932 MB of memory. Each target costs time of its own[^2] (`branching.md`).
+In a pipeline, one target with 50 at once took 1.2 s, 20 branches of 10 requests on 4 crew workers 3.7 s, and one branch per request 8.1 s, with 242 MB, 904 MB and 932 MB of memory. Each target costs time of its own[^2] (`branching.md`).
 
 ``` r
 # Answers as text, in the order of `urls`: NA for 404 or 410; an error for a failure that lasts
@@ -64,7 +64,7 @@ list(
 )
 ```
 
-**Limits.** httr2 1.3.0 counts time in whole seconds: write `req_throttle(capacity = per_second, fill_time_s = 1)`. With one token each 0.1 seconds, which means 10 requests per second, `req_perform_parallel()` sent 1 and a loop 5 per second (`web/rate.csv`). Within one second the server can see up to twice `per_second`, so give half of a strict limit. Apply `utils::URLencode()` to addresses with spaces or letters such as é. An HTML error page with status 200 passes as an answer: check it where you parse it. **Failures:** 404 and 410 give `NA` with one warning. Other 4xx (not 408, 429) stop at once. 5xx, 429 and broken connections are sent again, then are an error, so that {targets} asks again in the next run. That run repeats every request of the branch: keep groups small. httr2 says not to use `req_perform_parallel()` without `req_throttle()` in front[^3]. Examples: GitHub allows at most 100 requests at once[^4] and advises one at a time[^5]; NCBI E-utilities 3 per second without a key[^6]; Wikimedia asks for at most 3 at once[^7]. The limit is per process: with several workers, divide it or use one worker for the host.
+**Limits.** httr2 1.3.0 counts time in whole seconds: write `req_throttle(capacity = per_second, fill_time_s = 1)`. With one token each 0.1 seconds, which means 10 requests per second, `req_perform_parallel()` sent 1 and a loop 6 per second (`web/rate.csv`). Within one second the server can see up to twice `per_second`, so give half of a strict limit. Apply `utils::URLencode()` to addresses with spaces or letters such as é. An HTML error page with status 200 passes as an answer: check it where you parse it. **Failures:** 404 and 410 give `NA` with one warning. Other 4xx (not 408, 429) stop at once. 5xx, 429 and broken connections are sent again, then are an error, so that {targets} asks again in the next run. That run repeats every request of the branch: keep groups small. httr2 says not to use `req_perform_parallel()` without `req_throttle()` in front[^3]. Examples: GitHub allows at most 100 requests at once[^4] and advises one at a time[^5]; NCBI E-utilities 3 per second without a key[^6]; Wikimedia asks for at most 3 at once[^7]. The limit is per process: with several workers, divide it or use one worker for the host.
 
 ## Large files
 
@@ -76,7 +76,7 @@ The server sent each answer at 2.5 MB per second.
 | `download.file(method = "libcurl") with all addresses` | 4.4 s |
 | `curl::multi_download()` | 4.3 s |
 | `curl::multi_download(multiplex = FALSE)` | 2.2 s |
-| `httr2::req_perform_parallel(paths = )` | 4.3 s |
+| `httr2::req_perform_parallel(paths = )` | 4.4 s |
 | `httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0)` | 2.2 s |
 | `6 mirai workers, download.file() in each` | 2.3 s |
 

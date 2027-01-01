@@ -1,2 +1,2 @@
 "topic","task","n","method","median_s","packages","machine","cores","r_version","run_date"
-"web","server check: 50 requests of 100 ms at once",50,"curl::multi_run(), 50 connections",0.134,"curl 8.3.0; webfakes 1.5.0","Darwin arm64",12,"4.6.2","2027-01-01"
+"web","server check: 50 requests of 100 ms at once",50,"curl::multi_run(), 50 connections",0.137,"curl 8.3.0; webfakes 1.5.0","Darwin arm64",12,"4.6.2","2027-01-01"
