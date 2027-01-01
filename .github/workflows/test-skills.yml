@@ -53,4 +53,4 @@ jobs:
           tar xzf actionlint.tar.gz -C ~/.local/bin actionlint
       # Left out here: S3, which needs versitygw, and what needs the packages for JavaScript
       - working-directory: bench
-        run: Rscript tests/run_all.R 'skills|references|cloud_data|scripts|r-|targets-'
+        run: Rscript tests/run_all.R 'skills|references|cloud_data|compat|scripts|r-|targets-'

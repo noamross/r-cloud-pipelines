@@ -1,10 +1,10 @@
 ---
-name: targets-performance-update
+name: r-cloud-pipelines-update
 description: "Refresh the evidence of r-cloud-pipelines and everything made from it. Speed: pull CI benchmark results, scan NEWS and the web, test the shipped scripts, rerun what CI flags. Compatibility: what runs, loads or fails on GitHub runners, in Claude and Copilot sessions, containers, Alpine, conda-forge and webR; what has to be patched to make it work; which repairs are no longer needed; limits, allowlists and pinned versions. Then regenerate references and website, re-verify sources, try the skill on a pipeline with planted problems, bump versions, validate. Use when check_versions.R reports other packages, after a release of R, targets, crew, duckdb, rig, pixi or webR, when an image or a platform's rules change, when CI flags changes, or when a reference looks stale. Keywords: benchmarks, compatibility, capabilities, containers, workaround, patch, known failures, package matrix, bench-cloud, allowlist, CI, NEWS, tested-versions, blind test, quarto render, plugin version."
 argument-hint: "[speed | compatibility | all] [topics to rerun locally, e.g. 'storage targets_mech' or 'none'] [--dispatch-ci]"
 ---
 
-# targets-performance-update
+# r-cloud-pipelines-update
 
 Refresh the evidence behind the skills and the website, and regenerate everything derived from it. One job: refresh. Changing advice is proposed to the user, not done silently.
 
