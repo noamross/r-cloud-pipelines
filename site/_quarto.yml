@@ -35,6 +35,7 @@ website:
           - {href: faster/shared-data.qmd, text: "One big table, many steps"}
           - {href: faster/iteration.qmd, text: Changing code without rebuilding}
           - {href: faster/repeatable.qmd, text: Results that change by themselves}
+          - {href: faster/web.qmd, text: Fetching from the web}
           - {href: faster/platforms.qmd, text: Do the results hold on my machine?}
       - section: Keep and share results
         contents:
@@ -77,6 +78,7 @@ website:
           - {href: benchmarks/targets_mech.qmd, text: Pipeline mechanics}
           - {href: benchmarks/remote.qmd, text: Query order}
           - {href: benchmarks/blas.qmd, text: Linear algebra (BLAS)}
+          - {href: benchmarks/web.qmd, text: Web requests}
 format:
   html:
     toc: true

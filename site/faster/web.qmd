@@ -1,0 +1,208 @@
+---
+title: "Fetching from the web"
+description: "Send many requests at once from one process, download large files without leaving half files, and notice when data on a server change."
+---
+
+```{r}
+source("../_guide.R")
+many <- "web/results/many.csv"; large <- "web/results/large.csv"; memory <- "web/results/memory.csv"; once <- "web/results/at_once.csv"
+broken <- "web/results/broken.csv"; changes <- "web/results/changes.csv"; errors <- "web/results/errors.csv"
+t1 <- "200 requests of 100 ms"; tp <- "200 requests of 100 ms in a pipeline"; tl <- "6 files of 5 MB, 2.5 MB per second for each connection"
+loop <- "httr2::req_perform() in a loop"; p10 <- "httr2::req_perform_parallel(), 10 at once (default)"; p50 <- "httr2::req_perform_parallel(max_active = 50)"
+w10 <- "4 mirai workers, 10 at once in each"; all1 <- "one target, 50 at once"; br1 <- "one branch per request, 4 crew workers"
+here <- \(f) { d <- rows_of(f); d[d$platform == ref_platform(d), ] }
+mem <- here(memory); pss <- !anyNA(mem$pss_mb); mbm <- \(m, t = t1) mem[mem$method == m & mem$task == t, if (pss) "pss_mb" else "rss_mb"]
+mb_ <- \(v) paste(round(v), "MB")
+bk <- here(broken); told <- \(m, server) bk[bk$method == m & grepl(paste0("states ", server), bk$task), ]
+er <- here(errors); always <- er[er$task == "100 requests, 5 fail always", ]
+stopifnot(mbm(w10) > 2 * mbm(p50), all(bk$silent_half_file[grepl("no length", bk$task)]),
+  sum(!always$ended) == sum(grepl("^req_perform_parallel", always$method)), told("curl::curl_download()", "the")$file_mb_left == 0)
+```
+
+- **Many small requests:** send them at once from one process with `httr2::req_perform_parallel()`. Do not add workers: waiting needs no processor.
+- **Large files:** download to a temporary name, check the status and the size, then rename.
+- **Changing data:** use `tarchetypes::tar_download()`, or `httr2::req_cache()` with a target that always runs.
+- **Failures:** do not give `req_perform_parallel()` a request that may fail every time without the setting below. In httr2 `r sub(".*httr2 ([0-9.]+).*", "\\1", er$packages[1])` it does not end.
+
+All requests in these measurements went to a server on the same computer, over HTTP/1.1. Real networks add time and other failures.
+
+## Many small requests
+
+The server answered each request after 100 ms. All ways returned the same values. Compared with a loop of `req_perform()`:
+
+```{r}
+versus(many, t1, loop)
+```
+
+`r source_note(many)`
+
+Memory of all processes together, and the most requests that the server had open at one time:
+
+```{r}
+o <- here(once)
+md_table(data.frame(Way = code(o$method), `Memory of all processes` = mb_(vapply(o$method, mbm, 0)), `Open at once` = o$at_once, check.names = FALSE))
+```
+
+`r source_note(memory, once, seconds = FALSE)` The memory is `r if (pss) "the proportional set size, which counts shared pages once" else "the sum of resident sizes, which counts shared pages several times"`.
+
+Four workers with 10 requests each took about as long as 50 requests in one process, and used `r fmt_x(mbm(w10) / mbm(p50))` the memory.
+
+```r
+# Answers as text, in the order of `urls`. Stops if some still fail after `tries` rounds.
+get_all <- function(urls, max_active = 10, per_second = 10, tries = 3) {
+  reqs <- lapply(urls, function(u) {
+    req <- httr2::req_throttle(httr2::request(u), capacity = 1, fill_time_s = 1 / per_second)
+    httr2::req_retry(req, max_tries = 1, is_transient = function(resp) FALSE)  # else a lasting 503 or 429 never ends
+  })
+  out <- vector("list", length(urls)); todo <- seq_along(urls)
+  for (round in seq_len(tries)) {
+    out[todo] <- httr2::req_perform_parallel(reqs[todo], on_error = "continue", max_active = max_active, progress = FALSE)
+    todo <- todo[!vapply(out[todo], inherits, TRUE, "httr2_response")]
+    if (!length(todo)) return(vapply(out, httr2::resp_body_string, ""))
+    asked <- unlist(lapply(out[todo], function(e) if (!is.null(e$resp)) httr2::resp_retry_after(e$resp)))
+    if (round < tries) Sys.sleep(max(round, asked, na.rm = TRUE))
+  }
+  stop(length(todo), " of ", length(urls), " requests failed, for example ", urls[todo[1]], ": ", conditionMessage(out[[todo[1]]]))
+}
+```
+
+`per_second` and `max_active` keep you inside the limits of the provider. httr2 says not to use `req_perform_parallel()` without `req_throttle()` in front`r cite("web_httr2_parallel_throttle")`. Some published limits: GitHub at most 100 requests at once`r cite("web_github_concurrency")`, and it advises one at a time`r cite("web_github_serial")`; NCBI E-utilities 3 per second without a key`r cite("web_ncbi_rate")`; Wikimedia at most 3 at once`r cite("web_wikimedia_concurrency")`.
+
+### In a \{targets\} pipeline
+
+One `tar_make()` that builds everything:
+
+```{r}
+versus(many, tp, br1)
+```
+
+`r source_note(many)`
+
+Each target costs time of its own, so do not make one branch for each request`r cite("web_targets_many_targets")`. Use one target, or branches that each send a group:
+
+```r
+list(
+  tar_target(urls, sprintf("https://example.org/item/%d", 1:200)),
+  tar_target(group, split(urls, ceiling(seq_along(urls) / 50)), iteration = "list"),
+  tar_target(answers, get_all(unlist(group)), pattern = map(group))
+)
+```
+
+Keep the answers as they came, and parse them in a later target. A change in the parsing then fetches nothing.
+
+## A few large files
+
+The server sent each answer at 2.5 MB per second.
+
+```{r}
+versus(large, tl, "download.file(), one after the other")
+```
+
+`r source_note(large)`
+
+With this HTTP/1.1 server, libcurl finished the first download of a call before it started the others. `multiplex = FALSE` in `curl::multi_download()` or `req_options(pipewait = 0)` in httr2 starts them all at once. With a server that speaks HTTP/2 this was not tested.
+
+### Which ways leave half a file
+
+The connection broke after 60% of a 20 MB file. Then the same call was made again.
+
+```{r}
+w <- unique(bk$method); a <- lapply(w, told, server = "the"); n <- lapply(w, told, server = "no")
+md_table(data.frame(Way = code(w), `Server states the length: told by` = vapply(a, \(r) r$told, ""), `MB left` = vapply(a, \(r) r$file_mb_left, 0),
+  `MB sent until complete` = vapply(a, \(r) r$sent_mb_until_complete, 0), `Server states no length: told by` = vapply(n, \(r) r$told, ""), check.names = FALSE))
+```
+
+`r source_note(broken, seconds = FALSE)`
+
+- When the server states no length, **every way left the half file and reported success**. Only a size or a checksum from the provider shows it.
+- `curl::multi_download()` never raises an error`r cite("web_curl_multi_no_error")`, and reports success for an error page of the server`r cite("web_curl_multi_status")`.
+- Only `curl::curl_download()` left no half file when it knew that the file was incomplete.
+- A later step that only asks whether the file exists takes a half file for the whole one.
+
+```r
+# Downloads to temporary names and renames the files that are whole. A broken download goes on where it stopped.
+fetch_files <- function(urls, paths, sizes = rep(NA, length(urls))) {
+  part <- paste0(paths, ".part")
+  res <- curl::multi_download(urls, part, resume = TRUE, multiplex = FALSE, progress = FALSE)
+  ok <- res$success %in% TRUE & res$status_code %in% c(200, 206) & (is.na(sizes) | file.size(part) %in% sizes)
+  # the file holds an error page, or the server cannot resume, or the size is wrong: start again next time
+  unlink(part[res$status_code >= 400 | grepl("byte ranges", res$error) | (res$success %in% TRUE & !ok)])
+  file.rename(part[ok], paths[ok])
+  if (!all(ok)) stop(sum(!ok), " of ", length(urls), " downloads failed, for example ", urls[!ok][1])
+  paths
+}
+```
+
+In a pipeline, return the paths from a target with `format = "file"`. Give `sizes` if the provider publishes them.
+
+## Data that change on the server
+
+The data were a CSV file of 2 MB. `rows` is a target that depends on the download.
+
+```{r}
+d <- here(changes)
+cell <- \(r) if (r$stopped) "stops" else if (is.na(r$has_new_data)) "goes on with old data" else if (!r$has_new_data) "**not noticed**" else paste(r$requests, if (r$requests == 1) "request," else "requests,", if (r$mb_moved > 0) sprintf("%.1f MB", r$mb_moved) else "no download")
+sit <- c("First run" = "first run", "Unchanged" = "nothing changed", "Changed" = "the data changed", "Changed, no ETag or date" = "no ETag, no Last-Modified: the data changed", "Server down" = "the server is down")
+out <- data.frame(Way = code(unique(d$method)))
+for (k in names(sit)) out[[k]] <- vapply(unique(d$method), \(m) cell(d[d$method == m & d$task == sit[[k]], ]), "")
+md_table(out)
+```
+
+`r source_note(changes, seconds = FALSE)`
+
+- A plain target never looks at the server again.
+- `format = "url"` and `tar_download()` compare the ETag or date that the server states`r cite("web_tar_download")`. Without both they stop`r cite("web_targets_url_needs")`.
+- `tar_age()` fetches again after a time that you choose, here 15 seconds. Until then it does not notice a change.
+- Where the download ran and brought the same data, `rows` did not run again.
+
+```r
+# the server states ETag or Last-Modified
+list(
+  tarchetypes::tar_download(raw, urls = "https://example.org/data.csv", paths = "data.csv"),
+  tar_target(rows, read.csv(raw[1]))
+)
+```
+
+For data that change all the time:
+
+```r
+# changes all the time; the folder http-cache stays on this computer
+get_cached <- function(url) httr2::resp_body_string(httr2::req_perform(httr2::req_cache(httr2::request(url), "http-cache")))
+list(
+  tar_target(raw, get_cached("https://example.org/data.csv"), cue = tar_cue(mode = "always")),
+  tar_target(rows, read.csv(text = raw))
+)
+```
+
+Without ETag or Last-Modified:
+
+```r
+# no ETag or Last-Modified: fetch at most once a day
+list(
+  tarchetypes::tar_age(raw, get_all("https://example.org/data.csv"), age = as.difftime(1, units = "days")),
+  tar_target(rows, read.csv(text = raw))
+)
+```
+
+(`get_all()` is the function above.)
+
+## Servers that fail
+
+100 requests, of which 5 got the answer 503 with `Retry-After: 1`, once or every time. A run that had not ended after 15 seconds was stopped.
+
+```{r}
+w <- unique(er$method)
+res <- \(m, k) { r <- er[er$method == m & er$task == paste("100 requests, 5 fail", k), ]; if (!r$ended) "**does not end**" else paste0(r$results_kept, if (r$r_error) ", then an error" else "") }
+md_table(data.frame(Way = code(w), `Fail once: answers kept` = vapply(w, res, "", k = "once"), `Fail every time: answers kept` = vapply(w, res, "", k = "always"), check.names = FALSE))
+```
+
+`r source_note(errors, seconds = FALSE)`
+
+- `req_perform_parallel()` sends a request that gets 503 again and again. `max_tries`, `max_seconds` and `failure_threshold` did not stop it. The help page says that `max_tries` is ignored`r cite("web_httr2_parallel_retry_limit")`. `req_retry(is_transient = function(resp) FALSE)` stops it; `get_all()` above sets it and sends again what failed.
+- httr2 treats 429 like 503`r cite("web_httr2_retry_transient")`. 429 was not tested here.
+- One call of `curl::multi_download()` or `download.file()` retries nothing. Check the status of each file.
+- In a pipeline, `error = "null"` on branches lets the others finish`r cite("web_targets_error_null")`.
+
+## Not tested
+
+HTTPS and HTTP/2, real networks, proxies, authentication, requests that time out, and resuming a file that changed on the server in between.
