@@ -136,10 +136,10 @@ Logistic regression, 50,000 rows, 1,000 groups. Every method fits a random inter
 
 | function | one intercept | crossed | with slope | largest gap of a fixed effect, in standard errors | of a standard deviation |
 |:---|:---|:---|:---|:---|:---|
-| `lme4::glmer()` | 3.4 s | 11 s | 8.0 s | 0.00 | 0.0% |
-| `lme4::glmer(nAGQ = 0)` | 365 ms | 1.3 s | 748 ms | 2.12 | 0.1% |
-| `glmmTMB::glmmTMB()` | 2.1 s | 5.0 s | 2.8 s | 0.00 | 0.0% |
-| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 7.3 s | 9.1 s | 45 s | 2.35 | 5.0% |
+| `lme4::glmer()` | 3.2 s | 9.2 s | 7.1 s | 0.00 | 0.0% |
+| `lme4::glmer(nAGQ = 0)` | 338 ms | 1.1 s | 703 ms | 2.12 | 0.1% |
+| `glmmTMB::glmmTMB()` | 1.9 s | 4.0 s | 2.8 s | 0.00 | 0.0% |
+| `mgcv::bam(s(g, bs = "re"), discrete = TRUE)` | 6.7 s | 8.1 s | 44 s | 2.35 | 5.0% |
 
 Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). One thread; gaps against `glmer()`.
 

@@ -79,6 +79,7 @@ n <- 3e5; draws <- 200
 for (layout in LAYOUTS) {
   src <- pipeline(layout, n, draws)
   r <- tm_run("h3", src, after = AFTER, timeout = 900)
+  if (isTRUE(r$capped)) { message("skipping ", layout, ": needs more memory than the cap of this run"); next }
   if (r$errors > 0) stop(layout, ": the pipeline failed")
   if (is.null(ref)) ref <- r$draw
   # again on little data: a failed third chain, then the repair, then 8 chains instead of 4
@@ -91,4 +92,4 @@ for (layout in LAYOUTS) {
     matrix_shared = all(grepl("TRUE", r$log)), identical_to_ref = identical(ref, r$draw), packages = pkg_versions(c("targets", "crew", "mirai", "mori", "mgcv")))
   print(rows[[layout]][c("method", "wall_s", "pss_peak_mb", "computed_first", "computed_after_failure", "computed_for_4_more", "matrix_shared", "identical_to_ref")])
 }
-write_result(cbind(do.call(rbind, rows), bench_env()), OUT)
+if (length(rows)) write_result(cbind(do.call(rbind, rows), bench_env()), OUT)

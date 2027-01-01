@@ -5,6 +5,8 @@
 #   runs_worker    they are built on a crew worker
 #   skips          a second tar_make() without a change builds nothing
 #   reruns         after a change of the compiled code only, the targets are built again and give the new value
+#   older_file     the same when the changed file of C++ has an older time than the last build, as from an archive or a
+#                  synced folder (only for the ways with such a file)
 #   worker_compiles  which of the two targets on one worker had to compile: "both", "the first", "none"
 #   next_run_compiles  the same after tar_invalidate() and another tar_make(), with a new worker
 #   error          the error on the worker, if any
@@ -35,14 +37,16 @@ install_package <- function(dir, times) {
 # has to happen in the folder when the code is changed
 way <- function(define = function(times) character(), call = "total(x)", targets = NULL, change = function(dir, times) NULL) list(define = define, call = call, targets = targets, change = change)
 package <- function(define = character(), call = "totalpkg::total(x)", targets = NULL) way(function(times) define, call, targets, install_package)
+cpp_file <- function(folder) way(
+  function(times) c("total <- function(x, file) {", "  env <- new.env()", sprintf("  Rcpp::sourceCpp(file, env = env, cacheDir = %s)", folder), "  env$total(x)", "}"),
+  call = "total(x, total_cpp)", targets = 'tar_target(total_cpp, "total.cpp", format = "file")',
+  change = function(dir, times) writeLines(c("#include <Rcpp.h>", "using namespace Rcpp;", "// [[Rcpp::export]]", cpp(times)), file.path(dir, "total.cpp")))
 ways <- list(
   "Rcpp::cppFunction() at the top of _targets.R" = way(function(times) sprintf("Rcpp::cppFunction(%s)", deparse1(cpp(times)))),
   "quickr::quick() at the top of _targets.R" = way(function(times) paste("total <- quickr::quick(", quick(times), ")")),
   "a function that calls cppFunction() itself" = way(function(times) c("total <- function(x) {", sprintf("  f <- Rcpp::cppFunction(%s)", deparse1(cpp(times, "f"))), "  f(x)", "}")),
-  "code in a file target, sourceCpp() with a cache folder" = way(
-    function(times) c("total <- function(x, file) {", "  env <- new.env()", '  Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")', "  env$total(x)", "}"),
-    call = "total(x, total_cpp)", targets = 'tar_target(total_cpp, "total.cpp", format = "file")',
-    change = function(dir, times) writeLines(c("#include <Rcpp.h>", "using namespace Rcpp;", "// [[Rcpp::export]]", cpp(times)), file.path(dir, "total.cpp"))),
+  "code in a file target, sourceCpp() with a cache folder" = cpp_file('"cpp_cache"'),
+  "code in a file target, sourceCpp() with a cache folder per content" = cpp_file('file.path("cpp_cache", tools::md5sum(file))'),
   "a package" = package(),
   "a package, tar_option_set(imports = )" = package('tar_option_set(imports = "totalpkg")', "total(x)"),
   "a package, its src/ folder as a file target" = package(call = "{ total_src; totalpkg::total(x) }", targets = 'tar_target(total_src, list.files("totalpkg/src", "[.](cpp|h)$", full.names = TRUE), format = "file")'),
@@ -72,7 +76,7 @@ one <- function(w) {
 
   main <- project(FALSE); write(main, 1L, FALSE); first <- make(main)
   worker <- project(TRUE); write(worker, 1L, TRUE); remote <- make(worker)
-  row <- data.frame(runs_main = is.null(first$error), runs_worker = is.null(remote$error), skips = NA, reruns = NA, worker_compiles = "-", next_run_compiles = "-",
+  row <- data.frame(runs_main = is.null(first$error), runs_worker = is.null(remote$error), skips = NA, reruns = NA, older_file = NA, worker_compiles = "-", next_run_compiles = "-",
     error = substr(c(remote$error, "")[1], 1, 160))
   compiled <- function() {
     did <- c(read(worker, "a")$compiled, read(worker, "b")$compiled)
@@ -89,6 +93,10 @@ one <- function(w) {
     old <- read(main, "a")$value
     w$change(main, 2L); write(main, 2L, FALSE); again <- make(main)
     row$reruns <- all(c("a", "b") %in% again$built) && read(main, "a")$value == 2 * old
+    if (file.exists(source <- file.path(main, "total.cpp"))) {
+      w$change(main, 3L); Sys.setFileTime(source, Sys.time() - 86400); again <- make(main)
+      row$older_file <- all(c("a", "b") %in% again$built) && read(main, "a")$value == 3 * old
+    }
   }
   row
 }

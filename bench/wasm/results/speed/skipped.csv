@@ -1,4 +1,5 @@
 script,what,reason
+compiled,whole script,needs a compiler
 fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 few chr,needs ~7629 MB > free budget 1638 MB
 fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 few int,needs ~3815 MB > free budget 1638 MB
 fastfns/b1_grouped.R 1e5 1e7,grouped n=1e+07 many chr,needs ~7629 MB > free budget 1638 MB
@@ -18,6 +19,7 @@ fastfns/b4_join_ifelse.R,ifelse n=1e+07,needs ~4578 MB > free budget 1638 MB
 fastfns/b6_envworkers.R,whole script,needs threads or a second process
 fastfns/b6_identity.R,whole script,measures no time
 fastfns/b6_threads.R,whole script,needs threads or a second process
+mcmc,whole script,needs threads or a second process
 models/m1_linear.R,rest of the script,time limit of 300 s
 models/m1_linear.R,Rfast,package is not in webR's repository
 models/m1_linear.R,Rfast::lmfit(),Rfast not installed
@@ -38,6 +40,8 @@ models/m3_penalized.R wide,rest of the script,webR stopped (exit 1) after: skipp
 models/m5_weights.R,rest of the script,time limit of 300 s
 models/m6_accuracy.R,whole script,measures no time
 models/m7_counts.R,whole script,measures no time
+models/m8_mixed.R,whole script,not tried yet: newer than the last run
+optimize,whole script,not tried yet: newer than the last run
 remote,whole script,needs the network
 repeatable,whole script,measures no time
 startup/multi_download_test.R,whole script,needs the network
@@ -57,6 +61,7 @@ storage/s1_ab.R b,arrow,package is not in webR's repository
 storage/s1_ab.R b,b_chartbl,memory budget too small
 storage/s1_ab.R b,fst,package is not in webR's repository
 storage/s1_ab.R b,qs2,package is not in webR's repository
+storage/s1_ab.R b,whole script,ended without writing a row
 storage/s1_cde.R,_t4 methods,fewer than 4 cores
 storage/s1_cde.R,arrow,package is not in webR's repository
 storage/s1_cde.R,c_listcol qd_t1,there is no package called ‘qs2’
@@ -85,5 +90,7 @@ vectorize/b3_elementwise.R,methods of one task,row mean/sum of 10-col matrix: Rf
 vectorize/b3_elementwise.R,methods of one task,row var of 10-col matrix: Rfast_rowVars there is no package called ‘Rfast’
 vectorize/b3_elementwise.R,Rfast,package is not in webR's repository
 vectorize/b4b_threads.R,whole script,needs threads or a second process
+vectorize/b6_text_tricks.R 1e4,rest of the script,time limit of 300 s
 vectorize/b6b_text_tricks.R,rest of the script,time limit of 300 s
 vectorize/b8_sequential.R,compiled C++ methods,no compiler in webR
+web,whole script,needs a server in a second process

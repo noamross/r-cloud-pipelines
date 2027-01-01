@@ -17,7 +17,8 @@ sh <- rows_of("compiled/results/shared.csv"); sh <- sh[sh$platform == ref_platfo
 tg <- rows_of("compiled/results/targets.csv"); tg <- tg[tg$platform == ref_platform(tg), ]
 way <- function(m) tg[tg$method == m, ]
 stopifnot(!as.logical(way("Rcpp::cppFunction() at the top of _targets.R")$runs_worker), !as.logical(way("a package, tar_option_set(imports = )")$reruns),
-  as.logical(way("a package, its src/ folder as a file target")$reruns), way("code in a file target, sourceCpp() with a cache folder")$next_run_compiles == "none")
+  as.logical(way("a package, its src/ folder as a file target")$reruns), way("code in a file target, sourceCpp() with a cache folder per content")$next_run_compiles == "none",
+  as.logical(way("code in a file target, sourceCpp() with a cache folder per content")$older_file), !as.logical(way("code in a file target, sourceCpp() with a cache folder")$older_file))
 here <- rows_of(lp); here <- here[here$platform == ref_platform(here), ]
 sec <- \(t, m) here$median_s[here$task == t & here$method == m]
 fast <- \(t) min(here$median_s[here$task == t & here$method %in% c("Rcpp", "cpp11", "quickr")])
@@ -27,6 +28,9 @@ vs_best <- saves(c(jump, jump, "vectorized along the diagonals", days, "one cros
 cp <- rows_of(cf); cp <- cp[cp$platform == ref_platform(cp) & cp$task == "one function, the first time", ]
 starts <- cp$median_s[cp$method %in% c("Rcpp::cppFunction()", "cpp11::cpp_function()", "quickr::quick()")]
 stopifnot(max(vs_best) < 0.7 * min(starts))
+miss <- rows_of("compiled/results/missing.csv"); gives <- \(task, m) miss$with_missing[miss$task == task & miss$method %in% m]; loops <- c("Rcpp", "cpp11", "quickr")
+stopifnot(gives("a missing day, events 30 days apart", loops) == "an answer", gives("a missing answer, share of equal answers", loops) == "0.5",
+  gives("a missing value, dynamic time warping", c("Rcpp", "cpp11")) == "missing", gives("a missing value, dynamic time warping", "quickr") %in% c("1e+300", "missing"))
 happened <- function(task, m) { v <- sh$happened[sh$task == task & sh$method == m]; if (length(v)) v else "not run" }
 bold <- function(v) ifelse(v %in% c("changed the shared data", "changed the argument", "crashed"), paste0("**", v, "**"), v)
 stopifnot(happened("mori, writes, in the process that shares", "Rcpp, NumericVector") == "changed the shared data",
@@ -118,7 +122,7 @@ total <- function(x) {  # in R/, read with tar_source()
 }
 ```
 
-When compiling takes too long for short-lived workers, keep the C++ in a file, make the file a target, and give `sourceCpp()` a cache folder that lasts`r cite("cc_rcpp_cachedir")`. Two workers that compiled into one empty folder at the same time sometimes failed, so let one target compile first:
+When compiling takes too long for short-lived workers, keep the C++ in a file, make the file a target, and give `sourceCpp()` a cache folder that lasts`r cite("cc_rcpp_cachedir")`. Name that folder after the content of the file. `sourceCpp()` compares only the times of the files`r cite("cc_rcpp_filetime")`: with one folder for all versions, a changed file with an older time, such as one from an archive or a synced folder, ran the old code, and \{targets\} kept the wrong result. Two workers that compiled into one empty folder at the same time sometimes failed, so let one target compile first:
 
 ```cpp
 #include <Rcpp.h>  // the file src/total.cpp
@@ -128,13 +132,14 @@ double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; r
 
 ```r
 library(targets)
-sum_file <- function(x, file) {
-  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # gitignore cpp_cache/
-  env$total(x)
+compiled <- function(file) {  # one cache folder for each content of the file; gitignore cpp_cache/
+  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = file.path("cpp_cache", tools::md5sum(file)))
+  env
 }
+sum_file <- function(x, file) compiled(file)$total(x)
 list(
   tar_target(total_cpp, "src/total.cpp", format = "file"),
-  tar_target(total_ready, { Rcpp::sourceCpp(total_cpp, env = new.env(), cacheDir = "cpp_cache"); total_cpp }, format = "file", cue = tar_cue("always")),
+  tar_target(total_ready, { compiled(total_cpp); total_cpp }, format = "file", cue = tar_cue("always")),
   tar_target(x, as.numeric(1:1000)),
   tar_target(sum_x, sum_file(x, total_ready))
 )
@@ -154,13 +159,13 @@ list(
 )
 ```
 
-Do not install the package from a target: a worker that has loaded the package keeps the old version.
+This check goes by file times too: install again after you unpack or sync the sources. Do not install the package from a target: a worker that has loaded the package keeps the old version.
 
 What was tried, each with two targets and one crew worker:
 
 ```{r}
 yn <- \(v) ifelse(as.logical(v), "yes", "**no**")
-md_table(data.frame(Way = verbatim(tg$method), `Works on a worker` = yn(tg$runs_worker), `Runs again after a code change` = yn(tg$reruns),
+md_table(data.frame(Way = verbatim(tg$method), `Works on a worker` = yn(tg$runs_worker), `Runs again after a code change` = ifelse(as.logical(tg$older_file) %in% FALSE, "yes, but **with the old code** if the file has an older time", yn(tg$reruns)),
   `Targets that compile in the next run` = tg$next_run_compiles, check.names = FALSE))
 ```
 
@@ -199,7 +204,7 @@ md_table(data.frame(`Function that writes to its argument` = code(writes), `Ordi
 ## Exceptions and traps
 
 - **`quickr` 0.3.0 can change the caller's vector**, also an ordinary one, when a function assigns elements of an argument and returns it. When it does not return it, the function does not compile. Assign the argument to a new name first. The development version says that this is repaired`r cite("cc_quickr_dev_replace")`, so the next release should not have it (not tested here).
-- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values`r cite("cc_quickr_na")`.
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA`. `quickr` returned `1e300` or `NA`: which one depends on the platform ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820/job/164653923111)). The C++ parsers stop on a missing string. `quickr` does not support missing values`r cite("cc_quickr_na")`.
 - **Types.** `cpp11` and `quickr` stop on an integer where they expect a double. `Rcpp` converts, which makes a copy`r cite("cc_rcpp_coerce")`.
 - **Compilers.** `quickr` needs a C and a Fortran compiler`r cite("cc_quickr_compiler")`. Slim container images often have none; see [What goes wrong](/reference/failures.qmd).
 - For linear algebra in C++, look at RcppArmadillo`r cite("cc_linalg")`. Rust code can be used with rextendr`r cite("cc_rust")`. Neither was tested here.
