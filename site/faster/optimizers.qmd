@@ -140,7 +140,7 @@ rake <- function(w, g, totals, tol = 1e-8, maxit = 1000) {
 }
 ```
 
-The same holds for other problems with a known method: least squares (`lm()`), a fixed point that converges slowly (the `SQUAREM` package, not tested here), one parameter (`optimize()` or `uniroot()`).
+The same holds for other problems with a known method: least squares (`lm()`), one parameter (`optimize()` or `uniroot()`).
 
 ## Several optima
 
