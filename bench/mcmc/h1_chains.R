@@ -46,9 +46,14 @@ in_turn <- function(b, ns, burn) {
   kind <- RNGkind(); on.exit(RNGkind(kind[1]))
   lapply(streams(), one_chain, b = b, ns = ns, burn = burn)
 }
+# mirai() with named objects, not mirai_map(.args = ): an error in a worker then does not put the model into the message
+on_workers <- function(b, ns, burn) {
+  jobs <- lapply(streams(), \(s) mirai::mirai(one_chain(stream, b, ns, burn), one_chain = one_chain, stream = s, b = b, ns = ns, burn = burn, .compute = "h1"))
+  lapply(jobs, \(j) { out <- j[]; if (mirai::is_error_value(out)) stop("a chain failed: ", out); out })
+}
 in_pool <- function(b, ns, burn) {
   mirai::daemons(CHAINS, .compute = "h1"); on.exit(mirai::daemons(0, .compute = "h1"))
-  mirai::mirai_map(streams(), one_chain, .args = list(b = b, ns = ns, burn = burn), .compute = "h1")[mirai::.stop]
+  on_workers(b, ns, burn)
 }
 forked <- function(b, ns, burn) parallel::mclapply(streams(), one_chain, b = b, ns = ns, burn = burn, mc.cores = CHAINS, mc.set.seed = FALSE)
 
@@ -70,8 +75,7 @@ if (identical(args[1], "one-way")) {
   while (!file.exists(file.path(dir, "go"))) Sys.sleep(0.05)
   out <- if (way == 1) in_turn(b, ns, burn) else if (way == 6) forked(b, ns, burn) else if (way == 7) {
     b <- with_matrix(b); forked(b, ns, burn)
-  } else
-    mirai::mirai_map(streams(), one_chain, .args = list(b = b, ns = ns, burn = burn), .compute = "h1")[mirai::.stop]
+  } else on_workers(b, ns, burn)
   saveRDS(list(sent = sent, draws = lapply(out, `[[`, "bs")), file.path(dir, "out.rds"))
   quit(save = "no")
 }
@@ -137,6 +141,17 @@ if (!identical(args[1], "memory")) {
     value = \(out) { kept <<- out; unlist(lapply(out, `[[`, "bs")) }, notes = paste("each time includes starting the workers; BLAS", BLAS))
 
   # Diagnostics, and what the cheap normal approximation leaves out
+  # How long until the error of a worker arrives, when the worker was given a large object
+  big <- runif(2e5)
+  mirai::daemons(1, .compute = "h1"); invisible(mirai::everywhere(NULL, .compute = "h1")[])
+  waited <- function(job) system.time(job[])[["elapsed"]]
+  write_result(cbind(data.frame(topic = "mcmc", task = "error in a worker that was given 200,000 numbers", n = 2e5,
+      method = c("mirai::mirai_map(.args = )", "mirai::mirai()"),
+      seconds = c(waited(mirai::mirai_map(1, function(i, b) stop("boom"), .args = list(b = big), .compute = "h1")),
+        waited(mirai::mirai(f(b), f = function(b) stop("boom"), b = big, .compute = "h1"))), packages = pkg_versions("mirai")), bench_env()),
+    "mcmc/results/chains_errors.csv")
+  mirai::daemons(0, .compute = "h1")
+
   compare <- function(task, b, d, ns, burn) {
     t_mh <- system.time(out <- in_turn(b, ns, burn))[["elapsed"]]
     t_diag <- system.time({
