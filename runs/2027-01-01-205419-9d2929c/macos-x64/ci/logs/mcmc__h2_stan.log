@@ -1,0 +1,10 @@
+skipping cmdstanr: the package, its compiler or its runtime is not here
+8 schools
+  rstan                            ready   73.4 s, sample    1.9 s, total   75.3 s, again    4.4 s, ESS  2335, gap 0.00 sd
+  stanli                           ready    0.4 s, sample    0.4 s, total    0.9 s, again    0.8 s, ESS  2141, gap 0.06 sd
+hierarchical logistic regression, 5,000 rows, 50 groups
+  rstan                            ready   73.4 s, sample   23.6 s, total   96.9 s, again   17.5 s, ESS   857, gap 0.00 sd
+  stanli                           ready    0.4 s, sample    2.8 s, total    3.2 s, again    3.3 s, ESS   751, gap 0.03 sd
+brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows
+  brms::brm(backend = "rstan")     ready     NA s, sample     NA s, total   81.3 s, again   78.2 s, ESS   749, gap 0.00 sd
+  brms::brm(backend = "stanli")    ready     NA s, sample     NA s, total    5.9 s, again    5.8 s, ESS   773, gap 0.03 sd

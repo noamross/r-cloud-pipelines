@@ -1,0 +1,80 @@
+events 30 days apart, 100,000 persons with 10 events each
+  loop in R                                         0.092 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.034 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     0.084 s  same TRUE  gap NA
+  Rcpp                                              0.004 s  same TRUE  gap NA
+  cpp11                                             0.003 s  same TRUE  gap NA
+  quickr                                            0.003 s  same TRUE  gap NA
+events 30 days apart, 1,000 persons with 1,000 events each
+  loop in R                                         0.091 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.036 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     2.988 s  same TRUE  gap NA
+  Rcpp                                              0.003 s  same TRUE  gap NA
+  cpp11                                             0.003 s  same TRUE  gap NA
+  quickr                                            0.002 s  same TRUE  gap NA
+dynamic time warping, two series of 2,000 values
+  loop in R                                         1.673 s  same TRUE  gap 0e+00
+  vectorized along the diagonals                    0.253 s  same TRUE  gap 0e+00
+  Rcpp                                              0.019 s  same TRUE  gap 0e+00
+  cpp11                                             0.019 s  same TRUE  gap 0e+00
+  quickr                                            0.006 s  same TRUE  gap 0e+00
+2,000 epidemics over 300 days
+  loop in R                                         0.130 s  same TRUE  gap 0e+00
+  loop over days, all runs at once                  0.017 s  same TRUE  gap 0e+00
+  Rcpp                                              0.012 s  same TRUE  gap 0e+00
+  cpp11                                             0.011 s  same TRUE  gap 0e+00
+  quickr                                            0.010 s  same TRUE  gap 0e+00
+share of equal answers, all pairs of 1,500 people
+  one colSums() per person                          0.683 s  same TRUE  gap 0e+00
+  one crossprod() per answer level                  0.048 s  same TRUE  gap 0e+00
+  Rcpp                                              0.124 s  same TRUE  gap 0e+00
+  cpp11                                             0.125 s  same TRUE  gap 0e+00
+  quickr                                            0.029 s  same TRUE  gap 0e+00
+  quickr with OpenMP, up to 4 threads               0.018 s  same TRUE  gap 0e+00
+split 200,000 strings into named vectors
+  strsplit() and lapply()                           2.024 s  same TRUE  gap NA
+  stringi, one split of all strings                 0.306 s  same TRUE  gap NA
+  Rcpp                                              0.088 s  same TRUE  gap NA
+  cpp11                                             0.279 s  same TRUE  gap NA
+                                           task
+1           a missing day, events 30 days apart
+2           a missing day, events 30 days apart
+3           a missing day, events 30 days apart
+4           a missing day, events 30 days apart
+5         a missing value, dynamic time warping
+6         a missing value, dynamic time warping
+7         a missing value, dynamic time warping
+8         a missing value, dynamic time warping
+9      a missing answer, share of equal answers
+10     a missing answer, share of equal answers
+11     a missing answer, share of equal answers
+12     a missing answer, share of equal answers
+13 both answers missing, share of equal answers
+14 both answers missing, share of equal answers
+15 both answers missing, share of equal answers
+16 both answers missing, share of equal answers
+17   a missing string, split into named vectors
+18   a missing string, split into named vectors
+19   a missing string, split into named vectors
+20   a missing string, split into named vectors
+                              method with_missing
+1                          loop in R        stops
+2                               Rcpp    an answer
+3                              cpp11    an answer
+4                             quickr    an answer
+5                          loop in R      missing
+6                               Rcpp      missing
+7                              cpp11      missing
+8                             quickr      missing
+9                          loop in R      missing
+10                              Rcpp          0.5
+11                             cpp11          0.5
+12                            quickr          0.5
+13                         loop in R      missing
+14                              Rcpp            1
+15                             cpp11            1
+16                            quickr            1
+17           strsplit() and lapply()      missing
+18 stringi, one split of all strings    an answer
+19                              Rcpp        stops
+20                             cpp11        stops

@@ -1,0 +1,5 @@
+"script","topic","status","seconds","peak_mb","cap_mb","killed","machine","run_date","reason"
+"storage/s3_fidelity.R","storage",0,24,1474,2048,"","gha-macos-arm64","2027-01-01",""
+"mcmc/h2_stan.R","mcmc",-1,0,0,0,"","gha-macos-arm64","2027-01-01","needs 4 cores, have 3"
+"compiled/k1_loops.R","compiled",0,63,1029,3072,"","gha-macos-arm64","2027-01-01",""
+"compiled/k2_compile.R","compiled",0,70,637,3072,"","gha-macos-arm64","2027-01-01",""

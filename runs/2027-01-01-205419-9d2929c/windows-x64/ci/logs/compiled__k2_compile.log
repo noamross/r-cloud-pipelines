@@ -1,0 +1,19 @@
+! Project is not synced. Run: rig proj sync
+one function, the first time
+  Rcpp::cppFunction()                               3.399 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             2.287 s  same TRUE  gap 0e+00
+  quickr::quick()                                   6.251 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          4.983 s  same TRUE  gap 0e+00
+the same code again in the same session
+  Rcpp::cppFunction()                               0.004 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             1.920 s  same TRUE  gap 0e+00
+  quickr::quick()                                   5.802 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.000 s  same TRUE  gap 0e+00
+the same function in a new session
+  Rcpp::cppFunction()                               3.375 s  same TRUE  gap 0e+00
+  cpp11::cpp_function()                             2.222 s  same TRUE  gap 0e+00
+  quickr::quick()                                   6.216 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.082 s  same TRUE  gap 0e+00
+in a new session, with a cache folder that lasts
+  Rcpp::cppFunction()                               0.081 s  same TRUE  gap 0e+00
+  a package: R CMD INSTALL, then library()          0.082 s  same TRUE  gap 0e+00

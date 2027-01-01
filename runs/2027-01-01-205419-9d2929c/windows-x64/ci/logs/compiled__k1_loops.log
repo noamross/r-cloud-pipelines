@@ -1,0 +1,82 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+events 30 days apart, 100,000 persons with 10 events each
+  loop in R                                         0.085 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.052 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     0.054 s  same TRUE  gap NA
+  Rcpp                                              0.003 s  same TRUE  gap NA
+  cpp11                                             0.003 s  same TRUE  gap NA
+  quickr                                            0.002 s  same TRUE  gap NA
+events 30 days apart, 1,000 persons with 1,000 events each
+  loop in R                                         0.084 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.078 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     3.642 s  same TRUE  gap NA
+  Rcpp                                              0.004 s  same TRUE  gap NA
+  cpp11                                             0.003 s  same TRUE  gap NA
+  quickr                                            0.003 s  same TRUE  gap NA
+dynamic time warping, two series of 2,000 values
+  loop in R                                         1.712 s  same TRUE  gap 0e+00
+  vectorized along the diagonals                    0.263 s  same TRUE  gap 0e+00
+  Rcpp                                              0.032 s  same TRUE  gap 0e+00
+  cpp11                                             0.032 s  same TRUE  gap 0e+00
+  quickr                                            0.020 s  same TRUE  gap 0e+00
+2,000 epidemics over 300 days
+  loop in R                                         0.195 s  same TRUE  gap 0e+00
+  loop over days, all runs at once                  0.063 s  same TRUE  gap 0e+00
+  Rcpp                                              0.026 s  same TRUE  gap 0e+00
+  cpp11                                             0.024 s  same TRUE  gap 0e+00
+  quickr                                            0.022 s  same TRUE  gap 0e+00
+share of equal answers, all pairs of 1,500 people
+  one colSums() per person                          0.497 s  same TRUE  gap 0e+00
+  one crossprod() per answer level                  0.420 s  same TRUE  gap 0e+00
+  Rcpp                                              0.121 s  same TRUE  gap 0e+00
+  cpp11                                             0.119 s  same TRUE  gap 0e+00
+  quickr                                            0.719 s  same TRUE  gap 0e+00
+  quickr with OpenMP, up to 4 threads               0.713 s  same TRUE  gap 0e+00
+split 200,000 strings into named vectors
+  strsplit() and lapply()                           2.400 s  same TRUE  gap NA
+  stringi, one split of all strings                 0.396 s  same TRUE  gap NA
+  Rcpp                                              0.134 s  same TRUE  gap NA
+  cpp11                                             0.516 s  same TRUE  gap NA
+                                           task
+1           a missing day, events 30 days apart
+2           a missing day, events 30 days apart
+3           a missing day, events 30 days apart
+4           a missing day, events 30 days apart
+5         a missing value, dynamic time warping
+6         a missing value, dynamic time warping
+7         a missing value, dynamic time warping
+8         a missing value, dynamic time warping
+9      a missing answer, share of equal answers
+10     a missing answer, share of equal answers
+11     a missing answer, share of equal answers
+12     a missing answer, share of equal answers
+13 both answers missing, share of equal answers
+14 both answers missing, share of equal answers
+15 both answers missing, share of equal answers
+16 both answers missing, share of equal answers
+17   a missing string, split into named vectors
+18   a missing string, split into named vectors
+19   a missing string, split into named vectors
+20   a missing string, split into named vectors
+                              method with_missing
+1                          loop in R        stops
+2                               Rcpp    an answer
+3                              cpp11    an answer
+4                             quickr    an answer
+5                          loop in R      missing
+6                               Rcpp      missing
+7                              cpp11      missing
+8                             quickr      missing
+9                          loop in R      missing
+10                              Rcpp          0.5
+11                             cpp11          0.5
+12                            quickr          0.5
+13                         loop in R      missing
+14                              Rcpp            1
+15                             cpp11            1
+16                            quickr            1
+17           strsplit() and lapply()      missing
+18 stringi, one split of all strings    an answer
+19                              Rcpp        stops
+20                             cpp11        stops
