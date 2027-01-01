@@ -74,6 +74,37 @@ cases <- list(
   "utils: diagnose, profile one function" = function() {
     dir.create("R"); writeLines("slow_function <- function(x) {\n  for (i in 1:60) y <- sort(stats::runif(2e5))\n  y\n}", "R/slow.R"); build("tar_source()", "list(tar_target(input, 1:10))")
     old <- options(keep.source = FALSE); on.exit(options(old)); s <- run(block("diagnose", "Rprof(f, "))$s; stopifnot(any(grepl("slow.R#2", rownames(s$by.total), fixed = TRUE)))
+  },
+  "mgcv, mori, mirai, posterior: mcmc, chains of gam.mh with the model in shared memory" = function() {
+    e <- run(block("mcmc", "gam_mh_chains <- function")); d <- data.frame(x = stats::runif(300)); d$y <- stats::rpois(300, exp(sin(6 * d$x)))
+    b <- mgcv::gam(y ~ s(x), family = poisson, data = d); saveRDS(b, "b.rds")
+    r <- e$gam_mh_chains(b, chains = 2, ns = 100, burn = 50)
+    # the same draws as gam.mh() gives for each stream here, without shared memory
+    kind <- RNGkind(); alone <- lapply(e$mh_streams(2), function(s) { assign(".Random.seed", s, envir = globalenv()); mgcv::gam.mh(b, ns = 100, burn = 50)$bs }); RNGkind(kind[1])
+    stopifnot(identical(unname(unclass(r$draws)[, 1, ]), unname(alone[[1]])), identical(unname(unclass(r$draws)[, 2, ]), unname(alone[[2]])),
+      nrow(r$diagnostics) == length(coef(b)), length(r$rw_accept) == 2, identical(e$mh_streams(2), e$mh_streams(4)[1:2]),
+      mori::is_shared(e$gam_shared(b)$X_shared))
+  },
+  "mgcv, mori, mirai, posterior, crew, qs2: mcmc, chains in a pipeline" = function() {
+    setup <- c(sprintf("source(%s)", deparse(file.path(skill, "scripts/formats.R"))), block("mcmc", "gam_mh_chains <- function"),
+      "set.seed(2); d <- data.frame(x0 = runif(300), x1 = runif(300)); d$y <- rpois(300, 3)")
+    small <- function(code) gsub("ns = 10000, burn = 1000", "ns = 100, burn = 50", code, fixed = TRUE)
+    build(setup, sub("gam_mh_chains(fit)", "gam_mh_chains(fit, ns = 100, burn = 50)", block("mcmc", "tar_target(mh, gam_mh_chains"), fixed = TRUE))
+    one <- tar_read(mh)$draws; unlink("_targets", recursive = TRUE)
+    build(setup, "tar_option_set(controller = crew::crew_controller_local(workers = 2))", small(block("mcmc", "tar_target(fit_shared")))
+    stopifnot(identical(unname(unclass(tar_read(draws))), unname(unclass(one))))
+  },
+  "glmmTMB, lme4: models, random effects" = function() {
+    d <- data.frame(g = factor(rep(1:20, 30)), x1 = stats::rnorm(600), x2 = stats::rnorm(600), x3 = stats::rnorm(600))
+    d$y <- stats::rbinom(600, 1, stats::plogis(d$x1 + stats::rnorm(20)[d$g]))
+    e <- run(block("models", "glmmTMB::glmmTMB("), d = d)
+    stopifnot(all.equal(unname(glmmTMB::fixef(e$fit)$cond), unname(lme4::fixef(lme4::glmer(y ~ x1 + x2 + x3 + (1 | g), d, binomial))), tolerance = 0.01))
+  },
+  "stanli, posterior: mcmc, stanli" = function() {
+    if (!stanli::stanli_runtime_info()$available) return(message("stanli has no runtime here"))
+    writeLines("data { int N; array[N] int y; } parameters { real<lower=0, upper=1> p; } model { y ~ bernoulli(p); }", "model.stan")
+    code <- grep("^(m|fit|draws) <- ", block("mcmc", "stanli::stanli_model"), value = TRUE)
+    e <- run(code, stan_data = list(N = 10L, y = rep(0:1, 5))); stopifnot(abs(mean(e$draws[, , "p"]) - 0.5) < 0.1)
   }
 )
 skipped <- 0

@@ -73,6 +73,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Killed / swapping / OOM; big object × many workers | memory budget, retrieval settings, partial reads, fewer workers for heavy targets, backup controller | `memory.md` |
 | Remote parquet or many downloads; one duckdb file used by several workers | projection, partitions, sorted row groups, duckdb caches, one connection per process, download vs range read, parallel downloads, per-host controllers, read-only opens | `remote-data.md` |
 | `%*%`, `solve`, `lm.fit`, `La_*` in profiles; every worker slow to start; container limits | BLAS and its threads (OpenBLAS on Linux and Windows, MKL on Linux, Accelerate on macOS), OpenMP builds, `.Rprofile`/renv, package placement, upgrades | `environment.md` |
+| `gam.mh()`, `brm()`, Stan or another sampler takes most of the time | ask whether it needs MCMC; stanli for Stan; chains in parallel with model and model matrix in shared memory | `mcmc.md` |
 | A result changes from run to run without a change in code or data | `ORDER BY`, exact sums, seeds with fixed chunks | `query-order.md`, `parallelism.md` |
 | Where a number came from; whether it holds on this machine | machines, versions, how far results carry over | `benchmarks.md`; for single rows search `benchmarks-full.md`, never read it whole |
 

@@ -31,6 +31,7 @@ website:
           - {href: faster/index.qmd, text: Overview}
           - {href: faster/swaps.qmd, text: Common replacements}
           - {href: faster/models.qmd, text: Fitting models}
+          - {href: faster/mcmc.qmd, text: MCMC and slow fits}
           - {href: faster/files.qmd, text: "Reading, writing and storing data"}
           - {href: faster/shared-data.qmd, text: "One big table, many steps"}
           - {href: faster/iteration.qmd, text: Changing code without rebuilding}
@@ -77,6 +78,7 @@ website:
           - {href: benchmarks/targets_mech.qmd, text: Pipeline mechanics}
           - {href: benchmarks/remote.qmd, text: Query order}
           - {href: benchmarks/blas.qmd, text: Linear algebra (BLAS)}
+          - {href: benchmarks/mcmc.qmd, text: MCMC}
 format:
   html:
     toc: true

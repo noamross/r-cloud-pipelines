@@ -18,3 +18,10 @@ biglasso,biglasso,models,
 ncvreg,ncvreg,models,
 oem,oem,models,
 picasso,picasso,models,
+posterior,posterior,mcmc,
+rstan,rstan,mcmc,compiles models; needs a compiler
+stanli,seantalts/stanli,mcmc,"young; binaries with a runtime are on the author's R-universe"
+brms,brms,mcmc,
+lme4,lme4,models,
+glmmTMB,glmmTMB,models,
+cmdstanr,stan-dev/cmdstanr,mcmc,needs CmdStan at run time

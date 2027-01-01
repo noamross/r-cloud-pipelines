@@ -284,6 +284,24 @@ versus(logit, "logistic, 300,000 rows x 20 columns", "glm()")
 
 `r source_note(logit)`
 
+## Random effects
+
+For logistic regression with random effects, try `glmmTMB` if `lme4::glmer()` is slow. It gave the same estimates here. `glmer(nAGQ = 0)` is much faster, but it is a rougher approximation and its fixed effects differ. So does `mgcv::bam(discrete = TRUE)`. Use them while you work on a model, and decide on purpose if you report them.
+
+```{r}
+d <- rows_of("models/results/mixed.csv"); d <- d[d$platform == ref_platform(d), ]
+md_table(data.frame(Model = sub("logistic, 50,000 rows, ", "", d$task), Function = code(d$method), Time = fmt_s(d$median_s),
+  `Largest gap of a fixed effect, in standard errors` = sprintf("%.2f", d$max_gap_se),
+  `Largest gap of a standard deviation` = sprintf("%.1f%%", 100 * d$max_gap_sd), check.names = FALSE))
+```
+
+`r source_note("models/results/mixed.csv")` 50,000 rows and 1,000 groups; gaps are against `glmer()`.
+
+```r
+fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
+glmmTMB::fixef(fit)$cond  # fixed effects
+```
+
 ## In a \{targets\} pipeline
 
 - Put many quick fits into one target. Each target costs time of its own; see [Pipeline mechanics](/benchmarks/targets_mech.qmd).

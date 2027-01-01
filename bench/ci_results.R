@@ -66,7 +66,8 @@ topic_refs <- c(
   models = "models; site: guide-models",
   textfiles = "storage-formats; site: guide-files",
   repeatable = "query-order, parallelism; site: guide-repeatable",
-  tests = "scripts/ of the skill, bench/run_suite.R"
+  tests = "scripts/ of the skill, bench/run_suite.R",
+  mcmc = "mcmc; site: guide-mcmc"
 )
 
 # Copy latest/ into out/
