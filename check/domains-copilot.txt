@@ -1,5 +1,5 @@
 # Copilot in the cloud recommended allowlist. Source:
-# https://docs.github.com/en/copilot/reference/copilot-allowlist-reference (2026-12-25)
+# https://docs.github.com/en/copilot/reference/copilot-allowlist-reference (2027-01-01)
 # A listed domain also allows its subdomains. Entries with a path are cut to the host: storage.googleapis.com,
 # uploads.github.com and www.microsoft.com are in fact allowed only for paths that R does not need. The last two lines
 # are not on the list. The firewall "always allows access to a number of hosts that Copilot uses to interact with GitHub".

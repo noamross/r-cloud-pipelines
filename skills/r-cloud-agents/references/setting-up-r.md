@@ -151,7 +151,7 @@ Install at the start of each job or session.
 | r-lib/actions, later runs (cache)          | 102 s          |    2 |
 | r-lib/actions, first run                   | 3 min          |    2 |
 
-146 packages of a typical pipeline on `ubuntu-latest`, medians. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
+146 packages of a typical pipeline on `ubuntu-latest`, medians. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25 to 2027-01-01.
 
 A cache of R and the library saves a few seconds at most. Restoring it took 3 s for 146 packages, against 5.9 s to install R and the packages; for 269, 8 s against 7.5 s; for 514, 25 s against 21 s (one run each). Saving it took 3 to 10 s more, and it counts toward the repository's limit. Source: measurements `install/prebuilt.csv`, GitHub Actions, 2026-12-25.
 
@@ -174,7 +174,7 @@ CMD ["rig", "run", "make"]
 - **Portable binaries** (Posit Package Manager) carry their libraries inside[^2]. Do not add `apt-get install lib...-dev` steps for them. Their libraries get security fixes only when the package is installed again[^3], so move `exclude-newer` in `rproj.toml` forward from time to time.
 - A few packages still want a program or a setting (`zip` for openxlsx2, Java for rJava, `RGL_USE_NULL=TRUE` for rgl where there is no display). The page `packages-by-platform`, where the skill has it, lists them.
 - A package **without a binary** is compiled. That needs a compiler and sometimes a system library (JAGS for rjags), and can take longer than everything else together.
-- **Alpine** uses musl, for which these binaries are not made[^4]. `actions/setup-r` stops in an Alpine container. Installed by hand, compiled packages fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. For Alpine, rpkgs.com has other binaries (page `packages-by-platform`, where the skill has it). Without them everything compiles: `rhub/r-minimal` took 3 min for 32 packages, against 1.3 s for portable binaries on a runner. Source: measurements `install/installs.csv`, GitHub Actions, 2026-12-25.
+- **Alpine** uses musl, for which these binaries are not made[^4]. `actions/setup-r` stops in an Alpine container. Installed by hand, compiled packages fail at `library()` (`Error loading shared library libstdc++.so.6`, `__sched_cpufree: symbol not found`; tried on arm64, 2026-12-26). Use a Debian or Ubuntu image. For Alpine, rpkgs.com has other binaries (page `packages-by-platform`, where the skill has it). Without them everything compiles: `rhub/r-minimal` took 2 min for 32 packages, against 1.3 s for portable binaries on a runner. Source: measurements `install/installs.csv`, GitHub Actions, 2027-01-01.
 - **R-devel** has no binaries at Posit. `actions/setup-r` takes them from R-universe when the runner's Ubuntu release is the one that R-universe builds for, and adds the system libraries that they need with `apt-get`. On 2026-12-26 that release was 26.04[^5], and `ubuntu-latest` was the same[^6]. rig's log calls these binaries `source`. On another release, such as `ubuntu-24.04`, everything is compiled, and you have to add the system libraries.
 - **Windows:** binaries need no Rtools. With `DESCRIPTION` and a `src/` folder the action adds Rtools. It does not add it for a lock file, or for a dependency that has to compile; add `run: rig add rtools` if a job asks for `make` (not tried).
 - **macOS:** CRAN's binaries; a package that has to compile uses the runner's tools.

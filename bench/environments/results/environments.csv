@@ -288,3 +288,59 @@ run_id,variant,environment,label,status,setup_s,run_s,peak_mib,disk_mb,denied,no
 51857557829,capabilities,claude-r,"Claude cloud, R hosts allowed",pass,34.5,30.9,6604,5710,cdn.proj.org cloud.r-project.org community.r-multiverse.org extensions.duckdb.org r-lib.github.io www.google.com,
 51857557829,capabilities,lambda,AWS Lambda container (2 GB),pass,28.7,84.5,2056,4916,,
 51857557829,capabilities,github,GitHub ubuntu-latest,pass,28.1,56.7,,4796,,
+53146173806,check-dev,copilot-actions,Copilot agent on Actions,pass,16,7.5,2283,2559,,
+53146173806,check-dev,github,GitHub ubuntu-latest,pass,15.6,8,,1621,,
+53146173806,check-dev,claude-r,"Claude cloud, R hosts allowed",pass,8.5,16.6,2306,2535,r-lib.github.io,
+53146173806,check-dev,github-slim,GitHub ubuntu-slim (1 CPU),pass,38.8,24.6,,1619,,
+53146173806,check-dev,github-arm,GitHub ubuntu-24.04-arm,pass,14.5,7.4,,1540,,
+53146173806,check-pixi,github,GitHub ubuntu-latest,pass,4.6,11.5,,1945,,
+53146173806,check-pixi,copilot-cloud,"Copilot cloud sandbox, small",pass,11.7,8,2663,2905,,
+53146173806,check-pixi,claude,"Claude cloud, default network",pass,6,5.3,2672,2905,,
+53146173806,check-script,github-arm,GitHub ubuntu-24.04-arm,pass,4.5,0.2,,431,,
+53146173806,check-script,claude-r,"Claude cloud, R hosts allowed",pass,5.1,0.2,574,1366,r-lib.github.io,
+53146173806,check-script,cloudflare-basic,Cloudflare Container basic,pass,6.9,0.9,71,571,,
+53146173806,check-script,copilot-cloud,"Copilot cloud sandbox, small",fail,1.1,,,,p3m.dev,setup failed
+53146173806,check-script,claude,"Claude cloud, default network",fail,0.5,,,,p3m.dev,setup failed
+53146173806,check-script,cloudflare-standard-2,Cloudflare Container standard-2,pass,4.2,0.2,71,571,,
+53146173806,check-script,cloudflare-standard-1,Cloudflare Container standard-1,pass,5.5,0.3,71,571,,
+53146173806,check-script,github-slim,GitHub ubuntu-slim (1 CPU),pass,7.4,0.2,,451,,
+53146173806,check-script,copilot-r,"Copilot cloud sandbox, R hosts allowed",pass,4.7,0.3,574,1366,r-lib.github.io,
+53146173806,check-script,github,GitHub ubuntu-latest,pass,5,0.2,,451,,
+53146173806,check-script,cloudflare-lite,Cloudflare Container lite,pass,6,2.8,71,571,,
+53146173806,check-script,copilot-actions,Copilot agent on Actions,pass,3.3,0.2,679,1390,,
+53146173806,check-script,cloud-run,"Cloud Run default (1 CPU, 512 MiB)",pass,5.2,0.2,71,571,,
+53146173806,check-script,webr-deno,webR in Deno,pass,3.5,8.5,301,,,
+53146173806,check-script,cloudflare-worker,webR in a Cloudflare Worker,pass,6.9,0.8,98,24,,
+53146173806,check-script,supabase-edge,webR in a Supabase Edge Function,pass,3.9,1.1,,24,,
+53146173806,check-script,webr-node,webR in Node,pass,3.7,6,270,,,
+53146173806,check-script,lambda,AWS Lambda container (2 GB),fail,6,0.3,26,571,,run failed
+53146173806,check-script,alpine,Alpine container (musl),fail,0.9,,,,,setup failed
+53146173806,check,cloudflare-standard-2,Cloudflare Container standard-2,pass,49.5,4.4,531,1244,,
+53146173806,check,cloudflare-basic,Cloudflare Container basic,pass,45.8,21,507,1244,,
+53146173806,check,webr-node,webR in Node,fail,3.2,12.7,464,,,run failed
+53146173806,check,claude-r,"Claude cloud, R hosts allowed",pass,5.1,5.7,1753,2058,r-lib.github.io,
+53146173806,check,github,GitHub ubuntu-latest,pass,6.1,4.3,,1143,,
+53146173806,check,supabase-edge,webR in a Supabase Edge Function,fail,7.6,4.6,,40,,run failed: ERROR: worker failed: WorkerResourceExhausted: request cancelled: worker exceeded its resource limits
+53146173806,check,webr-deno,webR in Deno,fail,2.5,22.6,472,,,run failed
+53146173806,check,cloudflare-lite,Cloudflare Container lite,fail,51.9,20.3,256,1238,,out of memory at 256 MiB
+53146173806,check,alpine,Alpine container (musl),fail,2.9,,,,,setup failed
+53146173806,check,cloud-run,"Cloud Run default (1 CPU, 512 MiB)",pass,59.3,7.8,512,1243,,
+53146173806,check,lambda,AWS Lambda container (2 GB),pass,64,6.5,742,1238,,
+53146173806,check,cloudflare-standard-1,Cloudflare Container standard-1,pass,61.1,12.4,510,1245,,
+53146173806,check,copilot-r,"Copilot cloud sandbox, R hosts allowed",pass,5.9,7.2,1748,2059,r-lib.github.io,
+53146173806,check,copilot-actions,Copilot agent on Actions,pass,7.1,6.6,1770,2081,,
+53146173806,check,github-slim,GitHub ubuntu-slim (1 CPU),pass,15.4,12,,1142,,
+53146173806,check,copilot-cloud,"Copilot cloud sandbox, small",fail,2.4,,,,api.r-hub.io p3m.dev,setup failed
+53146173806,check,claude,"Claude cloud, default network",fail,2.8,,,,api.r-hub.io p3m.dev,setup failed
+53146173806,check,github-arm,GitHub ubuntu-24.04-arm,pass,5.3,6.4,,1050,,
+53146173806,check,cloudflare-worker,webR in a Cloudflare Worker,fail,10.2,3.5,121,40,,run failed: ERROR: Cannot find R executable at `/usr/lib/R/bin/R`
+53146609528,capabilities,cloudflare-standard-2,Cloudflare Container standard-2,pass,29,94.5,1470,5032,,
+53146609528,capabilities,claude-r,"Claude cloud, R hosts allowed",pass,31.5,30.7,6602,5740,cdn.proj.org cloud.r-project.org community.r-multiverse.org extensions.duckdb.org r-lib.github.io www.google.com,
+53146609528,capabilities,github-arm,GitHub ubuntu-24.04-arm,pass,21.8,55.6,,4409,,
+53146609528,capabilities,lambda,AWS Lambda container (2 GB),fail,30.3,0,2048,4933,,run failed
+53146609528,capabilities,copilot-actions,Copilot agent on Actions,pass,30.7,47.1,6615,5758,cdn.proj.org cloud.r-project.org community.r-multiverse.org extensions.duckdb.org p3m.dev www.google.com,
+53146609528,capabilities,github-slim,GitHub ubuntu-slim (1 CPU),pass,113.6,308.1,,6036,,
+53146609528,capabilities,github,GitHub ubuntu-latest,pass,25.5,47.3,,4795,,
+53146609528,capabilities-pixi,github,GitHub ubuntu-latest,pass,18.7,43.9,,4064,,
+53146609528,capabilities-pixi,copilot-cloud,"Copilot cloud sandbox, small",pass,19.1,62,5913,5025,bioconductor.org cdn.proj.org cloud.r-project.org community.r-multiverse.org cran.r-project.org extensions.duckdb.org p3m.dev www.google.com,
+53146609528,capabilities-pixi,claude,"Claude cloud, default network",pass,18.2,26.7,5980,5024,bioconductor.org cdn.proj.org cloud.r-project.org community.r-multiverse.org cran.r-project.org extensions.duckdb.org p3m.dev www.google.com,

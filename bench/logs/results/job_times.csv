@@ -429,3 +429,75 @@ run_id,job,conclusion,seconds
 52587012411,"matrix-run (alpine, 4)",success,292
 52587012411,"matrix-run (alpine, 6)",success,298
 52587012411,"matrix-run (r-alpine, 1)",success,231
+53145694955,"containers (rocker/r-ver:4.6.2, r_ver_pak, pipeline)",success,109
+53145694955,"containers (rocker/r2u:24.04, r2u, pipeline)",success,40
+53145694955,"containers (rhub/r-minimal:4.6, r_minimal, small)",success,159
+53146173806,check / plan,success,7
+53146173806,check-dev / plan,success,5
+53146173806,check-pixi / plan,success,5
+53146173806,check-script / plan,success,6
+53146173806,check-dev / Copilot agent on Actions (required),success,133
+53146173806,check-dev / GitHub ubuntu-latest (required),success,33
+53146173806,"check-dev / Claude cloud, R hosts allowed (required)",success,127
+53146173806,check-dev / GitHub ubuntu-slim (1 CPU),success,75
+53146173806,check-dev / GitHub ubuntu-24.04-arm,success,30
+53146173806,check-pixi / GitHub ubuntu-latest,success,26
+53146173806,"check-pixi / Copilot cloud sandbox, small",success,115
+53146173806,"check-pixi / Claude cloud, default network",success,102
+53146173806,check-script / GitHub ubuntu-24.04-arm,success,11
+53146173806,"check-script / Claude cloud, R hosts allowed (required)",success,100
+53146173806,check-script / Cloudflare Container basic,success,39
+53146173806,"check-script / Copilot cloud sandbox, small",failure,91
+53146173806,"check-script / Claude cloud, default network",failure,97
+53146173806,check-script / Cloudflare Container standard-2,success,36
+53146173806,check-script / Cloudflare Container standard-1,success,42
+53146173806,check-script / GitHub ubuntu-slim (1 CPU),success,16
+53146173806,"check-script / Copilot cloud sandbox, R hosts allowed",success,89
+53146173806,check-script / GitHub ubuntu-latest (required),success,11
+53146173806,check-script / Cloudflare Container lite,success,51
+53146173806,check-script / Copilot agent on Actions (required),success,72
+53146173806,"check-script / Cloud Run default (1 CPU, 512 MiB)",success,40
+53146173806,check-script / webR in Deno,success,22
+53146173806,check-script / webR in a Cloudflare Worker (required),success,25
+53146173806,check-script / webR in a Supabase Edge Function,success,29
+53146173806,check-script / webR in Node (required),success,19
+53146173806,check-script / AWS Lambda container (2 GB),failure,40
+53146173806,check-script / Alpine container (musl),failure,10
+53146173806,check / Cloudflare Container standard-2,success,73
+53146173806,check / Cloudflare Container basic,success,87
+53146173806,check / webR in Node,failure,33
+53146173806,"check / Claude cloud, R hosts allowed (required)",success,87
+53146173806,check / GitHub ubuntu-latest (required),success,17
+53146173806,check / webR in a Supabase Edge Function,failure,35
+53146173806,check / webR in Deno,failure,36
+53146173806,check / Cloudflare Container lite,failure,92
+53146173806,check / Alpine container (musl),failure,15
+53146173806,"check / Cloud Run default (1 CPU, 512 MiB)",success,85
+53146173806,check / AWS Lambda container (2 GB),success,95
+53146173806,check / Cloudflare Container standard-1,success,91
+53146173806,"check / Copilot cloud sandbox, R hosts allowed (required)",success,101
+53146173806,check / Copilot agent on Actions (required),success,111
+53146173806,check / GitHub ubuntu-slim (1 CPU),success,36
+53146173806,"check / Copilot cloud sandbox, small",failure,72
+53146173806,"check / Claude cloud, default network",failure,86
+53146173806,check / GitHub ubuntu-24.04-arm,success,18
+53146173806,check / webR in a Cloudflare Worker,failure,25
+53146173806,check-pixi / report,success,5
+53146173806,check-script / report,success,6
+53146173806,check-dev / report,success,9
+53146173806,check / report,success,8
+53146609528,capabilities / plan,success,4
+53146609528,capabilities-pixi / plan,success,6
+53146609528,capabilities / webR in Node,success,415
+53146609528,capabilities / Cloudflare Container standard-2,success,248
+53146609528,"capabilities / Claude cloud, R hosts allowed",success,156
+53146609528,capabilities / GitHub ubuntu-24.04-arm,success,84
+53146609528,capabilities / AWS Lambda container (2 GB),failure,162
+53146609528,capabilities / Copilot agent on Actions,success,153
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),success,470
+53146609528,capabilities / GitHub ubuntu-latest,success,79
+53146609528,capabilities-pixi / GitHub ubuntu-latest,success,70
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",success,156
+53146609528,"capabilities-pixi / Claude cloud, default network",success,127
+53146609528,capabilities-pixi / report,success,5
+53146609528,capabilities / report,success,7

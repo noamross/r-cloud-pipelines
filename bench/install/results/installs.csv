@@ -81,3 +81,6 @@ run_id,where,recipe,set,arch,tools_s,r_s,packages_s,download_mb,disk_mb,load_s,p
 51823803208,"rhub/r-minimal:4.6, 2 CPUs",r_minimal,small,x86_64,0,0,177,135.3,87,0.45,121,4.6.2,ok
 51823803208,"rocker/r-ver:4.6.2, 2 CPUs",r_ver_pak,pipeline,x86_64,1.7,0,79.7,495.4,2325,2.2,460,4.6.2,ok
 51823803208,"rocker/r2u:24.04, 2 CPUs",r2u,pipeline,x86_64,3.9,0,15.9,272.8,762,1.91,444,4.6.2,ok
+53145694955,rocker/r-ver:4.6.2,r_ver_pak,pipeline,x86_64,1.7,0,68.5,496.5,2325,1.98,480,4.6.2,ok
+53145694955,rocker/r2u:24.04,r2u,pipeline,x86_64,3.2,0,13.5,271.6,762,2.32,462,4.6.2,ok
+53145694955,rhub/r-minimal:4.6,r_minimal,small,x86_64,0,0,147,135.7,87,0.63,121,4.6.2,ok
