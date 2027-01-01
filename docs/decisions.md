@@ -166,6 +166,7 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2026-12-27 | Every pull request has the base `main`. One that builds on another is opened after that one is merged. | proposed; pull request 9 had been merged into the branch of 8 | `AGENTS.md` |
 | 2026-12-29 | Alpine is in the package matrix with binaries from rpkgs.com: `rhub/r-minimal` with R 4.5 and 4.6, `alpine:3.24` with its own R, `devxygmbh/r-alpine`. Only binaries, no compiler, plus the system libraries that the binaries name. Skills and website recommend Alpine only for small images: `r-minimal` with R 4.5, and `alpine:3.24` for geospatial packages. | matrix agreed, advice proposed | maintainer; `bench/packages/results/packages.csv` |
 | 2026-12-29 | The maintainer's update skill also refreshes compatibility: what works in each environment, what has to be patched, and whether each patch is still needed. A repair that a small test can check gets a probe beside the one that fails, named in `fix_probe` of `failures.csv`, so that a repair that stops working is noticed like any other failure. | asked for by the maintainer, details proposed | `.agents/skills/targets-performance-update/references/compatibility.md`, `bench/compat_report.R` |
+| 2027-01-01 | The maintainer's update skill is called `r-cloud-pipelines-update`, before `targets-performance-update`, because it now refreshes more than performance. Its folder in `.agents/skills/` has the same name. `test_compat.R` also runs in `Tests: skills` on GitHub | agreed | maintainer |
 
 ## Open questions
 

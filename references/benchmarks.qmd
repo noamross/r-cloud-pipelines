@@ -104,4 +104,4 @@ In the source repository, from `bench/`, on any OS, one script at a time under a
 Rscript run_suite.R topics=storage   # or: Rscript run_capped.R <topic>/<script>.R [cap_gb]
 ```
 
-Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). `.agents/skills/targets-performance-update/SKILL.md` there lists the full procedure.
+Optional Linux container runs with CPU and memory limits: `bench/docker/`. Afterwards run `Rscript bench/refresh_outputs.R` from the repository root (tested versions, format throughput, these references). `.agents/skills/r-cloud-pipelines-update/SKILL.md` there lists the full procedure.

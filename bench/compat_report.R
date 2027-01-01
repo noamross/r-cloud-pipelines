@@ -141,7 +141,7 @@ main <- function() {
 
   if (option("pins", "TRUE") == "TRUE") {
     code <- c(".github", "actions", "bench", "check", "references", "templates")
-    found <- pins(git("grep", "-hE", shQuote("/releases/download/v?[0-9]"), "--", code, shQuote(":!bench/logs/raw")))
+    found <- pins(git("grep", "-hE", shQuote("/releases/download/v?[0-9]"), "--", code, shQuote(":!bench/logs/raw"), shQuote(":!bench/tests")))
     release <- \(repo) {
       tag <- suppressWarnings(system2("gh", c("release", "view", "-R", repo, "--json", "tagName,publishedAt", "--jq", shQuote('.tagName + " of " + .publishedAt[:10]')), stdout = TRUE, stderr = FALSE))
       if (length(tag)) str_remove(tag[[1]], "^v") else "not found"
