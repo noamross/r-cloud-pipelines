@@ -47,6 +47,7 @@ Source: benchmark results `mcmc/stan.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 - `brms` has this backend from 2.24[^9]. Limits: the `future` argument of `brm()` is rejected[^10]; no standalone generated quantities and no CSV files per chain[^11]; seeded draws repeat only within one installation[^12]. In `brms`, no OpenCL[^13] and single-path Pathfinder only[^14].
 - Agreement: compare `posterior::summarise_draws()` of both: differences of means in posterior standard deviations, as above. Check R-hat below 1.01[^15] and bulk ESS above 100 per chain[^16].
+- If `rstan` stops with `Boost not found`, install `BH`: `pak` leaves it out when it installs `rstan` as a binary ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820/job/164653923111)).
 - In a pipeline, return draws or summaries from the target, not the compiled model. A `brm()` target without `file=` compiled again in each new session with rstan (table). `file=` reuses a saved fit and by default never refits it, even when data change[^17]: leave it out under {targets}.
 
 ## Chains of `gam.mh()` in parallel, with model and data in shared memory
