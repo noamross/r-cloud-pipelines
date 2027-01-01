@@ -284,6 +284,31 @@ versus(logit, "logistic, 300,000 rows x 20 columns", "glm()")
 
 `r source_note(logit)`
 
+## Random effects
+
+```{r}
+d <- rows_of("models/results/mixed.csv"); d <- d[d$platform == ref_platform(d), ]
+of <- function(m) d[d$method == m, ]; q <- of("lme4::glmer(nAGQ = 0)"); tmb <- of("glmmTMB::glmmTMB()"); b <- of("mgcv::bam(s(g, bs = \"re\"), discrete = TRUE)")
+stopifnot(q$ratio_high < 1, q$median_s * 3 < of("lme4::glmer()")$median_s, tmb$max_gap_se < 0.01, b$max_gap_se >= q$max_gap_se, b$task == tmb$task, (b$median_s > 1.5 * tmb$median_s)[grepl("slope", b$task)])
+mixed_q <- sprintf("%.1f", range(q$max_gap_se))
+```
+
+For logistic regression with random effects, try `glmmTMB` if `lme4::glmer()` is slow, and time both: it gave the same estimates here, and how much it saved depended on the model. For drafts, while you work on a model, `glmer(nAGQ = 0)` is much faster. It is a rougher approximation. Here its largest error in a fixed effect was `r mixed_q[1]` to `r mixed_q[2]` standard errors, and it pulled the fixed effects towards zero. Do not report it in place of `glmer()` without saying so. `mgcv::bam(discrete = TRUE)` does not replace them: its gaps were as large or larger, and with random slopes it took longer than `glmmTMB`.
+
+```{r}
+d <- rows_of("models/results/mixed.csv"); d <- d[d$platform == ref_platform(d), ]
+md_table(data.frame(Model = sub("logistic, 50,000 rows, ", "", d$task), Function = code(d$method), Time = fmt_s(d$median_s),
+  `Largest gap of a fixed effect, in standard errors` = sprintf("%.2f", d$max_gap_se),
+  `Largest gap of a standard deviation` = sprintf("%.1f%%", 100 * d$max_gap_sd), check.names = FALSE))
+```
+
+`r source_note("models/results/mixed.csv")` 50,000 rows and 1,000 groups; gaps are against `glmer()`.
+
+```r
+fit <- glmmTMB::glmmTMB(y ~ x1 + x2 + x3 + (1 | g), data = d, family = binomial)
+glmmTMB::fixef(fit)$cond  # fixed effects
+```
+
 ## In a \{targets\} pipeline
 
 - Put many quick fits into one target. Each target costs time of its own; see [Pipeline mechanics](/benchmarks/targets_mech.qmd).

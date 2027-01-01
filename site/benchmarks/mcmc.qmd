@@ -1,0 +1,10 @@
+---
+title: "MCMC"
+description: "Chains of gam.mh() in parallel and in a pipeline, and Stan with rstan, cmdstanr and stanli."
+---
+
+```{r}
+topic_dir <- "mcmc"
+```
+
+{{< include _topic.qmd >}}

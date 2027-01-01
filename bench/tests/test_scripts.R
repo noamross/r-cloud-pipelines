@@ -132,8 +132,14 @@ cases <- list(
   "tar_profile.R measure= on a tar_format() target" = case(\() call(plain, "tar_profile.R", "measure=by_format"), "add trust=TRUE"),
   "tar_profile.R measure= trust=TRUE" = case(\() call(plain, "tar_profile.R", "measure=by_format", "trust=TRUE"), c("by_format: ", "s per read")),
   "tar_profile.R with _targets.yaml" = case(\() call(yaml, "tar_profile.R"), "by_format"),
-  "tar_dag.R" = case(\() expect(call(plain, "tar_dag.R", "workers=2,4"), \(out)
-    cell(out, "2", "speedup") > 1.1 && cell(out, "4", "speedup") > cell(out, "2", "speedup")),
+  # Whatever the targets took on this computer: nothing beats the longest chain or the number of workers, and a schedule in
+  # which no worker waits while a target is ready is never further from that than Graham's bound. 0.06: rounding of `limit`
+  "tar_dag.R" = case(\() expect(call(plain, "tar_dag.R", "workers=2,4"), \(out) {
+    limit <- as.numeric(sub(".*in parallel: critical path [0-9.]+ s, max useful speedup ([0-9.]+)x.*", "\\1", out))
+    speedup <- c(cell(out, "2", "speedup"), cell(out, "4", "speedup")); k <- c(2, 4)
+    all(speedup <= pmin(k, limit + 0.06) + 0.01, speedup >= 1 / (1 / k + (1 - 1 / k) / (limit - 0.06)) - 0.01) &&
+      (speedup[2] > speedup[1] || speedup[1] >= limit - 0.06)
+  }),
     c("critical path", "s outside commands", "the main process loads table", "3 branches of part")),
   "tar_dag.R outdated=TRUE" = case(\() call(plain, "tar_dag.R", "outdated=TRUE"), "nothing to build"),
   "tar_dag.R with _targets.yaml" = case(\() call(yaml, "tar_dag.R"), "critical path"),

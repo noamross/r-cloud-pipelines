@@ -113,7 +113,7 @@ rows |>
     )
   ) |>
   table_md(
-    paste("Setting up the template from nothing, then running it once. The newest run of each.", run_source(rows, "environments.csv")),
+    paste("Setting up the template from nothing, then running it once. The newest run of each. On container platforms the setup is `docker build`, storing the image included.", run_source(rows, "environments.csv")),
     align = "lllrrrl"
   )
 ```
