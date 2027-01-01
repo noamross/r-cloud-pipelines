@@ -42,6 +42,9 @@ cases <- list(
     source_of(1); code <- block("compiled-code", "sum_file <- function"); build(code); stopifnot(tar_read(sum_x) == sum(1:1000))
     source_of(2); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 2 * sum(1:1000), !"sum_x" %in% build(code))
     source_of(3); Sys.setFileTime("src/total.cpp", Sys.time() - 86400); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 3 * sum(1:1000))
+    header <- function(times, code) { writeLines(sprintf("#define TIMES %d", times), "src/own.h"); build(sub('"src/total.cpp"', 'c("src/total.cpp", "src/own.h")', code, fixed = TRUE)) }
+    writeLines(c('#include "own.h"', sub("return s;", "return TIMES * s;", block("compiled-code", "src/total.cpp", "cpp"), fixed = TRUE)), "src/total.cpp")
+    header(4, code); stopifnot(tar_read(sum_x) == 4 * sum(1:1000)); stopifnot("sum_x" %in% header(5, code), tar_read(sum_x) == 5 * sum(1:1000))
   },
   "cpp11, decor, brio, desc: compiled-code, a copy of a column in two steps" = function() {
     code <- paste(block("compiled-code", "first_to_42", "cpp"), collapse = "\n")

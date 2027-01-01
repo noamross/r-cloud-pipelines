@@ -14,7 +14,7 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input[^3] |
 | linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first[^4], `rextendr` for the second[^5] |  |
 
-**When compiling pays.** Against the best plain R no task below pays back in one call: a call saves at most 343 ms, and the first compilation takes 844 ms to 1.3 s. Against the loop in R a call saves 72 ms to 1.1 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
+**When compiling pays.** Against the best plain R no task below pays back in one call: a call saves at most 343 ms, and the first compilation takes 844 ms to 1.3 s. Against the loop in R a call saves 72 ms to 1.1 s. Compile when the loop takes longer than that in all calls of a session (on Windows and on an Intel Mac compiling took twice as long or more), or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 
@@ -59,7 +59,7 @@ total <- function(x) {  # in R/, read with tar_source()
 }
 ```
 
-With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again. Name the folder after the content of the file, because `sourceCpp()` compares file times only[^10]. With one folder for all versions, a changed file with an older time (from an archive, a synced folder) ran the old code, and {targets} kept that result. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
+With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again. Name the folder after the content of the file, because `sourceCpp()` compares file times only[^10]. With one folder for all versions, a changed file with an older time (from an archive, a synced folder) ran the old code, and {targets} kept that result. List headers of your own in the same file target: a change in a header that is not listed is not noticed. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
 
 ``` cpp
 #include <Rcpp.h>  // the file src/total.cpp
@@ -69,13 +69,14 @@ double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; r
 
 ``` r
 library(targets)
-compiled <- function(file) {  # one cache folder for each content of the file; gitignore cpp_cache/
-  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = file.path("cpp_cache", tools::md5sum(file)))
+compiled <- function(files) {  # one cache folder for each content of the files; gitignore cpp_cache/
+  env <- new.env()
+  Rcpp::sourceCpp(files[1], env = env, cacheDir = file.path("cpp_cache", rlang::hash(tools::md5sum(files))))
   env
 }
-sum_file <- function(x, file) compiled(file)$total(x)
+sum_file <- function(x, files) compiled(files)$total(x)
 list(
-  tar_target(total_cpp, "src/total.cpp", format = "file"),
+  tar_target(total_cpp, "src/total.cpp", format = "file"),  # and your own headers: c("src/total.cpp", "src/own.h")
   tar_target(total_ready, { compiled(total_cpp); total_cpp }, format = "file", cue = tar_cue("always")),
   tar_target(x, as.numeric(1:1000)),
   tar_target(sum_x, sum_file(x, total_ready))
@@ -156,7 +157,7 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 ## Traps
 
 - **`quickr` 0.3.0 can change the caller's vector** when a function assigns elements of an argument (`x[i] <- ...`) and returns it; when it does not return it, the function does not compile. Assign to a new name first. The development version says that this is repaired[^16], so the next release should not have it (not tested here).
-- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA`. `quickr` returned `1e300` or `NA`: which one depends on the platform ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820/job/164653923111)). The C++ parsers stop on a missing string. `quickr` does not support missing values[^17]: check with `stopifnot(!anyNA(x))` before the call.
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA`. `quickr` returned `1e300` on arm64 and `NA` on x86-64 ([seen on GitHub](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820)). The C++ parsers stop on a missing string, and the code with `stringi` returns an empty one for it. `quickr` does not support missing values[^17]: check with `stopifnot(!anyNA(x))` before the call.
 - **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector[^18].
 - In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()` (not tested here). **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran[^19], which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, and Windows.
 
