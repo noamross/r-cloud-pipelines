@@ -41,7 +41,7 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input`r ffn("cc_rcpp_inplace")` |
 | linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first`r ffn("cc_linalg")`, `rextendr` for the second`r ffn("cc_rust")` | |
 
-**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves `r secs(min(vs_loop))` to `r secs(max(vs_loop))`, against the best plain R at most `r secs(max(vs_best))`. The first compilation takes `r secs(min(starts))` to `r secs(max(starts))`. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
+**When compiling pays.** Against the best plain R no task below pays back in one call: a call saves at most `r secs(max(vs_best))`, and the first compilation takes `r secs(min(starts))` to `r secs(max(starts))`. Against the loop in R a call saves `r secs(min(vs_loop))` to `r secs(max(vs_loop))`. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 
