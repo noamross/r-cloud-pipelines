@@ -122,6 +122,7 @@ bash .agents/shared/scripts/try-run.sh <run id>  # do the pages hold with the re
 - 2026-12-25: one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards. After the merge, rename the maintainer's local folder to `r-cloud-pipelines`.
 - 2026-12-27, once each (done): the tags and releases 0.9.0 here, 0.1.0 of `tarchive` and 0.1.0 of `crew.gha`.
 - 2027-01-01: push feature branches with the token of `gh` over HTTPS, here, in `tarchive` and in `crew.gha`, and file issues for questions and ideas. Once: the merge of pull request 21 (done).
+- 2027-01-01: install `turboglmm` from GitHub and development versions of R packages, into libraries made for tests.
 
 ## Package notes
 
