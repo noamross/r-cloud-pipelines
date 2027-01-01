@@ -7,7 +7,7 @@ duckdb_httpfs|duckdb_spatial,rig|conda-forge,Claude|Copilot,DuckDB downloads ext
 https,rig|conda-forge,Copilot|default,The probe asks p3m.dev,Allow the hosts that your code calls,
 openxlsx2,rig,Claude|Cloudflare Container|Lambda,"Portable R expects /usr/bin/zip. Slim images do not have it, and Claude's list of tools does not name it","Add the package zip and set options(openxlsx2.no_utils_zip = TRUE) in .Rprofile, or run apt-get install zip in setup.sh",openxlsx2_zip
 mori|mizu|plumber2_async,conda-forge,.,conda-forge does not have the package,Use rig,
-mori|mizu,rig,Lambda,"Both need shared memory, which Lambda does not have","Use workers of mirai or crew without it, or files in /tmp",
+mori|mizu,rig,Lambda,"Both need shared memory, which Lambda does not have. Other container platforms may lack it too","Use workers of mirai or crew without it, or files in /tmp",mirai
 terra_remote_tif,conda-forge,Copilot,It failed in some runs and passed in others. This site did not find out why,"Download the file first, or try again",
 arrow|arrow_s3|qs2,webr,.,No WebAssembly binary,Use nanoparquet,nanoparquet
 tmap_png,webr,.,"No WebAssembly binary of XML, which tmap needs",Use ggplot2 with geom_sf(),

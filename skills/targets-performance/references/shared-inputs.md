@@ -136,6 +136,7 @@ Source: benchmark results `targets_mech/c5b_mori_marshal.csv` (Darwin arm64, 12 
 - mori works on one machine only. Readers cannot change a shared vector; changing it makes a private copy.
 - `tar_format()` functions run on workers: keep helpers inside them and namespace every call, as in `formats.R`. Scripts that read such a target need `TAR_ASK=false` (`storage-formats.md`).
 - Docker's default `/dev/shm` is 64 MB: `share()` of 100 MB failed with "cannot create region ... out of space" until the container ran with `--shm-size=1g`. Shared memory counts toward the container's limit.
+- Some container platforms have no shared memory: AWS Lambda, and by one user's report Cloudflare Containers unless the image runs as root. Cloud Run was not measured. Use workers without it there, and check a machine with `scripts/machine_profile.R`.
 - A crash can leave regions behind; `mori::prune_shared()` removes those of dead processes.
 - Changing a target's format, or replacing it with a file target, reruns it and everything downstream once.
 

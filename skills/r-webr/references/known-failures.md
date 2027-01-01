@@ -39,6 +39,7 @@
 | `library(text2vec)` fails in `dyn.load` | The portable binary of its dependency rsparse does not load | Compile rsparse, or use another package | GitHub runner |
 | `Error loading shared library libstdc++.so.6` or `__sched_cpufree: symbol not found`: portable binaries do not load on Alpine or FreeBSD | They need glibc, and Alpine uses musl | Use `debian:trixie-slim`, or on Alpine binaries from rpkgs.com (`packages-by-platform.md`) | Alpine image; FreeBSD virtual machine |
 | `cannot create region ... out of space` (mori, mizu) | They write to `/dev/shm`, and Docker gives a container 64 MB[^2] | `docker run --shm-size=1g`; on a platform that has no such setting, pass data another way | Docker here, not on a platform |
+| `mori: cannot create region` or `mizu: cannot create pool region`, `an unexpected error occurred` | There is no `/dev/shm`. AWS Lambda has none[^3]. On Cloudflare Containers one user reports none for images that do not run as root[^4]; our imitation has Docker's default, which says nothing about the real platform. For Cloud Run nobody has measured it, and no volume can be mounted there[^5] | Workers of mirai or crew without shared memory, or files in `/tmp`. Check a machine with `df -h /dev/shm` or with the script `machine_profile.R` of `targets-performance`. On Cloudflare, the report says that a root image can create the folder (not tried here) | Lambda, imitated; Cloudflare, one user's report |
 
 ## Claude and Copilot in the cloud
 
@@ -74,7 +75,7 @@
 | DuckDB cannot download an extension | DuckDB has none for webR's R | Do without | webR |
 | `terra` cannot read a remote file | GDAL cannot use the network | Download the file first | webR |
 | `ERR_WORKER_PATH`, and Node ends (V8, h3jsr) | The package V8, which h3jsr uses, starts a worker that Node refuses | Do without; h3r for H3 cells | webR in Node |
-| `Cannot find module` for `webr-worker.js` after bundling | The bundler left out webR's worker script | Ship webR unbundled, for example as a Lambda layer[^3] | A report of a user, not tried |
+| `Cannot find module` for `webr-worker.js` after bundling | The bundler left out webR's worker script | Ship webR unbundled, for example as a Lambda layer[^6] | A report of a user, not tried |
 
 ## Traps
 
@@ -85,4 +86,10 @@
 
 [^2]: Source: <https://docs.docker.com/engine/containers/run/> (retrieved 2026-12-26; If you omit the size entirely, the system uses 64m.).
 
-[^3]: Source: <https://github.com/r-wasm/webr/issues/478> (retrieved 2026-12-25; Cannot find module '/var/task/webr-worker.js').
+[^3]: Source: <https://aws.amazon.com/blogs/compute/parallel-processing-in-python-with-aws-lambda/> (retrieved 2027-01-01; Due to the Lambda execution environment not having /dev/shm (shared memory for processes) support, you can't use multiprocessing.Queue or multiprocessing.Pool. Post of 2017-09-11; archived at http://web.archive.org/web/20261106074510/https://aws.amazon.com/blogs/compute/parallel-processing-in-python-with-aws-lambda/).
+
+[^4]: Source: <https://github.com/cloudflare/containers/issues/252> (retrieved 2027-01-01; The later `devtmpfs` on `/dev` shadows everything under the earlier `/dev` mount. Issue of one user, opened 2026-09-07, open with no answer).
+
+[^5]: Source: <https://docs.cloud.google.com/run/docs/configuring/services/in-memory-volume-mounts> (retrieved 2027-01-01; Cloud Run does not allow you to mount a volume at /dev, /proc, and /sys, or on their subdirectories.).
+
+[^6]: Source: <https://github.com/r-wasm/webr/issues/478> (retrieved 2026-12-25; Cannot find module '/var/task/webr-worker.js').

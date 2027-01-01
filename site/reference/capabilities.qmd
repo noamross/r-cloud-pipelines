@@ -19,8 +19,8 @@ columns <- tribble(
   "rig", "GitHub ubuntu-slim (1 CPU)", "GitHub's runners",
   "rig", "Claude cloud, R hosts allowed", "Claude, R hosts allowed",
   "rig", "Copilot agent on Actions", "Copilot on GitHub Actions",
-  "rig", "Cloudflare Container standard-2", "Slim containers",
-  "rig", "AWS Lambda container (2 GB)", "Slim containers",
+  "rig", "Cloudflare Container standard-2", "Cloudflare Containers",
+  "rig", "AWS Lambda container (2 GB)", "AWS Lambda",
   "conda-forge", "GitHub ubuntu-latest", "GitHub, conda-forge",
   "conda-forge", "Claude cloud, default network", "Claude and Copilot, conda-forge",
   "conda-forge", "Copilot cloud sandbox, small", "Claude and Copilot, conda-forge",
@@ -39,7 +39,12 @@ passed_once <- result("capabilities") |> filter(result == "ok") |> distinct(sour
 unexplained <- filter(tested, result != "ok") |>
   semi_join(filter(cells, result == "some"), join_by(column, probe)) |>
   anti_join(passed_once, join_by(source, label, probe))
-stopifnot(nrow(unexplained) == 0, setequal(cells$probe, setdiff(probes$probe, "gdal_drivers")))
+stopifnot(
+  nrow(unexplained) == 0, setequal(cells$probe, setdiff(probes$probe, "gdal_drivers")),
+  # the text on shared memory below
+  cells$result[cells$column == "Cloudflare Containers" & cells$probe %in% c("mori", "mizu")] == "ok",
+  cells$result[cells$column == "AWS Lambda" & cells$probe %in% c("mori", "mizu")] == "fail"
+)
 grid <- probes |>
   inner_join(cells, join_by(probe)) |>
   mutate(result = c(ok = "yes", fail = "[no](#why){.no}", some = "[some runs](#why){.no}")[result], column = factor(column, unique(columns$column))) |>
@@ -54,9 +59,11 @@ show_group <- function(group) {
 count_ok <- \(column) sum(cells$result[cells$column == column] == "ok")
 ```
 
-`r nrow(grid)` small tests, each in its own process, in `r n_distinct(tested$source, tested$label)` environments. The machines of Claude and Copilot and the slim containers, which stand for Cloudflare Containers and AWS Lambda, are [imitations](/methods.qmd#real-and-imitated). Environments with the same results share a column. "no" links to the reason and a way around it.
+`r nrow(grid)` small tests, each in its own process, in `r n_distinct(tested$source, tested$label)` environments. The machines of Claude and Copilot and the slim containers of Cloudflare and AWS Lambda are [imitations](/methods.qmd#real-and-imitated). Environments with the same results share a column. "no" links to the reason and a way around it.
 
 On GitHub's runners everything works. Elsewhere, most failures come from a blocked host, from packages that conda-forge does not have, or from an image without a compiler. webR in Node passes `r count_ok("webR in Node")` of the `r nrow(grid)`.
+
+mori and mizu need shared memory. The imitation of Cloudflare has Docker's default, which says nothing about the real platform: there, `r cited("one user reports", "cloudflare_shm_hidden")` that it is missing unless the image runs as root. Nobody has measured Cloud Run.
 
 `r run_source(tested, "capabilities.csv")` The [code of the tests](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/environments/smoke/capabilities.R) is short enough to read.
 
