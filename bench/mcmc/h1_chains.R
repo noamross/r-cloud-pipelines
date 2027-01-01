@@ -14,7 +14,9 @@ CHAINS <- 4L
 PKGS <- c("mgcv", "mori", "mirai", "posterior")
 
 streams <- function(chains = CHAINS, seed = 1) {
-  old <- RNGkind("L'Ecuyer-CMRG"); on.exit(RNGkind(old[1]))
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
+  RNGkind("L'Ecuyer-CMRG")
   set.seed(seed)
   Reduce(\(s, i) parallel::nextRNGStream(s), seq_len(chains - 1), .Random.seed, accumulate = TRUE)
 }
@@ -22,6 +24,8 @@ streams <- function(chains = CHAINS, seed = 1) {
 one_chain <- function(stream, b, ns, burn) {
   # gam.mh() calls model.matrix(b): this method returns the matrix that the object carries, if it has the class
   registerS3method("model.matrix", "gam_shared_X", function(object, ...) object$X_shared, envir = asNamespace("stats"))
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
   assign(".Random.seed", stream, envir = globalenv())
   mgcv::gam.mh(b, ns = ns, burn = burn)
 }
@@ -40,10 +44,9 @@ WAYS <- list(
   "model and model matrix shared" = \(b) mori::share(with_matrix(b)),
   "shared, model cut down to what gam.mh() reads" = \(b) mori::share(with_matrix(b, cut = TRUE)))
 NAMES <- c("gam.mh(), one chain after the other",
-  paste0("4 mirai workers, ", names(WAYS)), "parallel::mclapply(), 4 forked processes", "parallel::mclapply(), model matrix built before the fork")
+  paste0("4 mirai workers, ", names(WAYS)), "parallel::mclapply(), 4 forked processes", "parallel::mclapply(), model matrix built and gc() before the fork")
 
 in_turn <- function(b, ns, burn) {
-  kind <- RNGkind(); on.exit(RNGkind(kind[1]))
   lapply(streams(), one_chain, b = b, ns = ns, burn = burn)
 }
 # mirai() with named objects, not mirai_map(.args = ): an error in a worker then does not put the model into the message
@@ -74,7 +77,7 @@ if (identical(args[1], "one-way")) {
   writeLines(as.character(pids), file.path(dir, "tmp")); file.rename(file.path(dir, "tmp"), file.path(dir, "ready"))
   while (!file.exists(file.path(dir, "go"))) Sys.sleep(0.05)
   out <- if (way == 1) in_turn(b, ns, burn) else if (way == 6) forked(b, ns, burn) else if (way == 7) {
-    b <- with_matrix(b); forked(b, ns, burn)
+    b <- with_matrix(b); invisible(gc()); forked(b, ns, burn)
   } else on_workers(b, ns, burn)
   saveRDS(list(sent = sent, draws = lapply(out, `[[`, "bs")), file.path(dir, "out.rds"))
   quit(save = "no")
@@ -136,20 +139,25 @@ if (!identical(args[1], "memory")) {
     \() in_pool(WAYS[[3]](b), ns, burn),
     \() in_pool(WAYS[[4]](b), ns, burn),
     \() forked(b, ns, burn),
-    \() forked(with_matrix(b), ns, burn)), NAMES)[vapply(seq_along(NAMES), here, NA)]
+    \() { x <- with_matrix(b); invisible(gc()); forked(x, ns, burn) }), NAMES)[vapply(seq_along(NAMES), here, NA)]
   time_methods("mcmc", task, 1e4, methods, OUT, PKGS, slow_s = 0,
     value = \(out) { kept <<- out; unlist(lapply(out, `[[`, "bs")) }, notes = paste("each time includes starting the workers; BLAS", BLAS))
 
   # Diagnostics, and what the cheap normal approximation leaves out
   # How long until the error of a worker arrives, when the worker was given a large object
-  big <- runif(2e5)
   mirai::daemons(1, .compute = "h1"); invisible(mirai::everywhere(NULL, .compute = "h1")[])
   waited <- function(job) system.time(job[])[["elapsed"]]
-  write_result(cbind(data.frame(topic = "mcmc", task = "error in a worker that was given 200,000 numbers", n = 2e5,
-      method = c("mirai::mirai_map(.args = )", "mirai::mirai()"),
-      seconds = c(waited(mirai::mirai_map(1, function(i, b) stop("boom"), .args = list(b = big), .compute = "h1")),
-        waited(mirai::mirai(f(b), f = function(b) stop("boom"), b = big, .compute = "h1"))), packages = pkg_versions("mirai")), bench_env()),
-    "mcmc/results/chains_errors.csv")
+  fail <- function(i, b) stop("boom")
+  environment(fail) <- globalenv()
+  for (n in c(2e5, 4e5)) {
+    big <- runif(n)
+    write_result(cbind(data.frame(topic = "mcmc", task = "error in a worker that was given a large object", n = n,
+        method = c("mirai::mirai_map(.args = )", "mirai::mirai_map(), object passed by name", "mirai::mirai()"),
+        seconds = c(waited(mirai::mirai_map(1, fail, .args = list(b = big), .compute = "h1")),
+          waited(mirai::mirai_map(1, fail, b = big, .compute = "h1")),
+          waited(mirai::mirai(f(1, b), f = fail, b = big, .compute = "h1"))), packages = pkg_versions("mirai")), bench_env()),
+      "mcmc/results/chains_errors.csv")
+  }
   mirai::daemons(0, .compute = "h1")
 
   compare <- function(task, b, d, ns, burn) {
@@ -173,14 +181,17 @@ if (!identical(args[1], "memory")) {
     # Two of the chains against the other two: a gap of this size comes from chance alone
     half <- seq_len(nrow(mh) / 2)
     noise <- gap(mh[half, ], mh[-half, ])[1:2]; names(noise) <- c("halves_mean_gap_sd", "halves_end_gap_sd")
+    # the covariance that also carries the uncertainty of the smoothing parameters
+    set.seed(2); t_unc <- system.time(unc <- mgcv::rmvn(nrow(mh), coef(b), vcov(b, unconditional = TRUE)))[["elapsed"]]
     rows <- rbind(
       row("gam.mh(), 4 chains", t_mh, cbind(gap(mh), noise), max(s$rhat), min(s$ess_bulk), t_diag,
         mean(vapply(out, `[[`, 0, "accept")), mean(vapply(out, `[[`, 0, "rw.accept"))),
-      row("mgcv::rmvn() from coef() and vcov()", t_norm, cbind(gap(normal), noise)))
+      row("mgcv::rmvn() from coef() and vcov()", t_norm, cbind(gap(normal), noise)),
+      row("mgcv::rmvn() with vcov(unconditional = TRUE)", t_unc, cbind(gap(unc), noise)))
     print(rows[c("method", "seconds", "rhat_max", "ess_min", "mean_gap_sd", "end_gap_sd", "sd_ratio_low", "sd_ratio_high", "halves_mean_gap_sd", "halves_end_gap_sd")])
     write_result(cbind(rows, bench_env()), DIAG)
   }
-  compare("Poisson GAM, 10,000 rows, mean count near 5", b, d, ns = 2500, burn = 500)
+  compare(sprintf("Poisson GAM, 10,000 rows, mean count %.1f", mean(d$y)), b, d, ns = 2500, burn = 500)
   set.seed(3); d2 <- data.frame(x = runif(200)); d2$y <- rbinom(200, 1, plogis(-3 + 2 * sin(6 * d2$x)))
   b2 <- gam(y ~ s(x), family = binomial, data = d2, method = "REML")
   compare(sprintf("yes/no GAM, 200 rows, %d of them yes", sum(d2$y)), b2, d2, ns = 20000, burn = 1000)

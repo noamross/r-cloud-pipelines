@@ -49,25 +49,29 @@ fit_once <- function(way, task, dir, out) {
     fit <- brm(y ~ x1 + x2 + x3 + (1 | g), data = logistic_rows(), family = bernoulli(), backend = way, chains = CHAINS,
       cores = cores, iter = 2000, warmup = 1000, seed = 1, refresh = 0, silent = 2)
     t1 <- NA; draws <- posterior::as_draws_array(fit)
+    np <- brms::nuts_params(fit); divergent <- sum(np$Value[np$Parameter == "divergent__"])
   } else if (way == "rstan") {
     rstan::rstan_options(auto_write = TRUE) # keeps the compiled model beside the .stan file
     mod <- rstan::stan_model(file); t1 <- proc.time()[[3]]
     fit <- rstan::sampling(mod, data = m$data, chains = CHAINS, cores = cores, iter = 2000, warmup = 1000, seed = 1, refresh = 0)
     draws <- posterior::as_draws_array(as.array(fit))
+    divergent <- sum(rstan::get_divergent_iterations(fit))
   } else if (way == "cmdstanr") {
     mod <- cmdstanr::cmdstan_model(file); t1 <- proc.time()[[3]]
     fit <- mod$sample(data = m$data, chains = CHAINS, parallel_chains = cores, iter_warmup = 1000, iter_sampling = 1000, seed = 1,
       refresh = 0, show_messages = FALSE, show_exceptions = FALSE)
     draws <- fit$draws() # reads the CSV files of the chains
+    divergent <- sum(fit$diagnostic_summary(quiet = TRUE)$num_divergent)
   } else {
     mod <- stanli::stanli_model(file = file, data = m$data); t1 <- proc.time()[[3]]
     fit <- stanli::sample_model(mod, chains = CHAINS, parallel_chains = cores, warmup = 1000, samples = 1000, seed = 1, refresh = 0, show_messages = FALSE)
     draws <- posterior::as_draws_array(fit)
+    divergent <- sum(posterior::as_draws_array(fit, include_sampler = TRUE)[, , "divergent__"])
   }
   t2 <- proc.time()[[3]]
   vars <- setdiff(posterior::variables(draws), c("lp__", "lprior"))
   saveRDS(list(ready = t1 - t0, sample = t2 - t1, total = t2 - t0, draws = posterior::subset_draws(draws, variable = vars),
-    version = as.character(packageVersion(way))), out)
+    version = as.character(packageVersion(way)), divergent = divergent), out)
 }
 args <- commandArgs(TRUE)
 if (identical(args[1], "fit")) { fit_once(args[2], MODELS_TASK <- names(MODELS)[as.integer(args[3])], args[4], args[5]); quit(save = "no") }
@@ -102,7 +106,7 @@ for (i in seq_along(MODELS)) {
       ready_s = first$ready, sample_s = first$sample, total_s = first$total,
       again_ready_s = if (is.null(again)) NA else again$ready, again_total_s = if (is.null(again)) NA else again$total,
       ess_min = min(s$ess_bulk), ess_per_s = min(s$ess_bulk) / if (is.na(first$sample)) first$total else first$sample,
-      rhat_max = max(s$rhat), compared = length(both), max_gap_sd = gap, identical_to_ref = gap < 0.2,
+      rhat_max = max(s$rhat), divergent = first$divergent, compared = length(both), max_gap_sd = gap, identical_to_ref = gap < 0.2,
       packages = paste(way, first$version, if (way == "cmdstanr") paste0("; CmdStan ", cmdstanr::cmdstan_version()), if (i == 3) paste0("; ", pkg_versions("brms"))))
     message(sprintf("  %-32s ready %6.1f s, sample %6.1f s, total %6.1f s, again %6.1f s, ESS %5.0f, gap %.2f sd", label, first$ready, first$sample,
       first$total, rows[[way]]$again_total_s, min(s$ess_bulk), gap))

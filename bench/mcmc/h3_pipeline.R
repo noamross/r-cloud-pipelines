@@ -25,7 +25,9 @@ with_matrix <- function(b) {
   structure(b, class = c("gam_shared_X", class(b)))
 }
 stream <- function(chain) {
-  old <- RNGkind("L\'Ecuyer-CMRG"); on.exit(RNGkind(old[1]))
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
+  RNGkind("L\'Ecuyer-CMRG")
   set.seed(1); s <- .Random.seed
   for (i in seq_len(chain - 1)) s <- parallel::nextRNGStream(s)
   s
@@ -37,6 +39,8 @@ one_chain <- function(task, b, draws) {
   chain <- task$chain
   registerS3method("model.matrix", "gam_shared_X", function(object, ...) object$X_shared, envir = asNamespace("stats"))
   if (chain == 3 && file.exists("fail")) stop("this chain fails")
+  old <- get0(".Random.seed", globalenv(), inherits = FALSE); kind <- RNGkind()
+  on.exit({ RNGkind(kind[1], kind[2]); if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()) })
   assign(".Random.seed", task$seed, envir = globalenv())
   out <- gam.mh(b, ns = draws, burn = draws / 4)$bs
   cat(chain, mori::is_shared(model.matrix(b)), "\\n", file = "chains.log", append = TRUE)
