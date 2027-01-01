@@ -91,8 +91,31 @@ wasm_speed <- function(bench) {
   winners <- wasm_winners(webr, platforms)
   on_github <- all(grepl("^GitHub ubuntu.* x64$", runs$host))
   list(swaps = wasm_swaps(swaps, webr, platforms, versions), winners = winners, exceptions = wasm_exceptions(winners),
+    behind = wasm_behind(webr, platforms),
     slowdown = if (on_github) wasm_slowdown(webr, platforms[platforms$label == "linux-x64", ]),
     runs = runs, versions = versions, skipped = read("skipped.csv"), webr = webr, platforms = platforms,
     platform_dates = range(unlist(lapply(unlist(lapply(c("fastfns", "vectorize", "storage", "models", "textfiles"), \(t) Sys.glob(file.path(ci, "*", t, "results/*.csv")))),
       \(f) utils::read.csv(f)$run_date))))
+}
+
+# Methods that are much further from the fastest one in webR than they are elsewhere: (time / fastest time) in webR,
+# divided by the median of the same ratio on the platforms, for the same task and size. Only the methods that both
+# ran count for "the fastest", and only the largest size of webR. Listed: at least `limit` times, and more than
+# 50 ms behind the fastest.
+wasm_behind <- function(webr, platforms, limit = 5) {
+  w <- webr[!grepl(WASM_NOT_COMPARED, webr$method) & webr$dir != "blas", ]
+  w <- w[w$n == stats::ave(w$n, w$file, w$task, FUN = max), ]
+  key <- \(d) paste(d$file, d$task, d$n, d$method)
+  task <- \(d) paste(d$file, d$task, d$n)
+  p <- platforms[key(platforms) %in% key(w), ]
+  w <- w[key(w) %in% key(p), ]
+  p$ratio <- p$seconds / stats::ave(p$seconds, p$label, task(p), FUN = min)
+  usual <- tapply(p$ratio, key(p), stats::median)
+  w$usual <- as.vector(usual[key(w)])
+  w$here <- w$seconds / stats::ave(w$seconds, task(w), FUN = min)
+  w$behind <- w$here / w$usual
+  w$fastest <- stats::ave(seq_len(nrow(w)), task(w), FUN = \(i) i[which.min(w$seconds[i])])
+  w$fastest_s <- w$seconds[w$fastest]; w$fastest <- w$method[w$fastest]
+  w <- w[w$behind >= limit & w$seconds - w$fastest_s > 0.05, c("file", "task", "n", "method", "seconds", "fastest", "fastest_s", "here", "usual", "behind")]
+  w[order(-w$behind), ]
 }

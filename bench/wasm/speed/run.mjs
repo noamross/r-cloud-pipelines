@@ -104,6 +104,9 @@ function notRun(log) {
   return [...new Map(rows.map((r) => [r.join("\t"), r])).values()].map(([w, r]) => [w, r.slice(0, 200)]);
 }
 
+// The text of all results files, to see whether a script added or changed a row
+const rowsIn = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".csv")).sort().map((f) => f + fs.readFileSync(path.join(dir, f))).join("");
+
 function runOne(work, script, args, limit) {
   return new Promise((done) => {
     const started = Date.now();
@@ -159,7 +162,10 @@ async function main(asked) {
       for (const s of scripts) {
         const left = (deadline - Date.now()) / 1000;
         if (left < 1) { skipped.push([id(s), "whole script", "time limit for all scripts"]); continue; }
+        const results = path.join(work, folder, "results");
+        const before = rowsIn(results);
         const r = await runOne(work, s.script, s.args, Math.min(LIMIT_S, left));
+        if (r.status === "ok" && rowsIn(results) === before) r.status = "no rows";
         fs.writeFileSync(path.join(scratch, `${id(s).replace(/[/ ]/g, "_")}.log`), r.log);
         console.log(`${id(s)}: ${r.status} after ${r.seconds} s`);
         const rv = r.log.match(/^R\|(\S+)/m)?.[1] ?? "";
@@ -167,12 +173,12 @@ async function main(asked) {
         for (const m of r.log.matchAll(/^VERSION\|(\S+)\|(\S+)/gm)) versions.set(m[1], m[2]);
         for (const m of r.log.matchAll(/^MISSING\|(\S+)/gm)) versions.set(m[1], "");
         skipped.push(...notRun(r.log).map((row) => [id(s), ...row]));
+        if (r.status === "no rows") skipped.push([id(s), "whole script", "ended without writing a row"]);
         if (r.status === "time limit") skipped.push([id(s), "rest of the script", `time limit of ${Math.round(Math.min(LIMIT_S, left))} s`]);
         if (r.status === "crashed") {
           const last = r.log.split("\n").findLast((l) => /^( {2}\S.* (s {2}same|failed:)|skipping |c list|lasso )/.test(l)) ?? "";
           skipped.push([id(s), "rest of the script", `webR stopped (${r.why}) after: ${last.trim().replace(/\s+/g, " ").slice(0, 120)}`]);
         }
-        const results = path.join(work, folder, "results");
         const csv = fs.readdirSync(results).filter((f) => f.endsWith(".csv"));
         if (csv.length) fs.mkdirSync(kept, { recursive: true });
         for (const f of csv) fs.copyFileSync(path.join(results, f), path.join(kept, f));

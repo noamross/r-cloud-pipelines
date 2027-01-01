@@ -1,0 +1,6 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"vectorize","running total that never drops below zero",1e+06,"for loop",1.035591417,5,TRUE,0,NA,"Rcpp 1.1.2",1.28713890364835,"webr-node",1,"4.6.0","2027-01-01"
+"vectorize","running total that never drops below zero",1e+06,"Reduce(accumulate = TRUE)",2.349134833,5,TRUE,0,NA,"Rcpp 1.1.2",2.91974497261575,"webr-node",1,"4.6.0","2027-01-01"
+"vectorize","running total that never drops below zero",1e+06,"vapply() with <<-",0.804568500000002,5,TRUE,0,NA,"Rcpp 1.1.2",1,"webr-node",1,"4.6.0","2027-01-01"
+"vectorize","exponential smoothing",1e+06,"for loop",1.103235958,5,TRUE,0,"","Rcpp 1.1.2",41.2062016947708,"webr-node",1,"4.6.0","2027-01-01"
+"vectorize","exponential smoothing",1e+06,"stats::filter(method = ""recursive"")",0.0267735416666663,5,TRUE,0,"","Rcpp 1.1.2",1,"webr-node",1,"4.6.0","2027-01-01"
