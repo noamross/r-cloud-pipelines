@@ -82,7 +82,9 @@ A pipeline of about 15 targets went through 14 runs, each on an empty machine. E
 | 13\. Merged, default branch runs | 0 / 0 | 15 | 11, 4 wrong | 15 | 6, 4 wrong | 6, 4 wrong | 6 | 0, 4 wrong | 6, 4 wrong | 0, 4 wrong |
 | 14\. Old commit of step 5 | 0 / 10 | 15 | 10 | 0 | 0 | 7 | 7 | 7 | 7 | 0 |
 
-The cache of GitHub and the actions were imitated on one computer, with GitHub's rules for which entry a run gets[^9], which of several is the newest one[^10], when `actions/cache` saves[^11], and what other branches see[^12]. Source: measurements `stores/history.csv`, one computer, 2027-01-01.
+The cache of GitHub and the actions were imitated on one computer, with GitHub's rules for which entry a run gets[^9], which of several is the newest one[^10], when `actions/cache` saves[^11], and what other branches see[^12]. Source: measurements `stores/history.csv`, one computer, 2027-01-01. GitHub itself gave the same numbers: 44 jobs ran the first 11 steps for 4 of the ways. Source: measurements `stores/history_github.csv`, GitHub Actions, 2027-01-01.
+
+A kept result can differ in its last digits from a new one: of the 6 kinds of processor in these jobs, 1 gave other last digits for one regression. Compare results with a tolerance (`all.equal()`).
 
 Not imitated: the size limit, the removal of old entries, and compression, so the cache of GitHub holds less than the sizes below.
 
