@@ -29,7 +29,7 @@ source_note <- function(..., seconds = TRUE) {
   about <- vapply(files, function(f) {
     d <- rows_of(f); when <- paste(sort(unique(d$run_date)), collapse = ", ")
     if (is_local(f)) sprintf("one machine (%s, %s cores, R %s), run %s; not yet run on the other platforms", sub("^Darwin", "macOS", d$machine[1]), d$cores[1], d$r_version[1], when)
-    else paste0(sprintf("%d platforms, run %s", platforms_in(f), when), if (seconds) paste("; seconds are from", ref_platform(d)))
+    else paste0(sprintf("%d platform%s, run %s", platforms_in(f), if (platforms_in(f) == 1) "" else "s", when), if (seconds) paste("; seconds are from", ref_platform(d)))
   }, "")
   knitr::asis_output(paste0("\n\nSource: ", paste(vapply(unique(about), \(a) paste0(paste(link[about == a], collapse = ", "), ": ", a), ""), collapse = "; "), ".\n\n"))
 }

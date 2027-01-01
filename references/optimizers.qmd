@@ -49,7 +49,7 @@ b <- c(b[1] - sum(b[-1] * attr(Z, "scaled:center") / attr(Z, "scaled:scale")), b
 
 Weibull survival regression with censoring. Each cell: time, and the largest distance of a parameter from the best fit, in standard errors. **right**: below 0.1, where a 95% interval still holds the true value in `r pct(cover(0.1), 1)` of cases; **not finished**: 0.1 to 0.5, down to `r pct(cover(0.5), 1)`; **wrong**: above 0.5. "says it converged": the function reported success for a fit that is not right. "Default limits": as most people write the call; all other rows may run 10,000 iterations.
 ```{r}
-cell <- function(t, m) { r <- s[s$task == t & s$method == m, ]; if (!nrow(r)) return("not run"); e <- r$max_se
+cell <- function(t, m) { r <- s[s$task == t & s$method == m, ]; if (!nrow(r)) return("not run"); if (is.na(r$median_s)) return("**stopped with an error**"); e <- r$max_se
   d <- if (e < 0.001) "0" else if (e > 1000) "over 1,000" else num(e, if (e < 0.5) 3 else if (e < 10) 1 else 0)
   paste0(secs(r$median_s), ", ", d, if (r$quality != "right") paste0(" **", r$quality, "**", if (r$says_converged) " (says it converged)")) }
 ms <- unique(s$method[s$task %in% c(A, U, S)]); tbl(data.frame(Method = paste0("`", ms, "`"), `12 parameters, similar sizes` = vapply(ms, cell, "", t = A), `50 parameters, as they are` = vapply(ms, cell, "", t = U),

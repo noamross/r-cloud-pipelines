@@ -40,12 +40,12 @@ With many counts the two agreed about as well as the chains agree with each othe
 
 ## Stan and brms: stanli
 
-[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`. It is young, and its draws are not those of CmdStan. The evidence here is three small models on one computer, with posterior means compared with those of rstan. Before you switch, run your own model once with both and compare.
+[stanli](https://github.com/seantalts/stanli) samples Stan models from R without a C++ compiler`r cite("mc_stanli_what")`. Install it from its R-universe`r cite("mc_stanli_install")`. It is young, and its draws are not those of CmdStan. The evidence here is three small models on `r if (is_local(st)) "one computer" else paste(platforms_in(st), "platforms")`, with posterior means compared with those of rstan. Before you switch, run your own model once with both and compare.
 
 ```{r}
 d <- here(st)
 md_table(data.frame(Model = d$task, Package = d$method, `First time` = fmt_s(d$total_s), `Again, new session` = fmt_s(d$again_total_s),
-  `Largest gap of a mean` = sprintf("%.2f sd", d$max_gap_sd), `Largest R-hat` = sprintf("%.3f", d$rhat_max), Divergences = d$divergent, check.names = FALSE))
+  `Largest gap of a mean` = ifelse(is.na(d$max_gap_sd), "not compared", sprintf("%.2f sd", d$max_gap_sd)), `Largest R-hat` = sprintf("%.3f", d$rhat_max), Divergences = d$divergent, check.names = FALSE))
 ```
 
 `r source_note(st)` 4 chains of 1,000 warmup and 1,000 kept draws. The gap is against rstan, in posterior standard deviations. Where R-hat is above 1.01, run longer chains before you use the draws.
