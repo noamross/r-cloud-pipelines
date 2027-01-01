@@ -501,3 +501,18 @@ run_id,job,conclusion,seconds
 53146609528,"capabilities-pixi / Claude cloud, default network",success,127
 53146609528,capabilities-pixi / report,success,5
 53146609528,capabilities / report,success,7
+53148230113,capabilities / webR in Node,success,341
+53148230113,capabilities / plan,success,5
+53148230113,capabilities-pixi / plan,success,7
+53148230113,capabilities / Cloudflare Container standard-2,success,233
+53148230113,capabilities / GitHub ubuntu-latest,success,98
+53148230113,capabilities / Copilot agent on Actions,success,194
+53148230113,capabilities / AWS Lambda container (2 GB),success,200
+53148230113,"capabilities / Claude cloud, R hosts allowed",success,199
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),success,249
+53148230113,capabilities / GitHub ubuntu-24.04-arm,success,100
+53148230113,capabilities-pixi / GitHub ubuntu-latest,success,85
+53148230113,"capabilities-pixi / Claude cloud, default network",success,154
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",success,141
+53148230113,capabilities-pixi / report,success,6
+53148230113,capabilities / report,success,6
