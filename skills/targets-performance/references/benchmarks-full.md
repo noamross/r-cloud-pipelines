@@ -3283,3 +3283,178 @@ Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores,
 | exponential smoothing | 1e+06 | for loop | 0.064980 | 27.660 | TRUE |
 | exponential smoothing | 1e+06 | stats::filter(method = "recursive") | 0.011700 | 4.983 | TRUE |
 | exponential smoothing | 1e+06 | Rcpp function | 0.002349 | 1.000 | TRUE |
+
+## web/at_once.csv
+
+Source: benchmark results `web/at_once.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | at_once |
+|:---|:---|:---|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 1 |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 1 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 11 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 51 |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 6 |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 6 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 4 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 44 |
+
+## web/broken.csv
+
+Source: benchmark results `web/broken.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | r_error | told | file_mb_left | silent_half_file | sent_mb_until_complete | complete_after_second_call |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file() | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file(method = "libcurl") with all addresses | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file(method = "libcurl") with all addresses | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::curl_download() | TRUE | error | 0 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::curl_download() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::multi_download() | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::multi_download() | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | curl::multi_download(resume = TRUE) | FALSE | only in the value | 12 | TRUE | 20 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | curl::multi_download(resume = TRUE) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform(path = ) | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform(path = ) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform_parallel(paths = ) | TRUE | error | 12 | FALSE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform_parallel(paths = ) | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | httr2::req_perform_parallel(paths = , on_error = "continue") | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | httr2::req_perform_parallel(paths = , on_error = "continue") | FALSE | nothing | 12 | TRUE | NA | NA |
+| connection breaks at 60% of a 20 MB file; the server states the length | 20 | download.file() in a mirai worker | FALSE | only in the value | 12 | TRUE | 32 | TRUE |
+| connection breaks at 60% of a 20 MB file; the server states no length | 20 | download.file() in a mirai worker | FALSE | nothing | 12 | TRUE | NA | NA |
+
+## web/changes.csv
+
+Source: benchmark results `web/changes.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | requests | mb_moved | downstream_ran | has_new_data | stopped |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| first run | 1 | plain target | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | plain target | 0 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | plain target | 0 | 0 | 0 | FALSE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | plain target | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | plain target | 0 | 0 | 0 | FALSE | FALSE |
+| the server is down | 1 | plain target | NA | NA | 0 | NA | FALSE |
+| first run | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 0 | TRUE | FALSE |
+| the data changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tar_cue(mode = "always"), full download | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | tar_cue(mode = "always"), full download | NA | NA | 0 | NA | TRUE |
+| first run | 1 | format = "url" and a target that downloads | 2 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | format = "url" and a target that downloads | 3 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | FALSE | TRUE |
+| no ETag, no Last-Modified: the data changed | 1 | format = "url" and a target that downloads | 1 | 0 | 0 | FALSE | TRUE |
+| the server is down | 1 | format = "url" and a target that downloads | NA | NA | 0 | NA | TRUE |
+| first run | 1 | tarchetypes::tar_download() | 2 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tarchetypes::tar_download() | 3 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | FALSE | TRUE |
+| no ETag, no Last-Modified: the data changed | 1 | tarchetypes::tar_download() | 1 | 0 | 0 | FALSE | TRUE |
+| the server is down | 1 | tarchetypes::tar_download() | NA | NA | 0 | NA | TRUE |
+| first run | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tar_cue(mode = "always") with httr2::req_cache() | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | tar_cue(mode = "always") with httr2::req_cache() | NA | NA | 0 | NA | TRUE |
+| first run | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | the same, req_cache(use_on_error = TRUE) | 1 | 2.139 | 1 | TRUE | FALSE |
+| the server is down | 1 | the same, req_cache(use_on_error = TRUE) | NA | NA | 0 | NA | FALSE |
+| first run | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| nothing changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | TRUE | FALSE |
+| the data changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | FALSE | FALSE |
+| the data changed, and the age has passed | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: first run | 1 | tarchetypes::tar_age() | 1 | 2.139 | 1 | TRUE | FALSE |
+| no ETag, no Last-Modified: the data changed | 1 | tarchetypes::tar_age() | 0 | 0 | 0 | FALSE | FALSE |
+| the server is down | 1 | tarchetypes::tar_age() | NA | NA | 0 | NA | TRUE |
+
+## web/errors.csv
+
+Source: benchmark results `web/errors.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | seconds |
+|:---|---:|:---|---:|
+| 100 requests, 5 fail once | 100 | a loop of req_perform() | 0.667 |
+| 100 requests, 5 fail once | 100 | a loop with req_retry(max_tries = 3) | 6.007 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(), defaults | 5.907 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel(on_error = "continue") | 6.056 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 6.265 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 6.420 |
+| 100 requests, 5 fail once | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 6.206 |
+| 100 requests, 5 fail once | 100 | req_retry(is_transient = never), on_error = "continue", and a loop over what failed | 2.199 |
+| 100 requests, 5 fail once | 100 | curl::multi_download() | 0.601 |
+| 100 requests, 5 fail once | 100 | download.file(method = "libcurl") with all addresses | 0.504 |
+| 100 requests, 5 fail always | 100 | a loop of req_perform() | 0.751 |
+| 100 requests, 5 fail always | 100 | a loop with req_retry(max_tries = 3) | 2.704 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel(), defaults | 15.170 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel(on_error = "continue") | 15.180 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3) | 15.170 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_seconds = 5) | 15.170 |
+| 100 requests, 5 fail always | 100 | req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3) | 15.150 |
+| 100 requests, 5 fail always | 100 | req_retry(is_transient = never), on_error = "continue", and a loop over what failed | 3.069 |
+| 100 requests, 5 fail always | 100 | curl::multi_download() | 0.477 |
+| 100 requests, 5 fail always | 100 | download.file(method = "libcurl") with all addresses | 0.382 |
+
+## web/large.csv
+
+Source: benchmark results `web/large.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(), one after the other | 13.090 | 5.858 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | download.file(method = "libcurl") with all addresses | 4.358 | 1.950 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download() | 4.330 | 1.937 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | curl::multi_download(multiplex = FALSE) | 2.259 | 1.011 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) | 4.429 | 1.982 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0) | 2.235 | 1.000 | TRUE |
+| 6 files of 5 MB, 2.5 MB per second for each connection | 30 | 4 mirai workers, download.file() in each | 4.360 | 1.951 | TRUE |
+
+## web/many.csv
+
+Source: benchmark results `web/many.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s | ratio_to_fastest | identical_to_ref |
+|:---|---:|:---|---:|---:|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 22.6700 | 33.620 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 21.8000 | 32.330 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 2.1830 | 3.237 | TRUE |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 0.6744 | 1.000 | TRUE |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 3.7970 | 5.630 | TRUE |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 3.7380 | 5.542 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 5.4580 | 8.093 | TRUE |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 0.6904 | 1.024 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 1.9990 | 1.000 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 5.5630 | 2.783 | TRUE |
+| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 10.3200 | 5.164 | TRUE |
+
+## web/memory.csv
+
+Source: benchmark results `web/memory.csv` (Linux aarch64, 4 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | rss_mb | pss_mb |
+|:---|:---|:---|:---|:---|
+| 200 requests of 100 ms | 200 | jsonlite::fromJSON(url) in a loop | 88.29 | 84.3 |
+| 200 requests of 100 ms | 200 | httr2::req_perform() in a loop | 91.03 | 86.74 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(), 10 at once (default) | 93.12 | 88.83 |
+| 200 requests of 100 ms | 200 | httr2::req_perform_parallel(max_active = 50) | 104.4 | 88.66 |
+| 200 requests of 100 ms | 200 | curl::multi_download() | 99.15 | 95.1 |
+| 200 requests of 100 ms | 200 | download.file(method = "libcurl") with all addresses | 95.62 | 90.07 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 1 request at a time in each | 598.5 | 495.5 |
+| 200 requests of 100 ms | 200 | 4 mirai workers, 10 at once in each | 510.4 | 422.4 |
+| 200 requests of 100 ms in a pipeline | 200 | one target, 50 at once | 278 | 256.9 |
+| 200 requests of 100 ms in a pipeline | 200 | 20 branches of 10 requests, 4 crew workers | 1020 | 900.3 |
+| 200 requests of 100 ms in a pipeline | 200 | one branch per request, 4 crew workers | 1081 | 943.7 |
+
+## web/server.csv
+
+Source: benchmark results `web/server.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task | n | method | median_s |
+|:---|---:|:---|---:|
+| server check: 50 requests of 100 ms at once | 50 | curl::multi_run(), 50 connections | 0.237 |

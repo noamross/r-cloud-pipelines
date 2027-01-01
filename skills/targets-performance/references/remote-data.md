@@ -114,6 +114,8 @@ Rule: one narrow query, read remotely; two or more queries, or a large share of 
 
 ## Downloading many files
 
+Requests to an API, downloads that break off, data that change and servers that fail: `web-requests.md`.
+
 | Need | Tool |
 |----|----|
 | Many files, no extra packages | `download.file(urls, destfiles, method = "libcurl")`: simultaneous; `method = "libcurl"` must be given explicitly; check `attr(res, "retvals")` per file[^9] |

@@ -5,6 +5,7 @@ suppressPackageStartupMessages(library(targets)); set.seed(1)
 Sys.setenv(TAR_ASK = "false", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep)) # workers find the optional packages too
 skill <- normalizePath("../skills/targets-performance", "/")
 source("tests/_blocks.R")
+bench <- getwd()
 run <- function(code, ...) { e <- list2env(list(...), parent = globalenv()); out <- utils::capture.output(eval(parse(text = code, keep.source = FALSE), e)); e }
 # Definitions first, then the targets of a block in a list
 as_pipeline <- function(code) { x <- as.list(parse(text = code, keep.source = FALSE)); def <- vapply(x, \(e) identical(e[[1]], quote(`<-`)), NA); text <- \(e) paste(deparse(e), collapse = "\n"); c(vapply(x[def], text, ""), "list(", paste(vapply(x[!def], text, ""), collapse = ",\n"), ")") }
@@ -65,6 +66,42 @@ cases <- list(
   },
   "nanoparquet, tarchetypes: storage-formats, partial load from the store" = function() {
     build("make_big <- function() data.frame(x1 = 1:3, x2 = 4:6, z = 'a')", as_pipeline(block("storage-formats", "tar_path_target(big, store"))); stopifnot(identical(names(tar_read(two_cols)), c("x1", "x2")))
+  },
+  "webfakes, httr2: web-requests, all answers or an error that ends" = function() {
+    source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())
+    get_all <- run(block("web-requests", "get_all <- function"))$get_all
+    once <- sprintf("%s/item/%d?fail=once", srv$url, 1:30)
+    s <- system.time(a <- get_all(once, per_second = 20))[["elapsed"]]
+    stopifnot(identical(grepl('"id":', a), rep(TRUE, 30)), identical(a[7], '{"id":7,"value":14}'), s > 1.4) # 31 requests at 20 a second
+    r <- tryCatch(get_all(sprintf("%s/item/%d?fail=always", srv$url, 1:12), tries = 2), error = conditionMessage)
+    stopifnot(grepl("^1 of 12 requests failed", r))
+  },
+  "webfakes, curl: web-requests, whole files or none" = function() {
+    source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(keep_alive = FALSE); on.exit(srv$stop())
+    fetch_files <- run(block("web-requests", "fetch_files <- function"))$fetch_files
+    u <- paste0(srv$url, c("/file/a?mb=1&cut=0.6", "/file/b?mb=1")); p <- c("a", "b")
+    r <- tryCatch(fetch_files(u, p), error = conditionMessage)
+    stopifnot(grepl("^1 of 2 downloads failed", r), !file.exists("a"), file.size("a.part") == 6e5, file.size("b") == 1e6)
+    stopifnot(identical(fetch_files(u[1], "a"), "a"), file.size("a") == 1e6, !file.exists("a.part"), unname(tools::md5sum("a")) == unname(tools::md5sum("b")))
+    r <- tryCatch(fetch_files(paste0(srv$url, "/nothing"), "c"), error = conditionMessage)
+    stopifnot(grepl("downloads failed", r), !file.exists("c"), !file.exists("c.part"))
+    r <- tryCatch(fetch_files(u[2], "d", sizes = 2e6), error = conditionMessage)
+    stopifnot(grepl("downloads failed", r), !file.exists("d"), !file.exists("d.part"))
+  },
+  "webfakes, httr2: web-requests, groups of requests in branches" = function() {
+    source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())
+    code <- sub("https://example.org", srv$url, block("web-requests", "iteration = \"list\""), fixed = TRUE)
+    build(block("web-requests", "get_all <- function"), code); stopifnot(length(tar_read(answers)) == 200, grepl('"id":200,', tar_read(answers)[200]))
+  },
+  "webfakes, httr2, tarchetypes: web-requests, data that change" = function() {
+    source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())
+    here <- \(mark) sub("https://example.org", srv$url, block("web-requests", mark), fixed = TRUE)
+    for (mark in c("tar_download(raw", "get_cached <- function", "tar_age(raw")) {
+      unlink(c("_targets", "http-cache", "data.csv"), recursive = TRUE); srv$set("version=1")
+      code <- c(block("web-requests", "get_all <- function"), here(mark))
+      build(code); stopifnot(tar_read(rows)$version[1] == 1); srv$set("version=2")
+      ran <- build(code); stopifnot(tar_read(rows)$version[1] == if (mark == "tar_age(raw") 1 else 2, ("rows" %in% ran) == (mark != "tar_age(raw"))
+    }
   },
   "stats: storage-formats, small model object" = function() {
     raw <- data.frame(x1 = stats::rnorm(1e5), x2 = stats::rnorm(1e5)); raw$y <- raw$x1 + stats::rnorm(1e5); fit <- run(block("storage-formats", "fit_model <- function(raw)"), prepare = identity)$fit_model(raw)

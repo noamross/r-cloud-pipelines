@@ -64,6 +64,7 @@ Then size workers × threads ≤ allowed cores and workers × peak per worker �
 | Rasters, tensors, connections and other objects that cannot be saved as they are | a file or a format made for them | `storage-formats.md` |
 | Small edits rerun a lot or take long; several versions of the code (branches, worktrees); code edits repeat a fetch | edit-loop commands, fewer dependencies, cues, content-addressed store with committed metadata | `iteration.md` |
 | Many tiny branches; wall ≫ work | batch (`tar_rep`, `tar_group_count`), fewer bigger branches, `deployment = "main"` | `branching.md` |
+| Targets that fetch from an API or download files: slow, refused, failing, half files, or changes on the server not noticed | many requests at once in one target, resume and check downloads, a cue or `tar_download()` | `web-requests.md` |
 | Adding/removing branches at all | weigh organization and incremental caching first | `branching.md` |
 | Idle cores; wide DAG; speedup bound well above 1 | crew sized by env var; threads in a single bottleneck target | `parallelism.md` |
 | One target is a long R-level loop over independent elements that cannot be vectorized; cores idle | parallel map inside the target: chunked mirai or a mizu pool, shared inputs, seed and a fixed number of chunks for random numbers | `parallelism.md` |

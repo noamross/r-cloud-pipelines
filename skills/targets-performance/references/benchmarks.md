@@ -6,10 +6,10 @@ The CSVs, benchmark scripts and run logs are not shipped with the skill. They ar
 
 ## Machines
 
-| machine       | cores | R            |
-|:--------------|:------|:-------------|
-| Darwin arm64  | 12    | 4.6.1, 4.6.2 |
-| Linux aarch64 | 6, 12 | 4.6.2        |
+| machine       | cores    | R            |
+|:--------------|:---------|:-------------|
+| Darwin arm64  | 12       | 4.6.1, 4.6.2 |
+| Linux aarch64 | 4, 6, 12 | 4.6.2        |
 
 Two local machines contributed most of the times that the other references quote. Evidence from other platforms is in "Cross-platform runs".
 
