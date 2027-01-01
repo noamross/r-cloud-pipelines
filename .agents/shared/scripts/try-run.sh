@@ -16,8 +16,8 @@ R_LIBS="$(libraries bench):$(libraries site)"
 export R_LIBS
 commit() { git -C "$1" init -q && git -C "$1" add -A && git -C "$1" -c user.name=try -c user.email=try@example.org commit -qm "$2"; }
 
-git -C "$root" fetch -q origin bench-results
-git -C "$root" archive FETCH_HEAD | tar xf - -C "$work/results"
+git -C "$root" fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "not fetched: taking origin/bench-results as it is here" >&2
+git -C "$root" archive origin/bench-results | tar xf - -C "$work/results"
 for run in "$@"; do
   (cd "$root" && gh run download "$run" -p 'bench-*' -D "$work/artifacts/$run")
   for from in "$work/artifacts/$run"/bench-*-s*/; do
