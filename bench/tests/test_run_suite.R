@@ -51,15 +51,25 @@ stopifnot(r$status == 0, any(grepl("no scripts selected", r$out)))
 
 # Every CI topic in suite.csv is in exactly one shard of the workflow matrix.
 wf <- readLines(file.path("..", ".github", "workflows", "benchmarks.yml"))
-shard_lines <- regmatches(wf, regexpr("\\{ id: [0-9]+, topics: [^}]+\\}", wf))
-shard_topics <- unlist(strsplit(gsub('.*topics: "?([^"}]+)"?.*', "\\1", shard_lines), ","))
-shard_topics <- trimws(shard_topics)
+shard_lines <- regmatches(wf, regexpr('\\{"id": [1-9][0-9]*, "topics": "[^"]+"\\}', wf))
+shard_topics <- unlist(strsplit(sub('.*"topics": "([^"]+)".*', "\\1", shard_lines), ","))
 real <- utils::read.csv("suite.csv", stringsAsFactors = FALSE)
 ci_topics <- unique(real$topic[real$ci])
 stopifnot(
   length(shard_lines) > 0,
   !anyDuplicated(shard_topics),
   setequal(shard_topics, ci_topics)
+)
+
+# A run of chosen scripts has one job per platform, without topics: it installs the extra packages of these scripts' topics.
+extra <- function(...) sub("^[0-9]+ extra packages: ?", "", grep("extra packages:", suppressWarnings(system2(rscript, c("install_extra.R", "dry=TRUE", ...), stdout = TRUE, stderr = FALSE)), value = TRUE))
+of_topic <- \(topic) with(utils::read.csv("extra_packages.csv"), paste(package[vapply(strsplit(topics, ";"), \(t) topic %in% t, NA)], collapse = " "))
+all_extra <- paste(utils::read.csv("extra_packages.csv")$package, collapse = " ")
+stopifnot(
+  any(grepl("inputs.scripts != '' && '[{\"id\": 0, \"topics\": \"\"}]'", wf, fixed = TRUE)),
+  identical(extra("topics="), all_extra), identical(extra("topics=models"), of_topic("models")), nchar(of_topic("models")) > 0,
+  identical(extra("topics=", "scripts=models/m1_linear.R"), of_topic("models")),
+  length(extra("scripts=models/no_such_script.R")) == 0 # a wrong name stops it
 )
 
 # Every package a benchmark names as pkg::fun is installed by CI: BENCH_PACKAGES in the workflow,
