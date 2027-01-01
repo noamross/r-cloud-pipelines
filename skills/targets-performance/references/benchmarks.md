@@ -19,25 +19,27 @@ Two local machines contributed most of the times that the other references quote
 
 ## Package versions
 
-Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-12-22 on R 4.6.1, aarch64-apple-darwin23):
+Versions of the benchmark library (source repository `bench/rproj.toml`, lock file `bench/rproj.lock`), as recorded in `tested-versions.csv` (tested 2026-12-22, 2027-01-01 on R 4.6.1, 4.6.2, aarch64-apple-darwin23):
 
-| package     | version    | package    | version  |
-|:------------|:-----------|:-----------|:---------|
-| targets     | 1.12.1     | data.table | 1.18.6.1 |
-| tarchetypes | 0.14.2     | kit        | 0.0.21   |
-| crew        | 1.3.3      | Rfast      | 2.1.5.2  |
-| mirai       | 2.7.4      | Rfast2     | 0.1.5.6  |
-| mizu        | 0.1.1      | fastverse  | 0.3.4    |
-| qs2         | 0.5.0      | fst        | 0.9.8    |
-| mori        | 0.3.0      | stringi    | 1.8.9    |
-| zap         | 0.1.1.9002 | vctrs      | 0.7.4    |
-| rws         | 0.2.0      | purrr      | 1.3.0    |
-| nanoparquet | 0.5.2      | dplyr      | 1.2.1    |
-| arrow       | 26.0.1.1   | curl       | 8.3.0    |
-| duckdb      | 2.0.1      | httr2      | 1.3.0    |
-| duckplyr    | 1.2.2      | bench      | 1.1.4    |
-| dbplyr      | 2.6.1      | butcher    | 0.4.0    |
-| collapse    | 2.1.9      | ggplot2    | 4.0.5    |
+| package     | version    | package   | version |
+|:------------|:-----------|:----------|:--------|
+| targets     | 1.12.1     | Rfast     | 2.1.5.2 |
+| tarchetypes | 0.14.2     | Rfast2    | 0.1.5.6 |
+| crew        | 1.3.3      | fastverse | 0.3.4   |
+| mirai       | 2.7.4      | fst       | 0.9.8   |
+| mizu        | 0.1.1      | stringi   | 1.8.9   |
+| qs2         | 0.5.0      | vctrs     | 0.7.4   |
+| mori        | 0.3.0      | purrr     | 1.3.0   |
+| zap         | 0.1.1.9002 | dplyr     | 1.2.1   |
+| rws         | 0.2.0      | curl      | 8.3.0   |
+| nanoparquet | 0.5.2      | httr2     | 1.3.0   |
+| arrow       | 26.0.1.1   | bench     | 1.1.4   |
+| duckdb      | 2.0.1      | butcher   | 0.4.0   |
+| duckplyr    | 1.2.2      | ggplot2   | 4.0.5   |
+| dbplyr      | 2.6.1      | Rcpp      | 1.1.2   |
+| collapse    | 2.1.9      | cpp11     | 0.5.5   |
+| data.table  | 1.18.6.1   | quickr    | 0.3.0   |
+| kit         | 0.0.21     |           |         |
 
 The Linux container used P3M binaries of the same CRAN versions, except where its rows' `packages` column says otherwise (e.g. qs2 and mirai patch releases).
 
