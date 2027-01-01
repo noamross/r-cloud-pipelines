@@ -63,7 +63,7 @@ A [ready project](https://github.com/noamross/r-cloud-pipelines/tree/main/templa
 | Part | Why |
 |---|---|
 | `concurrency` | Two runs at once restore the same store, and the results of one are lost. A run that waits is `r cited("replaced by a newer one that waits", "gha_concurrency_pending")`. |
-| `timeout-minutes` on the step | A job that reaches its own limit may not get to the save. After a step reaches its limit, the save still runs. It first stops the pipeline, which can go on after its step has ended. |
+| `timeout-minutes` on the step | A job that reaches its own limit may not get to the save. After a step reaches its limit, the save still runs. On Linux and macOS it first stops the pipeline, which can go on after its step has ended. |
 | `if: always()` on the save | Without it, a failed or cancelled run throws away everything that was built before. |
 | `also` | `save` keeps only `_targets/`. List every other file or folder that targets write, the same in both steps, or delete both blocks. A change of `also`, `path` or `name` means that the saved store is not found. |
 | `upload-artifact` | Results for people. The cache cannot be downloaded from the page of the run. |

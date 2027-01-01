@@ -55,7 +55,7 @@ jobs:
 What each part is for:
 
 - **`concurrency`**: two runs at once restore the same store, and one of the two sets of results is lost. A run that waits is replaced by a newer one that waits.`r ffn("gha_concurrency_pending")`
-- **`timeout-minutes` on the step**: a job that reaches its own limit may not get to the save. When a step reaches its limit, later steps with `if: always()` still run. The pipeline may still run then, because `tar_make()` works in a process of its own: `save` stops that process, then saves. For hours of work, take 360 for the job, the most that GitHub allows, and 330 for the step. The next run goes on where this one stopped.
+- **`timeout-minutes` on the step**: a job that reaches its own limit may not get to the save. When a step reaches its limit, later steps with `if: always()` still run. The pipeline may still run then, because `tar_make()` works in a process of its own: `save` stops that process, then saves (on Linux and macOS, not on Windows). For hours of work, take 360 for the job, the most that GitHub allows, and 330 for the step. The next run goes on where this one stopped.
 - **`if: always()`** on the save: without it, a failed target throws away everything that was built before it.
 - **`also`**: `save` keeps only `_targets/`. Name every other folder or file that targets write, the same in `restore` and `save`, one per line. Delete both blocks if there is none. A file that is not kept makes its target run again in every run. **A change of `also`, `path` or `name` means that the saved store is not found**, and the next run builds everything.
 - **`upload-artifact`**: results for people. The cache cannot be downloaded from the page of the run.

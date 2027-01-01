@@ -65,6 +65,15 @@ in_new_folder({
     vapply(libraries, \(library) make(getwd(), library)$built, 0)
   }
   stopifnot(built(option) == c(1, 1), built('tar_option_set(packages = "mypkg")') == c(1, 0))
+  # But not a change of a method of S3
+  for (i in 1:2) {
+    dir.create("mypkg/R", recursive = TRUE, showWarnings = FALSE)
+    writeLines(c("Package: mypkg", sprintf("Version: 0.%d", i)), "mypkg/DESCRIPTION")
+    writeLines(c("export(adjust)", "S3method(adjust, default)"), "mypkg/NAMESPACE")
+    writeLines(c('adjust <- function(x) UseMethod("adjust")', paste("adjust.default <- function(x) x +", i)), "mypkg/R/a.R")
+    install_own(getwd(), libraries[i])
+  }
+  stopifnot(built(option) == c(1, 0))
 })
 
 if (have("crew.gha")) {

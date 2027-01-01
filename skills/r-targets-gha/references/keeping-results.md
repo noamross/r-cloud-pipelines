@@ -84,7 +84,9 @@ A pipeline of about 15 targets went through 14 runs, each on an empty machine. E
 
 The cache of GitHub and the actions were imitated on one computer, with GitHub's rules for which entry a run gets[^9], which of several is the newest one[^10], when `actions/cache` saves[^11], and what other branches see[^12]. Source: measurements `stores/history.csv`, one computer, 2027-01-01.
 
-The ways: "Fixed key" is `actions/cache` with `key: targets`. "Key from hashes" has `key: targets-${{ hashFiles('**/*.R', 'data/**') }}`, and in the next column also `restore-keys: targets-`. "Lock file in `name`" is `targets-store` with `name: targets-${{ hashFiles('rproj.lock') }}`. "Bucket of targets" is `repository = "aws"` and `repository_meta = "aws"`, here with the S3 server versitygw without versions. {tarchive} kept the results in one folder that stands for a bucket.
+Not imitated: the size limit, the removal of old entries, and compression, so the cache of GitHub holds less than the sizes below.
+
+The ways: "Fixed key" is `actions/cache` with `key: targets`. "Key from hashes" has `key: targets-${{ hashFiles('**/*.R', 'data/**') }}`, and in the next column also `restore-keys: targets-`. It noticed the new version of the own package only because the code of that package lies in the same repository. A package from CRAN or GitHub is not in these files, and then this way keeps wrong results too. "Lock file in `name`" is `targets-store` with `name: targets-${{ hashFiles('rproj.lock') }}`. "Bucket of targets" is `repository = "aws"` and `repository_meta = "aws"`, here with the S3 server versitygw without versions. {tarchive} kept the results in one folder that stands for a bucket.
 
 ## Rules, the most important first
 
@@ -99,9 +101,9 @@ For a package of your own, whose functions the targets use:
 tar_option_set(packages = "mypackage", imports = "mypackage")
 ```
 
-Then call its functions without `mypackage::`. {targets} does not see a call with `::`.
+Then call its functions without `mypackage::`. {targets} does not see a call with `::`. It does not see a change of an S3 method or of compiled code either: the targets keep their old results, without a message. If the package has these, take the next way.
 
-For all packages, put the hash of the lock file into `name`, the same in both steps:
+For all packages, put the hash of the lock file into `name`, the same in both steps. The file has to be in the repository: `rproj.lock`, or `renv.lock`. If there is no such file, the hash is empty and nothing is noticed.
 
 ``` yaml
       - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
@@ -111,14 +113,15 @@ For all packages, put the hash of the lock file into `name`, the same in both st
 
 Every change of the lock file then builds everything (15 targets here), also if no result depends on the package that changed. Take it if a full run is cheap enough or the lock file changes seldom. A change of a system library or of the image is not in the lock file: add a word of your own to `name` and change it then.
 
-**`actions/cache` alone goes wrong in two ways:**
+**`actions/cache` as one step goes wrong in two ways.** As two steps it does the same as `targets-store`: `actions/cache/restore`, then `actions/cache/save` with `if: always()`, the key `targets-${{ github.run_id }}-${{ github.run_attempt }}`, and `restore-keys: targets-`.
 
 - **A fixed key** is saved once, because an entry cannot be replaced[^13]. Every later run starts from the first results and builds more and more: 11 targets at the repair, against 2.
 - **A key from file hashes** without `restore-keys` starts from nothing after every change. With `restore-keys` it saves nothing when the run failed, so the repair built 6 targets instead of 2. It gave wrong results like the others when the package changed.
 
 **Old commits, merges and shared places:**
 
-- **{tarchive} alone saves no builds.** {targets} decides by the metadata. With the metadata in the cache it built the same as `targets-store`. With the metadata committed to git, the run after the merge and the run at the old commit built nothing, because each commit brings the metadata that fits it.
+- **{tarchive} alone saves no builds.** {targets} decides by the metadata. With the metadata in the cache it built the same as `targets-store`. With the metadata committed to git, the run after the merge and the run at the old commit built nothing. That holds for a commit that contains its metadata: the run of the pull request pushed it to the branch, and the tag was set on the commit with the metadata. At the commit of the code before it, the run builds again what had changed.
+- **The old commit**: `targets-store` built 7 targets where 10 were needed. The others were the results that step 11 had left wrong. They come from the old version of the package, which the old commit uses, so they were right again by chance.
 - **A key from hashes** found the entry of the old commit again. GitHub deletes it after 7 days without use[^14].
 - **One bucket for all branches**: the pull request wrote the metadata of the default branch, which then built nothing after the merge. Had it not been merged, the default branch would have started from the results of the pull request. Give branches a prefix of their own.
 - **Size**: after the last run the cache held 38 MB with `targets-store`, one entry per save, and the folder of {tarchive} 7 MB, each result once. `tar_prune()` made the kept `_targets/` folder smaller, from 3.8 to 1.8 MB.

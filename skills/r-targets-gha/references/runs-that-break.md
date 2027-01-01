@@ -12,7 +12,7 @@ Tried on purpose on GitHub, with crew.gha, `actions/targets-store` and a pipelin
 | The step of the pipeline reached `timeout-minutes` | the store was saved; the next run built the other 25 targets[^2] |
 | Extra runners were cancelled | their tasks ran again elsewhere, new runners came, and all targets were built[^3] |
 
-After a cancelled step, or one over its time limit, the process of the pipeline can go on. `save` stops it first, so that the folder does not change while it is packed. What was not finished runs again next time.
+After a cancelled step, or one over its time limit, the process of the pipeline can go on. `save` stops it first, so that the folder does not change while it is packed (on Linux and macOS, not on Windows). What was not finished runs again next time.
 
 Without `concurrency` it can go wrong. In an earlier test, before crew.gha existed, the next run started before the store was saved. It found nothing and did all 97 tasks again. Source: measurements `runners/pipeline_runs.csv`, GitHub Actions, 2026-12-25.
 

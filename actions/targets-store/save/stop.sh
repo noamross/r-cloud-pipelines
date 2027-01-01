@@ -2,6 +2,7 @@
 # Ends a pipeline that goes on although its step is over. GitHub ends only the program of a step that is cancelled or
 # over its time limit, and tar_make() works in a process of its own. What is built after the store was packed is lost,
 # and a folder that changes while it is packed may not arrive.
+# On Windows it finds no process, because the numbers of Git Bash are not those of Windows.
 # Usage: stop.sh <store> <file that is older than this run>
 set -euo pipefail
 process=$1/meta/process
