@@ -13,6 +13,8 @@ In work on branch `topic-model-fitting`, started on 2027-01-01. When it is done,
 
 - `bench/gams/_gams.R`: simulated data with a known truth for eight families (yes/no, negative binomial, Tweedie, beta, ordered, Student t, Gaussian with a smooth sd, Poisson with a hurdle) and two structures (`main`: 4 smooths and a random intercept; `curves`: one curve per group). The interface of an engine is described at its top: `prepare()`, `fit()`, `read()`. `score()` compares with the truth (error and coverage of the linear predictors, lost log density on new data), `against()` with a reference posterior.
 - `bench/gams/engines_mgcv.R`: `gam()` with REML, with `efs` and with `unconditional = TRUE`, and `bam(discrete = TRUE)`. All tried.
+- `bench/gams/engines_stan.R`: brms with stanli and with CmdStan: NUTS, Pathfinder, Laplace, mean-field and full-rank ADVI. Tried with stanli only, NUTS and ADVI only on the negative binomial.
+- `bench/gams/engines_tmb.R`: `glmmTMB` on seven families, tried. `turboglmm`, `sdmTMB`, `RTMB`, `SparseNUTS` and `tmbstan` are missing. It has no ordered family yet; `glmmTMB` 1.1.15 has one.
 - `bench/gams/try.R <pattern> [families] [structure] [rows]`: tries engines while you write them.
 - `data/sources/facts_gams.csv`: 271 facts about the engines, with sources. The reports behind them, with calls that nobody has run yet, are in the private folder `notes/gam-research/` of the main checkout (`stan.md`, `other.md`).
 
@@ -28,13 +30,20 @@ First numbers, one Mac, one data set, only for orientation (negative binomial, 2
 | brms, mean-field ADVI, stanli / CmdStan | 1.1 s / 1.6 s | 2.2 / 0.9 | 2.3 / 1.2 |
 | brms, full-rank ADVI, stanli / CmdStan | 1.1 s / 2.3 s | 2.0 / 12.8 | 1.9 / 19 |
 
+One data set for each family, 2,000 rows, times taken while other programs ran:
+
+- Pathfinder with stanli: the error against the truth was that of `gam()` or up to 1.6 times as large for five families. For the two families with a second smooth predictor it was wrong: 95% intervals covered the truth at 52% and 23% of the points.
+- Laplace at the joint mode (brms with stanli): intervals 9 to 23 times as wide as those of `gam()`, and a stop for the hurdle model (the Hessian was not positive definite).
+- `glmmTMB(REML = TRUE)`: the error of `gam()`, 4 to 7 s to fit and 5 to 13 s to predict 1,000 rows with standard errors.
+
 `bam(discrete = TRUE)` needed 0.1 to 0.6 s where `gam()` needed 1.2 to 2.5 s, with the same error against the truth, for six families. It does not take the two families with a second smooth predictor.
 
 ## Next steps
 
+0. **Pull request 41** (`topic-turboglmm`, draft): a clean review is done and its findings are repaired. Mark it ready when its checks pass. Run 53205451779 of `benchmarks.yml` tried `m8_mixed.R` and `m9_mixed_data.R` on all platforms, with the version of `m9` before the repair: look at it with `try-run.sh 53205451779`.
 1. **Engines.** One file each, so that agents can write them at the same time:
-   - `engines_stan.R`: brms with stanli and CmdStan: NUTS, Pathfinder, Laplace, ADVI. Report Pareto k where it exists.
-   - `engines_tmb.R`: `glmmTMB` (only `s()`, no `by`, `(1 | g)` for groups), `turboglmm` (`s`, `t2`, `by`, `fs`, `re`; no `te`), `sdmTMB` (`spatial = "off"`, no `bs = "re"`), a general function for `RTMB` with smooths from `mgcv::smoothCon()` and `smooth2random()`, and NUTS on it with `SparseNUTS` and `tmbstan`.
+   - `engines_stan.R`: try CmdStan and the other families. Report Pareto k where it exists.
+   - `engines_tmb.R`: add `turboglmm` (`s`, `t2`, `by`, `fs`, `re`; no `te`), `sdmTMB` (`spatial = "off"`, no `bs = "re"`), a general function for `RTMB` with smooths from `mgcv::smoothCon()` and `smooth2random()`, and NUTS on it with `SparseNUTS` and `tmbstan`.
    - `engines_other.R`: `gam.mh()`, the compiled loop of `gratia` (`mh_backend = "gratia"`, takes `bam()` fits too), `ginla()`, `gamlss2` (r-universe only), `bamlss`, `rstanarm::stan_gamm4()`, `mvgam` (has Tweedie), INLA (own repository; smooths have to be passed by hand).
 2. **Benchmarks.**
    - `g1`: every engine on every family, one data set: time, quality, distance from NUTS. On all platforms of CI.
