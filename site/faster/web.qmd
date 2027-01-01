@@ -15,7 +15,9 @@ mem <- here(memory); pss <- !anyNA(mem$pss_mb); mbm <- \(m, t = t1) mem[mem$meth
 mb_ <- \(v) paste(round(v), "MB")
 bk <- here(broken); told <- \(m, server) bk[bk$method == m & grepl(paste0("states ", server), bk$task), ]
 er <- here(errors); always <- er[er$task == "100 requests, 5 fail always", ]
-stopifnot(mbm(w10) > 2 * mbm(p50), all(bk$silent_half_file[grepl("no length", bk$task)]),
+sec <- \(m) { d <- here(many); d$median_s[d$method == m & d$task == t1] }
+stopifnot(sec(w10) / sec(p50) > 0.6, sec(w10) / sec(p50) < 1.7, all(bk$file_mb_left[grepl("states the length", bk$task) & bk$method != "curl::curl_download()"] > 0),
+  mbm(w10) > 2 * mbm(p50), all(bk$silent_half_file[grepl("no length", bk$task)]),
   sum(!always$ended) == sum(grepl("^req_perform_parallel", always$method)), told("curl::curl_download()", "the")$file_mb_left == 0)
 ```
 
