@@ -104,6 +104,18 @@ pkg_versions <- function(pkgs) {
   paste(pkgs, vapply(pkgs, \(p) as.character(utils::packageVersion(p)), ""), sep = " ", collapse = "; ")
 }
 
+# webR lacks some packages: there a method that fails is left out. Anywhere else it stops the script, so that a
+# missing package or a changed function is noticed.
+in_webr <- function() Sys.info()[["sysname"]] == "Emscripten"
+failed_methods <- function(what, errors, webr = in_webr()) {
+  if (!length(errors)) return(invisible())
+  text <- paste0(what, ": ", paste(names(errors), errors, collapse = " | "))
+  if (!webr) stop("failed: ", text, call. = FALSE)
+  message("FAILED: ", text)
+}
+# The packages to name in the results: all of them, which stops for a missing one, except in webR
+used_pkgs <- function(pkgs, webr = in_webr()) if (webr) Filter(\(p) requireNamespace(p, quietly = TRUE), pkgs) else pkgs
+
 # Turn a bench::mark() result into a plain data frame with ratios to the
 # fastest expression, then append to results/<file>.csv.
 # `same` is a named logical: did each expression's output equal the reference?

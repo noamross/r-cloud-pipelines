@@ -4,9 +4,9 @@ RSS_RES <- "storage/results/storage_rss.csv"
 S2 <- file.path(SCRATCH, "s2"); dir.create(S2, showWarnings = FALSE)
 CUT <- 10000L
 QT <- min(4L, bench_cores())  # qs2 threads for the multi-thread variants
-# Methods of a package that the machine does not have are left out; memory needs a second process.
-have <- function(fns) fns[vapply(sub("_.*", "", names(fns)), \(p) !p %in% c("qs2", "arrow") || requireNamespace(p, quietly = TRUE), NA)]
-HAVE_CHILD <- Sys.info()[["sysname"]] != "Emscripten"
+# webR has no qs2 and no arrow, so their methods are left out there; memory needs a second process.
+have <- function(fns) if (in_webr()) fns[vapply(sub("_.*", "", names(fns)), \(p) !p %in% c("qs2", "arrow") || requireNamespace(p, quietly = TRUE), NA)] else fns
+HAVE_CHILD <- !in_webr()
 # Peak RSS of a fresh R child, sampled every 10 ms with ps (peak working set on Windows).
 peak_rss <- function(m, p, fcol, cols, th = NULL) {
   env <- c("current", THREADS = if (is.null(th)) "" else as.character(th), CUT = as.character(CUT), QS_NT = as.character(QT),
@@ -32,7 +32,7 @@ run_obj <- function(x, tag, fcol, cols, n) {
   stopifnot(fcol %in% names(x)); CUT <<- as.integer(quantile(x[[fcol]], 0.01)); Sys.setenv(CUT = CUT)
   ref_n <- sum(x[[fcol]] <= CUT)
   d <- file.path(S2, tag); dir.create(d, showWarnings = FALSE)
-  qsf <- file.path(d, "full.qs2"); if (requireNamespace("qs2", quietly = TRUE)) qs2::qs_save(x, qsf, nthreads = QT)
+  qsf <- file.path(d, "full.qs2"); if (!in_webr() || requireNamespace("qs2", quietly = TRUE)) qs2::qs_save(x, qsf, nthreads = QT)
   # parquet variants written by duckdb
   vars <- expand.grid(rg = c(1e4, 122880, 1e6), sorted = c(FALSE, TRUE))
   for (i in seq_len(nrow(vars))) {

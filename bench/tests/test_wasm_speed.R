@@ -23,7 +23,21 @@ stopifnot(s$verdict == c("holds", "the other way round", "no gain", "could not b
 w <- wasm_winners(webr, platforms)
 stopifnot(setequal(w$task, c("up", "down", "same")), w$loses[w$task == "down"] == 10, w$loses[w$task == "up"] == 1,
   wasm_exceptions(w)$task == "down")
+b <- wasm_behind(webr, platforms) # "down": 10 times the fastest in webR, the fastest elsewhere
+stopifnot(b$task == "down", b$method == "fast", b$behind == 10, b$fastest == "slow")
 stopifnot(all.equal(sort(wasm_slowdown(webr, platforms[platforms$label == "one", ])), sort(c(mean(c(1/3, 0.1)), mean(c(1/30, 1)), mean(c(1/3, 1)), 1/3))))
+
+# A method that fails is left out in webR only
+source("_common.R")
+stops <- \(expr) inherits(tryCatch(expr, error = identity), "error")
+stopifnot(stops(failed_methods("t", c(m = "boom"), webr = FALSE)), !stops(suppressMessages(failed_methods("t", c(m = "boom"), webr = TRUE))),
+  !stops(failed_methods("t", character(), webr = FALSE)),
+  used_pkgs(c("stats", "no.such.pkg"), webr = FALSE) == c("stats", "no.such.pkg"), used_pkgs(c("stats", "no.such.pkg"), webr = TRUE) == "stats")
+# and through bm() of the vectorize scripts
+if (requireNamespace("bench", quietly = TRUE) && requireNamespace("rlang", quietly = TRUE)) {
+  source("vectorize/_h.R")
+  stopifnot(stops(bm("t", 1, tempfile(), "stats", a = 1, b = stop("boom"))))
+}
 
 node <- Sys.which("node")
 if (nzchar(node)) {

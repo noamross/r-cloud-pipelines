@@ -29,7 +29,7 @@ bm <- function(exprs, n, task, file, pkgs, norm = identity, env = parent.frame()
   mark <- bench::mark(exprs = exprs[ok], min_iterations = 3, max_iterations = max_it, check = FALSE, memory = capabilities("profmem")[[1]])
   nt <- paste0(notes, ifelse(aeq[as.character(mark$expression)], "; all.equal=TRUE", "; all.equal=FALSE"))
   names(nt) <- as.character(mark$expression)
-  res <- record_mark(mark, TOPIC, task, n, file.path(RES, file), Filter(\(p) requireNamespace(p, quietly = TRUE), pkgs), same = same, notes = "")
+  res <- record_mark(mark, TOPIC, task, n, file.path(RES, file), used_pkgs(pkgs), same = same, notes = "")
   # attach per-row notes
   f <- file.path(RES, file); d <- read.csv(f, stringsAsFactors = FALSE)
   k <- d$task == task & d$n == n & d$method %in% names(nt)
