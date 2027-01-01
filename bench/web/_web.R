@@ -129,3 +129,10 @@ no_length_server <- function(mb, share = 0.6) {
   stopifnot(p$is_alive())
   list(url = sprintf("http://127.0.0.1:%d/file", port), stop = \() p$kill())
 }
+
+# A function of the page for agents, as readers copy it
+page_function <- function(name) {
+  b <- new.env(); sys.source("tests/_blocks.R", b)
+  e <- new.env(parent = globalenv()); eval(parse(text = b$block("web-requests", paste(name, "<- function"))), e)
+  e[[name]]
+}

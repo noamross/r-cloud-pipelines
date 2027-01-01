@@ -70,28 +70,66 @@ cases <- list(
   "webfakes, httr2: web-requests, all answers or an error that ends" = function() {
     source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())
     get_all <- run(block("web-requests", "get_all <- function"))$get_all
-    once <- sprintf("%s/item/%d?fail=once", srv$url, 1:30)
-    s <- system.time(a <- get_all(once, per_second = 20))[["elapsed"]]
-    stopifnot(identical(grepl('"id":', a), rep(TRUE, 30)), identical(a[7], '{"id":7,"value":14}'), s > 1.4) # 31 requests at 20 a second
-    r <- tryCatch(get_all(sprintf("%s/item/%d?fail=always", srv$url, 1:12), tries = 2), error = conditionMessage)
-    stopifnot(grepl("^1 of 12 requests failed", r))
+    it <- \(i, q = "") sprintf("%s/item/%d%s", srv$url, i, q)
+    # the limit: not faster than it allows, and not much slower (httr2 counts in whole seconds)
+    httr2:::throttle_reset(); s <- system.time(a <- get_all(it(1:60), per_second = 20))[["elapsed"]]
+    stopifnot(grepl('"id"', a), length(a) == 60, s > 0.9, s < 6)
+    srv$reset(); a <- get_all(it(1:30, "?fail=once"), per_second = 100); stopifnot(grepl('"id"', a), srv$stats()$requests == 32)
+    warned <- character()
+    a <- withCallingHandlers(get_all(c(it(1:3), paste0(srv$url, "/nothing"), it(5)), per_second = 100), warning = \(w) { warned <<- c(warned, conditionMessage(w)); invokeRestart("muffleWarning") })
+    stopifnot(identical(is.na(a), c(FALSE, FALSE, FALSE, TRUE, FALSE)), length(warned) == 1, grepl("^nothing at 1 of 5 addresses", warned))
+    r <- tryCatch(get_all(it(1:30, "?fail=always"), per_second = 100), error = conditionMessage); stopifnot(grepl("^2 of 30 requests failed", r))
+    stopifnot(grepl("^1 of 1 requests failed", tryCatch(get_all("http://127.0.0.1:9/x", tries = 1), error = conditionMessage)))
+    stopifnot(identical(get_all(character()), character()), identical(get_all(it(1)), '{"id":1,"value":2}'))
+    # 400: asking again does not help, so it is sent once
+    app <- webfakes::new_app(); app$locals$n <- 0
+    app$get("/bad", function(req, res) { req$app$locals$n <- req$app$locals$n + 1; res$set_status(400)$send("bad") })
+    app$get("/n", function(req, res) res$send(as.character(req$app$locals$n)))
+    p <- webfakes::new_app_process(app); on.exit(p$stop(), add = TRUE)
+    r <- tryCatch(get_all(p$url("/bad")), error = conditionMessage)
+    stopifnot(grepl("400", r), rawToChar(curl::curl_fetch_memory(p$url("/n"))$content) == "1")
   },
   "webfakes, curl: web-requests, whole files or none" = function() {
     source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(keep_alive = FALSE); on.exit(srv$stop())
     fetch_files <- run(block("web-requests", "fetch_files <- function"))$fetch_files
-    u <- paste0(srv$url, c("/file/a?mb=1&cut=0.6", "/file/b?mb=1")); p <- c("a", "b")
-    r <- tryCatch(fetch_files(u, p), error = conditionMessage)
-    stopifnot(grepl("^1 of 2 downloads failed", r), !file.exists("a"), file.size("a.part") == 6e5, file.size("b") == 1e6)
+    failed <- \(...) tryCatch({ fetch_files(...); "no error" }, error = conditionMessage)
+    u <- paste0(srv$url, c("/file/a?mb=1&cut=0.6", "/file/b?mb=1"))
+    stopifnot(grepl("^1 of 2 downloads failed", failed(u, c("a", "b"))), !file.exists("a"), file.size("a.part") == 6e5, file.size("b") == 1e6)
     stopifnot(identical(fetch_files(u[1], "a"), "a"), file.size("a") == 1e6, !file.exists("a.part"), unname(tools::md5sum("a")) == unname(tools::md5sum("b")))
-    r <- tryCatch(fetch_files(paste0(srv$url, "/nothing"), "c"), error = conditionMessage)
-    stopifnot(grepl("downloads failed", r), !file.exists("c"), !file.exists("c.part"))
-    r <- tryCatch(fetch_files(u[2], "d", sizes = 2e6), error = conditionMessage)
-    stopifnot(grepl("downloads failed", r), !file.exists("d"), !file.exists("d.part"))
+    stopifnot(grepl("downloads failed", failed(u[2], "d", sizes = 2e6)), !file.exists("d"), !file.exists("d.part"), identical(fetch_files(character(), character()), character()))
+  },
+  "webfakes, curl: web-requests, servers that compress or ignore Range" = function() {
+    fetch_files <- run(block("web-requests", "fetch_files <- function"))$fetch_files
+    body <- charToRaw(paste(sample(letters, 2e5, TRUE), collapse = ""))
+    app <- webfakes::new_app(); app$locals$body <- body; app$locals$small <- memCompress(body, "gzip")
+    # compressed when asked for it (memCompress writes zlib, "deflate" in HTTP); honours Range on what it sends
+    app$get("/z", function(req, res) {
+      b <- req$app$locals$body; enc <- req$get_header("Accept-Encoding")
+      if (!is.null(enc) && grepl("deflate", enc)) { b <- req$app$locals$small; res$set_header("Content-Encoding", "deflate") }
+      r <- req$get_header("Range")
+      if (!is.null(r)) {
+        from <- as.numeric(sub("bytes=([0-9]+)-.*", "\\1", r)); if (from >= length(b)) return(res$set_status(416)$send("no"))
+        res$set_status(206)$set_header("Content-Range", sprintf("bytes %.0f-%.0f/%.0f", from, length(b) - 1, length(b))); b <- b[(from + 1):length(b)]
+      }
+      res$set_header("Content-Type", "text/plain")$send(b)
+    })
+    app$get("/norange", function(req, res) res$set_header("Content-Type", "text/plain")$send(req$app$locals$body))
+    p <- webfakes::new_app_process(app); on.exit(p$stop())
+    failed <- \(...) tryCatch({ fetch_files(...); "no error" }, error = conditionMessage)
+    whole <- \(path) identical(readBin(path, "raw", 1e6), body) && !file.exists(paste0(path, ".part"))
+    writeBin(body[1:60000], "a.part"); fetch_files(p$url("/z"), "a"); stopifnot(whole("a"))
+    # half a file and no Range, or a whole file left as .part: one call fails and clears it, the next one works
+    writeBin(body[1:60000], "b.part"); writeBin(body, "c.part")
+    stopifnot(grepl("downloads failed", failed(p$url("/norange"), "b")), !file.exists("b.part"), grepl("status 416", failed(p$url("/z"), "c")), !file.exists("c.part"))
+    fetch_files(p$url("/norange"), "b"); fetch_files(p$url("/z"), "c"); stopifnot(whole("b"), whole("c"))
+    for (i in 1:2) stopifnot(grepl("status 404", failed(p$url("/none"), "d")), !file.exists("d"), !file.exists("d.part"))
+    stopifnot(grepl("downloads failed", failed("http://127.0.0.1:9/x", "e")), !file.exists("e"), !file.exists("e.part"))
+    stopifnot(grepl("^1 of 2", failed(c(p$url("/z"), p$url("/none")), c("f", "g"))), whole("f"), !file.exists("g"), !file.exists("g.part"))
   },
   "webfakes, httr2: web-requests, groups of requests in branches" = function() {
     source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())
     code <- sub("https://example.org", srv$url, block("web-requests", "iteration = \"list\""), fixed = TRUE)
-    build(block("web-requests", "get_all <- function"), code); stopifnot(length(tar_read(answers)) == 200, grepl('"id":200,', tar_read(answers)[200]))
+    build(block("web-requests", "get_all <- function"), code); stopifnot(length(tar_read(found)) == 200, length(tar_read(answers)) == 200, grepl('"id":200,', tar_read(answers)[200]))
   },
   "webfakes, httr2, tarchetypes: web-requests, data that change" = function() {
     source(file.path(bench, "web", "_web.R"), local = TRUE); srv <- web_server(); on.exit(srv$stop())

@@ -26,18 +26,7 @@ parallel <- function(u, ..., retry = NULL) {
   if (!is.null(retry)) reqs <- lapply(reqs, function(r) do.call(httr2::req_retry, c(list(r), retry)))
   good(httr2::req_perform_parallel(reqs, progress = FALSE, ...))
 }
-# What failed is sent again, at most `tries` times in all. No request retries by itself, so the loop always ends.
-again <- function(u, tries = 3) {
-  reqs <- lapply(u, function(x) httr2::req_retry(httr2::request(x), max_tries = 1, is_transient = function(resp) FALSE))
-  out <- vector("list", length(u)); todo <- seq_along(u)
-  for (try in seq_len(tries)) {
-    out[todo] <- httr2::req_perform_parallel(reqs[todo], on_error = "continue", progress = FALSE)
-    todo <- todo[!vapply(out[todo], inherits, NA, "httr2_response")]
-    if (!length(todo) || try == tries) break
-    Sys.sleep(1)
-  }
-  good(out)
-}
+get_all <- page_function("get_all") # the code of the page
 files_of <- function(u) tempfile(rep("item", length(u)))
 is_good <- function(files) sum(vapply(files, function(f) file.exists(f) && isTRUE(startsWith(readChar(f, 6, useBytes = TRUE), "{\"id\":")), NA))
 ways <- list(
@@ -48,7 +37,7 @@ ways <- list(
   "req_perform_parallel() with req_retry(max_tries = 3)" = function(u) parallel(u, retry = list(max_tries = 3)),
   "req_perform_parallel() with req_retry(max_seconds = 5)" = function(u) parallel(u, retry = list(max_seconds = 5)),
   "req_perform_parallel() with req_retry(max_tries = 3, failure_threshold = 3)" = function(u) parallel(u, retry = list(max_tries = 3, failure_threshold = 3)),
-  "req_retry(is_transient = never), on_error = \"continue\", and a loop over what failed" = function(u) again(u),
+  "get_all() of the page, 100 requests per second" = function(u) tryCatch(length(get_all(u, per_second = 100)), error = function(e) structure(0, error = TRUE)),
   "curl::multi_download()" = function(u) {
     f <- files_of(u); res <- curl::multi_download(u, f, progress = FALSE)
     structure(is_good(f), marked_ok = sum(res$success %in% TRUE & res$status_code >= 400))
@@ -65,7 +54,7 @@ for (fail in c("once", "always")) for (w in names(ways)) {
   urls <- sprintf("%s/item/%d?fail=%s", srv$url, seq_len(N), fail)
   f <- ways[[w]]; environment(f) <- globalenv()
   s <- system.time(res <- tryCatch(callr::r(function(f, u, helpers) { list2env(helpers, globalenv()); suppressWarnings(f(u)) },
-    list(f, urls, list(loop = loop, good = good, parallel = parallel, again = again, files_of = files_of, is_good = is_good)),
+    list(f, urls, list(loop = loop, good = good, parallel = parallel, get_all = get_all, files_of = files_of, is_good = is_good)),
     libpath = .libPaths(), timeout = LIMIT), error = function(e) e))[["elapsed"]]
   ended <- !inherits(res, "callr_timeout_error")
   error <- ended && (inherits(res, "error") || isTRUE(attr(res, "error")))

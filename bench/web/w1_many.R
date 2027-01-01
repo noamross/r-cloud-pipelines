@@ -31,6 +31,10 @@ one_by_one <- list(
   "httr2::req_perform() in a loop" = function(u) vapply(u, \(x) httr2::resp_body_json(httr2::req_perform(httr2::request(x)))$value + 0, 0, USE.NAMES = FALSE),
   "httr2::req_perform_parallel(), 10 at once (default)" = function(u) vapply(httr2::req_perform_parallel(lapply(u, httr2::request), progress = FALSE), \(r) httr2::resp_body_json(r)$value + 0, 0),
   "httr2::req_perform_parallel(max_active = 50)" = function(u) vapply(httr2::req_perform_parallel(lapply(u, httr2::request), max_active = 50, progress = FALSE), \(r) httr2::resp_body_json(r)$value + 0, 0),
+  "get_all() of the page, 10 requests per second" = local({
+    get_all <- page_function("get_all")
+    function(u) vapply(get_all(u), function(x) jsonlite::fromJSON(x)$value + 0, 0, USE.NAMES = FALSE)
+  }),
   "curl::multi_download()" = function(u) {
     files <- tempfile(rep("item", length(u))); on.exit(unlink(files))
     res <- curl::multi_download(u, files, progress = FALSE); stopifnot(res$success, res$status_code == 200)
@@ -53,7 +57,8 @@ time_methods("web", "200 requests of 100 ms", N, methods, OUT, PKGS, reps = 3, s
 mirai::daemons(0)
 
 # Memory: each method once in a fresh R process, with the workers that it needs. The same run counts the most requests
-# that the server had open at one time. A loop reaches its peak early, so it runs on the first 40 addresses.
+# that the server had open at one time. A loop reaches its peak early, so it runs on the first 40 addresses, as does get_all(),
+# which waits for its limit.
 peak_mb <- function(f, u, n_workers) {
   marker <- ps::ps_mark_tree()
   p <- callr::r_bg(function(f, u, n_workers) {
@@ -74,7 +79,7 @@ peak_mb <- function(f, u, n_workers) {
 for (m in names(methods)) {
   f <- c(one_by_one, workers)[[m]]
   srv$reset()
-  mem <- peak_mb(f, if (grepl("in a loop", m)) urls[1:40] else urls, if (m %in% names(workers)) 4 else 0)
+  mem <- peak_mb(f, if (grepl("in a loop|get_all", m)) urls[1:40] else urls, if (m %in% names(workers)) 4 else 0)
   write_result(cbind(data.frame(topic = "web", task = "200 requests of 100 ms", n = N, method = m, at_once = srv$stats()$most,
     packages = pkg_versions(PKGS)), bench_env()), "web/results/at_once.csv")
   message(sprintf("  memory %-52s %5.0f MB", m, if (is.na(mem[["pss"]])) mem[["rss"]] else mem[["pss"]]))

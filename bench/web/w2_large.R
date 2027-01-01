@@ -18,7 +18,7 @@ invisible(curl::curl_fetch_memory(urls[1])) # the server makes the bytes before 
 paths <- file.path(bench_scratch("web"), paste0("file", seq_len(K)))
 sums <- function() { s <- unname(tools::md5sum(paths)); unlink(paths); s }
 
-mirai::daemons(4)
+mirai::daemons(K) # as many workers as files
 methods <- list(
   "download.file(), one after the other" = function() { for (i in seq_len(K)) utils::download.file(urls[i], paths[i], mode = "wb", quiet = TRUE); sums() },
   "download.file(method = \"libcurl\") with all addresses" = function() { utils::download.file(urls, paths, method = "libcurl", mode = "wb", quiet = TRUE); sums() },
@@ -26,7 +26,7 @@ methods <- list(
   "curl::multi_download(multiplex = FALSE)" = function() { curl::multi_download(urls, paths, progress = FALSE, multiplex = FALSE); sums() },
   "httr2::req_perform_parallel(paths = )" = function() { httr2::req_perform_parallel(lapply(urls, httr2::request), paths = paths, progress = FALSE); sums() },
   "httr2::req_perform_parallel(paths = ) with req_options(pipewait = 0)" = function() { httr2::req_perform_parallel(lapply(urls, \(u) httr2::req_options(httr2::request(u), pipewait = 0)), paths = paths, progress = FALSE); sums() },
-  "4 mirai workers, download.file() in each" = function() { mirai::mirai_map(data.frame(u = urls, p = paths), \(u, p) utils::download.file(u, p, mode = "wb", quiet = TRUE))[mirai::.stop]; sums() })
+  "6 mirai workers, download.file() in each" = function() { mirai::mirai_map(data.frame(u = urls, p = paths), \(u, p) utils::download.file(u, p, mode = "wb", quiet = TRUE))[mirai::.stop]; sums() })
 time_methods("web", "6 files of 5 MB, 2.5 MB per second for each connection", N, methods, "web/results/large.csv", PKGS, slow_s = 1)
 srv$stop()
 
