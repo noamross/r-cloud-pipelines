@@ -42,6 +42,7 @@ child <- function(make, code, cache, times, install) {
   environment(make) <- list2env(list(code = code), parent = globalenv())
   clock <- function(expr) { t0 <- Sys.time(); force(expr); as.numeric(Sys.time() - t0, units = "secs") }  # finer than system.time()
   seconds <- 0
+  Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep)) # R CMD INSTALL has to find Rcpp; on Windows it did not
   if (!is.null(install)) seconds <- clock({
     out <- suppressWarnings(system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", paste0("--library=", shQuote(code$lib)), shQuote(install)), stdout = TRUE, stderr = TRUE))
     if (!is.null(attr(out, "status"))) stop(paste(out, collapse = "\n"))
