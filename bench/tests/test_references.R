@@ -40,6 +40,7 @@ cases <- list(
     dir.create("src"); source_of <- \(times) writeLines(sub("return s;", sprintf("return %d * s;", times), block("compiled-code", "src/total.cpp", "cpp"), fixed = TRUE), "src/total.cpp")
     source_of(1); code <- block("compiled-code", "sum_file <- function"); build(code); stopifnot(tar_read(sum_x) == sum(1:1000))
     source_of(2); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 2 * sum(1:1000), !"sum_x" %in% build(code))
+    source_of(3); Sys.setFileTime("src/total.cpp", Sys.time() - 86400); stopifnot("sum_x" %in% build(code), tar_read(sum_x) == 3 * sum(1:1000))
   },
   "cpp11, decor, brio, desc: compiled-code, a copy of a column in two steps" = function() {
     code <- paste(block("compiled-code", "first_to_42", "cpp"), collapse = "\n")
