@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Part of what was done since the release waits in eight pull requests, see [next](#next). Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Part of what was done since the release waits in nine pull requests, see [next](#next). In work: a skill for fitting models, with its plan in `docs/model-fitting-plan.md` on branch `topic-model-fitting`. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -27,8 +27,8 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 
 ## Next
 
-1. **Merge the pull requests in this order:** 27, 29, 30, 31, 32, 33, 34, 35. Each builds on the one before. A merge publishes the website.
-2. **Release 0.9.9 and move `v0`.** Pages and skills describe two things that `v0` does not have before: the input `cache` of `actions/setup-r`, and `targets-store/save` stopping a pipeline that outlives its step. Notes are in `notes/v0.9.9.md`.
+1. **Merge the pull requests in this order:** 27, 29, 30, 31, 32, 33, 34, 35, 41. Each builds on the one before. A merge publishes the website.
+2. **Release 0.9.10 and move `v0`.** Pages and skills describe two things that `v0` does not have before: the input `cache` of `actions/setup-r`, and `targets-store/save` stopping a pipeline that outlives its step. Notes are in `notes/v0.9.10.md`.
 3. **A full run of the benchmarks**, by hand or the one of 28 January. It now has a fifth group for the new topics. If a sentence on a page no longer holds afterwards, `site.yml` fails and the website stays as it was.
 4. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done. The package crew.gha needs a new public repository for it.
 5. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts, also for the shared memory of [issue 25](https://github.com/noamross/r-cloud-pipelines/issues/25)) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores, its pull request 7).
