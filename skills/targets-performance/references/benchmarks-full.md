@@ -298,6 +298,25 @@ Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2;
 | split 200,000 strings into named vectors | 200000 | Rcpp | 0.063730 | 1.000 | TRUE |
 | split 200,000 strings into named vectors | 200000 | cpp11 | 0.579500 | 9.092 | TRUE |
 
+## compiled/missing.csv
+
+Source: benchmark results `compiled/missing.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
+
+| task                                     | n   | method    | with_missing |
+|:-----------------------------------------|:----|:----------|:-------------|
+| a missing day, events 30 days apart      | 3   | loop in R | stops        |
+| a missing day, events 30 days apart      | 3   | Rcpp      | an answer    |
+| a missing day, events 30 days apart      | 3   | cpp11     | an answer    |
+| a missing day, events 30 days apart      | 3   | quickr    | an answer    |
+| a missing value, dynamic time warping    | 3   | loop in R | missing      |
+| a missing value, dynamic time warping    | 3   | Rcpp      | missing      |
+| a missing value, dynamic time warping    | 3   | cpp11     | missing      |
+| a missing value, dynamic time warping    | 3   | quickr    | 1e+300       |
+| a missing answer, share of equal answers | 3   | loop in R | missing      |
+| a missing answer, share of equal answers | 3   | Rcpp      | 0.5          |
+| a missing answer, share of equal answers | 3   | cpp11     | 0.5          |
+| a missing answer, share of equal answers | 3   | quickr    | 0.5          |
+
 ## compiled/shared.csv
 
 Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
