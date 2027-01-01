@@ -217,7 +217,7 @@ Source: benchmark results `blas/blas_workers_linux.csv` (Linux aarch64, 12 cores
 
 ## blas/blas.csv
 
-Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task             |    n | method           | median_s |
 |:-----------------|-----:|:-----------------|---------:|
@@ -414,7 +414,7 @@ Source: benchmark results `docker/b7_duckdb_spill.csv` (Linux aarch64, R 4.6.2; 
 
 ## fastfns/b1_grouped.csv
 
-Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -686,7 +686,7 @@ Source: benchmark results `fastfns/b1_grouped.csv` (Darwin arm64, 12 cores, R 4.
 
 ## fastfns/b2_matrix.csv
 
-Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -774,7 +774,7 @@ Source: benchmark results `fastfns/b2_matrix.csv` (Darwin arm64, 12 cores, R 4.6
 
 ## fastfns/b3_sortuniq.csv
 
-Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1093,7 +1093,7 @@ Source: benchmark results `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4
 
 ## fastfns/b4_ifelse_lag.csv
 
-Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
+Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1180,7 +1180,7 @@ Source: benchmark results `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R
 
 ## fastfns/b4_join_rowcount.csv
 
-Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA).
+Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA; CI platforms: ).
 
 | task | n | dplyr | DT_default | DT_allow_cartesian | collapse_default | collapse_multiple_TRUE | x_rows |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1190,7 +1190,7 @@ Source: benchmark results `fastfns/b4_join_rowcount.csv` (run NA).
 
 ## fastfns/b4_join.csv
 
-Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1218,7 +1218,7 @@ Source: benchmark results `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## fastfns/b6_envworkers.csv
 
-Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03).
+Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03; CI platforms: 2026-12-23).
 
 | engine | condition | OMP | RDT | MYVAR | dt_threads | dt_after_setDTthreads1 | run_date | parent_default_dt_threads |
 |:---|:---|:---|:---|:---|---:|---:|:---|---:|
@@ -1234,7 +1234,7 @@ Source: benchmark results `fastfns/b6_envworkers.csv` (run 2026-11-03).
 
 ## fastfns/b6_identity.csv
 
-Source: benchmark results `fastfns/b6_identity.csv` (run NA).
+Source: benchmark results `fastfns/b6_identity.csv` (run NA; CI platforms: ).
 
 | id | section | claim | result | detail |
 |:---|:---|:---|:---|:---|
@@ -1342,7 +1342,7 @@ Source: benchmark results `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 core
 
 ## fastfns/b6_threads.csv
 
-Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1493,7 +1493,7 @@ Source: benchmark results `mcmc/stan.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 ## models/accuracy.csv
 
-Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | condition | rcond | max_error | outcome |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -1530,7 +1530,7 @@ Source: benchmark results `models/accuracy.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/counts.csv
 
-Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | rows_fitted | max_diff | shift_in_se | se_low | se_high |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1554,7 +1554,7 @@ Source: benchmark results `models/counts.csv` (Darwin arm64, 12 cores, R 4.6.1; 
 
 ## models/criteria.csv
 
-Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | aic_all | aic_distinct | bic_all | bic_distinct | bic_repaired |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1564,7 +1564,7 @@ Source: benchmark results `models/criteria.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/glm.csv
 
-Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1578,7 +1578,7 @@ Source: benchmark results `models/glm.csv` (Darwin arm64, 12 cores, R 4.6.1; run
 
 ## models/linear.csv
 
-Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/linear.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1653,7 +1653,7 @@ Source: benchmark results `models/mixed.csv` (Darwin arm64, 12 cores, R 4.6.2; r
 
 ## models/penalized.csv
 
-Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1679,7 +1679,7 @@ Source: benchmark results `models/penalized.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## models/repeated.csv
 
-Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1692,7 +1692,7 @@ Source: benchmark results `models/repeated.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## models/weights_check.csv
 
-Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | rows_fitted | max_coef_diff | max_shift_in_se | se_ratio | aic_diff | df_residual |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
@@ -1708,7 +1708,7 @@ Source: benchmark results `models/weights_check.csv` (Darwin arm64, 12 cores, R 
 
 ## models/weights.csv
 
-Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `models/weights.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -1897,7 +1897,7 @@ Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## remote/b12.csv
 
-Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task          | method                         | seconds | mb_fetched |
 |:--------------|:-------------------------------|--------:|-----------:|
@@ -1913,7 +1913,7 @@ Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 ## remote/b3.csv
 
-Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | method | seconds | mb_fetched |
 |:---|:---|---:|---:|
@@ -1950,7 +1950,7 @@ Source: benchmark results `remote/b4.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 ## remote/b5.csv
 
-Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task        | method                                         | seconds |
 |:------------|:-----------------------------------------------|--------:|
@@ -1965,7 +1965,7 @@ Source: benchmark results `remote/b5.csv` (Darwin arm64, 12 cores, R 4.6.2; run 
 
 ## remote/b67.csv
 
-Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | method | seconds | mb_fetched |
 |:---|:---|---:|---:|
@@ -1981,7 +1981,7 @@ Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 
 ## remote/copy.csv
 
-Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2000,7 +2000,7 @@ Source: benchmark results `remote/copy.csv` (Darwin arm64, 12 cores, R 4.6.1; ru
 
 ## remote/ordering_store_size.csv
 
-Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03).
+Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03; CI platforms: ).
 
 | object | rows | cols | ram_mb | qs2_mb | parquet_mb | as_of | notes |
 |:---|---:|---:|---:|---:|---:|:---|:---|
@@ -2012,7 +2012,7 @@ Source: benchmark results `remote/ordering_store_size.csv` (run 2026-11-03).
 
 ## remote/ordering.csv
 
-Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2068,7 +2068,7 @@ Source: benchmark results `remote/ordering.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 ## repeatable/platforms.csv
 
-Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | hash | value | locale | long_double_bytes |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -2100,7 +2100,7 @@ Source: benchmark results `repeatable/platforms.csv` (Darwin arm64, 12 cores, R 
 
 ## repeatable/runs.csv
 
-Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | runs | distinct | max_diff |
 |:---|:---|:---|:---|:---|:---|
@@ -2128,7 +2128,7 @@ Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1
 
 ## startup/oversubscribe.csv
 
-Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03).
+Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03; CI platforms: ).
 
 | setting            |  wall | threads | workers | ncpu | date       |
 |:-------------------|------:|--------:|--------:|-----:|:-----------|
@@ -2138,7 +2138,7 @@ Source: benchmark results `startup/oversubscribe.csv` (run 2026-11-03).
 
 ## startup/pkg_load_time.csv
 
-Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03).
+Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03; CI platforms: ).
 
 | pkg        | attach_s | namespace_s | attach2_s | bare_rscript_s | r_version | date       |
 |:-----------|---------:|------------:|----------:|---------------:|:----------|:-----------|
@@ -2156,7 +2156,7 @@ Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03).
 
 ## storage/fidelity.csv
 
-Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task                       |   n | method      | status    |
 |:---------------------------|----:|:------------|:----------|
@@ -2243,7 +2243,7 @@ Source: benchmark results `storage/fidelity.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## storage/models.csv
 
-Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
@@ -2284,7 +2284,7 @@ Source: benchmark results `storage/models.csv` (Darwin arm64, 12 cores, R 4.6.2;
 
 ## storage/plots.csv
 
-Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2295,7 +2295,7 @@ Source: benchmark results `storage/plots.csv` (Darwin arm64, 12 cores, R 4.6.2; 
 
 ## storage/storage_rss.csv
 
-Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | peak_rss_mb | net_rss_mb |
 |:---|---:|:---|---:|---:|
@@ -2334,7 +2334,7 @@ Source: benchmark results `storage/storage_rss.csv` (Darwin arm64, 12 cores, R 4
 
 ## storage/storage.csv
 
-Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | file_mb | identical_to_ref |
 |:---|---:|:---|---:|---:|---:|:---|
@@ -2653,11 +2653,6 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where | 2.705e-02 | 1.000 | NA | TRUE |
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | duck_where_1t | 2.723e-02 | 1.007 | NA | TRUE |
 | b_partial_filter_rg1000000_sorted | 1.5e+05 | np_full_then_filter | 4.737e-02 | 1.751 | NA | TRUE |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 1.416e-01 | 1.017 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 3.100e-01 | 2.226 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 3.920e-01 | 2.816 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 4.166e-01 | 2.992 | NA | NA |
-| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 1.392e-01 | 1.000 | NA | NA |
 | a_numdf_write | 1.0e+07 | rds_gzip | 2.428e+01 | 193.300 | 407.70 | TRUE |
 | a_numdf_write | 1.0e+07 | rds_none | 4.162e-01 | 3.313 | 534.10 | TRUE |
 | a_numdf_write | 1.0e+07 | qs2_t1 | 1.070e+00 | 8.519 | 375.80 | TRUE |
@@ -2740,10 +2735,18 @@ Source: benchmark results `storage/storage.csv` (Darwin arm64, 12 cores, R 4.6.2
 | b_chartbl_read | 3.0e+05 | duck_zstd | 4.127e-01 | 10.850 | 25.64 | FALSE |
 | b_chartbl_read | 3.0e+05 | arrow_zstd_1t | 2.304e-01 | 6.060 | 85.02 | TRUE |
 | b_chartbl_read | 3.0e+05 | duck_zstd_1t | 4.172e-01 | 10.970 | 25.64 | FALSE |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read | 1.538e-01 | 1.079 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read | 3.198e-01 | 2.243 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_then_touch | 4.118e-01 | 2.889 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_noalt_read_then_touch | 4.152e-01 | 2.913 | NA | NA |
+| altrep_qd_b2e5 | 2.0e+05 | qd_alt_read_touch_1pct | 1.426e-01 | 1.000 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | arrow_snappy | 3.493e-01 | 1.158 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | qs2_t1 | 4.172e-01 | 1.383 | NA | NA |
+| b2e5_read_and_use_text | 2.0e+05 | qs2_t4 | 3.016e-01 | 1.000 | NA | NA |
 
 ## storage/targets_store.csv
 
-Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | seconds_meta | bytes_meta | wall_tar_make_s | tar_read_s |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -2765,7 +2768,7 @@ Source: benchmark results `storage/targets_store.csv` (Darwin arm64, 12 cores, R
 
 ## storage/types.csv
 
-Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01).
+Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; CI platforms: 2026-12-23).
 
 | task | n | method | outcome | detail |
 |:---|:---|:---|:---|:---|
@@ -2863,7 +2866,7 @@ Source: benchmark results `storage/types.csv` (Darwin arm64, 12 cores, R 4.6.2; 
 
 ## targets_mech/c1_nproc.csv
 
-Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2882,7 +2885,7 @@ Source: benchmark results `targets_mech/c1_nproc.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c10_mizu.csv
 
-Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20).
+Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -2924,7 +2927,7 @@ Source: benchmark results `targets_mech/c10_mizu.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c11_partial_readers.csv
 
-Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2959,7 +2962,7 @@ Source: benchmark results `targets_mech/c11_partial_readers.csv` (Darwin arm64, 
 
 ## targets_mech/c12_keys_filter.csv
 
-Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -2969,7 +2972,7 @@ Source: benchmark results `targets_mech/c12_keys_filter.csv` (Darwin arm64, 12 c
 
 ## targets_mech/c13_edit_loop.csv
 
-Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -2980,7 +2983,7 @@ Source: benchmark results `targets_mech/c13_edit_loop.csv` (Darwin arm64, 12 cor
 
 ## targets_mech/c14_versions.csv
 
-Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s |
 |:---|---:|:---|---:|
@@ -3003,7 +3006,7 @@ Source: benchmark results `targets_mech/c14_versions.csv` (Darwin arm64, 12 core
 
 ## targets_mech/c15_rasters.csv
 
-Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3018,7 +3021,7 @@ Source: benchmark results `targets_mech/c15_rasters.csv` (Darwin arm64, 12 cores
 
 ## targets_mech/c2_startup.csv
 
-Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3033,7 +3036,7 @@ Source: benchmark results `targets_mech/c2_startup.csv` (Darwin arm64, 12 cores,
 
 ## targets_mech/c3_memory.csv
 
-Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3070,7 +3073,7 @@ Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, 
 
 ## targets_mech/c4_gc.csv
 
-Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task      |   n | method             | wall_s | peak_rss_mb | loads |
 |:----------|----:|:-------------------|-------:|------------:|------:|
@@ -3115,7 +3118,7 @@ Source: benchmark results `targets_mech/c5_mori_linux.csv` (Linux aarch64, 6 cor
 
 ## targets_mech/c5_mori.csv
 
-Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23).
+Source: benchmark results `targets_mech/c5_mori.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-23; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3155,7 +3158,7 @@ Source: benchmark results `targets_mech/c5b_mori_marshal.csv` (Darwin arm64, 12 
 
 ## targets_mech/c6_branching.csv
 
-Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task          |    n | method               | wall_s | peak_rss_mb | loads |
 |:--------------|-----:|:---------------------|-------:|------------:|------:|
@@ -3176,7 +3179,7 @@ Source: benchmark results `targets_mech/c6_branching.csv` (Darwin arm64, 12 core
 
 ## targets_mech/c6b_tar_rep.csv
 
-Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3194,7 +3197,7 @@ Source: benchmark results `targets_mech/c6b_tar_rep.csv` (Darwin arm64, 12 cores
 
 ## targets_mech/c6c_bigmap.csv
 
-Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3217,7 +3220,7 @@ Source: benchmark results `targets_mech/c6c_bigmap.csv` (Darwin arm64, 12 cores,
 
 ## targets_mech/c7_static.csv
 
-Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task            |   n | method              | wall_s | peak_rss_mb | loads |
 |:----------------|----:|:--------------------|-------:|------------:|------:|
@@ -3236,7 +3239,7 @@ Source: benchmark results `targets_mech/c7_static.csv` (Darwin arm64, 12 cores, 
 
 ## targets_mech/c8_level.csv
 
-Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3255,7 +3258,7 @@ Source: benchmark results `targets_mech/c8_level.csv` (Darwin arm64, 12 cores, R
 
 ## targets_mech/c9_partial.csv
 
-Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | wall_s | peak_rss_mb | loads |
 |:---|---:|:---|---:|---:|---:|
@@ -3285,7 +3288,7 @@ Source: benchmark results `targets_mech/c9_partial.csv` (Darwin arm64, 12 cores,
 
 ## textfiles/text.csv
 
-Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3312,7 +3315,7 @@ Source: benchmark results `textfiles/text.csv` (Darwin arm64, 12 cores, R 4.6.1;
 
 ## vectorize/b1_rbind.csv
 
-Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03).
+Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3366,7 +3369,7 @@ Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.
 
 ## vectorize/b2_groups.csv
 
-Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3437,7 +3440,7 @@ Source: benchmark results `vectorize/b2_groups.csv` (Darwin arm64, 12 cores, R 4
 
 ## vectorize/b3_elementwise.csv
 
-Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3501,7 +3504,7 @@ Source: benchmark results `vectorize/b3_elementwise.csv` (Darwin arm64, 12 cores
 
 ## vectorize/b4_pairs.csv
 
-Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3566,7 +3569,7 @@ Source: benchmark results `vectorize/b4_pairs.csv` (Darwin arm64, 12 cores, R 4.
 
 ## vectorize/b5_text.csv
 
-Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3608,7 +3611,7 @@ Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6
 
 ## vectorize/b6_text_tricks.csv
 
-Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3671,7 +3674,7 @@ Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores
 
 ## vectorize/b7_join_cbind.csv
 
-Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
@@ -3717,7 +3720,7 @@ Source: benchmark results `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores,
 
 ## vectorize/b8_sequential.csv
 
-Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
+Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23).
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|

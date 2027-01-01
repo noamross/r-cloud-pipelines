@@ -17,7 +17,7 @@ The measurements use a public test file, `blobs.duckdb.org/flight-data-partition
 | filter on the sorted column (one day)               | 3.0 MB     | 1.7 s   |
 | filter on an unsorted column                        | 11 MB      | 2.2 s   |
 
-Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 1.  **Select columns before `collect()`.** Parquet stores columns separately; a narrow query fetches only those column chunks. `SELECT *` on a wide remote file downloads nearly all of it, through many small requests.
 2.  **Filter on partition columns with literal values.** With hive paths (`Year=2024/`), a partition filter skips other files' data, but duckdb still reads each listed file's footer. Pass an explicit list of URLs for the partitions you need; plain HTTPS cannot glob.
@@ -35,12 +35,12 @@ Source: benchmark results `remote/b12.csv` (Darwin arm64, 12 cores, R 4.6.2; run
 | cache_httpfs, first session (cold)           | 83 MB      | 2.7 s   |
 | cache_httpfs, new R session (warm)           | 0.0 MB     | 660 ms  |
 
-Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `remote/b3.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 - **duckdb caches remote reads in memory by default** (`enable_external_file_cache`, since duckdb 1.3.0[^2]): a repeated query in the same session fetched nothing, and a query on other columns of the same file fetched only the missing chunks. Measured on 2.0.0 only. Upgrading from 1.3.x does not add this cache; duckdb older than 1.3.0 lacks it.
 - `enable_http_metadata_cache` and `parquet_metadata_cache` (off by default) trimmed only HEAD and footer requests here; not worth turning on next to the external file cache.
 - **cache_httpfs** (community extension; version 0.15.0 loaded on duckdb 2.0.0) keeps a disk cache across sessions. It fetches in large blocks, so a cold sparse query downloaded several times more than needed (83 MB vs 11 MB). Use it for repeated sessions over the same immutable files. It does not notice an overwritten object (clear with `SELECT cache_httpfs_clear_cache()`), and its glob cache can hide new files[^3].
-- **One connection per process.** 20 remote `count(*)` calls took 19 s with a new connection each time and 6.9 s with one memoized connection. Opening the connection itself was cheap (355 ms for 20); the loss is the cache. Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+- **One connection per process.** 20 remote `count(*)` calls took 19 s with a new connection each time and 6.9 s with one memoized connection. Opening the connection itself was cheap (355 ms for 20); the loss is the cache. Source: benchmark results `remote/b67.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 A memoized connection, created inside targets (never returned as a target value):
 

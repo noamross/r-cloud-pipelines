@@ -58,7 +58,7 @@ On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show i
 | grouped lag (`ave`) | `collapse::flag(x, g = g)` | 1e7 | 69x | 33x to 68x (7) | name `g =`; needs sorted data or `t =` |
 | grouped cumsum (`ave`) | `collapse::fcumsum(x, g)` | 1e7 | 42x | 21x to 51x (7) | skips NA instead of propagating |
 
-Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20).
+Source: benchmark results `fastfns/b1_grouped.csv`, `fastfns/b2_matrix.csv`, `fastfns/b3_sortuniq.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23); `fastfns/b4_join.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-20; CI platforms: 2026-12-23); `fastfns/b4_ifelse_lag.csv` (Darwin arm64, 12 cores, R 4.6.2/4.6.1; run 2026-11-03, 2026-12-20; CI platforms: 2026-12-23).
 
 Small inputs: at 1e3 rows collapse beat dplyr by 143x on a grouped mean and `kit::countOccur` beat `table()` by 20x, while data.table's `unique()` was slower than base (0.09x of base speed). For small data called often, collapse and kit win; data.table and dplyr pay their per-call setup.
 
@@ -83,7 +83,7 @@ Several of these functions can run multithreaded. Speedup from 1 to k threads at
 | Rfast_colMedians          | 3.8x    | 6.5x    | 3.9x    | 5.3x    |
 | Rfast_colVars             | 3.6x    | 4.6x    | 3.3x    | 4.4x    |
 
-Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Linux = ARM64 container limited to 6 CPUs.
+Source: benchmark results `fastfns/b6_threads.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23); `fastfns/b6_threads_linux.csv` (Linux aarch64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Linux = ARM64 container limited to 6 CPUs.
 
 - data.table defaults to half the logical CPUs; collapse, kit and qs2 default to 1 thread; Rfast threads only with `parallel = TRUE` (`cores = 0` means all cores).
 - kit uses OpenMP only where it was built with it: the macOS CRAN build prints "OPENMP disabled", the Linux build "OPENMP enabled using 1 thread". `kit::iif(nThread =)` scales on Linux and Windows (3.1x to 3.6x faster with 4 threads on 6 CI platforms), not on macOS: OpenMP is off there, and the one-step drop is not threading, since the time stays flat from 2 to 8 threads. `machine_profile.R` reports which build you have.

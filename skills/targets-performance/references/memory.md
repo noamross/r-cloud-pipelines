@@ -23,7 +23,7 @@
 | 3 workers, transient, worker retrieval | 6 | 6.3 s | 3.1 GB |
 | 3 workers, persistent, main retrieval | \- | killed at memory cap | 4.2 GB |
 
-Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). Peak memory sums RSS over the R process tree, including workers; for killed runs it is the peak when the run was killed (a lower bound).
+Source: benchmark results `targets_mech/c3_memory.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23). Peak memory sums RSS over the R process tree, including workers; for killed runs it is the peak when the run was killed (a lower bound).
 
 Read it as:
 
@@ -32,7 +32,7 @@ Read it as:
 - With 3 workers, main retrieval of a 300 MB object was killed at the benchmark's memory cap (at 4.2 GB or more): main holds the object plus a serialized copy for each task in flight. At 100 MB it fit, at 2.2 GB vs 1.3 GB with worker retrieval.
 - Under crew on one machine, keep worker storage and retrieval for big objects read by ordinary (static) consumers; for patterns that map over a big target, the default `"auto"` is better (`branching.md`). To stop repeated reads, choose a layout by what each reader uses: `shared-inputs.md`. Workers on other machines (crew.gha) need other settings: `tarchive-and-crew-gha.md`.
 
-`garbage_collection = 1`, which collects before every target, made serial builds 6% to 18% slower on 9 CI platforms and did not lower peak memory; 10 made no clear difference. R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`).
+`garbage_collection = 1`, which collects before every target, made serial builds 6% to 18% slower on 9 CI platforms and did not lower peak memory; 10 made no clear difference. R already collects when it allocates large vectors. Leave it at 0 unless a target keeps big intermediates alive; then set target-level `garbage_collection = TRUE` on that target. Source: benchmark results `targets_mech/c4_gc.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; `retrieval = "worker"`; CI platforms: 2026-12-23).
 
 ## The budget
 

@@ -27,7 +27,7 @@
 | `Reduce(merge, 20 tables)` | `Reduce(collapse::join, tables)` | 2e5 | 61x | 22x to 60x (9) |
 | `Reduce(merge, 20 tables)` | stack + `data.table::dcast` | 2e5 | 4.2x | 3.7x to 5.1x (9) |
 
-Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03); `vectorize/b2_groups.csv`, `vectorize/b3_elementwise.csv`, `vectorize/b4_pairs.csv`, `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). First number: one Apple Silicon machine. Range: the same ratio on the CI platforms.
+Source: benchmark results `vectorize/b1_rbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-02, 2026-11-03; CI platforms: 2026-12-23); `vectorize/b2_groups.csv`, `vectorize/b3_elementwise.csv`, `vectorize/b4_pairs.csv`, `vectorize/b7_join_cbind.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23). First number: one Apple Silicon machine. Range: the same ratio on the CI platforms.
 
 What the table says:
 
@@ -54,7 +54,7 @@ Running totals with a floor, state machines, recursive filters: these cannot be 
 | exponential smoothing | `stats::filter(method = "recursive")` | 12 ms | 5.6x | 1.5x to 5.3x (9) |
 | exponential smoothing | `Rcpp function` | 2 ms | 28x | 11x to 45x (9) |
 
-Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22). Results equal to within 4e-16. `Reduce()` and `vapply()` with `<<-` are slower than a plain `for` loop that fills a vector of known length. Here, compiling two functions once took 2.6 s; that is paid in every new R session.
+Source: benchmark results `vectorize/b8_sequential.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22; CI platforms: 2026-12-23). Results equal to within 4e-16. `Reduce()` and `vapply()` with `<<-` are slower than a plain `for` loop that fills a vector of known length. Here, compiling two functions once took 2.6 s; that is paid in every new R session.
 
 ``` r
 Rcpp::cppFunction("
@@ -82,7 +82,7 @@ Many "vectorized" string idioms just move the same loop into C. With fixed (lite
 | one alternation regex `a\|b\|c`             | 4.0x              |
 | per-document `vapply`                   | 1.6x              |
 
-Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03). 1e5 documents of about 300 characters; values above 1 are slower.
+Source: benchmark results `vectorize/b5_text.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23). 1e5 documents of about 300 characters; values above 1 are slower.
 
 - `stri_replace_all_fixed(x, pats, reps, vectorize_all = FALSE)` was 1.1x faster than a loop for a 200-term dictionary (1.0x to 1.9x on 9 CI platforms). It applies replacements in sequence, so an earlier replacement can create a match for a later pattern, as in a loop.
 - Literal matching (`stri_*_fixed`) beats regex for literals; character classes (`stri_replace_all_charclass`) beat regex for one-character classes: removing punctuation and digits 2.4x, collapsing whitespace runs 3.1x, a single literal character via `fixed` 3.6x. All identical.
@@ -101,7 +101,7 @@ The real wins skip work. Each trick below was measured on synthetic text (Zipf v
 | same, 10% duplicates | 1e5 | 1.1x | TRUE | yes, if pure |
 | fixed replacement table, transliterate only still-non-ASCII docs | 5e4 | 37x | TRUE | only if table agrees with transliterator |
 
-Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03).
+Source: benchmark results `vectorize/b6_text_tricks.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23).
 
 Patterns, in code:
 
