@@ -71,6 +71,30 @@ cases <- list(
     full <- lm(y ~ x1 + x2, raw); stopifnot(all.equal(coef(fit), coef(full)), all.equal(predict(fit, raw[1:5, ]), predict(full, raw[1:5, ])), is.null(fit$model), length(serialize(fit, NULL)) < 0.7 * length(serialize(full, NULL)))
   },
   "ggplot2: storage-formats, plot late" = function() stopifnot(ggplot2::is_ggplot(run(grep("^(plot_means|  ggplot2::ggplot|\\})", block("storage-formats", "plot_means <- function"), value = TRUE)[1:3])$plot_means(data.frame(g = 1:2, y = 1:2)))),
+  "RTMB, survival: optimizers, gradient from RTMB" = function() {
+    n <- 2000; X <- cbind(1, stats::runif(n), sample(2000:2024, n, TRUE)); logt <- drop(X %*% c(-37, 0.5, 0.02)) + 0.7 * log(stats::rexp(n)); logc <- 3.5 + 0.7 * log(stats::rexp(n))
+    event <- as.numeric(logt <= logc); logt <- pmin(logt, logc); e <- run(block("optimizers", "RTMB::MakeADFun(nll"), X = X, logt = logt, event = event)
+    ref <- survival::survreg(survival::Surv(exp(logt), event) ~ X - 1); stopifnot(abs(e$b - coef(ref)) < 0.01 * sqrt(diag(vcov(ref)))[1:3])
+  },
+  "collapse: optimizers, raking to margins" = function() {
+    g <- list(sample(letters[1:4], 500, TRUE), sample(3, 500, TRUE)); w <- stats::runif(500, 1, 2); totals <- list(c(100, 200, 300, 400), c(500, 300, 200))
+    e <- run(block("optimizers", "rake <- function(w, g, totals")); out <- e$rake(w, g, totals)
+    stopifnot(all.equal(as.vector(rowsum(out, g[[1]])), totals[[1]], tolerance = 1e-6), all.equal(as.vector(rowsum(out, g[[2]])), totals[[2]], tolerance = 1e-6))
+    w[g[[1]] == "a"] <- 0; stopifnot(inherits(try(e$rake(w, g, totals), silent = TRUE), "try-error"))
+  },
+  "highs, Matrix: optimizers, cheapest sites" = function() {
+    occurs <- matrix(stats::rbinom(10 * 100, 1, 0.2), 10); cost <- stats::runif(100, 1, 2); target <- ceiling(0.2 * rowSums(occurs))
+    e <- run(block("optimizers", "highs::highs_solve(L = cost"), occurs = occurs, cost = cost, target = target)
+    stopifnot(length(e$chosen) > 0, rowSums(occurs[, e$chosen, drop = FALSE]) >= target)
+  },
+  "minpack.lm: optimizers, many curves in a pipeline" = function() {
+    build("curves <- do.call(rbind, lapply(1:40, \\(i) data.frame(id = i, x = 0:11, y = if (i == 1) 0 else 100 / (1 + exp((5 - 0:11) / 1)) + sin(0:11 + i))))", block("optimizers", "fit_one <- function(d)"))
+    stopifnot(nrow(tar_read(fits)) == 40, identical(tar_read(failed)$id, 1L))
+  },
+  "stats: optimizers, what an optimizer does with NaN and with no data" = function() {
+    f <- function(p) if (p[1] > 2) NaN else sum((p - c(3, 1))^2); stops <- \(m) inherits(try(optim(c(0, 0), f, method = m), silent = TRUE), "try-error")
+    stopifnot(stops("BFGS"), stops("L-BFGS-B"), grepl("false convergence", suppressWarnings(nlminb(c(0, 0), f))$message), optim(1, \(p) sum((numeric(0) - p)^2), method = "BFGS")$convergence == 0)
+  },
   "utils: diagnose, profile one function" = function() {
     dir.create("R"); writeLines("slow_function <- function(x) {\n  for (i in 1:60) y <- sort(stats::runif(2e5))\n  y\n}", "R/slow.R"); build("tar_source()", "list(tar_target(input, 1:10))")
     old <- options(keep.source = FALSE); on.exit(options(old)); s <- run(block("diagnose", "Rprof(f, "))$s; stopifnot(any(grepl("slow.R#2", rownames(s$by.total), fixed = TRUE)))
