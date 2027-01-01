@@ -97,6 +97,8 @@ method_stats <- function(d) {
 # job than the rest: one saves only the data of the plot, the other draws a picture.
 method_gaps <- function(d) {
   other_job <- grepl("^(plot_data_only_drawn_later|png_file)\\b", d$method)
+  # only right fits and solutions count: the others did not do the job
+  other_job <- other_job | (d$dir == "optimize" & grepl(DIFF_MARK, d$method, fixed = TRUE))
   several <- d[!d$file %in% Filter(by_platform, unique(d$file)) & !other_job, ]
   stats <- do.call(rbind, lapply(split(several, several$file), \(f) cbind(file = f$file[1], method_stats(f))))
   gaps <- do.call(rbind, lapply(split(stats, paste(stats$file, stats$task)), function(s) {

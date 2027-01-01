@@ -116,7 +116,7 @@ Rules that differ from crew and mirai:
 - A task sees only what is passed by name (`lookup = lookup` above); there is no detection of globals[^9]. Workers attach only base packages and mizu: write `pkg::fn()` inside the mapped function. A helper the mapped function calls must be an argument or be defined inside it.
 - Always stop the pool (`on.exit()`); otherwise its workers outlive the target[^10].
 - `.template` (like `vapply()`'s `FUN.VALUE`) writes results straight into shared memory[^11].
-- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^12].
+- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^12]. Some platforms have none (`shared-inputs.md`).
 - mizu is a new dependency with an unstable API: ask before installing it, pin its version, and keep the serial fallback shown above. Where a new dependency is not wanted, chunked `mirai_map` (several chunks per worker when element costs are uneven, a fixed number of chunks with random numbers) plus `mori::share()` for big inputs gets most of the gain.
 
 ## Oversubscription

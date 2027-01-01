@@ -1,5 +1,5 @@
 # Hosts that a cloud environment of Claude allows by default. Source:
-# https://code.claude.com/docs/en/cloud-environments#default-allowed-domains (2026-12-26)
+# https://code.claude.com/docs/en/cloud-environments#default-allowed-domains (2027-01-01)
 # Only entries that begin with *. also allow subdomains.
 *.amazonaws.com
 *.api.aws

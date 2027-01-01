@@ -67,7 +67,10 @@ topic_refs <- c(
   textfiles = "storage-formats; site: guide-files",
   repeatable = "query-order, parallelism; site: guide-repeatable",
   tests = "scripts/ of the skill, bench/run_suite.R",
-  mcmc = "mcmc; site: guide-mcmc"
+  mcmc = "mcmc; site: guide-mcmc",
+  web = "web-requests; site: guide-web",
+  optimize = "optimizers; site: guide-optimizers",
+  compiled = "compiled-code; site: guide-compiled"
 )
 
 # Copy latest/ into out/

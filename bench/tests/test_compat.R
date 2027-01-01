@@ -67,4 +67,19 @@ rules <- read_rules()
 known <- read_csv(file.path(root, "site/reference/probes.csv"), show_col_types = FALSE)$probe
 named <- c(unlist(str_split(rules$probe, fixed("|"))), na.omit(rules$fix_probe))
 stopifnot(all(named %in% known), nrow(check_reasons(probe_results(), rules)$no_reason) == 0)
+
+# capabilities.sh, with a stand-in for Rscript: a probe that dies counts as a crash, also if it has printed its result
+if (nzchar(Sys.which("timeout")) && nzchar(Sys.which("bash")) && .Platform$OS.type != "windows") {
+  stand_in <- tempfile()
+  writeLines(c(
+    "#!/bin/bash",
+    "[ $# -gt 1 ] || { printf '%s\\n' fine late silent; exit; }",
+    "[ $2 = silent ] || echo \"CAP|$2|ok|0.1|\"",
+    "[ $2 != late ] || kill -KILL $$"
+  ), stand_in)
+  Sys.chmod(stand_in, "0755")
+  out <- system2("bash", c("environments/smoke/capabilities.sh", stand_in), stdout = TRUE, stderr = FALSE)
+  stopifnot(identical(sub("^CAP[|]([a-z]+[|][a-z]+)[|].*", "\\1", out), c("fine|ok", "late|crash", "silent|crash")))
+}
+
 cat("ok\n")

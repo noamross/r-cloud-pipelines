@@ -1,0 +1,10 @@
+---
+title: "Compiled code"
+description: "Loops in R, plain R at its best, Rcpp, cpp11 and quickr, time to compile, and shared memory."
+---
+
+```{r}
+topic_dir <- "compiled"
+```
+
+{{< include _topic.qmd >}}
