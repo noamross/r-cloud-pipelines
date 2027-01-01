@@ -200,7 +200,7 @@ A compiled objective in a worker: RTMB needs no compiler. Rcpp code has to be co
 - A sum over zero rows is 0: an objective on empty data "converges" at the start values. Check the number of rows first.
 - The help page of `nlminb()` calls it kept for historical reasons[^13]; on scaled data it was among the best here. `nloptr` stops after 100 evaluations by default: set `maxeval` and `xtol_rel`.
 
-**Not tested:** objectives that loop over rows in R; more than 50 parameters for smooth functions; constraints other than bounds for smooth functions; `trust`, `marqLevAlg`, `roptim`; commercial solvers; `survey::rake()`; expensive black-box functions; several threads.
+**Not tested:** objectives that loop over rows in R; more than 100 parameters for smooth functions; constraints other than bounds for smooth functions; `trust`, `marqLevAlg`, `roptim`; commercial solvers; `survey::rake()`; expensive black-box functions; several threads.
 
 [^1]: Source: <https://cran.r-project.org/web/packages/gslnls/index.html> (retrieved 2027-01-01; GSL (\>= 2.3)).
 

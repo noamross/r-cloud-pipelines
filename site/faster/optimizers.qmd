@@ -203,4 +203,4 @@ No global search can prove that it found the best point. Run it again with anoth
 
 ## Not tested
 
-Objectives that loop over rows in R, smooth functions with more than 50 parameters or with constraints other than bounds, `optimx`, `trust`, `marqLevAlg`, commercial solvers, `survey::rake()` and expensive black-box functions.
+Objectives that loop over rows in R, smooth functions with more than 100 parameters or with constraints other than bounds, `optimx`, `trust`, `marqLevAlg`, commercial solvers, `survey::rake()` and expensive black-box functions.
