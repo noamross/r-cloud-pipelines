@@ -65,6 +65,7 @@ stopifnot(
 extra <- function(...) sub("^[0-9]+ extra packages: ?", "", grep("extra packages:", suppressWarnings(system2(rscript, c("install_extra.R", "dry=TRUE", ...), stdout = TRUE, stderr = FALSE)), value = TRUE))
 of_topic <- \(topic) with(utils::read.csv("extra_packages.csv"), paste(package[vapply(strsplit(topics, ";"), \(t) topic %in% t, NA)], collapse = " "))
 all_extra <- paste(utils::read.csv("extra_packages.csv")$package, collapse = " ")
+stopifnot("a package has two rows in extra_packages.csv" = !anyDuplicated(utils::read.csv("extra_packages.csv")$package))
 stopifnot(
   any(grepl("inputs.scripts != '' && '[{\"id\": 0, \"topics\": \"\"}]'", wf, fixed = TRUE)),
   identical(extra("topics="), all_extra), identical(extra("topics=models"), of_topic("models")), nchar(of_topic("models")) > 0,
