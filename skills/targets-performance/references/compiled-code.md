@@ -14,7 +14,7 @@ Try these first: a function that exists (`fast-functions.md`) and vectorized cod
 | the same, and you want more helpers and examples | `Rcpp` | but it can write to its input[^3] |
 | linear algebra, or code in Rust (neither tested here) | `RcppArmadillo` or `RcppEigen` for the first[^4], `rextendr` for the second[^5] |  |
 
-**When compiling pays.** No task below pays back in one call. Against the loop in R one call saves 72 ms to 1.1 s, against the best plain R at most 343 ms. The first compilation takes 844 ms to 1.3 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
+**When compiling pays.** Against the best plain R no task below pays back in one call: a call saves at most 343 ms, and the first compilation takes 844 ms to 1.3 s. Against the loop in R a call saves 72 ms to 1.1 s. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## How much it gains
 

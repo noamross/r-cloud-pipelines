@@ -49,7 +49,7 @@ run("2,000 epidemics over 300 days", 2000, list(
 
 # One column per person, so that the answers of one person are next to each other in memory
 set.seed(4); ans <- matrix(sample(5L, 100 * 1500, TRUE), 100)
-omp <- if (!is.null(q$pairs_parallel)) sprintf("quickr with OpenMP, up to %d threads", T4)
+omp <- if (!is.null(q$pairs_parallel)) "quickr with OpenMP, up to 4 threads" # the same name on every platform
 run("share of equal answers, all pairs of 1,500 people", 1500, c(list(
   "one colSums() per person" = \() pairs_r(ans),
   "one crossprod() per answer level" = \() pairs_crossprod(ans),
