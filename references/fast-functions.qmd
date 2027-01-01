@@ -57,14 +57,14 @@ swaps_webr <- vapply(swaps, \(r) {
 }, numeric(2))
 slower <- which(swaps_webr[1, ] < 1.5)
 lag_behind <- wasm$behind[wasm$behind$task == "lag_ungrouped", ]
-stopifnot(identical(swaps[[slower]]$fast, "DT"), swaps[[slower]]$task == "join_left_m1", swaps_webr[1, slower] < 1.3, sum(!is.na(swaps_webr[1, ])) > 15,
+stopifnot(identical(swaps[[slower]]$fast, "DT"), swaps[[slower]]$task == "join_left_m1", sum(!is.na(swaps_webr[1, ])) > 15,
   grepl("Rfast", vapply(swaps[is.na(swaps_webr[1, ])], \(r) r$use, "")),
   "lag_grouped" %in% wasm$exceptions$task, lag_behind$method == "collapse_flag")
 ```
 
 **When this matters.** A profile shows one target spending its time in grouped summaries, sorting, counting, joins or row/column statistics on large vectors (≥ 1e5 rows), or the same small operation called thousands of times. Swapping in collapse, data.table, kit or Rfast is often the cheapest big win, but every swap can change the output in small ways, so each one needs an identity check.
 
-**In webR** (R as WebAssembly), `r sum(swaps_webr[1, ] >= 1.5, na.rm = TRUE)` of the `r sum(!is.na(swaps_webr[1, ]))` rows of the swap table that could run there were at least 1.5 times faster too. The exception is a join: data.table's `y[x, on = ]` took as long as dplyr's `left_join()` (`r x(swaps_webr[1, slower])` at `r sci(swaps_webr[2, slower])` rows). `Rfast` and `qs2` are not there. Do not take `collapse::flag()` for a lag there: on one long vector it was `r x(lag_behind$here)` as slow as data.table's `shift()`, and on 2e6 rows in groups `shift()` was faster too.
+**In webR** (R as WebAssembly), `r sum(swaps_webr[1, ] >= 1.5, na.rm = TRUE)` of the `r sum(!is.na(swaps_webr[1, ]))` rows of the swap table that could run there were at least 1.5 times faster too. The exception is a join: data.table's `y[x, on = ]` gained little over dplyr's `left_join()` (`r sprintf("%.2f", swaps_webr[1, slower])` times as fast at `r sci(swaps_webr[2, slower])` rows). `Rfast` and `qs2` are not there. Do not take `collapse::flag()` for a lag there: on one long vector it was `r x(lag_behind$here)` as slow as data.table's `shift()`, and on 2e6 rows in groups `shift()` was faster too.
 
 ## How to read the numbers
 
