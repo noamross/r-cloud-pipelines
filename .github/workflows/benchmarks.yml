@@ -130,7 +130,7 @@ jobs:
           - { id: 2, topics: "vectorize,remote,blas" }
           - { id: 3, topics: "fastfns,storage,startup" }
           - { id: 4, topics: "models,textfiles,repeatable,tests" }
-          - { id: 5, topics: "optimize" }
+          - { id: 5, topics: "compiled,optimize" }
         include:
           - { label: linux-x64, os: ubuntu-24.04, r: release, blas: default }
           # Without devel this repeats the row above. A label that is not in the list would start a job without a shard.

@@ -75,3 +75,7 @@ optimize/o1_smooth.R,optimize,,3,1,2,4,TRUE,,the compiled methods skip without R
 optimize/o2_curves.R,optimize,,3,1,2,1,TRUE,,
 optimize/o3_linear.R,optimize,,3,1,2,1,TRUE,,two solvers run into their limit of 10 s
 optimize/o4_special.R,optimize,,3,1,2,2,TRUE,,
+compiled/k1_loops.R,compiled,,3,1,2,2,TRUE,,"Rcpp, cpp11 and quickr methods skip without their compiler (quickr needs Fortran)"
+compiled/k2_compile.R,compiled,,3,1,2,2,TRUE,,times of compiling; skips what cannot compile
+compiled/k3_shared.R,compiled,,3,2,3,2,TRUE,unix,some cases crash their worker on purpose; no timing to compare
+compiled/k4_targets.R,compiled,,3,2,2,3,TRUE,,small pipelines; no timing

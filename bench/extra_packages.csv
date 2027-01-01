@@ -1,9 +1,9 @@
 package,ref,topics,why
-mizu,mizu,targets_mech,experimental
+mizu,mizu,targets_mech;compiled,experimental
 rws,kevinushey/rws,storage,"experimental; GitHub only"
 terra,terra,targets_mech,needs GDAL
 geotargets,geotargets,targets_mech,needs terra
-Rcpp,Rcpp,vectorize;optimize,needs a compiler at run time
+Rcpp,Rcpp,vectorize;optimize;compiled,needs a compiler at run time
 readr,readr,textfiles;storage,
 lubridate,lubridate,textfiles,
 glmnet,glmnet,models,
@@ -36,3 +36,8 @@ minpack.lm,minpack.lm,optimize,
 gslnls,gslnls,optimize,needs GSL to build from source
 ipfp,ipfp,optimize,
 DEoptim,DEoptim,optimize,
+cpp11,cpp11,compiled,
+brio,brio,compiled,cpp11::cpp_source() needs it
+decor,decor,compiled,cpp11::cpp_source() needs it
+desc,desc,compiled,cpp11::cpp_source() needs it
+quickr,quickr,compiled,needs a Fortran compiler

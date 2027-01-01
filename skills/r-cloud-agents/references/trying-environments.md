@@ -38,7 +38,7 @@ It prints one line of JSON:
 | Field | Says |
 |----|----|
 | `status`, `note` | `pass`, or `fail` and why |
-| `setup_s`, `run_s` | seconds |
+| `setup_s`, `run_s` | seconds. Where the repository has a `Dockerfile` for a container platform, `setup_s` is the time of `docker build` |
 | `denied` | hosts that were refused. `r-lib.github.io` is refused when rig looks for pak, and the installation goes on |
 
 The log of the two commands goes to standard error.

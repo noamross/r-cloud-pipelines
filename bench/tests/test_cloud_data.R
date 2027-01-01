@@ -36,4 +36,36 @@ first <- utils::read.csv("data/sources/values_cloud.csv")[1, ]
 stopifnot(grepl(first$source_url, cloud$published(first$key), fixed = TRUE), grepl(first$value, cloud$published(first$key, first$value), fixed = TRUE))
 # A key names one row in all files of a kind: pages stop at a key that occurs twice, but only when they use it
 for (kind in list(cloud$published_values, cloud$published_facts)) stopifnot("a key occurs twice" = !anyDuplicated(kind$key))
+# The imitation of the cache follows the rules of GitHub (data/sources/facts_cloud.csv, gha_cache_*)
+source("bench/stores/history/cache.R")
+store <- tempfile(); folder <- tempfile(); dir.create(folder)
+put <- \(branch, key, text) { writeLines(text, file.path(folder, "a")); cache_save(store, branch, key, folder) }
+stopifnot(
+  put("main", "targets-1", "first"), put("main", "targets-2", "second"),
+  !put("main", "targets-1", "again"), # an entry cannot be replaced
+  put("pr", "targets-3", "branch")
+)
+found <- \(branches, ...) cache_find(store, branches, ...)$key
+stopifnot(
+  found("main", "targets-1", "targets-") == "targets-1", # the exact key before a newer entry
+  found("main", "targets-9", "targets-") == "targets-2", # else the newest that begins like it
+  is.null(cache_find(store, "main", "targets-9")),
+  found("main", "targets-") == "targets-2", # the key itself counts as the beginning too
+  found(c("pr", "main"), "targets-1", "targets-") == "targets-3", # the own branch before the exact key elsewhere
+  found(c("other", "main"), "targets-9", "targets-") == "targets-2" # a branch does not see another one
+)
+back <- tempfile(); cache_restore(store, cache_find(store, "main", "targets-1"), back)
+stopifnot(readLines(file.path(back, "a")) == "first")
+
+# The history of a project: every way has every step, and the tables of the pages hold what the files say
+source("bench/stores/history/project.R")
+history <- read("stores/results/history.csv"); need <- read("stores/results/history_need.csv")
+stopifnot(
+  nrow(history) == length(unique(history$way)) * length(steps), !anyDuplicated(history[c("way", "step")]),
+  setequal(history$way, c("nothing", "folder", "fixed", "hash", "restore_keys", "store", "store_lock", "aws", "cas_cache", "cas_git")),
+  need$step == seq_along(steps), history$change == steps[history$step]
+)
+table <- cloud$history_table(c(store = "a", fixed = "b"))
+cell <- \(way) with(history[history$way == way, ], paste0(built, ifelse(wrong > 0, paste0(", ", wrong, " wrong"), ""))[order(step)])
+stopifnot(identical(table$a, cell("store")), identical(table$b, cell("fixed")), table$Needed == paste(need$ever, "/", need$newest))
 cat("ok\n")
