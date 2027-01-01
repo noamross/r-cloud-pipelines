@@ -23,8 +23,8 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 ## Next
 
 1. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done.
-2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
-3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
+2. The monthly benchmarks of 28 December are looked at: no recommendation changes. What looked like a slower qs2 was garbage collection, see [issue 28](https://github.com/noamross/r-cloud-pipelines/issues/28). If a sentence on a page no longer holds after a monthly run, `site.yml` fails and the website stays as it was.
+3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12), results over many runs of a project that changes: replayed on one computer with an imitation of GitHub's cache (`bench/stores/history/`). On GitHub itself, `bench-stores.yml` with `what=history` runs the first 11 steps for four of the ways.
 4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts, also for the shared memory of [issue 25](https://github.com/noamross/r-cloud-pipelines/issues/25)), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
 5. **Release 0.9.1 and move `v0`.** The branch `rig-cache` is merged since 2027-01-01, notes are in `notes/v0.9.1.md`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
 6. The [open questions](decisions.md#open-questions).
@@ -51,7 +51,7 @@ Rules that keep parallel work safe:
 
 ## Left from step 2
 
-- `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25).
+- `targets-store/save` also saves when somebody cancels the run or when the step of the pipeline reaches its time limit (tried in the live tests of crew.gha, 2026-12-25). Since 2027-01-01 it first stops the pipeline, which can outlive its step; tried on macOS and Linux and with `act`.
 - `rig proj sync` also tries to install pak from `r-lib.github.io`. The networks of agents block that host, which does no harm. On open networks it costs about a second. rig has no setting to leave it out.
 - Composite actions, which bundle steps, cannot contain GitHub's background steps. Scripts must do that part.
 - Other repositories get the actions as an archive of the whole repository, and GitHub stops at a link in it that leads nowhere. The tests here use the actions by their path and did not notice. `test-actions.yml` now looks for such links; the live tests of tarchive and crew.gha use the actions from outside.
