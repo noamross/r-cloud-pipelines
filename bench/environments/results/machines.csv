@@ -1106,3 +1106,143 @@ run_id,job,fact,value
 51857557829,capabilities / GitHub ubuntu-latest,quarto1_runs,1.11.10
 51857557829,capabilities / GitHub ubuntu-latest,quarto2_runs,q2 (quarto 2) 2.0.55
 51857557829,capabilities / GitHub ubuntu-latest,pandoc_runs,pandoc 3.10
+53146609528,capabilities / Cloudflare Container standard-2,quarto1_install_s,2.8
+53146609528,capabilities / Cloudflare Container standard-2,quarto2_install_s,1.9
+53146609528,capabilities / Cloudflare Container standard-2,quarto1_disk_mb,420
+53146609528,capabilities / Cloudflare Container standard-2,quarto2_disk_mb,209
+53146609528,capabilities / Cloudflare Container standard-2,quarto1_runs,1.11.10
+53146609528,capabilities / Cloudflare Container standard-2,quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / Cloudflare Container standard-2,pandoc_runs,pandoc 3.10
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto1_install_s,3.1
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto2_install_s,1.8
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto1_disk_mb,420
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto2_disk_mb,209
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto1_runs,1.11.10
+53146609528,"capabilities / Claude cloud, R hosts allowed",quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,"capabilities / Claude cloud, R hosts allowed",pandoc_runs,pandoc 3.10
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto1_install_s,2.4
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto2_install_s,1.4
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto1_disk_mb,412
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto2_disk_mb,190
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto1_runs,1.11.10
+53146609528,capabilities / GitHub ubuntu-24.04-arm,quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / GitHub ubuntu-24.04-arm,pandoc_runs,pandoc 3.10
+53146609528,capabilities / AWS Lambda container (2 GB),quarto1_install_s,2.4
+53146609528,capabilities / AWS Lambda container (2 GB),quarto2_install_s,2.7
+53146609528,capabilities / AWS Lambda container (2 GB),quarto1_disk_mb,420
+53146609528,capabilities / AWS Lambda container (2 GB),quarto2_disk_mb,209
+53146609528,capabilities / AWS Lambda container (2 GB),quarto1_runs,1.11.10
+53146609528,capabilities / AWS Lambda container (2 GB),quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / AWS Lambda container (2 GB),pandoc_runs,pandoc 3.10
+53146609528,capabilities / Copilot agent on Actions,quarto1_install_s,2.6
+53146609528,capabilities / Copilot agent on Actions,quarto2_install_s,2.3
+53146609528,capabilities / Copilot agent on Actions,quarto1_disk_mb,420
+53146609528,capabilities / Copilot agent on Actions,quarto2_disk_mb,209
+53146609528,capabilities / Copilot agent on Actions,quarto1_runs,1.11.10
+53146609528,capabilities / Copilot agent on Actions,quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / Copilot agent on Actions,pandoc_runs,pandoc 3.10
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_install_s,6.1
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_install_s,2.8
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_disk_mb,420
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_disk_mb,209
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_runs,1.11.10
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / GitHub ubuntu-slim (1 CPU),pandoc_runs,pandoc 3.10
+53146609528,capabilities / GitHub ubuntu-latest,quarto1_install_s,1.6
+53146609528,capabilities / GitHub ubuntu-latest,quarto2_install_s,1.0
+53146609528,capabilities / GitHub ubuntu-latest,quarto1_disk_mb,420
+53146609528,capabilities / GitHub ubuntu-latest,quarto2_disk_mb,209
+53146609528,capabilities / GitHub ubuntu-latest,quarto1_runs,1.11.10
+53146609528,capabilities / GitHub ubuntu-latest,quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities / GitHub ubuntu-latest,pandoc_runs,pandoc 3.10
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto1_install_s,1.6
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto2_install_s,1.0
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto1_disk_mb,420
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto2_disk_mb,209
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto1_runs,1.11.10
+53146609528,capabilities-pixi / GitHub ubuntu-latest,quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,capabilities-pixi / GitHub ubuntu-latest,pandoc_runs,pandoc 3.10
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_install_s,3.4
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_install_s,1.7
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_disk_mb,420
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_disk_mb,209
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_runs,1.11.10
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,"capabilities-pixi / Copilot cloud sandbox, small",pandoc_runs,pandoc 3.10
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto1_install_s,3.7
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto2_install_s,1.6
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto1_disk_mb,420
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto2_disk_mb,209
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto1_runs,1.11.10
+53146609528,"capabilities-pixi / Claude cloud, default network",quarto2_runs,q2 (quarto 2) 2.0.55
+53146609528,"capabilities-pixi / Claude cloud, default network",pandoc_runs,pandoc 3.10
+53148230113,capabilities / Cloudflare Container standard-2,quarto1_install_s,2.6
+53148230113,capabilities / Cloudflare Container standard-2,quarto2_install_s,1.5
+53148230113,capabilities / Cloudflare Container standard-2,quarto1_disk_mb,420
+53148230113,capabilities / Cloudflare Container standard-2,quarto2_disk_mb,209
+53148230113,capabilities / Cloudflare Container standard-2,quarto1_runs,1.11.10
+53148230113,capabilities / Cloudflare Container standard-2,quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / Cloudflare Container standard-2,pandoc_runs,pandoc 3.10
+53148230113,capabilities / GitHub ubuntu-latest,quarto1_install_s,1.7
+53148230113,capabilities / GitHub ubuntu-latest,quarto2_install_s,1.1
+53148230113,capabilities / GitHub ubuntu-latest,quarto1_disk_mb,420
+53148230113,capabilities / GitHub ubuntu-latest,quarto2_disk_mb,209
+53148230113,capabilities / GitHub ubuntu-latest,quarto1_runs,1.11.10
+53148230113,capabilities / GitHub ubuntu-latest,quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / GitHub ubuntu-latest,pandoc_runs,pandoc 3.10
+53148230113,capabilities / Copilot agent on Actions,quarto1_install_s,3.3
+53148230113,capabilities / Copilot agent on Actions,quarto2_install_s,1.8
+53148230113,capabilities / Copilot agent on Actions,quarto1_disk_mb,420
+53148230113,capabilities / Copilot agent on Actions,quarto2_disk_mb,209
+53148230113,capabilities / Copilot agent on Actions,quarto1_runs,1.11.10
+53148230113,capabilities / Copilot agent on Actions,quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / Copilot agent on Actions,pandoc_runs,pandoc 3.10
+53148230113,capabilities / AWS Lambda container (2 GB),quarto1_install_s,2.5
+53148230113,capabilities / AWS Lambda container (2 GB),quarto2_install_s,1.5
+53148230113,capabilities / AWS Lambda container (2 GB),quarto1_disk_mb,420
+53148230113,capabilities / AWS Lambda container (2 GB),quarto2_disk_mb,209
+53148230113,capabilities / AWS Lambda container (2 GB),quarto1_runs,1.11.10
+53148230113,capabilities / AWS Lambda container (2 GB),quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / AWS Lambda container (2 GB),pandoc_runs,pandoc 3.10
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto1_install_s,3.7
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto2_install_s,2.1
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto1_disk_mb,420
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto2_disk_mb,209
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto1_runs,1.11.10
+53148230113,"capabilities / Claude cloud, R hosts allowed",quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,"capabilities / Claude cloud, R hosts allowed",pandoc_runs,pandoc 3.10
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_install_s,4.6
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_install_s,2.2
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_disk_mb,420
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_disk_mb,209
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto1_runs,1.11.10
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / GitHub ubuntu-slim (1 CPU),pandoc_runs,pandoc 3.10
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto1_install_s,2.6
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto2_install_s,1.5
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto1_disk_mb,412
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto2_disk_mb,190
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto1_runs,1.11.10
+53148230113,capabilities / GitHub ubuntu-24.04-arm,quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities / GitHub ubuntu-24.04-arm,pandoc_runs,pandoc 3.10
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto1_install_s,1.9
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto2_install_s,1.2
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto1_disk_mb,420
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto2_disk_mb,209
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto1_runs,1.11.10
+53148230113,capabilities-pixi / GitHub ubuntu-latest,quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,capabilities-pixi / GitHub ubuntu-latest,pandoc_runs,pandoc 3.10
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto1_install_s,4.0
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto2_install_s,2.3
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto1_disk_mb,420
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto2_disk_mb,209
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto1_runs,1.11.10
+53148230113,"capabilities-pixi / Claude cloud, default network",quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,"capabilities-pixi / Claude cloud, default network",pandoc_runs,pandoc 3.10
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_install_s,2.8
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_install_s,1.6
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_disk_mb,420
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_disk_mb,209
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto1_runs,1.11.10
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",quarto2_runs,q2 (quarto 2) 2.0.55
+53148230113,"capabilities-pixi / Copilot cloud sandbox, small",pandoc_runs,pandoc 3.10

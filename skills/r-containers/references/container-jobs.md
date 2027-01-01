@@ -201,6 +201,7 @@ aws lambda create-function --function-name myfunction --region us-east-1 --packa
 ## Traps
 
 - A container keeps nothing. Store results before it exits.
+- Do not count on shared memory (mori, mizu): Lambda has none, one user reports the same for Cloudflare, and for Cloud Run we found no statement. Use workers of mirai or crew without it (`known-failures.md`).
 - Secrets go in the platform's secret store, not into the image or `.Renviron`.
 - The pipeline's `Dockerfile` copies the whole folder except what `.dockerignore` names (`_targets/`, `.env*`, ...). Add key files and private data there before you push the image.
 
