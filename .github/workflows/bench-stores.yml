@@ -152,8 +152,8 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: hist-project/_targets
-          key: hist-${{ github.run_id }}-${{ hashFiles('hist-project/**/*.R', 'hist-project/data/**') }}
-          restore-keys: hist-${{ github.run_id }}-
+          key: hist-${{ github.run_id }}-restore_keys-${{ hashFiles('hist-project/**/*.R', 'hist-project/data/**') }}
+          restore-keys: hist-${{ github.run_id }}-restore_keys-
       - if: matrix.way != 'restore_keys'
         uses: ./actions/targets-store/restore
         with:
