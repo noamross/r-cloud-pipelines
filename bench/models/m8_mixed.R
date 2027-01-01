@@ -51,6 +51,10 @@ for (task in names(MODELS)) {
   })
   gap <- function(v, which) max(abs(v - found[[1]])[which])
   out$max_gap_se <- vapply(found, gap, 0, which = 1:4)
+  # fixed effects that are clearly not zero, as a share of those of glmer(): below 1 means pulled towards zero
+  clear <- which(abs(found[[1]][1:4]) > 3)
+  out$ratio_low <- vapply(found, \(v) min(v[clear] / found[[1]][clear]), 0)
+  out$ratio_high <- vapply(found, \(v) max(v[clear] / found[[1]][clear]), 0)
   out$max_gap_sd <- vapply(found, \(v) gap(v, -(1:4)), 0)
   write_result(cbind(out, bench_env()), OUT)
 }
