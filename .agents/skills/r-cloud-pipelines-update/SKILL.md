@@ -65,6 +65,8 @@ It reads `tested-versions.csv` and lists NEWS items newer than the tested versio
 
 Then search the web for developments since the tested date that NEWS files miss: new packages or tools for fast R, `{targets}`/`crew` performance features, duckdb and Arrow R features, BLAS and OpenMP changes on each OS, and posts on the Posit, tidyverse, R Consortium, duckdb, data.table and rOpenSci blogs. Prefer primary sources (NEWS, release notes, docs, the author's post). Look up the packages in `bench/extra_packages.csv` that come from GitHub: one that has reached CRAN gets a new `ref` there, and its warnings in the references change.
 
+`Rscript known_faults.R` reproduces the faults in other packages that our pages work around (`docs/decisions.md`, "Bugs in other packages"). Where it says "repaired", take the workaround off the page, or say from which version on it is not needed.
+
 For each finding that matters:
 
 - Record it in `data/sources/facts_<topic>.csv` (claims) or `values_<topic>.csv` (numbers) with the exact URL, retrieval date and a short verbatim quote.
