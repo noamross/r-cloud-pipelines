@@ -1,6 +1,7 @@
 # Keeps the _targets/ folder in the Actions cache for the next run. See ../restore for an example.
 # Saves nothing if the pipeline did not run or had nothing to do, and fails if the folder did not arrive.
 # Says on the page of the run how many targets were built, which ones failed and which took longest.
+# After a cancelled step, or one over its time limit, the pipeline still runs. It is stopped first.
 # Runs started by pull_request_target, issue_comment or workflow_run may only read the default
 # branch's cache, so this action fails in them if there is something to save.
 name: Save a targets store
@@ -31,6 +32,8 @@ runs:
         NAME: ${{ inputs.name }}
       # targets writes meta/progress anew in every run. Its last column says what happened to each target.
       run: |
+        bash "$GITHUB_ACTION_PATH/stop.sh" "$STORE" "$RUNNER_TEMP/restored-$NAME" ||
+          echo "::warning::The pipeline may still be running. What it builds from now on is not saved."
         if [ ! -f "$STORE/meta/progress" ]; then
           echo "::warning::No $STORE/meta/progress, so nothing is saved. path must point to the store of the pipeline."
         fi

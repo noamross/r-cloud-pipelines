@@ -48,7 +48,7 @@ If the stored run is older than the latest package releases, ask the user before
 
 Starting and repairing runs:
 
-- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks.yml --ref <branch> -f force=true -f scripts=<topic>/<script>.R`. The results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. R-devel runs only with `-f devel=true`; it compiles every package, which adds an hour or more.
+- After a change to scripts or to the workflow, first run only the changed scripts on every platform: `gh workflow run benchmarks.yml --ref <branch> -f scripts=<topic>/<script>.R,<topic>/<other>.R`. One job per platform runs them all, and the results go to `runs/`, not to `latest/`. It also shows whether the jobs that store results and publish the site still work. Then start the full run. R-devel runs only with `-f devel=true`; it compiles every package, which adds an hour or more.
 - `gh run watch <id> --compact --exit-status` follows a run. A failed script stops neither the other jobs nor the storing of results; its log is in the artifact `bench-<label>-s<shard>` under `ci/logs/`.
 - A repair needs a commit and a new run: `gh run rerun --failed` repeats the old commit.
 - Stop a full run with `gh run cancel --force <id>`. Without `--force`, the job that stores results may still run and put unfinished results in the place of complete ones.

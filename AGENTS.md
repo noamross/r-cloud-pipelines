@@ -48,7 +48,7 @@ Topics in `bench/`:
 
 | Topics | What | Run by |
 |---|---|---|
-| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
+| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup`, `compiled`, `optimize`, `web`, `mcmc` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
 | `install`, `environments`, `packages`, `containers`, `wasm` | R on machines that start empty | `bench-cloud.yml` |
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
@@ -106,7 +106,7 @@ Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five wi
 - Actions and `setup.sh` files download fixed versions and compare checksums. A new version needs new ones, from the release page.
 - Do not run two workflows that save many cache entries at once: they share a quota of uploads per minute. The account runs at most 20 jobs at once.
 - Any change to the text of the store functions in `bench/stores/` makes every target that uses them out of date.
-- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review. Its base is always `main`: if it builds on another one, open it after that one is merged.
+- A pull request stays a draft while work on it goes on. As soon as it can be merged (reviewed, checks pass, final text), change it to ready for review. Its base is always `main`: if it builds on another one, open it after that one is merged. In an unattended session it may be open before, and its text then names the one to merge first.
 - Before every commit, run `Rscript bench/refresh_outputs.R` and `tests/run_all.R`; the first searches `skills/` for the patterns in `.private-names` (ignored by git), if present.
 
 ## Standing approvals
@@ -119,6 +119,7 @@ Rscript .agents/shared/scripts/site-layout.R     # what does not fit, at five wi
 - 2026-12-25: install R packages as needed for the merge, `tarchive` and `crew.gha`.
 - 2026-12-25: one pre-release `store-test` in `tarchive`, made for a test and deleted afterwards. After the merge, rename the maintainer's local folder to `r-cloud-pipelines`.
 - 2026-12-27, once each (done): the tags and releases 0.9.0 here, 0.1.0 of `tarchive` and 0.1.0 of `crew.gha`.
+- 2027-01-01: push feature branches with the token of `gh` over HTTPS, here, in `tarchive` and in `crew.gha`, and file issues for questions and ideas. Once: the merge of pull request 21 (done).
 
 ## Package notes
 

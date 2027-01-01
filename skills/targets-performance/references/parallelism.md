@@ -84,18 +84,19 @@ With mirai, which crew already installs:
 # R/simulate_all.R
 simulate_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_INNER", "1"))) {
   chunks <- split(ids, ceiling(seq_along(ids) / 50))  # 50 elements each, whatever the number of workers
-  run_chunk <- function(chunk, f, lookup) vapply(chunk, f, 0, lookup = lookup, USE.NAMES = FALSE)
+  run_chunk <- function(chunk) vapply(chunk, f, 0, lookup = lookup, USE.NAMES = FALSE)
   environment(run_chunk) <- globalenv()  # do not send this function's own variables with every task
   mirai::daemons(max(1L, n_workers), seed = targets::tar_seed_get(), .compute = "inner")
   on.exit(mirai::daemons(0, .compute = "inner"))
-  res <- mirai::mirai_map(chunks, run_chunk, .args = list(f = simulate_one, lookup = lookup), .compute = "inner")
+  res <- mirai::mirai_map(chunks, run_chunk, f = simulate_one, lookup = lookup, .compute = "inner")
   unlist(res[mirai::.stop], use.names = FALSE)  # .stop: an error in one chunk fails the target
 }
 ```
 
 - **Random numbers: hand the seed on and fix the number of chunks.** {targets} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task[^7], so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave 4 different results without a seed, 2 with a seed and one chunk per worker, and 1 with a seed and always 4 chunks. Source: benchmark results `repeatable/runs.csv` (Darwin arm64, 12 cores, R 4.6.1; run 2026-12-22).
 - `.compute = "inner"` keeps the pool apart from the crew workers. The function above gave identical results with 1, 2 and 4 inner workers, also on a crew worker.
-- Pass every function and object that a chunk needs through `.args`. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
+- Pass every function and object that a chunk needs by name in `...`, as above. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
+- Do not pass large objects in `.args`. They become part of the call, and when a worker fails, mirai turns every call of the stack into text[^8]: the error arrived after 1.5 s for 200,000 numbers and 5.3 s for 400,000, against 3 ms with the object passed by name. It looks like a hang. Source: benchmark results `mcmc/chains_errors.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
 
 With mizu:
 
@@ -112,10 +113,10 @@ score_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_INNE
 Rules that differ from crew and mirai:
 
 - Random numbers: `mizu_map(.seed = targets::tar_seed_get())` gives every element its own stream, so the number of chunks and workers does not change the result.
-- A task sees only what is passed by name (`lookup = lookup` above); there is no detection of globals[^8]. Workers attach only base packages and mizu: write `pkg::fn()` inside the mapped function. A helper the mapped function calls must be an argument or be defined inside it.
-- Always stop the pool (`on.exit()`); otherwise its workers outlive the target[^9].
-- `.template` (like `vapply()`'s `FUN.VALUE`) writes results straight into shared memory[^10].
-- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^11].
+- A task sees only what is passed by name (`lookup = lookup` above); there is no detection of globals[^9]. Workers attach only base packages and mizu: write `pkg::fn()` inside the mapped function. A helper the mapped function calls must be an argument or be defined inside it.
+- Always stop the pool (`on.exit()`); otherwise its workers outlive the target[^10].
+- `.template` (like `vapply()`'s `FUN.VALUE`) writes results straight into shared memory[^11].
+- Linux containers need a larger `/dev/shm` (`docker run --shm-size=4g`) and kernel 5.3 or later[^12]. Some platforms have none (`shared-inputs.md`).
 - mizu is a new dependency with an unstable API: ask before installing it, pin its version, and keep the serial fallback shown above. Where a new dependency is not wanted, chunked `mirai_map` (several chunks per worker when element costs are uneven, a fixed number of chunks with random numbers) plus `mori::share()` for big inputs gets most of the gain.
 
 ## Oversubscription
@@ -165,7 +166,7 @@ So:
 ## Traps
 
 - **The main process loads the inputs of branches.** With the default `retrieval = "auto"`, a pattern that maps over an ordinary target gets all its inputs from the main process. A big table that the branches use but do not map over is read once per branch, one after the other, and sent to a worker, so more workers change little. Set `retrieval = "worker"` on the pattern, or let each branch read its part from a file (`shared-inputs.md`). `tar_dag.R` names such patterns. A pattern that maps over the big table itself is the opposite case: keep the default there (`branching.md`).
-- **Nested parallel frameworks.** `mirai::daemons(n)` cannot be called from inside a mirai daemon[^12]. On a crew worker it does start, and so do a mizu pool, `purrr::in_parallel()` and `furrr`: each worker then has a pool of its own, and processes multiply (see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
+- **Nested parallel frameworks.** `mirai::daemons(n)` cannot be called from inside a mirai daemon[^13]. On a crew worker it does start, and so do a mizu pool, `purrr::in_parallel()` and `furrr`: each worker then has a pool of its own, and processes multiply (see "A parallel map inside one target"). Pick one level, or budget crew workers × inner workers.
 - **Forking after OpenMP.** With the OpenMP build of OpenBLAS, `parallel::mclapply()` children hung when they called BLAS after the parent had used BLAS or data.table threads. crew, mirai and callr start fresh processes and are not affected.
 - **Detached workers escape monitoring.** mirai daemons are not children of the process that started them; crew's local workers are children of the {targets} process. Measure the memory of a pipeline by the available memory of the system or by summing all R processes (`memory.md`), not by the session's own RSS.
 - **`detectCores()` lies in containers** (reports host CPUs). Read the cgroup quota; `machine_profile.R` prints it, and `parallelly::availableCores()` respects it.
@@ -186,12 +187,14 @@ So:
 
 [^7]: Source: <https://mirai.r-lib.org/reference/daemons.html> (retrieved 2026-12-22; An integer value instead initializes a stream per mirai, allowing reproducible results independent of which daemon evaluates it.).
 
-[^8]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Nothing from your session is visible and there is no automatic globals detection: what crosses is exactly what you name).
+[^8]: Source: <https://github.com/r-lib/mirai/blob/main/R/mirai.R> (retrieved 2027-01-01; idx \<- which(as.logical(lapply(sc, `==`, eval_call)))).
 
-[^9]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Stop every pool you create: in a function with `on.exit(mizu_pool_stop(p))`).
+[^9]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Nothing from your session is visible and there is no automatic globals detection: what crosses is exactly what you name).
 
-[^10]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; results are written straight into a shared output area).
+[^10]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; Stop every pool you create: in a function with `on.exit(mizu_pool_stop(p))`).
 
-[^11]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/vignettes/operations.qmd> (retrieved 2026-12-20; mizu requires Linux kernel 5.3 or later. ... Container runtimes set it to 64 MB by default. Use `docker run --shm-size=4g`).
+[^11]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/inst/skills/r-mizu/SKILL.md> (retrieved 2026-12-20; results are written straight into a shared output area).
 
-[^12]: Source: <https://mirai.r-lib.org/articles/v01-reference.html> (retrieved 2026-11-03; via web search summary; purrr in_parallel docs https://purrr.tidyverse.org/reference/in_parallel.html).
+[^12]: Source: <https://github.com/shikokuchuo/mizu/blob/b7d1330ec32faad22b15bdf77cf025c6a76b865a/vignettes/operations.qmd> (retrieved 2026-12-20; mizu requires Linux kernel 5.3 or later. ... Container runtimes set it to 64 MB by default. Use `docker run --shm-size=4g`).
+
+[^13]: Source: <https://mirai.r-lib.org/articles/v01-reference.html> (retrieved 2026-11-03; via web search summary; purrr in_parallel docs https://purrr.tidyverse.org/reference/in_parallel.html).
