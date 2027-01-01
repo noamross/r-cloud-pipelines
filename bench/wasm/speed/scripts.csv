@@ -1,0 +1,47 @@
+script,args,not_run
+fastfns/b1_grouped.R,1e5 1e7,
+fastfns/b2_matrix.R,,
+fastfns/b3_sortuniq.R,1e3 1e5,
+fastfns/b4_join_ifelse.R,,
+vectorize/b1_rbind.R,,
+vectorize/b2_groups.R,,
+vectorize/b3_elementwise.R,,
+vectorize/b4_pairs.R,,
+vectorize/b5_text.R,,
+vectorize/b6_text_tricks.R,1e4,
+vectorize/b6b_text_tricks.R,,
+vectorize/b7_join_cbind.R,,
+vectorize/b8_sequential.R,,
+storage/s1_ab.R,a,
+storage/s1_ab.R,b,
+storage/s1_cde.R,,
+storage/s2_partial.R,,
+storage/s8_plots.R,,
+textfiles/t1_text.R,,
+blas/blas.R,,
+models/m1_linear.R,,
+models/m2_glm.R,,
+models/m3_penalized.R,long,
+models/m3_penalized.R,square,
+models/m3_penalized.R,wide,
+models/m3_penalized.R,sparse,
+models/m4_repeated.R,,
+models/m5_weights.R,,
+storage/s6_models.R,,"needs qs2, which is not in webR's repository"
+fastfns/b6_threads.R,,needs threads or a second process
+fastfns/b6_envworkers.R,,needs threads or a second process
+vectorize/b1b_rbind_threads.R,,needs threads or a second process
+vectorize/b4b_threads.R,,needs threads or a second process
+storage/s1_threads.R,,needs threads or a second process
+startup/pkg_load_time.R,,needs threads or a second process
+startup/oversubscribe.R,,needs threads or a second process
+startup/multi_download_test.R,,needs the network
+remote,,needs the network
+targets_mech,,"measures {targets} with workers and stores, not single functions"
+repeatable,,"measures no time"
+fastfns/b6_identity.R,,"measures no time"
+storage/s3_fidelity.R,,"measures no time"
+storage/s5_targets.R,,"measures {targets} with workers and stores, not single functions"
+storage/s7_types.R,,"measures no time"
+models/m6_accuracy.R,,"measures no time"
+models/m7_counts.R,,"measures no time"
