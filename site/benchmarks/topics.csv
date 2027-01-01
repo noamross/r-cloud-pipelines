@@ -7,3 +7,7 @@ remote,Query order,"The same query written in different orders, such as filterin
 blas,Linear algebra (BLAS),"Matrix operations under the BLAS library that each runner's R is linked to. Each platform has one BLAS, so the comparison is between platforms."
 models,Model fitting,"Linear, logistic and penalized (lasso) models by the size and shape of the data, fitting on collapsed rows with weights, and many fits that share work."
 textfiles,Text files,"Reading and writing CSV files, whole or some columns, and turning text into dates."
+mcmc,MCMC,"Chains of mgcv::gam.mh() in parallel and in a pipeline, with the model and model matrix in shared memory, and the same Stan models with rstan, cmdstanr and stanli."
+web,Web requests,"Many small requests and a few large files from a server on the same computer, what a pipeline notices when data change, and what happens when requests fail."
+optimize,Optimizers,"Fitting a smooth likelihood with optimizers and hand-written loops, many nonlinear least-squares curves, linear, integer and quadratic solvers, raking, and problems with several optima."
+compiled,Compiled code,"Loops that need the step before: R, the best plain R, Rcpp, cpp11 and quickr, the time to compile, and what compiled functions do with shared memory and in pipelines."

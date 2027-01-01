@@ -1,0 +1,6 @@
+"topic","task","n","method","median_s","n_itr","identical_to_ref","max_diff","notes","packages","ratio_to_fastest","machine","cores","r_version","run_date"
+"models","logistic, 300,000 rows x 20 columns",3e+05,"glm()",6.758777083,1,TRUE,0,"BLAS built in","fastglm 0.1.2; speedglm 0.3.5; fixest 0.14.2; parglm 0.2.0",5.2458200666005,"webr-node",1,"4.6.0","2027-01-01"
+"models","logistic, 300,000 rows x 20 columns",3e+05,"glm.fit()",1.359537792,5,TRUE,0,"BLAS built in","fastglm 0.1.2; speedglm 0.3.5; fixest 0.14.2; parglm 0.2.0",1.05520429849858,"webr-node",1,"4.6.0","2027-01-01"
+"models","logistic, 300,000 rows x 20 columns",3e+05,"fastglm::fastglm(method = 2)",1.916535875,5,TRUE,3.19189119579733e-14,"BLAS built in","fastglm 0.1.2; speedglm 0.3.5; fixest 0.14.2; parglm 0.2.0",1.48751796781737,"webr-node",1,"4.6.0","2027-01-01"
+"models","logistic, 300,000 rows x 20 columns",3e+05,"speedglm::speedglm.wfit()",1.288411916,5,TRUE,2.51465515077598e-14,"BLAS built in","fastglm 0.1.2; speedglm 0.3.5; fixest 0.14.2; parglm 0.2.0",1,"webr-node",1,"4.6.0","2027-01-01"
+"models","logistic, 300,000 rows x 20 columns",3e+05,"fixest::feglm.fit()",53.422094167,1,TRUE,2.52575738102223e-14,"BLAS built in","fastglm 0.1.2; speedglm 0.3.5; fixest 0.14.2; parglm 0.2.0",41.4635207138211,"webr-node",1,"4.6.0","2027-01-01"

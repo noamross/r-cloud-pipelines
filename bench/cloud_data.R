@@ -109,7 +109,7 @@ run_source <- function(data, file) {
 # of `data` (tables of pipeline runs, checks); else from the first line of the saved log of each run.
 measured <- function(data, file) {
   stopifnot(nrow(data) > 0)
-  column <- intersect(c("started_at", "created_at", "date", "start", "asked_at"), names(data))
+  column <- intersect(c("started_at", "created_at", "date", "start", "asked_at", "run_date"), names(data))
   dates <- if ("run_id" %in% names(data) && all(data$run_id %in% runs$run_id)) {
     runs$started[runs$run_id %in% data$run_id]
   } else if (length(column)) {
@@ -326,3 +326,32 @@ stopifnot(!anyNA(task_cost$usd))
 # Ways to keep the store of a pipeline between runs, and to move results
 store_keep <- result("keep") |> mutate(total = restore_s + pipeline_s + save_s)
 store_transfers <- result("store")
+
+# The same project over 14 runs: what each way to keep results built, and where its results were wrong
+history <- result("history")
+history_need <- result("history_need")
+history_prune <- result("history_prune")
+# The first steps on GitHub itself. The pages say that the imitation gave the same numbers.
+history_github <- result("history_github")
+with(
+  inner_join(history_github, history, by = c("way", "step"), suffix = c("_github", "_imitated")),
+  stopifnot(length(way) == nrow(history_github), built_github == built_imitated, wrong_github == wrong_imitated)
+)
+# The processors on which a kept result had other last digits than a new one
+other_digits_on <- unique(filter(history_github, other_digits > 0)$processor)
+# The value of `column` for one way at one step
+at_step <- \(way, step, column = "built") value(history, column, .data$way == .env$way, .data$step == .env$step)
+# One row per step and one column per way of `ways` (names: ways, values: column titles). A cell is the number
+# of targets built, and how many results were wrong. "Needed" counts what has to be built by somebody who
+# remembers every result made before / only the newest one of each target.
+history_table <- function(ways) {
+  history |>
+    filter(way %in% names(ways)) |>
+    mutate(cell = paste0(built, if_else(wrong > 0, paste0(", ", wrong, " wrong"), ""))) |>
+    select(step, change, way, cell) |>
+    pivot_wider(names_from = way, values_from = cell) |>
+    left_join(transmute(history_need, step, needed = paste(ever, "/", newest)), by = "step") |>
+    arrange(step) |>
+    select(`What changed` = change, Needed = needed, all_of(set_names(names(ways), ways))) |>
+    mutate(`What changed` = paste0(history_need$step, ". ", `What changed`))
+}

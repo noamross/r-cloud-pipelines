@@ -25,6 +25,8 @@ mzx <- function(t, slow, fast) x(mzv(t, slow) / mzv(t, fast))
 rn <- "repeatable/results/runs.csv"
 rng <- function(m) v1(rn, task = "random numbers in a parallel map, 2 and 4 workers", method = m, col = "distinct")
 stopifnot(all(mzd$identical_to_ref, na.rm = TRUE))  # the text says every parallel result was identical
+err <- function(size, method = "mirai::mirai_map(.args = )") secs(pick(csv("mcmc/results/chains_errors.csv"), method = method, n = size, col = "seconds"))
+stopifnot(pick(csv("mcmc/results/chains_errors.csv"), method = "mirai::mirai_map(.args = )", n = 4e5, col = "seconds") > 2 * pick(csv("mcmc/results/chains_errors.csv"), method = "mirai::mirai_map(.args = )", n = 2e5, col = "seconds"))
 ```
 
 **When this matters.** The build is slow and the machine has idle cores, or a parallel build is slower or uses more memory than expected. Parallel R work happens at three levels: **pipeline workers** (crew runs independent targets at once), **branches** (dynamic or static branches give workers more independent pieces), and **threads or a process pool inside a target** (threads in data.table, collapse, BLAS, duckdb, arrow, qs2, Stan; a pool of R processes for an R-level loop). Speed comes from using the right level, and from never stacking them so that workers × threads exceeds the cores.
@@ -118,18 +120,19 @@ With mirai, which crew already installs:
 # R/simulate_all.R
 simulate_all <- function(ids, lookup, n_workers = as.integer(Sys.getenv("NPROC_INNER", "1"))) {
   chunks <- split(ids, ceiling(seq_along(ids) / 50))  # 50 elements each, whatever the number of workers
-  run_chunk <- function(chunk, f, lookup) vapply(chunk, f, 0, lookup = lookup, USE.NAMES = FALSE)
+  run_chunk <- function(chunk) vapply(chunk, f, 0, lookup = lookup, USE.NAMES = FALSE)
   environment(run_chunk) <- globalenv()  # do not send this function's own variables with every task
   mirai::daemons(max(1L, n_workers), seed = targets::tar_seed_get(), .compute = "inner")
   on.exit(mirai::daemons(0, .compute = "inner"))
-  res <- mirai::mirai_map(chunks, run_chunk, .args = list(f = simulate_one, lookup = lookup), .compute = "inner")
+  res <- mirai::mirai_map(chunks, run_chunk, f = simulate_one, lookup = lookup, .compute = "inner")
   unlist(res[mirai::.stop], use.names = FALSE)  # .stop: an error in one chunk fails the target
 }
 ```
 
 - **Random numbers: hand the seed on and fix the number of chunks.** \{targets\} gives each target its own seed, but processes that you start inside a target do not know it. mirai starts one stream of random numbers per task`r ffn("mirai_seed_per_task")`, so the result depends on how the work is cut up. Four runs with 2 and 4 workers gave `r rng("no seed")` different results without a seed, `r rng("seed, one chunk per worker")` with a seed and one chunk per worker, and `r rng("seed, always 4 chunks")` with a seed and always 4 chunks. `r src_line(rn)`
 - `.compute = "inner"` keeps the pool apart from the crew workers. The function above gave identical results with 1, 2 and 4 inner workers, also on a crew worker.
-- Pass every function and object that a chunk needs through `.args`. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
+- Pass every function and object that a chunk needs by name in `...`, as above. Large inputs travel with each chunk: wrap them in `mori::share()` first (`shared-inputs.md`).
+- Do not pass large objects in `.args`. They become part of the call, and when a worker fails, mirai turns every call of the stack into text`r ffn("mc_mirai_error_stack")`: the error arrived after `r err(2e5)` for 200,000 numbers and `r err(4e5)` for 400,000, against `r err(2e5, "mirai::mirai_map(), object passed by name")` with the object passed by name. It looks like a hang. `r src_line("mcmc/results/chains_errors.csv")`
 
 With mizu:
 

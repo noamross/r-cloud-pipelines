@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
       scripts:
-        description: "Comma-separated suite scripts to run (test runs; stored under runs/ only, not latest/)"
+        description: "Comma-separated suite scripts to run, also if no versions changed (one job per platform; stored under runs/ only, not latest/)"
         type: string
         default: ""
 
@@ -93,7 +93,8 @@ jobs:
         working-directory: bench
         env:
           GITHUB_PAT: ${{ github.token }}
-        run: Rscript install_extra.R
+          SCRIPTS: ${{ inputs.scripts }}
+        run: Rscript install_extra.R ${SCRIPTS:+"scripts=$SCRIPTS"}
       - name: Versions now
         working-directory: bench
         run: Rscript write_tested_versions.R out=ci/versions-now.csv
@@ -112,7 +113,7 @@ jobs:
 
   bench:
     needs: check-updates
-    if: needs.check-updates.outputs.changed == 'true' || inputs.force
+    if: needs.check-updates.outputs.changed == 'true' || inputs.force || inputs.scripts != ''
     runs-on: ${{ matrix.os }}
     # Empty image (non-container rows) runs on the host. Docker's default
     # 64 MB /dev/shm is too small for mori.
@@ -124,12 +125,15 @@ jobs:
       fail-fast: false
       matrix:
         label: ${{ fromJSON(format('[{0} "linux-x64", "linux-arm64", "macos-arm64", "macos-arm64-accelerate", "macos-x64", "windows-x64", "rocker-x64-openblas", "rocker-x64-reference"]', inputs.devel && '"linux-x64-devel",' || '')) }}
-        # Shards split whole topics: scripts in one topic share result CSVs.
-        shard:
-          - { id: 1, topics: targets_mech }
-          - { id: 2, topics: "vectorize,remote,blas" }
-          - { id: 3, topics: "fastfns,storage,startup" }
-          - { id: 4, topics: "models,textfiles,repeatable,tests" }
+        # Shards split whole topics: scripts in one topic share result CSVs. With the input scripts, one job per
+        # platform runs them all.
+        shard: >-
+          ${{ fromJSON(inputs.scripts != '' && '[{"id": 0, "topics": ""}]' || '[
+          {"id": 1, "topics": "targets_mech"},
+          {"id": 2, "topics": "vectorize,remote,blas"},
+          {"id": 3, "topics": "fastfns,storage,startup"},
+          {"id": 4, "topics": "models,textfiles,repeatable,tests"},
+          {"id": 5, "topics": "compiled,mcmc,optimize,web"}]') }}
         include:
           - { label: linux-x64, os: ubuntu-24.04, r: release, blas: default }
           # Without devel this repeats the row above. A label that is not in the list would start a job without a shard.
@@ -171,8 +175,9 @@ jobs:
           GITHUB_PAT: ${{ github.token }}
           # fastglm needs up to 5 GB per compiler process; four of them exhaust a 16 GB runner, which then dies
           MAKEFLAGS: "-j2"
+          SCRIPTS: ${{ inputs.scripts }}
           TOPICS: ${{ matrix.shard.topics }}
-        run: Rscript install_extra.R "topics=$TOPICS"
+        run: Rscript install_extra.R "topics=$TOPICS" ${SCRIPTS:+"scripts=$SCRIPTS"}
       - name: Switch BLAS (macOS Accelerate)
         if: matrix.blas == 'accelerate'
         run: |
@@ -207,7 +212,7 @@ jobs:
         env:
           SCRIPTS: ${{ inputs.scripts }}
           TOPICS: ${{ matrix.shard.topics }}
-        run: Rscript run_suite.R ci=TRUE timeout_min=30 "topics=$TOPICS" ${SCRIPTS:+scripts=$SCRIPTS}
+        run: Rscript run_suite.R ci=TRUE timeout_min=30 "topics=$TOPICS" ${SCRIPTS:+"scripts=$SCRIPTS"}
       - uses: actions/upload-artifact@v7
         # Not when setup failed before the clear step: the committed results
         # would be stored under this runner's label.

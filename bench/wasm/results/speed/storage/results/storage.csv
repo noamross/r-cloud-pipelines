@@ -1,0 +1,70 @@
+"topic","task","n","method","median_s","ratio_to_fastest","mem_alloc_mb","n_itr","identical_to_ref","notes","packages","machine","cores","r_version","run_date","file_mb","equal_ignoring_attrs"
+"storage","a_numdf_write",1e+06,"rds_gzip",3.474451208,21.1624080942747,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",40.77,TRUE
+"storage","a_numdf_write",1e+06,"rds_none",0.164180333000004,1,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",53.41,TRUE
+"storage","a_numdf_write",1e+06,"np_snappy",0.637506250000001,3.88296355812595,NA,5,FALSE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",48.79,TRUE
+"storage","a_numdf_write",1e+06,"np_zstd",0.624436000000003,3.803354449281,NA,5,FALSE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",50.92,TRUE
+"storage","a_numdf_write",1e+06,"duck_zstd",2.12924454100001,12.9689378873409,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",42.51,TRUE
+"storage","a_numdf_write",1e+06,"duck_zstd_1t",2.08847520800001,12.7206174444776,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",42.51,TRUE
+"storage","a_numdf_read",1e+06,"rds_gzip",0.296226791000009,10.4379173974523,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",40.77,TRUE
+"storage","a_numdf_read",1e+06,"rds_none",0.0939603329999841,3.31080855711972,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",53.41,TRUE
+"storage","a_numdf_read",1e+06,"np_snappy",0.0993430409999974,3.50047493161973,NA,5,FALSE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",48.79,TRUE
+"storage","a_numdf_read",1e+06,"np_zstd",0.0283798749999988,1,NA,15,FALSE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",50.92,TRUE
+"storage","a_numdf_read",1e+06,"duck_zstd",0.492019499999998,17.3369156840902,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",42.51,TRUE
+"storage","a_numdf_read",1e+06,"duck_zstd_1t",0.488513707999999,17.2133847664945,NA,5,TRUE,"1e6 x 10 dbl/int data.frame","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",42.51,TRUE
+"storage","a_numdf_write",1e+06,"qs2_t1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_numdf_write",1e+06,"qs2_t1_l1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_numdf_write",1e+06,"qd_t1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_numdf_write",1e+06,"arrow_snappy",NA,NA,NA,0,NA,"FAILED: there is no package called ‘arrow’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_numdf_write",1e+06,"arrow_zstd",NA,NA,NA,0,NA,"FAILED: there is no package called ‘arrow’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_numdf_write",1e+06,"arrow_zstd_1t",NA,NA,NA,0,NA,"FAILED: there is no package called ‘arrow’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","c_listdf_write",1e+05,"rds_gzip",1.43191491599998,3.69243144689114,NA,5,TRUE,"list of 1e5 data.frames (10x3)","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",11.29,TRUE
+"storage","c_listdf_write",1e+05,"rds_none",0.387797291999988,1,NA,5,TRUE,"list of 1e5 data.frames (10x3)","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",33.09,TRUE
+"storage","c_listdf_read",1e+05,"rds_gzip",0.570090625000006,1.80221407710899,NA,5,TRUE,"list of 1e5 data.frames (10x3)","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",11.29,TRUE
+"storage","c_listdf_read",1e+05,"rds_none",0.316327917000024,1,NA,5,TRUE,"list of 1e5 data.frames (10x3)","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",33.09,TRUE
+"storage","c_listdf_write",1e+05,"qs2_t1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","c_listdf_write",1e+05,"qs2_t1_l1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","c_listdf_write",1e+05,"qd_t1",NA,NA,NA,0,NA,"FAILED: there is no package called ‘qs2’","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_cols",2500000,"np_full_then_subset",0.229890833000013,3.61974142411285,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_cols",2500000,"np_col_select",0.0635102914999948,1,NA,10,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_cols",2500000,"duck_select",0.207908707999991,3.27362232308457,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_cols",2500000,"duck_select_1t",0.204388916999989,3.21820152565361,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_unsorted",2500000,"duck_where",0.590760333000006,2.0022213507464,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_unsorted",2500000,"duck_where_1t",0.599370499999992,2.0314031682075,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_unsorted",2500000,"np_full_then_filter",0.29505245899999,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_sorted",2500000,"duck_where",0.111634041000016,1.0232041055517,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_sorted",2500000,"duck_where_1t",0.109102417000003,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg10000_sorted",2500000,"np_full_then_filter",0.305910000000011,2.80387922111757,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_unsorted",2500000,"duck_where",0.46969374999999,1.95214946590008,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_unsorted",2500000,"duck_where_1t",0.482310208999991,2.0045862158002,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_unsorted",2500000,"np_full_then_filter",0.240603374999992,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_sorted",2500000,"duck_where",0.0495295830000089,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_sorted",2500000,"duck_where_1t",0.050567375,1.02095297269091,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg122880_sorted",2500000,"np_full_then_filter",0.240760332999997,4.86094003658287,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_unsorted",2500000,"duck_where",0.445801416999998,1.69435751134672,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_unsorted",2500000,"duck_where_1t",0.452212083000006,1.71872253055851,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_unsorted",2500000,"np_full_then_filter",0.263109416999995,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_sorted",2500000,"duck_where",0.139400207999984,1.00761250108689,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_sorted",2500000,"duck_where_1t",0.138347041000003,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","a_partial_filter_rg1000000_sorted",2500000,"np_full_then_filter",0.243538624999999,1.76034574530578,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_cols",150000,"np_full_then_subset",0.191631541999996,107.058305337949,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_cols",150000,"np_col_select",0.00178997361666688,1,NA,300,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_cols",150000,"duck_select",0.0406740835000008,22.72328660114,NA,10,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_cols",150000,"duck_select_1t",0.0446287500000082,24.9326300591578,NA,10,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_unsorted",150000,"duck_where",0.291725250000013,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_unsorted",150000,"duck_where_1t",0.791731417000008,2.71396259665549,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_unsorted",150000,"np_full_then_filter",0.984910749999997,3.37615873154605,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_sorted",150000,"duck_where",0.0497866670000064,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_sorted",150000,"duck_where_1t",0.0576850420000028,1.15864438163726,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg10000_sorted",150000,"np_full_then_filter",0.619708250000002,12.4472732830242,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_unsorted",150000,"duck_where",0.127987542,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_unsorted",150000,"duck_where_1t",0.129270374999976,1.01002310834266,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_unsorted",150000,"np_full_then_filter",0.197416457999992,1.5424662034684,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_sorted",150000,"duck_where",0.0603813749999915,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_sorted",150000,"duck_where_1t",0.0614140000000134,1.01710171389807,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg122880_sorted",150000,"np_full_then_filter",0.194132959000001,3.21511325305242,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_unsorted",150000,"duck_where",0.223888500000015,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_unsorted",150000,"duck_where_1t",0.284199708000017,1.26938055326646,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_unsorted",150000,"np_full_then_filter",0.266284499999983,1.18936211551717,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_sorted",150000,"duck_where",0.195463040999982,1.35872405409033,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_sorted",150000,"duck_where_1t",0.143857790999988,1,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA
+"storage","b_partial_filter_rg1000000_sorted",150000,"np_full_then_filter",0.258746708999979,1.79862840379636,NA,5,TRUE,"","nanoparquet 0.5.2; duckdb 1.5.6; bench 1.1.4","webr-node",1,"4.6.0","2027-01-01",NA,NA

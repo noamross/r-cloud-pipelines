@@ -48,8 +48,8 @@ Topics in `bench/`:
 
 | Topics | What | Run by |
 |---|---|---|
-| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
-| `install`, `environments`, `packages`, `containers`, `wasm` | R on machines that start empty | `bench-cloud.yml` |
+| `fastfns`, `vectorize`, `storage`, `targets_mech`, `remote`, `blas`, `models`, `textfiles`, `repeatable`, `startup`, `compiled`, `optimize`, `web`, `mcmc` | speed of R code and pipelines | `bench/run_suite.R` from `bench/suite.csv`, here and in `benchmarks.yml` |
+| `install`, `environments`, `packages`, `containers`, `wasm` | R on machines that start empty; `wasm/speed/` runs the scripts of the first row in webR | `bench-cloud.yml` |
 | `runners`, `stores` | one pipeline on several GitHub runners; keeping results between runs | `bench-runners-*.yml`, `bench-stores.yml` |
 | `logs` | saved lines of the logs of `bench-*.yml`, and the script that makes tables of them | `save_runs.sh`, `collect.R` |
 

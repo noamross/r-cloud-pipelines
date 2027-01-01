@@ -9,9 +9,10 @@ floor_r <- function(x) { y <- numeric(length(x)); s <- 0; for (i in seq_along(x)
 smooth_r <- function(x, a) { y <- numeric(length(x)); s <- x[1]; for (i in seq_along(x)) { s <- a * x[i] + (1 - a) * s; y[i] <- s }; y }
 src_floor <- "NumericVector floor_c(NumericVector x) { int n = x.size(); NumericVector y(n); double s = 0; for (int i = 0; i < n; i++) { s = std::max(s + x[i], 0.0); y[i] = s; } return y; }"
 src_smooth <- "NumericVector smooth_c(NumericVector x, double a) { int n = x.size(); NumericVector y(n); double s = x[0]; for (int i = 0; i < n; i++) { s = a * x[i] + (1 - a) * s; y[i] = s; } return y; }"
+wd <- getwd() # a failed compile can leave R in its temporary folder
 compiled <- requireNamespace("Rcpp", quietly = TRUE) && tryCatch({
   t <- system.time({ Rcpp::cppFunction(src_floor); Rcpp::cppFunction(src_smooth) })[["elapsed"]]
-  message(sprintf("compiling two functions took %.1f s", t)); TRUE }, error = function(e) { message("no compiler: ", conditionMessage(e)); FALSE })
+  message(sprintf("compiling two functions took %.1f s", t)); TRUE }, error = function(e) { message("no compiler: ", conditionMessage(e)); FALSE }, finally = setwd(wd))
 note <- if (compiled) sprintf("compiling two functions once took %.1f s", t) else ""
 run <- function(task, methods) { message(task); time_methods("vectorize", task, n, methods, OUT, "Rcpp", tolerance = 1e-9, notes = note) }
 run("running total that never drops below zero", c(list(

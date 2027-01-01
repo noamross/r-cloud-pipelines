@@ -18,7 +18,53 @@ rc <- unique(csv("fastfns/results/b4_join_rowcount.csv"))  # file holds each run
 id_res <- function(id) idn$result[idn$id == id]
 ```
 
+```{r}
+#| include: false
+swaps <- list(
+  list(what = "grouped sum, 10 groups (`rowsum`)", use = "`collapse::fsum(x, g)`", path = g, task = "grouped_sum_int_few", n = 1e7, slow = "base_rowsum", fast = "collapse", trap = "na.rm = TRUE default"),
+  list(what = "same, grouping reused", use = "`g <- GRP(key); fsum(x, g)`", path = g, task = "grouped_sum_int_few", n = 1e7, slow = "base_rowsum", fast = "collapse_GRP", trap = "build GRP once, reuse across stats"),
+  list(what = "grouped sum, 1e6 groups (dplyr)", use = "`fsum(x, GRP(key))`", path = g, task = "grouped_sum_int_many", n = 1e7, slow = "dplyr", fast = "collapse_GRP", trap = "groups sorted, not appearance order"),
+  list(what = "grouped mean, 1e6 groups (`tapply`)", use = "`collapse::fmean(x, g)`", path = g, task = "grouped_mean_int_many", n = 1e7, slow = "base_tapply", fast = "collapse", trap = "last-bit differences: use all.equal"),
+  list(what = "grouped median, 1e6 groups (dplyr)", use = "`collapse::fmedian(x, g)`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "collapse", trap = ""),
+  list(what = "same (dplyr)", use = "data.table GForce (its built-in C grouped stats) `DT[, median(x), by = g]`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "DT", trap = "GForce only for a bare call in j"),
+  list(what = "grouped 90% quantile, chr key (`tapply`)", use = "`fnth(x, 0.9, GRP(key))`", path = g, task = "grouped_quantile90_chr_few", n = 1e7, slow = "base_tapply", fast = "collapse_fnth_GRP", trap = "not bit-identical"),
+  list(what = "`apply(m, 2, var)`", use = "`Rfast::colVars(m)`", path = m, task = "matrix_colVar", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "matrix only; drops column names"),
+  list(what = "`apply(m, 1, median)`", use = "`Rfast::rowMedians(m)`", path = m, task = "matrix_rowMedian", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "not identical; all.equal"),
+  list(what = "`colSums(m)`", use = "`collapse::fsum(m)`", path = m, task = "matrix_colSums", n = 1e7, slow = "base", fast = "collapse", trap = "na.rm = TRUE default"),
+  list(what = "`order(chr)` (locale)", use = "`order(x, method = \"radix\")`", path = s, task = "su_order_chr", n = 2e6, slow = "base", fast = "base_radix", trap = "**C-locale order differs**"),
+  list(what = "`unique(int)`", use = "`collapse::funique` / `kit::funique`", path = s, task = "su_unique_int", n = 1e7, slow = "base", fast = "collapse_funique", trap = "same first-appearance order"),
+  list(what = "`duplicated(chr)`", use = "`collapse::fduplicated`", path = s, task = "su_duplicated_chr", n = 2e6, slow = "base", fast = "collapse_fduplicated", trap = ""),
+  list(what = "`match(dbl)`", use = "`collapse::fmatch`", path = s, task = "su_match_dbl", n = 1e7, slow = "base", fast = "collapse_fmatch", trap = "`Rfast::Match` is not a drop-in"),
+  list(what = "`table(dbl)`", use = "`collapse::fcount`", path = s, task = "su_count_dbl", n = 1e7, slow = "base_table", fast = "collapse_fcount", trap = "returns a data frame, not a table"),
+  list(what = "`table(chr)`", use = "`kit::countOccur`", path = s, task = "su_count_chr", n = 2e6, slow = "base_table", fast = "kit_countOccur", trap = "returns a data frame"),
+  list(what = "`left_join` m:1 (dplyr)", use = "`collapse::join(x, y)`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "collapse", trap = "**first match only by default**"),
+  list(what = "same (dplyr)", use = "data.table `y[x, on = ]`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "DT", trap = "column order, class differ"),
+  list(what = "`ifelse()`", use = "`kit::iif` / `data.table::fifelse`", path = il, task = "ifelse2", n = 1e7, slow = "base_ifelse", fast = "kit_iif", trap = "`iif` stops on integer with double; both keep attributes"),
+  list(what = "nested `ifelse`, 3 cases", use = "`kit::nif` / `fcase` / `case_when`", path = il, task = "case3", n = 1e7, slow = "base_nested", fast = "kit_nif", trap = "`case_when` evaluates every value; `fcase` and `nif` stop when each row has one"),
+  list(what = "grouped lag (`ave`)", use = "`collapse::flag(x, g = g)`", path = il, task = "lag_grouped", n = 1e7, slow = "base_ave", fast = "collapse_flag", trap = "name `g =`; needs sorted data or `t =`"),
+  list(what = "grouped cumsum (`ave`)", use = "`collapse::fcumsum(x, g)`", path = il, task = "cumsum_grouped", n = 1e7, slow = "base_ave_cumsum", fast = "collapse_fcumsum", trap = "skips NA instead of propagating")
+)
+# The same rows in webR, at the largest size that ran both ways there
+source("../bench/platform_results.R")
+source("../bench/wasm/speed/compare.R")
+wasm <- wasm_speed("../bench")
+swaps_webr <- vapply(swaps, \(r) {
+  d <- wasm$webr[wasm$webr$file == r$path & wasm$webr$task == r$task, ]
+  n <- intersect(d$n[d$method == r$slow], d$n[d$method == r$fast])
+  if (!length(n)) return(c(NA, NA))
+  d <- d[d$n == max(n), ]
+  c(d$seconds[d$method == r$slow] / d$seconds[d$method == r$fast], max(n))
+}, numeric(2))
+slower <- which(swaps_webr[1, ] < 1.5)
+lag_behind <- wasm$behind[wasm$behind$task == "lag_ungrouped", ]
+stopifnot(identical(swaps[[slower]]$fast, "DT"), swaps[[slower]]$task == "join_left_m1", swaps_webr[1, slower] < 1.3, sum(!is.na(swaps_webr[1, ])) > 15,
+  grepl("Rfast", vapply(swaps[is.na(swaps_webr[1, ])], \(r) r$use, "")),
+  "lag_grouped" %in% wasm$exceptions$task, lag_behind$method == "collapse_flag")
+```
+
 **When this matters.** A profile shows one target spending its time in grouped summaries, sorting, counting, joins or row/column statistics on large vectors (≥ 1e5 rows), or the same small operation called thousands of times. Swapping in collapse, data.table, kit or Rfast is often the cheapest big win, but every swap can change the output in small ways, so each one needs an identity check.
+
+**In webR** (R as WebAssembly), `r sum(swaps_webr[1, ] >= 1.5, na.rm = TRUE)` of the `r sum(!is.na(swaps_webr[1, ]))` rows of the swap table that could run there were at least 1.5 times faster too. The exception is a join: data.table's `y[x, on = ]` took as long as dplyr's `left_join()` (`r x(swaps_webr[1, slower])` at `r sci(swaps_webr[2, slower])` rows). `Rfast` and `qs2` are not there. Do not take `collapse::flag()` for a lag there: on one long vector it was `r x(lag_behind$here)` as slow as data.table's `shift()`, and on 2e6 rows in groups `shift()` was faster too.
 
 ## How to read the numbers
 
@@ -43,30 +89,7 @@ On Apple Silicon keep `rowSums()`. Elsewhere the swap pays where row sums show i
 ## Swap table
 
 ```{r}
-swap_tbl(list(
-  list(what = "grouped sum, 10 groups (`rowsum`)", use = "`collapse::fsum(x, g)`", path = g, task = "grouped_sum_int_few", n = 1e7, slow = "base_rowsum", fast = "collapse", trap = "na.rm = TRUE default"),
-  list(what = "same, grouping reused", use = "`g <- GRP(key); fsum(x, g)`", path = g, task = "grouped_sum_int_few", n = 1e7, slow = "base_rowsum", fast = "collapse_GRP", trap = "build GRP once, reuse across stats"),
-  list(what = "grouped sum, 1e6 groups (dplyr)", use = "`fsum(x, GRP(key))`", path = g, task = "grouped_sum_int_many", n = 1e7, slow = "dplyr", fast = "collapse_GRP", trap = "groups sorted, not appearance order"),
-  list(what = "grouped mean, 1e6 groups (`tapply`)", use = "`collapse::fmean(x, g)`", path = g, task = "grouped_mean_int_many", n = 1e7, slow = "base_tapply", fast = "collapse", trap = "last-bit differences: use all.equal"),
-  list(what = "grouped median, 1e6 groups (dplyr)", use = "`collapse::fmedian(x, g)`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "collapse", trap = ""),
-  list(what = "same (dplyr)", use = "data.table GForce (its built-in C grouped stats) `DT[, median(x), by = g]`", path = g, task = "grouped_median_int_many", n = 1e7, slow = "dplyr", fast = "DT", trap = "GForce only for a bare call in j"),
-  list(what = "grouped 90% quantile, chr key (`tapply`)", use = "`fnth(x, 0.9, GRP(key))`", path = g, task = "grouped_quantile90_chr_few", n = 1e7, slow = "base_tapply", fast = "collapse_fnth_GRP", trap = "not bit-identical"),
-  list(what = "`apply(m, 2, var)`", use = "`Rfast::colVars(m)`", path = m, task = "matrix_colVar", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "matrix only; drops column names"),
-  list(what = "`apply(m, 1, median)`", use = "`Rfast::rowMedians(m)`", path = m, task = "matrix_rowMedian", n = 1e7, slow = "base_apply", fast = "Rfast", trap = "not identical; all.equal"),
-  list(what = "`colSums(m)`", use = "`collapse::fsum(m)`", path = m, task = "matrix_colSums", n = 1e7, slow = "base", fast = "collapse", trap = "na.rm = TRUE default"),
-  list(what = "`order(chr)` (locale)", use = "`order(x, method = \"radix\")`", path = s, task = "su_order_chr", n = 2e6, slow = "base", fast = "base_radix", trap = "**C-locale order differs**"),
-  list(what = "`unique(int)`", use = "`collapse::funique` / `kit::funique`", path = s, task = "su_unique_int", n = 1e7, slow = "base", fast = "collapse_funique", trap = "same first-appearance order"),
-  list(what = "`duplicated(chr)`", use = "`collapse::fduplicated`", path = s, task = "su_duplicated_chr", n = 2e6, slow = "base", fast = "collapse_fduplicated", trap = ""),
-  list(what = "`match(dbl)`", use = "`collapse::fmatch`", path = s, task = "su_match_dbl", n = 1e7, slow = "base", fast = "collapse_fmatch", trap = "`Rfast::Match` is not a drop-in"),
-  list(what = "`table(dbl)`", use = "`collapse::fcount`", path = s, task = "su_count_dbl", n = 1e7, slow = "base_table", fast = "collapse_fcount", trap = "returns a data frame, not a table"),
-  list(what = "`table(chr)`", use = "`kit::countOccur`", path = s, task = "su_count_chr", n = 2e6, slow = "base_table", fast = "kit_countOccur", trap = "returns a data frame"),
-  list(what = "`left_join` m:1 (dplyr)", use = "`collapse::join(x, y)`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "collapse", trap = "**first match only by default**"),
-  list(what = "same (dplyr)", use = "data.table `y[x, on = ]`", path = j, task = "join_left_m1", n = 2e6, slow = "dplyr", fast = "DT", trap = "column order, class differ"),
-  list(what = "`ifelse()`", use = "`kit::iif` / `data.table::fifelse`", path = il, task = "ifelse2", n = 1e7, slow = "base_ifelse", fast = "kit_iif", trap = "`iif` stops on integer with double; both keep attributes"),
-  list(what = "nested `ifelse`, 3 cases", use = "`kit::nif` / `fcase` / `case_when`", path = il, task = "case3", n = 1e7, slow = "base_nested", fast = "kit_nif", trap = "`case_when` evaluates every value; `fcase` and `nif` stop when each row has one"),
-  list(what = "grouped lag (`ave`)", use = "`collapse::flag(x, g = g)`", path = il, task = "lag_grouped", n = 1e7, slow = "base_ave", fast = "collapse_flag", trap = "name `g =`; needs sorted data or `t =`"),
-  list(what = "grouped cumsum (`ave`)", use = "`collapse::fcumsum(x, g)`", path = il, task = "cumsum_grouped", n = 1e7, slow = "base_ave_cumsum", fast = "collapse_fcumsum", trap = "skips NA instead of propagating")
-))
+swap_tbl(swaps)
 ```
 
 `r src_line(c(g, m, s, j, il))`

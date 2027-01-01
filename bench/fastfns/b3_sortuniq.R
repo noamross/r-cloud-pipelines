@@ -6,7 +6,8 @@ cnt <- function(r) { if (is.data.frame(r)) { k <- as.character(r[[1]]); v <- r[[
   o <- order(k, method = "radix"); list(k = k[o], v = as.numeric(v)[o]) }
 set.seed(3)
 pool_chr <- local({ p <- stringi::stri_rand_strings(2e5, 6, "[A-Za-z]"); unique(p) })
-for (type in c("int", "dbl", "chr")) for (n in c(1e3, 1e5, if (type == "chr") 2e6 else 1e7)) {
+args <- commandArgs(TRUE) # sizes, for a machine where the largest take too long
+for (type in c("int", "dbl", "chr")) for (n in if (length(args)) as.numeric(args) else c(1e3, 1e5, if (type == "chr") 2e6 else 1e7)) {
   if (!fits_or_skip(n * 8 / 2^20, 10, sprintf("sortuniq n=%g %s", n, type))) next
   ng <- max(10, n / 10)
   x <- switch(type, int = sample.int(ng, n, TRUE), dbl = round(rnorm(n), 3), chr = sample(pool_chr[seq_len(min(ng, length(pool_chr)))], n, TRUE))
