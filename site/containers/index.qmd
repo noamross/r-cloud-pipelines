@@ -101,7 +101,7 @@ platform_runs |>
 
 : Container platforms, as published on `r retrieved`. Fly, Modal and Vercel were not tried at all.
 
-**Do not count on shared memory**, which mori and mizu need. Lambda `r cited("has none", "lambda_no_shm")`, on Cloudflare `r cited("one user reports", "cloudflare_shm_hidden")` none unless the image runs as root, and for Cloud Run we found no statement. Use workers of mirai or crew without it. [What goes wrong](/reference/failures.qmd) says how to check a machine.
+**Do not count on shared memory**, which mori and mizu need. Lambda `r cited("has none", "lambda_no_shm")`. On Cloudflare `r cited("one user reports", "cloudflare_shm_hidden")` that `/dev/shm` is missing, and that an image that runs as root can create it. For Cloud Run we found no statement. We tried none of this on an account. Use workers of mirai or crew without it. [What goes wrong](/reference/failures.qmd) says how to check a machine.
 
 ### Cloud Run jobs
 
