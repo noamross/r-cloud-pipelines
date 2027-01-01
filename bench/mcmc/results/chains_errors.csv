@@ -1,0 +1,3 @@
+"topic","task","n","method","seconds","packages","machine","cores","r_version","run_date"
+"mcmc","error in a worker that was given 200,000 numbers",2e+05,"mirai::mirai_map(.args = )",1.562,"mirai 2.7.4","Darwin arm64",12,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given 200,000 numbers",2e+05,"mirai::mirai()",0.00399999999999778,"mirai 2.7.4","Darwin arm64",12,"4.6.2","2027-01-01"
