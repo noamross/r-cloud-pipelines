@@ -42,8 +42,8 @@ add_fault("crew", "a task over seconds_timeout ends with \"object 'status' not f
   ok <- pop(command = 1 + 1, name = "quick")
   slow <- pop(command = Sys.sleep(10), name = "slow", seconds_timeout = 0.5)
   list(control = identical(ok$status, "success"), there = isTRUE(grepl("object 'status' not found", slow$failed)),
-    repaired = !is.null(slow$status) && !identical(slow$status, "success"),
-    seen = if (is.null(slow$failed)) sprintf("pop() returned status %s: %s", slow$status, slow$error) else paste("pop() stopped:", slow$failed))
+    repaired = grepl("time", toString(c(slow$status, slow$error))),
+    seen = if (is.null(slow$failed)) sprintf("pop() returned status %s: %s", toString(slow$status), toString(slow$error)) else paste("pop() stopped:", slow$failed))
 })
 
 add_fault("httr2", "req_throttle(capacity = 1, fill_time_s = 0.1) sends less than 10 requests per second", function() {

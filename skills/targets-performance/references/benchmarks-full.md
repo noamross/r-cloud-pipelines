@@ -1646,30 +1646,30 @@ Source: benchmark results `models/mixed_data.csv` (Darwin arm64, 12 cores, R 4.6
 
 | task | n | method | median_s | ratio_to_fastest | identical_to_ref |
 |:---|---:|:---|---:|---:|:---|
-| cbpp: binomial, one intercept | 56 | lme4::glmer() | 0.029310 | 11.720 | TRUE |
-| cbpp: binomial, one intercept | 56 | turboglmm::turboglmm(nAGQ = 1) | 0.002501 | 1.000 | TRUE |
-| VerbAgg: yes/no, crossed | 7584 | lme4::glmer() | 1.950000 | 49.280 | TRUE |
-| VerbAgg: yes/no, crossed | 7584 | turboglmm::turboglmm(nAGQ = 1) | 0.039570 | 1.000 | TRUE |
-| grouseticks: Poisson, three intercepts | 403 | lme4::glmer() | 0.221400 | 2.736 | TRUE |
-| grouseticks: Poisson, three intercepts | 403 | turboglmm::turboglmm(nAGQ = 1) | 0.080910 | 1.000 | TRUE |
-| sleepstudy: linear, correlated slope | 180 | lme4::lmer() | 0.005394 | 2.963 | TRUE |
-| sleepstudy: linear, correlated slope | 180 | turboglmm::turboglmm(nAGQ = 1) | 0.001820 | 1.000 | TRUE |
-| Penicillin: linear, crossed | 144 | lme4::lmer() | 0.006113 | 3.233 | TRUE |
-| Penicillin: linear, crossed | 144 | turboglmm::turboglmm(nAGQ = 1) | 0.001891 | 1.000 | TRUE |
-| Pastes: linear, nested | 60 | lme4::lmer() | 0.005591 | 2.825 | TRUE |
-| Pastes: linear, nested | 60 | turboglmm::turboglmm(nAGQ = 1) | 0.001979 | 1.000 | TRUE |
-| InstEval: linear, crossed, 73,421 rows | 73420 | lme4::lmer() | 6.705000 | 13.120 | TRUE |
-| InstEval: linear, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 0.511100 | 1.000 | TRUE |
-| Salamanders: negative binomial | 644 | glmmTMB::glmmTMB() | 0.097420 | 11.840 | TRUE |
-| Salamanders: negative binomial | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.008231 | 1.000 | TRUE |
-| Salamanders: negative binomial with zero inflation | 644 | glmmTMB::glmmTMB() | 0.086910 | 2.191 | TRUE |
-| Salamanders: negative binomial with zero inflation | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.039670 | 1.000 | TRUE |
-| Owls: negative binomial 1 with zero inflation | 599 | glmmTMB::glmmTMB() | 0.082970 | 3.720 | TRUE |
-| Owls: negative binomial 1 with zero inflation | 599 | turboglmm::turboglmm(nAGQ = 1) | 0.022300 | 1.000 | TRUE |
-| epil2: negative binomial, correlated slope | 236 | glmmTMB::glmmTMB() | 0.143300 | 14.370 | TRUE |
-| epil2: negative binomial, correlated slope | 236 | turboglmm::turboglmm(nAGQ = 1) | 0.009971 | 1.000 | TRUE |
-| InstEval: yes/no, crossed, 73,421 rows | 73420 | glmmTMB::glmmTMB() | 21.700000 | 16.330 | TRUE |
-| InstEval: yes/no, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 1.329000 | 1.000 | TRUE |
+| cbpp: binomial, one intercept | 56 | lme4::glmer() | 0.027630 | 10.320 | TRUE |
+| cbpp: binomial, one intercept | 56 | turboglmm::turboglmm(nAGQ = 1) | 0.002677 | 1.000 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | lme4::glmer() | 1.958000 | 47.690 | TRUE |
+| VerbAgg: yes/no, crossed | 7584 | turboglmm::turboglmm(nAGQ = 1) | 0.041060 | 1.000 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | lme4::glmer() | 0.233100 | 2.957 | TRUE |
+| grouseticks: Poisson, three intercepts | 403 | turboglmm::turboglmm(nAGQ = 1) | 0.078830 | 1.000 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | lme4::lmer() | 0.005382 | 3.021 | TRUE |
+| sleepstudy: linear, correlated slope | 180 | turboglmm::turboglmm(nAGQ = 1) | 0.001781 | 1.000 | TRUE |
+| Penicillin: linear, crossed | 144 | lme4::lmer() | 0.006061 | 3.300 | TRUE |
+| Penicillin: linear, crossed | 144 | turboglmm::turboglmm(nAGQ = 1) | 0.001837 | 1.000 | TRUE |
+| Pastes: linear, nested | 60 | lme4::lmer() | 0.005566 | 2.896 | TRUE |
+| Pastes: linear, nested | 60 | turboglmm::turboglmm(nAGQ = 1) | 0.001922 | 1.000 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | lme4::lmer() | 6.763000 | 12.880 | TRUE |
+| InstEval: linear, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 0.525300 | 1.000 | TRUE |
+| Salamanders: negative binomial | 644 | glmmTMB::glmmTMB() | 0.102500 | 11.910 | TRUE |
+| Salamanders: negative binomial | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.008601 | 1.000 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | glmmTMB::glmmTMB() | 0.091720 | 2.187 | TRUE |
+| Salamanders: negative binomial with zero inflation | 644 | turboglmm::turboglmm(nAGQ = 1) | 0.041930 | 1.000 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | glmmTMB::glmmTMB() | 0.082870 | 3.755 | TRUE |
+| Owls: negative binomial 1 with zero inflation | 599 | turboglmm::turboglmm(nAGQ = 1) | 0.022070 | 1.000 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | glmmTMB::glmmTMB() | 0.140900 | 14.230 | TRUE |
+| epil2: negative binomial, correlated slope | 236 | turboglmm::turboglmm(nAGQ = 1) | 0.009897 | 1.000 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | glmmTMB::glmmTMB() | 21.740000 | 15.970 | TRUE |
+| InstEval: yes/no, crossed, 73,421 rows | 73420 | turboglmm::turboglmm(nAGQ = 1) | 1.362000 | 1.000 | TRUE |
 
 ## models/mixed.csv
 

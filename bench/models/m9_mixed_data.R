@@ -2,9 +2,10 @@
 # Run from bench/: Rscript run_capped.R models/m9_mixed_data.R      (about 2 minutes: two models have 73,421 rows)
 # Writes models/results/mixed_data.csv: for each model the reference (lme4, or glmmTMB for families that lme4 lacks) and
 # turboglmm with the same approximation (Laplace, or REML for linear models). One thread each.
-# Same result: every fixed effect within 0.01 of its standard error of the reference (max_gap_se), every standard deviation
-# of a random effect within 1% (max_gap_sd), and a log likelihood that is not lower by more than 0.01 (loglik_gap is
-# the one of the method minus the one of the reference). identical_to_ref is TRUE when all hold.
+# Same result: every fixed effect, also those of the zero inflation, within 0.01 of its standard error of the reference
+# (max_gap_se), the standard errors within 1% (max_gap_of_se, without zero inflation), every standard deviation of a random
+# effect within 1% (max_gap_sd), and a log likelihood that is not lower by more than 0.01 (loglik_gap is the one of the
+# method minus the one of the reference). identical_to_ref is TRUE when all hold.
 source("models/_models.R")
 OUT <- "models/results/mixed_data.csv"
 PKGS <- c("lme4", "glmmTMB", "turboglmm")
@@ -38,7 +39,8 @@ reference <- function(m) {
 turbo <- function(m) turboglmm::turboglmm(m[[1]], m[[2]], m[[3]], ziformula = if (length(m) > 3) m[[4]], nAGQ = 1, control = turboglmm::turboglmm_control(threads = 1L))
 estimates <- function(fit) {
   tmb <- inherits(fit, "glmmTMB"); part <- \(x) if (tmb) x$cond else x
-  list(beta = part(nlme::fixef(fit)), se = sqrt(diag(as.matrix(part(vcov(fit))))), loglik = as.numeric(logLik(fit)),
+  b <- part(nlme::fixef(fit)); zi <- if (tmb) nlme::fixef(fit)$zi else if (inherits(fit, "turboglmm")) nlme::fixef(fit, component = "zi")
+  list(beta = b, se = sqrt(diag(as.matrix(part(vcov(fit)))))[seq_along(b)], zi = zi, zi_se = if (tmb && length(zi)) sqrt(diag(vcov(fit)$zi)), loglik = as.numeric(logLik(fit)),
     sd = sort(unlist(lapply(part(nlme::VarCorr(fit)), \(v) sqrt(diag(v))), use.names = FALSE))) # the packages order the groups differently
 }
 for (task in names(MODELS)) {
@@ -47,10 +49,11 @@ for (task in names(MODELS)) {
     e <- estimates(fit); found[[length(found) + 1]] <<- e; e$loglik
   })
   ref <- found[[1]]
-  out$max_gap_se <- vapply(found, \(e) max(abs(e$beta[names(ref$beta)] - ref$beta) / ref$se), 0)
+  out$max_gap_se <- vapply(found, \(e) max(abs(c(e$beta[names(ref$beta)], e$zi) - c(ref$beta, ref$zi)) / c(ref$se, ref$zi_se)), 0)
+  out$max_gap_of_se <- vapply(found, \(e) max(abs(e$se[match(names(ref$beta), names(e$beta))] / ref$se - 1)), 0)
   out$max_gap_sd <- vapply(found, \(e) max(abs(e$sd / ref$sd - 1)), 0)
   out$loglik_gap <- vapply(found, \(e) e$loglik - ref$loglik, 0)
-  out$identical_to_ref <- out$max_gap_se < 0.01 & out$max_gap_sd < 0.01 & out$loglik_gap > -0.01
+  out$identical_to_ref <- out$max_gap_se < 0.01 & out$max_gap_of_se < 0.01 & out$max_gap_sd < 0.01 & out$loglik_gap > -0.01
   write_result(cbind(out, bench_env()), OUT)
-  message(sprintf("    gap: fixed effects %.1e se, standard deviations %.1e, log likelihood %.1e", out$max_gap_se[2], out$max_gap_sd[2], out$loglik_gap[2]))
+  message(sprintf("    gap: fixed effects %.1e se, their standard errors %.1e, standard deviations %.1e, log likelihood %.1e", out$max_gap_se[2], out$max_gap_of_se[2], out$max_gap_sd[2], out$loglik_gap[2]))
 }

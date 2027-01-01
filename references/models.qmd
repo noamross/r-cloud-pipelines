@@ -172,7 +172,7 @@ tgl <- "turboglmm::turboglmm(nAGQ = 1)"; tq <- "turboglmm::turboglmm()"; time_of
 frac_time <- function(m, other) paste0("1/", round(sort(range(time_of(other) / time_of(m)))), collapse = " to ")
 known <- csv("models/results/mixed_data.csv"); known <- known[known$method == tgl, ]
 known_kinds <- "linear, yes/no, Poisson and negative binomial, with zero inflation, nested and crossed groups, and slopes"
-stopifnot(known$identical_to_ref, abs(known$loglik_gap) < 0.001, max(mg(tgl)) < 0.01, time_of(tmb) > 5 * time_of(tgl), mix$max_gap_sd[mix$method == tgl] < 0.01)
+stopifnot(known$identical_to_ref, abs(known$loglik_gap) < 0.001, known$max_gap_of_se < 0.01, max(mg(tgl)) < 0.01, time_of(tmb) > 5 * time_of(tgl), mix$max_gap_sd[mix$method == tgl] < 0.01)
 stopifnot(max(mg(tmb)) < 0.01, min(mg(q)) > 0.5, mix$ratio_high[mix$method == q] < 1, mg(mgc) >= mg(q), slopes(mgc) > 1.5 * slopes(tmb), all(vapply(mt, \(t) { r <- mix[mix$task == t, ]; r$median_s[r$method == q] * 2 < r$median_s[r$method == "lme4::glmer()"] }, NA)))
 ```
 
@@ -185,7 +185,7 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
 - `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was `r rng(q)` standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and `r rng(mgc)` with `bam()`, which with random slopes was also slower than `glmmTMB` (`r x(slopes(mgc) / slopes(tmb))` the time here): not suggested.
-- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in `r frac_time(tgl, tmb)` of the time of `glmmTMB`. On `r nrow(known)` models for data sets that come with `lme4` and `glmmTMB` (`r known_kinds`) it reached the same log likelihood, and no fixed effect differed by more than `r sprintf("%.3f", max(known$max_gap_se))` standard errors.
+- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in `r frac_time(tgl, tmb)` of the time of `glmmTMB`. On `r nrow(known)` models for data sets that come with `lme4` and `glmmTMB` (`r known_kinds`) it reached the log likelihood of the one of these two that it was compared with. No fixed effect differed by more than `r sprintf("%.3f", max(known$max_gap_se))` standard errors, and no standard error by more than `r sprintf("%.1f%%", 100 * max(known$max_gap_of_se))`.
 
 ```r
 # once: pak::pak("jaredhuling/turboglmm@a99afaf")   it compiles C++
@@ -195,7 +195,11 @@ turboglmm::check_fit(fit)  # convergence, and whether the approximation is good 
 ```
 
 - `turboglmm` is young: version `r sub(".*turboglmm ([0-9.]+).*", "\\1", known$packages[1])`, first commit on 2026-12-25`r ffn("mod_turboglmm_first")`, not on CRAN`r ffn("mc_turboglmm")`. Propose it where a model is fitted many times (simulation, bootstrap, a search for a model) or takes minutes, install a fixed commit, and fit the final model once with `glmmTMB` or `lme4` too. Its fits are not `merMod` objects: check what later targets call on them.
-- Two of its defaults differ. Without `nAGQ = 1` it fits some models again with quadrature, where it finds the approximation too rough`r ffn("mod_turboglmm_quadrature")`. That is closer to the exact likelihood and a changed output (here up to `r sprintf("%.3f", max(mg(tq)))` standard errors and `r sprintf("%.1f%%", 100 * max(mix$max_gap_sd[mix$method == tq]))` of a standard deviation). And it uses half of the physical cores, up to 8`r ffn("mod_turboglmm_threads")`: set `threads = 1` in workers.
+- Its defaults differ from `glmer()` and `glmmTMB`:
+  - Tests use a t distribution with few degrees of freedom`r ffn("mod_turboglmm_t")`, so p-values are larger with few groups. `summary(fit, ddf = "asymptotic")` gives the z tests of the other two.
+  - Without `nAGQ = 1` it fits models with one grouping factor and up to three random coefficients again with quadrature, where it finds the approximation too rough`r ffn("mod_turboglmm_quadrature")`. That is closer to the exact likelihood and a changed output (here up to `r sprintf("%.3f", max(mg(tq)))` standard errors and `r sprintf("%.1f%%", 100 * max(mix$max_gap_sd[mix$method == tq]))` of a standard deviation).
+  - If a yes/no outcome is separated by the predictors, it fits with a mild penalty and says so`r ffn("mod_turboglmm_separation")`.
+  - It uses half of the physical cores, up to 8`r ffn("mod_turboglmm_threads")`: set `threads = 1` in workers.
 
 ## In a pipeline
 
