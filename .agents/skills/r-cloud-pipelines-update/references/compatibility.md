@@ -67,13 +67,15 @@ cd bench && Rscript compat_report.R
 
 - `packages.csv` holds only the newest run. Run the report before you commit it, or name the commit before with `ref=`.
 - A job that ends early leaves no line, and then the older result counts as the newest. Compare the dates in the report with the run.
+- Look at the seconds too, not only at what passes. If they jump in all environments of one kind, first ask whether the same thing was timed: since the template has a `Dockerfile`, `setup_s` of the container platforms is the time of `docker build`.
+- After a change to `check/`, a new failure may be the imitation that became stricter, and an old pass may have been wrong. {mori} and {mizu} passed on Lambda as long as its imitation had shared memory. Look for the rule in the platform's own pages, and record it in `data/sources/`.
 - `check/check.sh` on this computer copies the last commit. Files that are not committed are not tested.
 
 ## Find out what has to be patched
 
 For each new failure:
 
-1. **Is it the environment?** Read `detail` in `capabilities.csv`, `error` in `packages.csv`, or the log. If it also fails with way `github`, it is the package or the test. Repeat it once: a download, a random example or memory that is just enough fails only sometimes.
+1. **Is it the environment?** Read `detail` in `capabilities.csv`, `error` in `packages.csv`, or the log. If it also fails with way `github`, it is the package or the test. Repeat it once: a download, a random example or memory that is just enough fails only sometimes. "Stopped after 180 s" is the time limit of the probes, which a slow runner can reach.
 2. **Repeat it alone,** in the same kind of machine:
 
    ```sh

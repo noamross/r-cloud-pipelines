@@ -39,7 +39,10 @@ jobs:
       - uses: ./actions/setup-r
         with:
           working-directory: bench
-          packages: rmarkdown jsonlite yaml readr tidyr broom httpuv paws.storage noamross/tarchive noamross/crew.gha
+          # The second line is for the code on the pages. Its tests are skipped for a missing package.
+          packages: >-
+            rmarkdown jsonlite yaml readr tidyr broom httpuv paws.storage noamross/tarchive noamross/crew.gha
+            Rcpp cpp11 decor brio desc RTMB highs minpack.lm webfakes
       - run: .github/quarto2.sh
       - name: actionlint
         run: |

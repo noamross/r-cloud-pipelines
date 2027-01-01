@@ -35,7 +35,7 @@ claude <- \(key) value(published_values, "value", .data$key == .env$key)
 agents_md <- readr::read_file(file.path(root, "templates/pipeline/AGENTS.md"))
 ```
 
-Out of the box, R does not work in Claude's cloud: it is not installed, and the hosts of R and its packages are blocked. Commit a `setup.sh` and a hook that runs it, and allow `r cited("four more hosts", "claude_custom_allowlist")`. The template's targets pipeline and Quarto report then take `r total("check", "claude-r")` from a bare machine. Copilot's cloud sandbox needs the same, and an imitation of it passed too, on one computer. Copilot on GitHub Actions installs before its firewall starts, so it needs no hosts for that, and took `r total("check", "copilot-actions")`, also imitated.
+Out of the box, R does not work in Claude's cloud: it is not installed, and the hosts of R and its packages are blocked. Commit a `setup.sh` and a hook that runs it, and allow `r cited("four more hosts", "claude_custom_allowlist")`. The template's targets pipeline and Quarto report then take `r total("check", "claude-r")` from a bare machine. Copilot's cloud sandbox needs the same, and took `r total("check", "copilot-r")`. Copilot on GitHub Actions installs before its firewall starts, so it needs no hosts for that, and took `r total("check", "copilot-actions")`. All three were imitated.
 
 **No real Claude or Copilot session was used.** "Imitated" means a container on a GitHub runner with the CPUs, memory, disk and network rules that the platform publishes ([how](/methods.qmd#real-and-imitated)). "Documented" means the platform's own pages say so.
 
@@ -45,7 +45,7 @@ Out of the box, R does not work in Claude's cloud: it is not installed, and the 
 |---|---|---|---|
 | R at the start | documented: `r cited("no", "B_claude_no_R")` | GitHub's runners [have none](/github/runners.qmd) | not tried |
 | rig and `setup.sh`, default rules | `r cell("check", "claude")` | `r cell("check", "copilot-actions")` (setup steps run before the firewall) | `r cell("check", "copilot-cloud")` |
-| The same, R hosts allowed | `r cell("check", "claude-r")` | not needed to install | imitated on one computer: works, `r seconds(value(hosts, "setup_s", environment == "copilot-cloud") + value(hosts, "run_s", environment == "copilot-cloud"))` |
+| The same, R hosts allowed | `r cell("check", "claude-r")` | not needed to install | `r cell("check", "copilot-r")` |
 | conda-forge with pixi, default rules | `r cell("check-pixi", "claude")` | `r cell("check-pixi", "copilot-actions")` | `r cell("check-pixi", "copilot-cloud")` |
 
 : The template's targets pipeline and Quarto report, setup and run from a bare machine. `r measured(filter(checks, variant %in% c("check", "check-pixi"), environment %in% c("claude", "claude-r", "copilot-actions", "copilot-cloud", "copilot-r")), "environments.csv")`

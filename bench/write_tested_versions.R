@@ -8,7 +8,8 @@ out_file <- if (length(out_arg)) sub("^out=", "", out_arg[[1]]) else "../skills/
 
 pkgs <- c("targets", "tarchetypes", "crew", "mirai", "mizu", "qs2", "mori", "zap", "rws", "nanoparquet", "arrow",
           "duckdb", "duckplyr", "dbplyr", "collapse", "data.table", "kit", "Rfast", "Rfast2",
-          "fastverse", "fst", "stringi", "vctrs", "purrr", "dplyr", "curl", "httr2", "bench", "butcher", "ggplot2")
+          "fastverse", "fst", "stringi", "vctrs", "purrr", "dplyr", "curl", "httr2", "bench", "butcher", "ggplot2",
+          "Rcpp", "cpp11", "quickr", "RTMB", "highs", "minpack.lm", "DEoptim")
 # CI also tracks the packages that only the benchmarks use, so that their updates start a run
 if (length(out_arg)) pkgs <- union(pkgs, utils::read.csv("extra_packages.csv")$package)
 # Commit of a package installed from GitHub ("" otherwise): its version number
