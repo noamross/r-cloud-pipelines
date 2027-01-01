@@ -1,0 +1,24 @@
+logistic, 50,000 rows, random intercept for 1,000 groups
+  lme4::glmer()                                     5.633 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             0.548 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                                5.169 s  same TRUE  gap 2e-04
+  turboglmm::turboglmm(nAGQ = 1)                    0.165 s  same TRUE  gap 4e-05
+  turboglmm::turboglmm(nAGQ = 1), up to 4 threads    0.116 s  same TRUE  gap 4e-05
+  turboglmm::turboglmm()                            0.333 s  same TRUE  gap 9e-03
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)       5.462 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, crossed random intercepts (1,000 and 100 groups)
+  lme4::glmer()                                    13.894 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             1.790 s  same FALSE  gap 1e+00
+  glmmTMB::glmmTMB()                               10.094 s  same TRUE  gap 2e-04
+  turboglmm::turboglmm(nAGQ = 1)                    0.370 s  same TRUE  gap 2e-04
+  turboglmm::turboglmm(nAGQ = 1), up to 4 threads    0.269 s  same TRUE  gap 2e-04
+  turboglmm::turboglmm()                            0.362 s  same TRUE  gap 2e-04
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)       5.371 s  same FALSE  gap 1e+00
+logistic, 50,000 rows, random intercept and slope for 1,000 groups
+  lme4::glmer()                                    11.621 s  same TRUE  gap 0e+00
+  lme4::glmer(nAGQ = 0)                             1.057 s  same FALSE  gap 2e+00
+  glmmTMB::glmmTMB()                                6.924 s  same TRUE  gap 3e-04
+  turboglmm::turboglmm(nAGQ = 1)                    0.270 s  same TRUE  gap 1e-04
+  turboglmm::turboglmm(nAGQ = 1), up to 4 threads    0.169 s  same TRUE  gap 1e-04
+  turboglmm::turboglmm()                            0.946 s  same TRUE  gap 2e-02
+  mgcv::bam(s(g, bs = "re"), discrete = TRUE)      15.789 s  same FALSE  gap 2e+00

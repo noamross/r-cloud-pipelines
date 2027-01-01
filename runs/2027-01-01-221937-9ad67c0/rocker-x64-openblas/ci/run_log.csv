@@ -1,0 +1,3 @@
+"script","topic","status","seconds","peak_mb","cap_mb","killed","machine","run_date","reason"
+"models/m8_mixed.R","models",0,165,1413,3072,"","gha-rocker-x64-openblas","2027-01-01",""
+"models/m9_mixed_data.R","models",0,94,664,2048,"","gha-rocker-x64-openblas","2027-01-01",""

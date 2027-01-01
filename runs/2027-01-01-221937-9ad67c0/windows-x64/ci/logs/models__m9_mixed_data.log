@@ -1,0 +1,38 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+  lme4::glmer()                                     0.104 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.010 s  same FALSE  gap 1e-08
+    gap: fixed effects 5.5e-05 se, standard deviations 1.3e-05, log likelihood 9.8e-09
+  lme4::glmer()                                    12.074 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.119 s  same FALSE  gap 3e-08
+    gap: fixed effects 9.2e-05 se, standard deviations 1.8e-05, log likelihood 2.5e-08
+  lme4::glmer()                                     1.029 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.304 s  same FALSE  gap 2e-08
+    gap: fixed effects 1.8e-04 se, standard deviations 3.3e-05, log likelihood 2.2e-08
+  lme4::lmer()                                      0.018 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.006 s  same FALSE  gap 7e-10
+    gap: fixed effects 2.1e-14 se, standard deviations 8.4e-06, log likelihood 7.3e-10
+  lme4::lmer()                                      0.020 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.006 s  same FALSE  gap 4e-09
+    gap: fixed effects 7.5e-13 se, standard deviations 2.9e-05, log likelihood 4.3e-09
+  lme4::lmer()                                      0.019 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.007 s  same FALSE  gap 1e-10
+    gap: fixed effects 3.1e-12 se, standard deviations 9.2e-06, log likelihood -1.3e-10
+  lme4::lmer()                                     12.040 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    2.994 s  same FALSE  gap 2e-08
+    gap: fixed effects 1.1e-05 se, standard deviations 4.4e-05, log likelihood 1.6e-08
+  glmmTMB::glmmTMB()                                0.356 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.036 s  same FALSE  gap 2e-09
+    gap: fixed effects 2.1e-05 se, standard deviations 3.5e-06, log likelihood 1.9e-09
+  glmmTMB::glmmTMB()                                0.363 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.290 s  same FALSE  gap 5e-10
+    gap: fixed effects 9.8e-06 se, standard deviations 8.6e-07, log likelihood 5.4e-10
+  glmmTMB::glmmTMB()                                0.390 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.152 s  same FALSE  gap 1e-09
+    gap: fixed effects 2.3e-05 se, standard deviations 4.1e-06, log likelihood 9.6e-10
+  glmmTMB::glmmTMB()                                0.513 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    0.037 s  same FALSE  gap 2e-07
+    gap: fixed effects 2.1e-06 se, standard deviations 4.8e-04, log likelihood 2.0e-07
+  glmmTMB::glmmTMB()                               56.209 s  same TRUE  gap 0e+00
+  turboglmm::turboglmm(nAGQ = 1)                    7.982 s  same FALSE  gap 2e-10
+    gap: fixed effects 5.2e-05 se, standard deviations 2.1e-05, log likelihood -1.8e-10
