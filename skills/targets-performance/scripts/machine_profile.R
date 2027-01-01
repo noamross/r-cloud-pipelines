@@ -57,7 +57,7 @@ if (si[["sysname"]] == "Linux") {
   if (has("parallelly")) line("parallelly::availableCores", parallelly::availableCores())
   line("in container", file.exists("/.dockerenv") || grepl("docker|containerd|kubepods", read1("/proc/1/cgroup")))
   shm <- df_kb("/dev/shm")
-  line("/dev/shm (mori limit)", if (is.null(shm)) "unknown" else sprintf("%.1f GB total, %.1f GB free", shm[1] / 2^20, shm[2] / 2^20))
+  line("/dev/shm (mori limit)", if (!dir.exists("/dev/shm")) "none, so mori and mizu do not work" else if (is.null(shm)) "unknown" else sprintf("%.1f GB total, %.1f GB free", shm[1] / 2^20, shm[2] / 2^20))
 }
 
 # Disk ----

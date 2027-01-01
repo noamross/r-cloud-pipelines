@@ -4,7 +4,7 @@
 
 ## In short
 
-- **R on a machine, in an image or on a runner:** Posit binaries, with rig or `actions/setup-r`. Almost every package works, also in a slim image.
+- **R on a machine, in an image or on a runner:** Posit binaries, with rig or `actions/setup-r`. Almost every package works, also in a slim image. mori and mizu also need shared memory, which not every container platform has (`known-failures.md`).
 - **The network blocks their hosts:** conda-forge. Fewer packages, and some are older.
 - **The image must be small:** Alpine with binaries from rpkgs.com. More packages work than in webR, fewer than from conda-forge.
 - **R inside JavaScript:** webR. Look up each package below.
