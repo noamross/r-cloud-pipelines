@@ -1,0 +1,12 @@
+! Project is not synced. Run: rig proj sync
+! Project is not synced. Run: rig proj sync
+skipping cmdstanr: the package, its compiler or its runtime is not here
+8 schools
+  rstan                            ready   66.6 s, sample    8.8 s, total   75.4 s, again   11.3 s, ESS  2263, gap 0.00 sd
+  stanli                           ready    0.3 s, sample    0.4 s, total    0.7 s, again    0.7 s, ESS  2765, gap 0.04 sd
+hierarchical logistic regression, 5,000 rows, 50 groups
+  rstan                            ready   70.6 s, sample   26.1 s, total   96.8 s, again   36.6 s, ESS   797, gap 0.00 sd
+  stanli                           ready    0.4 s, sample    6.1 s, total    6.4 s, again    5.5 s, ESS   712, gap 0.05 sd
+brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows
+  brms::brm(backend = "rstan")     ready     NA s, sample     NA s, total   97.8 s, again   96.1 s, ESS   818, gap 0.00 sd
+  brms::brm(backend = "stanli")    ready     NA s, sample     NA s, total    6.4 s, again    6.6 s, ESS   668, gap 0.06 sd

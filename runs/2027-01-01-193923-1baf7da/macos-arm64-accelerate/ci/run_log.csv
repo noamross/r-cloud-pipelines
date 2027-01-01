@@ -1,0 +1,5 @@
+"script","topic","status","seconds","peak_mb","cap_mb","killed","machine","run_date","reason"
+"mcmc/h1_chains.R","mcmc",-1,0,0,0,"","gha-macos-arm64-accelerate","2027-01-01","needs 4 cores, have 3"
+"mcmc/h2_stan.R","mcmc",-1,0,0,0,"","gha-macos-arm64-accelerate","2027-01-01","needs 4 cores, have 3"
+"compiled/k1_loops.R","compiled",0,58,1033,3072,"","gha-macos-arm64-accelerate","2027-01-01",""
+"compiled/k4_targets.R","compiled",0,137,848,3072,"","gha-macos-arm64-accelerate","2027-01-01",""

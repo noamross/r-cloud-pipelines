@@ -1,0 +1,4 @@
+"topic","task","n","method","ready_s","sample_s","total_s","again_ready_s","again_total_s","ess_min","ess_per_s","rhat_max","divergent","compared","max_gap_sd","identical_to_ref","packages","machine","cores","r_version","run_date"
+"mcmc","8 schools",8,"stanli",0.237,0.272,0.509,0.241,0.564,2238.01250970884,8227.98716804722,1.00240054344729,0,0,NA,NA,"stanli 0.48.1  ","gha-rocker-x64-reference",4,"4.6.2","2027-01-01"
+"mcmc","hierarchical logistic regression, 5,000 rows, 50 groups",5000,"stanli",0.278,3.034,3.312,0.267,3.297,790.905637840955,260.680829875067,1.00544215333909,0,0,NA,NA,"stanli 0.48.1  ","gha-rocker-x64-reference",4,"4.6.2","2027-01-01"
+"mcmc","brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows",5000,"brms::brm(backend = ""stanli"")",NA,NA,4.777,NA,4.813,741.149366428168,155.149542898926,1.00410021081403,0,0,NA,NA,"stanli 0.48.1  ; brms 2.24.1","gha-rocker-x64-reference",4,"4.6.2","2027-01-01"

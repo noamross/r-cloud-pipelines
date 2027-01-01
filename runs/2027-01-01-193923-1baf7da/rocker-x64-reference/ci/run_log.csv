@@ -1,0 +1,5 @@
+"script","topic","status","seconds","peak_mb","cap_mb","killed","machine","run_date","reason"
+"mcmc/h1_chains.R","mcmc",0,159,4261,6144,"","gha-rocker-x64-reference","2027-01-01",""
+"mcmc/h2_stan.R","mcmc",0,38,932,5120,"","gha-rocker-x64-reference","2027-01-01",""
+"compiled/k1_loops.R","compiled",0,45,575,3072,"","gha-rocker-x64-reference","2027-01-01",""
+"compiled/k4_targets.R","compiled",0,152,918,3072,"","gha-rocker-x64-reference","2027-01-01",""

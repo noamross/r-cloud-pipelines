@@ -1,0 +1,10 @@
+skipping cmdstanr: the package, its compiler or its runtime is not here
+8 schools
+rstan failed: Error in rstan::stan_model(file) : Eigen not found; call install.packages('RcppEigen') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.3 s, sample    0.3 s, total    0.6 s, again    0.6 s, ESS  2238, gap NA sd
+hierarchical logistic regression, 5,000 rows, 50 groups
+rstan failed: Error in rstan::stan_model(file) : Eigen not found; call install.packages('RcppEigen') Calls: fit_once -> <Anonymous> Execution halted 
+  stanli                           ready    0.3 s, sample    3.7 s, total    4.0 s, again    4.0 s, ESS   791, gap NA sd
+brms: y ~ x1 + x2 + x3 + (1 | g), 5,000 rows
+rstan failed: Error in .fun(model_code = .x1) : Eigen not found; call install.packages('RcppEigen') Error in .fun(model_code = .x1) : Eigen not found; call install.packages('RcppEigen') Calls: fit_once ... eval -> eval -> do_call -> eval2 -> eval -> eval -> .fun Execution halted 
+  brms::brm(backend = "stanli")    ready     NA s, sample     NA s, total    5.7 s, again    5.8 s, ESS   741, gap NA sd

@@ -1,0 +1,7 @@
+"topic","task","n","method","seconds","packages","machine","cores","r_version","run_date"
+"mcmc","error in a worker that was given a large object",2e+05,"mirai::mirai_map(.args = )",2.931,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given a large object",2e+05,"mirai::mirai_map(), object passed by name",0.0190000000000055,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given a large object",2e+05,"mirai::mirai()",0.0190000000000055,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given a large object",4e+05,"mirai::mirai_map(.args = )",11.309,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given a large object",4e+05,"mirai::mirai_map(), object passed by name",0.0379999999999967,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"
+"mcmc","error in a worker that was given a large object",4e+05,"mirai::mirai()",0.0409999999999968,"mirai 2.7.4","gha-macos-x64",4,"4.6.2","2027-01-01"

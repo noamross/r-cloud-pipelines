@@ -1,0 +1,51 @@
+events 30 days apart, 100,000 persons with 10 events each
+  loop in R                                         0.257 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.108 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     0.096 s  same TRUE  gap NA
+  Rcpp                                              0.006 s  same TRUE  gap NA
+  cpp11                                             0.005 s  same TRUE  gap NA
+  quickr                                            0.002 s  same TRUE  gap NA
+events 30 days apart, 1,000 persons with 1,000 events each
+  loop in R                                         0.201 s  same TRUE  gap NA
+  next event by findInterval(), all persons at once    0.072 s  same TRUE  gap NA
+  collapse::ffirst() in passes over all persons     5.839 s  same TRUE  gap NA
+  Rcpp                                              0.007 s  same TRUE  gap NA
+  cpp11                                             0.007 s  same TRUE  gap NA
+  quickr                                            0.004 s  same TRUE  gap NA
+dynamic time warping, two series of 2,000 values
+  loop in R                                         3.529 s  same TRUE  gap 0e+00
+  vectorized along the diagonals                    0.512 s  same TRUE  gap 0e+00
+  Rcpp                                              0.026 s  same TRUE  gap 0e+00
+  cpp11                                             0.027 s  same TRUE  gap 0e+00
+  quickr                                            0.015 s  same TRUE  gap 0e+00
+2,000 epidemics over 300 days
+  loop in R                                         0.372 s  same TRUE  gap 0e+00
+  loop over days, all runs at once                  0.058 s  same TRUE  gap 0e+00
+  Rcpp                                              0.014 s  same TRUE  gap 0e+00
+  cpp11                                             0.013 s  same TRUE  gap 0e+00
+  quickr                                            0.013 s  same TRUE  gap 0e+00
+share of equal answers, all pairs of 1,500 people
+  one colSums() per person                          1.094 s  same TRUE  gap 0e+00
+  one crossprod() per answer level                  0.772 s  same TRUE  gap 0e+00
+  Rcpp                                              0.061 s  same TRUE  gap 0e+00
+  cpp11                                             0.049 s  same TRUE  gap 0e+00
+  quickr                                            0.047 s  same TRUE  gap 0e+00
+  quickr with OpenMP, up to 4 threads               0.022 s  same TRUE  gap 0e+00
+split 200,000 strings into named vectors
+  strsplit() and lapply()                           3.971 s  same TRUE  gap NA
+  stringi, one split of all strings                 1.013 s  same TRUE  gap NA
+  Rcpp                                              0.272 s  same TRUE  gap NA
+  cpp11                                             2.528 s  same TRUE  gap NA
+                                       task    method with_missing
+1       a missing day, events 30 days apart loop in R        stops
+2       a missing day, events 30 days apart      Rcpp    an answer
+3       a missing day, events 30 days apart     cpp11    an answer
+4       a missing day, events 30 days apart    quickr    an answer
+5     a missing value, dynamic time warping loop in R      missing
+6     a missing value, dynamic time warping      Rcpp      missing
+7     a missing value, dynamic time warping     cpp11      missing
+8     a missing value, dynamic time warping    quickr      missing
+9  a missing answer, share of equal answers loop in R      missing
+10 a missing answer, share of equal answers      Rcpp          0.5
+11 a missing answer, share of equal answers     cpp11          0.5
+12 a missing answer, share of equal answers    quickr          0.5
