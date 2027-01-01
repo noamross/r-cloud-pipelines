@@ -93,6 +93,7 @@ jobs:
         working-directory: bench
         env:
           GITHUB_PAT: ${{ github.token }}
+          MAKEFLAGS: "-j2" # stanli took 16 minutes with one process
           SCRIPTS: ${{ inputs.scripts }}
         run: Rscript install_extra.R ${SCRIPTS:+"scripts=$SCRIPTS"}
       - name: Versions now
