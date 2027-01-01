@@ -32,7 +32,7 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 3. **A full run of the benchmarks**, by hand or the one of 28 January. It now has a fifth group for the new topics. If a sentence on a page no longer holds afterwards, `site.yml` fails and the website stays as it was.
 4. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done. The package crew.gha needs a new public repository for it.
 5. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts, also for the shared memory of [issue 25](https://github.com/noamross/r-cloud-pipelines/issues/25)) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores, its pull request 7).
-6. The [open questions](decisions.md#open-questions).
+6. The [open questions](decisions.md#open-questions), and the ideas in issues [37](https://github.com/noamross/r-cloud-pipelines/issues/37) to [40](https://github.com/noamross/r-cloud-pipelines/issues/40).
 
 ## Work in parallel
 
@@ -49,6 +49,7 @@ Rules that keep parallel work safe:
 
 ## What needs the maintainer
 
+- **Answers:** [issue 36](https://github.com/noamross/r-cloud-pipelines/issues/36) has the merges, approvals and questions that came up on 2027-01-01.
 - **Now:** marks for the decisions that are still `proposed`, here and in both packages. Private list: `notes/merge-2026-12-25/proposed-decisions.csv`, without the newest rows.
 - **Once:** add the marketplace again, because its name has changed: `claude plugin marketplace remove targets-performance`, then the install line of the [README](../README.md). Reopen files in the editor that still have the old path `targets-performance/`.
 - **Accounts:** [issue 16](https://github.com/noamross/r-cloud-pipelines/issues/16). Keys and OAuth clients must not be pasted into a chat.
