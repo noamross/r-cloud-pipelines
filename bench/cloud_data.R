@@ -331,6 +331,14 @@ store_transfers <- result("store")
 history <- result("history")
 history_need <- result("history_need")
 history_prune <- result("history_prune")
+# The first steps on GitHub itself. The pages say that the imitation gave the same numbers.
+history_github <- result("history_github")
+with(
+  inner_join(history_github, history, by = c("way", "step"), suffix = c("_github", "_imitated")),
+  stopifnot(length(way) == nrow(history_github), built_github == built_imitated, wrong_github == wrong_imitated)
+)
+# The processors on which a kept result had other last digits than a new one
+other_digits_on <- unique(filter(history_github, other_digits > 0)$processor)
 # The value of `column` for one way at one step
 at_step <- \(way, step, column = "built") value(history, column, .data$way == .env$way, .data$step == .env$step)
 # One row per step and one column per way of `ways` (names: ways, values: column titles). A cell is the number
