@@ -92,5 +92,7 @@ wasm_speed <- function(bench) {
   on_github <- all(grepl("^GitHub ubuntu.* x64$", runs$host))
   list(swaps = wasm_swaps(swaps, webr, platforms, versions), winners = winners, exceptions = wasm_exceptions(winners),
     slowdown = if (on_github) wasm_slowdown(webr, platforms[platforms$label == "linux-x64", ]),
-    runs = runs, versions = versions, skipped = read("skipped.csv"), webr = webr, platforms = platforms)
+    runs = runs, versions = versions, skipped = read("skipped.csv"), webr = webr, platforms = platforms,
+    platform_dates = range(unlist(lapply(unlist(lapply(c("fastfns", "vectorize", "storage", "models", "textfiles"), \(t) Sys.glob(file.path(ci, "*", t, "results/*.csv")))),
+      \(f) utils::read.csv(f)$run_date))))
 }

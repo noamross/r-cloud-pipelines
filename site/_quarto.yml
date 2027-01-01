@@ -57,6 +57,7 @@ website:
           - {href: containers/index.qmd, text: "Containers: images and jobs"}
           - {href: containers/apps.qmd, text: "Containers: APIs and Shiny apps"}
           - {href: wasm/index.qmd, text: WebAssembly}
+          - {href: wasm/speed.qmd, text: "WebAssembly: fast functions"}
       - section: Reference
         contents:
           - {href: reference/setup.qmd, text: Set up a repository}

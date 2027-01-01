@@ -23,6 +23,8 @@ knitr::kable(data.frame(Page = sprintf("[%s](%s.qmd)", guides$title, sub("guide-
 
 If you work with an agent such as Claude Code, the skill `targets-performance` [does this work with you](/index.qmd#let-an-agent-do-the-work): it finds the slow steps of a pipeline and applies these guides.
 
+For R as WebAssembly, see [which fast functions stay fast in webR](/wasm/speed.qmd).
+
 ## The largest differences {#largest-gaps}
 
 The names of tasks and methods are those in the scripts. The page of each topic explains them.

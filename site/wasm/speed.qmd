@@ -1,0 +1,100 @@
+---
+title: "Which fast functions stay fast in webR"
+description: "The common replacements for slow R code also pay in R as WebAssembly, but some of the packages are not there."
+---
+
+```{r}
+source("../_site.R")
+source(file.path(root, "bench/platform_results.R"))
+source(file.path(root, "bench/wasm/speed/compare.R"))
+d <- wasm_speed(file.path(root, "bench"))
+swaps <- d$swaps
+tried <- filter(swaps, verdict != "could not be tried")
+holds <- sum(tried$verdict == "holds")
+untried <- filter(swaps, verdict == "could not be tried")
+compared <- filter(d$winners, !is.na(loses))
+close_enough <- sum(compared$loses <= 1.5)
+absent <- d$versions$package[is.na(d$versions$webr_version) | d$versions$webr_version == ""]
+there <- filter(d$versions, !package %in% absent)
+older <- there$package[package_version(there$webr_version) < package_version(there$cran_version)]
+fmt <- \(r) if_else(is.na(r), "not run", sprintf(if_else(r < 10, "%.1fx", "%.0fx"), r))
+backticked <- \(p) str_flatten_comma(code(sort(p)), last = " and ")
+run <- d$runs
+stopifnot(
+  # The first paragraph says that every replacement that ran holds
+  holds == nrow(tried), nrow(tried) > 10, all(grepl("is not in webR's repository", untried$why)),
+  c("Rfast", "qs2", "arrow") %in% absent,
+  close_enough > 0.75 * nrow(compared)
+)
+```
+
+Yes, for the common replacements: all `r holds` [replacements](/faster/swaps.qmd) that could be tried in webR were at least 1.5 times faster there too. What does not carry over is the choice of package: `r backticked(absent)` are not in webR's package repository, so the advice to use Rfast, or qs2 for stored objects, cannot be followed.
+
+## The common replacements
+
+```{r}
+swaps |>
+  transmute(
+    `Instead of` = instead_of, Use = use, Size = format(n, big.mark = ",", trim = TRUE, scientific = FALSE),
+    `webR` = fmt(webr), `Other platforms` = fmt(platforms),
+    Answer = if_else(verdict == "could not be tried", paste0(verdict, ": ", why), verdict)
+  ) |>
+  table_md(sprintf(
+    "How many times faster the second way was. Size: rows or elements, the largest that webR ran; where it is smaller than the text of the first column suggests, there are fewer groups. Other platforms: the median over the platforms at the same size. \"holds\": at least 1.5 times faster in webR. webR: run on %s. Platforms: run %s.",
+    str_flatten_comma(unique(run$run_date)), str_flatten(unique(d$platform_dates), " to ")
+  ), align = "llrrrl")
+```
+
+## Where the winner elsewhere is not the one to take {#exceptions}
+
+For `r nrow(compared)` tasks, webR ran the method that wins on the other platforms. In `r close_enough` of them that method was the fastest in webR too, or at most 1.5 times slower. These lost by more than that and by more than 50 ms:
+
+```{r}
+d$exceptions |>
+  transmute(
+    Task = code(task), `Wins elsewhere` = code(elsewhere), `Its time in webR` = seconds(elsewhere_s),
+    `Wins in webR` = code(webr), Time = seconds(webr_s), `Times slower` = fmt(loses)
+  ) |>
+  table_md(sprintf("Seconds in webR, measured on %s. The names are those of the benchmark scripts.", str_flatten_comma(unique(run$run_date))), align = "llrlrr")
+```
+
+## What could not be tried
+
+- **Packages that webR's repository does not have:** `r backticked(absent)`. This leaves out `Rfast` for rows and columns of a matrix, `qs2` for stored objects, and `arrow` for files.
+- **Large data.** R in webR can hold 2 GB. Sizes that need more were skipped, for example the grouped statistics on 10 million rows.
+- **A second process or threads.** webR has neither, so nothing about workers, crew, mirai or threads was run. `parglm` stopped with `thread constructor failed`.
+- **A compiler.** webR has none, so a loop cannot be compiled with `Rcpp::cppFunction()` there.
+- **The network, and \{targets\} with workers and stores,** were left out, as were scripts that measure no time.
+
+Scripts that did not finish, with all that they had measured until then:
+
+```{r}
+d$skipped |>
+  filter(what %in% c("whole script", "rest of the script"), grepl("time limit|webR stopped", reason)) |>
+  transmute(Script = code(script), `What happened` = if_else(grepl("webR stopped", reason), "webR stopped", reason)) |>
+  table_md(sprintf("Run on %s with a limit of 5 minutes for each script. The methods after the stop are missing above.", str_flatten_comma(unique(run$run_date))))
+```
+
+Every method or package that did not run is in [`skipped.csv`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/results/speed/skipped.csv).
+
+## Older versions
+
+`r length(older)` of the `r nrow(there)` packages that the scripts use had an older version in webR than on CRAN: `r backticked(older)`. Why a method is faster or slower in webR than elsewhere was not studied.
+
+```{r}
+#| output: asis
+if (!is.null(d$slowdown)) {
+  cat(sprintf(
+    "## How much slower webR is\n\nFor the same method on one thread, webR took %s times as long as R on a GitHub Linux x86_64 runner: the median over %d tasks, with a range of %s to %s.\n",
+    format(signif(stats::median(d$slowdown), 2)), length(d$slowdown), format(signif(min(d$slowdown), 2)), format(signif(max(d$slowdown), 2))
+  ))
+}
+```
+
+## How it was measured
+
+[`bench/wasm/speed/run.mjs`](https://github.com/noamross/r-cloud-pipelines/blob/main/bench/wasm/speed/run.mjs) runs the benchmark scripts of the other platforms in webR `r str_flatten_comma(unique(run$webr))` (R `r str_flatten_comma(unique(na.omit(run$r_version[run$r_version != ""])))`) on Node `r str_flatten_comma(unique(run$node))`, one Node process for each script. This run was on: `r str_flatten_comma(unique(run$host))`.
+
+- **Which method wins** is compared, not the times: the computers differ.
+- **Timing differs.** webR's clock counts in steps of 1 ms, so the time comes from JavaScript, and a short call is repeated until a timing takes 50 ms. Memory was not measured.
+- **One computer, one run** for webR. A ratio near 1.5 can fall on either side in another run.

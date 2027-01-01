@@ -175,6 +175,23 @@ terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
 
 Files: R sees a file system of its own, in memory. JavaScript writes into it with `webR.FS.writeFile()` (npm package) or `R.Module.FS.writeFile()` (bundle).
 
+## Which fast functions stay fast
+
+```{r}
+#| include: false
+source("../bench/platform_results.R")
+source("../bench/wasm/speed/compare.R")
+speed <- wasm_speed(file.path(root, "bench"))
+ran <- speed$swaps[speed$swaps$verdict != "could not be tried", ]
+lag <- speed$exceptions[speed$exceptions$task == "lag_grouped", ]
+stopifnot(ran$verdict == "holds", c("Rfast", "qs2", "arrow") %in% speed$versions$package[is.na(speed$versions$webr_version) | speed$versions$webr_version == ""], lag$webr == "DT")
+```
+
+The common replacements for slow code also pay in webR: all `r nrow(ran)` that ran there were at least 1.5 times faster (base R, `collapse`, `data.table`, `purrr::list_rbind()`). Measured in Node on one computer; compare which function wins, not the times.
+
+- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices, `saveRDS()` for objects and `nanoparquet` for parquet.
+- Grouped lag: `collapse::flag()`, the fastest elsewhere, took `r sprintf("%.1f", lag$loses)` times as long as `DT[, shift(x), by = g]`.
+
 ## V8 flags save memory, not time
 
 Without the flags, V8 compiles R a second time in the background. With the flags, the process took `r less("kit")` less memory with the bundle and `r less("npm")` less with the npm package. R started in about the same time. The first dplyr call took `r longer("npm")` as long with the npm package, and `r longer("kit")` with the bundle. Bun has another engine and does not need the flags.

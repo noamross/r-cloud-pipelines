@@ -143,6 +143,13 @@ terra::writeRaster(r, f, gdal = "NUM_THREADS=1")
 
 Files: R sees a file system of its own, in memory. JavaScript writes into it with `webR.FS.writeFile()` (npm package) or `R.Module.FS.writeFile()` (bundle).
 
+## Which fast functions stay fast
+
+The common replacements for slow code also pay in webR: all 17 that ran there were at least 1.5 times faster (base R, `collapse`, `data.table`, `purrr::list_rbind()`). Measured in Node on one computer; compare which function wins, not the times.
+
+- `Rfast`, `qs2` and `arrow` are not in webR's package repository. Use `collapse` or base R for matrices, `saveRDS()` for objects and `nanoparquet` for parquet.
+- Grouped lag: `collapse::flag()`, the fastest elsewhere, took 3.3 times as long as `DT[, shift(x), by = g]`.
+
 ## V8 flags save memory, not time
 
 Without the flags, V8 compiles R a second time in the background. With the flags, the process took 49% to 62% less memory with the bundle and 28% to 36% less with the npm package. R started in about the same time. The first dplyr call took 1.5x to 1.6x as long with the npm package, and 1.0x to 1.2x with the bundle. Bun has another engine and does not need the flags.

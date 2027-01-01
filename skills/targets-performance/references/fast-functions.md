@@ -2,6 +2,8 @@
 
 **When this matters.** A profile shows one target spending its time in grouped summaries, sorting, counting, joins or row/column statistics on large vectors (≥ 1e5 rows), or the same small operation called thousands of times. Swapping in collapse, data.table, kit or Rfast is often the cheapest big win, but every swap can change the output in small ways, so each one needs an identity check.
 
+**In webR** (R as WebAssembly) the replacements that ran were faster too. The exceptions: `Rfast` and `qs2` are not there, and for a grouped lag data.table's `shift()` beat `collapse::flag()`.
+
 ## How to read the numbers
 
 Speedup = time of the usual call / time of the replacement, same input, one thread unless stated, median of several runs. The first number comes from one machine (Apple Silicon, see the source lines); the range shows the same ratio on the CI platforms (Linux, macOS, Windows; x64 and arm64) and how many of them ran it. A big advantage holds everywhere, a small one can turn around: when the range includes 1.0x, or the user's platform is not Apple Silicon, trust the range. Re-measure on real data with `bench::mark()` before adopting.
