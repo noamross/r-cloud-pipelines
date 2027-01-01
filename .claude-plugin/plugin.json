@@ -1,6 +1,6 @@
 {
   "name": "r-cloud-pipelines",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "description": "Seven skills for R code and {targets} pipelines, on your own computer and on machines that start empty: make a pipeline faster, keep and share its results, R in GitHub Actions, in the cloud sessions of Claude and Copilot, in containers, and as WebAssembly.",
   "author": { "name": "Noam Ross" },
   "license": "MIT"

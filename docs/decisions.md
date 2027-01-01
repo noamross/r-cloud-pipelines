@@ -181,6 +181,8 @@ Rows keep the paths of their day. On 2026-12-25 `bench/report/` became `referenc
 | 2027-01-01 | Compiled code and shared memory: the page names every way that was seen to change data that others read. quickr 0.3.0 and a column taken into `cpp11::writable` also change ordinary data of the caller. | proposed | `bench/compiled/results/shared.csv` |
 | 2027-01-01 | New topic `optimize`, page `optimizers`. A fit counts as right below 0.1 standard errors from the best one, as not finished up to 0.5, and as wrong above, because a 95% interval then no longer holds what it promises. Wrong fits are left out of the ratios on the website. | proposed | `bench/optimize/results/`, [issue 3](https://github.com/noamross/r-cloud-pipelines/issues/3) |
 | 2027-01-01 | All optimizers run with the same generous limits. The default limits are rows of their own, because they alone make some of the usual calls fail. | proposed | `bench/optimize/o1_smooth.R` |
+| 2027-01-01 | New topic `web`, page `web-requests`. All tests talk to a server on the same computer that speaks HTTP/1.1, so that no public service is loaded and every failure can be made on purpose. HTTPS and HTTP/2 are not tested. | proposed | `bench/web/_web.R`, [issue 5](https://github.com/noamross/r-cloud-pipelines/issues/5) |
+| 2027-01-01 | Parallel requests with httr2 do not retry by themselves, because a lasting 503 would then be sent without end. What failed is sent again in a loop that ends. The rate is a whole number of requests per second, because httr2 counts time in whole seconds. | proposed | `bench/web/results/errors.csv` |
 
 ## Open questions
 
