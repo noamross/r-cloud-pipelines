@@ -18,3 +18,5 @@ biglasso,biglasso,models,
 ncvreg,ncvreg,models,
 oem,oem,models,
 picasso,picasso,models,
+webfakes,webfakes,web,the server of the web benchmarks
+jsonlite,jsonlite,web,
