@@ -89,7 +89,7 @@ Known gaps in these data:
 
 ## Sources from the web
 
-`data/sources/facts_*.csv` hold claims, `values_*.csv` numbers, each with its page, a quotation and the date. `A` to `G` and `case` belong to the benchmarks of pipelines, `cloud` to cloud machines, `runners` to several runners and stores (checked with `bench/runners/check_sources.R`). A key that a page uses occurs only once in the files that the page reads; it stops otherwise.
+`data/sources/facts_*.csv` hold claims, `values_*.csv` numbers, each with its page, a quotation and the date. `A` to `G`, `case`, `compiled`, `mcmc`, `optimizers` and `web` belong to the benchmarks of pipelines, `cloud` to cloud machines, `runners` to several runners and stores (checked with `bench/runners/check_sources.R`). A key that a page uses occurs only once in the files that the page reads; it stops otherwise.
 
 ## Workflows
 

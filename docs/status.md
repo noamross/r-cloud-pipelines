@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. What came after the release is in eight pull requests, see [next](#next). Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Part of what was done since the release waits in eight pull requests, see [next](#next). Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -10,14 +10,14 @@ As of 2027-01-01. Everything in the plan is merged and released. Only its last t
 | 2. Actions and templates | merged, pull request 7 |
 | 3. tarchive | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/tarchive) |
 | 4. crew.gha | released as 0.1.0 on 2026-12-27, in [its repository](https://github.com/noamross/crew.gha). An extra runner runs the script of the installed package, so both sides always have the same version |
-| 5. Skills | merged: seven skills with 39 pages. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
+| 5. Skills | merged: seven skills, with 39 pages at the release. Fresh agents reviewed each new skill, recomputed its numbers and tried it with nothing but its folder. The 24 questions of `evals/` load the right skills |
 | 6. Website | merged and published: 38 pages in place of two old sites and one report. Fresh agents compared its numbers and claims with the data |
 | 7. Release | released on 2026-12-27: this repository as 0.9.0 with the tag `v0`, and both packages, which are also registered at r-universe. All versions stay below 1.0. Left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15) |
 
 Since the release:
 
 - **Alpine** (2026-12-29): four environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
-- **Compatibility** (2027-01-01): step 5 of the update skill was used for the first time. `check`, `capabilities` and `containers` are current, and all required environments pass, `copilot-r` for the first time.
+- **Compatibility** (2027-01-01): step 5 of the update skill was used for the first time. `check`, `capabilities` and `containers` are current, and all required environments pass, `copilot-r` for the first time. The groups `matrix`, `workflows`, `cloudflare` and `edge` did not run again; `Rscript compat_report.R` in `bench/` says how old each is.
 - **Four new topics** of the skill `targets-performance` (2027-01-01): compiled code ([issue 4](https://github.com/noamross/r-cloud-pipelines/issues/4)), optimizers ([issue 3](https://github.com/noamross/r-cloud-pipelines/issues/3)), web requests ([issue 5](https://github.com/noamross/r-cloud-pipelines/issues/5)) and MCMC ([issue 2](https://github.com/noamross/r-cloud-pipelines/issues/2)). Their tables show one Mac, and for memory a Linux container. Runs [53168836820](https://github.com/noamross/r-cloud-pipelines/actions/runs/53168836820) and [53181748387](https://github.com/noamross/r-cloud-pipelines/actions/runs/53181748387) of `benchmarks.yml` ran their scripts on all eight platforms. The results are in `runs/` of the branch `bench-results`. The next full run, monthly or by hand, brings them to `latest/` and from there onto the pages.
 - **webR** (2027-01-01): which of the recommended functions are fast there too ([issue 17](https://github.com/noamross/r-cloud-pipelines/issues/17)), in `bench/wasm/speed/`. The four new topics are not part of it.
 - **Many runs of a project that changes** (2027-01-01, [issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12)): replayed on one computer with an imitation of GitHub's cache (`bench/stores/history/`). On GitHub itself, `bench-stores.yml` with `what=history` runs the first 11 steps for four of the ways. Run 53166187248 gave the same numbers as the imitation in all jobs.
