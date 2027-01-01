@@ -77,7 +77,7 @@ ref_link <- function(ref) {
   sprintf("[%s](%s/blob/main/skills/targets-performance/references/%s.md)", ref, repo_url, ref)
 }
 
-fmt_x <- function(r) ifelse(is.na(r), "not measured", ifelse(r < 9.95, sprintf("%.1fx", r), paste0(format(round(r), big.mark = ",", trim = TRUE), "x")))
+fmt_x <- function(r) ifelse(is.na(r), "not measured", ifelse(r < 0.095, paste0(signif(r, 1), "x"), ifelse(r < 9.95, sprintf("%.1fx", r), paste0(format(round(r), big.mark = ",", trim = TRUE), "x"))))
 fmt_n <- function(n) ifelse(n == 0, "", format(n, big.mark = ",", scientific = FALSE, trim = TRUE))
 fmt_s <- function(s) ifelse(s < 1, sprintf("%.0f ms", s * 1e3), sprintf("%.1f s", s))
 

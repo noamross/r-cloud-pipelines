@@ -40,7 +40,7 @@ stopifnot(happened("mori, writes, in the process that shares", "Rcpp, NumericVec
 
 Compile a loop only when no existing function does the job, vectorized code cannot, and the loop takes long enough. Then: for many small strings try `stringi` first and `Rcpp` next. Use `quickr` for loops over numbers, `cpp11` for lists, data frames and data in shared memory, and `Rcpp` when you want its helpers and examples and take care not to write to an argument. In a \{targets\} pipeline, put the code in a function that compiles itself, or in a package.
 
-**When compiling pays.** No task on this page pays back in one call. Against the loop in R one call saves `r fmt_s(min(vs_loop))` to `r fmt_s(max(vs_loop))`, against the best plain R at most `r fmt_s(max(vs_best))`. The first compilation takes `r fmt_s(min(starts))` to `r fmt_s(max(starts))`. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
+**When compiling pays.** Against the best plain R, no task on this page pays back in one call: a call saves at most `r fmt_s(max(vs_best))`, and the first compilation takes `r fmt_s(min(starts))` to `r fmt_s(max(starts))`. Against the loop in R a call saves `r fmt_s(min(vs_loop))` to `r fmt_s(max(vs_loop))`. Compile when the loop takes more than about 2 seconds in all calls of a session, or put the function into a package, so that later sessions only load it.
 
 ## What compiling gains
 
