@@ -72,6 +72,8 @@ A [ready project](https://github.com/noamross/r-cloud-pipelines/tree/main/templa
 
 The `save` step saves nothing if nothing was built or failed. It writes on the page of the run how many targets were built, which failed and which took longest.
 
+When the code or the data change, the next run starts from the newest store and builds what is out of date. \{targets\} does not see a new version of a package: [what to do then](/results/index.qmd#when-the-project-changes).
+
 ## What a second run costs
 
 ```{r}

@@ -18,6 +18,8 @@ stopifnot(
   at_step("store", 10) < at_step("restore_keys", 10),
   at_step("store", 11, "wrong") > 0, at_step("cas_git", 11, "wrong") > 0,
   at_step("store_lock", 11) == history_need$targets[11],
+  at_step("hash", 3) == history_need$targets[3],
+  history$built[history$way == "cas_cache"][order(history$step[history$way == "cas_cache"])] == history$built[history$way == "store"][order(history$step[history$way == "store"])],
   at_step("cas_git", 13) == 0, at_step("cas_git", 14) == 0, at_step("store", 14) > 0
 )
 stopifnot(
