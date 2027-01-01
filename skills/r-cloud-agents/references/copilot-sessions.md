@@ -50,10 +50,10 @@ Repository **Settings**, then **Copilot**, then **Internet access**[^10]. In the
 
 | What | Time, from a bare machine |
 |----|----|
-| Template pipeline and report on Actions | 15 s |
-| The same from conda-forge in a small sandbox, default rules | 13 s |
+| Template pipeline and report on Actions | 14 s |
+| The same from conda-forge in a small sandbox, default rules | 20 s |
 
-Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
+Source: measurements `environments/environments.csv`, GitHub Actions, 2027-01-01.
 
 ## Traps
 

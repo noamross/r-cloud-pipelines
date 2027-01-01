@@ -49,10 +49,8 @@ for (kind in c("lm", "glm")) {
   td <- file.path(SCRATCH, paste0("models_", kind)); dir.create(td, showWarnings = FALSE)
   paths <- setNames(file.path(td, paste0(names(variants), ".qs2")), names(variants))
   for (m in names(variants)) qs2::qs_save(variants[[m]], paths[[m]], nthreads = 1)
-  wm <- bench::mark(exprs = setNames(lapply(names(variants), \(m) bquote(qs2::qs_save(variants[[.(m)]], paths[[.(m)]], nthreads = 1))), names(variants)),
-                    iterations = ITER, check = FALSE, memory = FALSE, env = environment())
-  rm_ <- bench::mark(exprs = setNames(lapply(names(variants), \(m) bquote({ r <- qs2::qs_read(paths[[.(m)]], nthreads = 1); NULL })), names(variants)),
-                     iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+  wm <- mark_clean(setNames(lapply(names(variants), \(m) bquote(qs2::qs_save(variants[[.(m)]], paths[[.(m)]], nthreads = 1))), names(variants)))
+  rm_ <- mark_clean(setNames(lapply(names(variants), \(m) bquote({ r <- qs2::qs_read(paths[[.(m)]], nthreads = 1); NULL })), names(variants)))
   for (op in c("write", "read")) {
     mk <- if (op == "write") wm else rm_
     med <- as.numeric(mk$median); meth <- as.character(mk$expression)
@@ -101,9 +99,8 @@ if (!requireNamespace("ggplot2", quietly = TRUE)) {
     for (m in names(variants)) qs2::qs_save(variants[[m]], paths[[m]], nthreads = 1)
     wex <- setNames(lapply(names(variants), \(m) bquote(qs2::qs_save(variants[[.(m)]], paths[[.(m)]], nthreads = 1))), names(variants))
     wex$png_file <- quote(suppressMessages(ggplot2::ggsave(png, variants[[2]], width = 6, height = 4, dpi = 150)))
-    wm <- bench::mark(exprs = wex, iterations = ITER, check = FALSE, memory = FALSE, env = environment())
-    rm_ <- bench::mark(exprs = setNames(lapply(names(variants), \(m) bquote({ r <- qs2::qs_read(paths[[.(m)]], nthreads = 1); NULL })), names(variants)),
-                       iterations = ITER, check = FALSE, memory = FALSE, env = environment())
+    wm <- mark_clean(wex)
+    rm_ <- mark_clean(setNames(lapply(names(variants), \(m) bquote({ r <- qs2::qs_read(paths[[.(m)]], nthreads = 1); NULL })), names(variants)))
     for (op in c("write", "read")) {
       mk <- if (op == "write") wm else rm_
       med <- as.numeric(mk$median); meth <- as.character(mk$expression); is_png <- meth == "png_file"

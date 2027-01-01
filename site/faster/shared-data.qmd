@@ -76,7 +76,7 @@ md_table(grid_of(rd, ms, steps, value = "completed", format = as.character, firs
 
 ## Shared memory {#shared-memory}
 
-This layout pays when the steps use most of the table, so that a parquet file would be read almost whole each time. The main process reads the table once and all workers on the machine use that one copy:
+This layout pays when the steps use most of the table, so that a parquet file would be read almost whole each time. The main process reads the table once and all workers on the machine use that one copy. Some container platforms [have no shared memory](/containers/index.qmd).
 
 ```r
 shared <- tar_format(

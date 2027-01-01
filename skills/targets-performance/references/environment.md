@@ -23,7 +23,7 @@ The CI runs (`benchmarks.md`, cross-platform section) time `blas/blas.R` under e
 | `.lm.fit()` 2e5 x 51 | 381 ms | 152 ms | 2.5x | 2e-14 |
 | `glm.fit()` logit 2e5 x 51 | 3.7 s | 1.7 s | 2.2x | 2e-14 |
 
-Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03); `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Relative difference = largest absolute difference in the results (ignoring sign, which factorizations may flip) / largest absolute value.
+Source: benchmark results `blas/blas.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; CI platforms: 2026-12-23); `blas/blas_diffs.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2026-11-03; not run on the CI platforms). Relative difference = largest absolute difference in the results (ignoring sign, which factorizations may flip) / largest absolute value.
 
 - Matrix products and factorizations gain the most. `qr()` gains little because R's default `qr()` uses LINPACK (`dqrdc2`), which calls only level-1 (vector) BLAS; `qr(x, LAPACK = TRUE)` uses LAPACK instead (not measured here). `lm()` and `glm()` gain less than raw products because they do more than BLAS work.
 - **Results change in the last bits.** `identical()` regression checks fail after a switch; use `all.equal()` with a stated tolerance, and re-snapshot (`tar_snapshot.R`) after switching, not across the switch.
@@ -102,7 +102,7 @@ Every worker runs the project `.Rprofile` and then loads the pipeline's packages
 | collapse   | 54 ms       |
 | qs2        | 49 ms       |
 
-Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03). Bare `Rscript`: 144 ms. Elsewhere, tidyverse took 533 ms and ggplot2 315 ms[^14].
+Source: benchmark results `startup/pkg_load_time.csv` (R 4.6.2; run 2026-11-03; CI platforms: ). Bare `Rscript`: 144 ms. Elsewhere, tidyverse took 533 ms and ggplot2 315 ms[^14].
 
 renv projects pay more. In a small test project, R start-up averaged 800 ms with default renv, 480 ms with the synchronization check off and 330 ms without renv[^15].
 

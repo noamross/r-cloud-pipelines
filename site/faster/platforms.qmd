@@ -55,6 +55,8 @@ md_table(data.frame(Platform = names(g), `Times faster` = fmt_x(g), check.names 
 
 **Cores and threads.** Functions that use several threads gain little on a machine with few cores, or inside a parallel pipeline that already uses all of them. Some packages, such as `kit`, are built without thread support on macOS.
 
+R as WebAssembly is measured apart: [which fast functions stay fast in webR](/wasm/speed.qmd).
+
 ## Test it yourself
 
 Time both versions on your own data, with the sizes you really use, and compare the results:

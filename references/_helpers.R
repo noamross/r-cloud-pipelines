@@ -41,7 +41,7 @@ ratio <- function(d, slow, fast, ..., by = "method", col = "median_s") {
 # The same ratio on each CI platform that ran both methods (bench/ci-results/, imported by ci_results.R)
 # Results of the pipeline benchmarks, as <topic>/results/<file>.csv. The other topics in bench/ are about cloud machines.
 pipeline_files <- function() {
-  topics <- c("blas", "docker", "fastfns", "models", "remote", "repeatable", "startup", "storage", "targets_mech", "textfiles", "vectorize")
+  topics <- c("blas", "compiled", "docker", "fastfns", "mcmc", "models", "optimize", "remote", "repeatable", "startup", "storage", "targets_mech", "textfiles", "vectorize", "web")
   sort(sub(paste0("^", file.path(repo, "bench"), "/"), "", Sys.glob(file.path(repo, "bench", topics, "results", "*.csv"))))
 }
 ci_labels <- basename(dirname(Sys.glob(file.path(repo, "bench", "ci-results", "*", "ci"))))
@@ -133,7 +133,9 @@ src_line <- function(paths) {
     dt <- if (length(dt)) paste(sort(unique(d[[dt[1]]])), collapse = ", ") else NA
     desc <- paste(stats::na.omit(c(m, if (!is.na(c)) paste(c, "cores"), if (!is.na(rv)) paste("R", rv))), collapse = ", ")
     note <- if (sub("\\.csv$", "", basename(p)) %in% worker_retrieval) "; `retrieval = \"worker\"`" else ""
-    if (!any(file.exists(file.path(repo, "bench", "ci-results", ci_labels, p)))) note <- paste0(note, "; not run on the CI platforms")
+    ci <- file.path("ci-results", ci_labels, p); ci <- ci[file.exists(file.path(repo, "bench", ci))]
+    ci_dates <- sort(unique(unlist(lapply(ci, \(f) csv(f)$run_date))))
+    note <- paste0(note, if (length(ci)) paste0("; CI platforms: ", paste(ci_dates, collapse = ", ")) else "; not run on the CI platforms")
     key <- if (nzchar(desc)) sprintf("%s; run %s%s", desc, dt, note) else sprintf("run %s%s", dt, note)
     c(file = sprintf("`%s`", sub("/results/", "/", p, fixed = TRUE)), key = key)
   })

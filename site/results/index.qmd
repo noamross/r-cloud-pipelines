@@ -9,7 +9,19 @@ source("../_site.R")
 keep <- store_keep
 total <- \(way, set, when = keep$stage) filter(keep, keep == way, shape == set, stage %in% when)$total
 folder <- filter(keep, keep == "folder")
+at_step <- \(way, step, column = "built") value(history, column, .data$way == .env$way, .data$step == .env$step)
+changed_ways <- c(hash = "Key from hashes", restore_keys = "Hashes and `restore-keys`", store = "`targets-store`", store_lock = "Lock file in `name`", cas_git = "tarchive, metadata in git")
 # What the sentences below compare
+stopifnot(
+  history$wrong[history$way %in% c("hash", "store_lock", "nothing")] == 0,
+  at_step("store", 4) == 0, at_step("hash", 4) == history_need$targets[4],
+  at_step("store", 10) < at_step("restore_keys", 10),
+  at_step("store", 11, "wrong") > 0, at_step("cas_git", 11, "wrong") > 0,
+  at_step("store_lock", 11) == history_need$targets[11],
+  at_step("hash", 3) == history_need$targets[3],
+  history$built[history$way == "cas_cache"][order(history$step[history$way == "cas_cache"])] == history$built[history$way == "store"][order(history$step[history$way == "store"])],
+  at_step("cas_git", 13) == 0, at_step("cas_git", 14) == 0, at_step("store", 14) > 0
+)
 stopifnot(
   max(folder$total) < min(total("cas", "small", c("first", "early"))),
   max(total("cas", "large", "late")) < min(total("folder", "large", "late")),
@@ -67,6 +79,45 @@ concurrency: # two runs at once would lose the results of one
 ```
 
 R and the packages need no cache of their own: [they are ready in seconds](/github/index.qmd).
+
+## When the project changes
+
+- **Start from the newest store** and let \{targets\} decide what is out of date. `actions/targets-store` does this.
+- **Put neither code nor data into the cache key.** After a new comment, \{targets\} built `r at_step("store", 4)` targets, and a key from file hashes built all `r at_step("hash", 4)`.
+- **\{targets\} does not see which versions of packages, R and system libraries you have.** After the own package of the test project changed, `r at_step("store", 11, "wrong")` results were wrong. A content-addressed store does not help: it was wrong too.
+
+For a package of your own, add it to `imports` and call its functions without `mypackage::`, because \{targets\} does not see such a call. It does not see a change of an S3 method or of compiled code either. If the package has these, take the lock file below.
+
+```r
+# _targets.R
+tar_option_set(packages = "mypackage", imports = "mypackage")
+```
+
+For all packages, put the hash of the lock file into `name`, in `restore` and in `save`. The file (`rproj.lock` or `renv.lock`) has to be in the repository, or the hash is empty and nothing is noticed. Every change of the lock file then builds everything. Take it if you can afford a full run, or if the lock file changes seldom.
+
+```yaml
+      - uses: noamross/r-cloud-pipelines/actions/targets-store/restore@v0
+        with:
+          name: targets-${{ hashFiles('rproj.lock') }}
+```
+
+```{r}
+#| output: asis
+table_md(
+  history_table(changed_ways),
+  paste(
+    "Targets built, and results that differ from a clean build, in one project with about", history_need$targets[1], "targets. \"Needed\": what has to be built by somebody who remembers every result ever made, or only the newest one of each target. The cache was imitated on one computer.",
+    measured(history, "history.csv"),
+    "GitHub itself gave the same numbers in the first", max(history_github$step), "steps of", n_distinct(history_github$way), "ways.",
+    measured(history_github, "history_github.csv")
+  ),
+  align = "llrrrrr"
+)
+```
+
+A key from file hashes starts from nothing after a change. With `restore-keys` it starts from the newest entry, but `actions/cache` saves nothing after a failed run. It noticed the new version of the package only because the code of that package lies in the same repository. With the metadata of \{tarchive\} in git, the run after a merge and the run at an old commit built nothing, if the commit contains its metadata. With the metadata in the Actions cache, \{tarchive\} built as much as `targets-store`: \{targets\} decides by the metadata what to build.
+
+A kept result can differ in its last digits from a new one. GitHub's jobs ran on `r n_distinct(history_github$processor)` kinds of processor, and `r length(other_digits_on)` of them gave other last digits for the same regression. Compare results with a tolerance, for example with `all.equal()`.
 
 ## What each way costs in seconds
 

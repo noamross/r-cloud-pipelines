@@ -70,11 +70,11 @@ conda-forge is on the default list. pixi installs R, the packages and Quarto fro
 
 | What | Time, from a bare machine |
 |----|----|
-| Template pipeline and report, R hosts allowed, rig | 15 s |
-| The same, then developer tools and code checks | 20 s |
-| Template pipeline and report, default rules, conda-forge | 14 s |
+| Template pipeline and report, R hosts allowed, rig | 11 s |
+| The same, then developer tools and code checks | 25 s |
+| Template pipeline and report, default rules, conda-forge | 11 s |
 
-Source: measurements `environments/environments.csv`, GitHub Actions, 2026-12-25.
+Source: measurements `environments/environments.csv`, GitHub Actions, 2027-01-01.
 
 ## Traps
 

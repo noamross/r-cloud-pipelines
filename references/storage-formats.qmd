@@ -11,26 +11,26 @@ rss <- "storage/results/storage_rss.csv"
 fid <- "storage/results/fidelity.csv"
 ts <- "storage/results/targets_store.csv"
 c9 <- "targets_mech/results/c9_partial.csv"
-# Objects a and b have rows at two sizes: the full size, and the smaller size of
-# the run that added rws (`rws_n`). Other objects have one size.
-big_n <- c(a_numdf = 1e7, b_chartbl = 1e6)
-rws_n <- vapply(names(big_n), \(o) { d <- csv(st); n <- unique(d$n[d$task == paste0(o, "_write") & d$method == "rws"]); stopifnot(length(n) == 1); n }, 0)
-pk <- function(obj, kind, method, col, sizes) {
+# Objects a and b have rows at two sizes, the other objects at one
+big_n <- vapply(c(a_numdf = "a_numdf_write", b_chartbl = "b_chartbl_write"), \(t) max(csv(st)$n[csv(st)$task == t]), 0)
+pk <- function(obj, kind, method, col) {
   args <- list(csv(st), task = paste0(obj, "_", kind), method = method, col = col)
-  if (obj %in% names(sizes)) args$n <- sizes[[obj]]
+  if (obj %in% names(big_n)) args$n <- big_n[[obj]]
   do.call(pick, args)
 }
-w <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "write", method, "median_s", sizes)
-r <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "read", method, "median_s", sizes)
-f_mb <- function(method, obj = "a_numdf", sizes = big_n) pk(obj, "write", method, "file_mb", sizes)
+w <- function(method, obj = "a_numdf") pk(obj, "write", method, "median_s")
+r <- function(method, obj = "a_numdf") pk(obj, "read", method, "median_s")
+f_mb <- function(method, obj = "a_numdf") pk(obj, "write", method, "file_mb")
 tsr <- function(method, col = "wall_tar_make_s") pick(csv(ts), method = method, col = col)
 net <- function(task, method) pick(csv(rss), task = task, method = method, col = "net_rss_mb")
 mo <- "storage/results/models.csv"
 ty <- "storage/results/types.csv"; tx <- "textfiles/results/text.csv"; ras <- "targets_mech/results/c15_rasters.csv"; plt <- "storage/results/plots.csv"
 # The CI platforms ran objects a and b at a smaller size than the local machine
+use_all <- \(m) pick(csv(st), task = "b2e5_read_and_use_text", method = m); stopifnot(use_all("arrow_snappy") > 0.7 * use_all("qs2_t4"), r("np_snappy", "b_chartbl") > 0.7 * r("qs2_t1", "b_chartbl"))
 ci_n <- vapply(names(big_n), \(o) { n <- unique(csv(file.path("ci-results", "linux-x64", st))$n[csv(file.path("ci-results", "linux-x64", st))$task == paste0(o, "_write")]); stopifnot(length(n) == 1); n }, 0)
 plot_times <- paste0("`", sub("() on a sample", "()` on a sample", paste0(csv(plt)$method, ifelse(grepl(" on a sample", csv(plt)$method), "", "`")), fixed = TRUE), " ", secs(csv(plt)$median_s), collapse = "; ")
 mof <- function(kind, method, col = "file_mb", op = "write") pick(csv(mo), task = paste0(kind, "_", op), method = method, col = col)
+stopifnot(r("qs2_t4", "c_listdf") < r("qs2_t1", "c_listdf"), r("qs2_t1", "c_listdf") < 1.5 * r("qs2_t4", "c_listdf"), w("qs2_t1") > 1.5 * w("qs2_t4"))
 # Names of the objects in the environment of the ggplot built inside the data function, as code
 env_held <- paste0("`", strsplit(sub(".*plot_env holds: ", "", mof("ggmeans", "plot_built_in_data_function", "notes")), " ")[[1]], "`", collapse = ", ")
 ```
@@ -42,7 +42,7 @@ env_held <- paste0("`", strsplit(sub(".*plot_env holds: ", "", mof("ggmeans", "p
 Since targets 1.9, `format = "qs"` uses qs2. It stores any R object and is much faster than the default `rds` (gzip):
 
 ```{r}
-objs <- c(a_numdf = "numeric data frame, 1e7 x 10", b_chartbl = "character-heavy tibble, 1e6 rows")
+objs <- sprintf(c(a_numdf = "numeric data frame, %s x 10", b_chartbl = "character-heavy tibble, %s rows"), sci(big_n)); names(objs) <- names(big_n)
 rows <- lapply(names(objs), function(o) data.frame(
   object = objs[[o]],
   `rds gzip write` = secs(w("rds_gzip", o)),
@@ -60,7 +60,7 @@ tbl(do.call(rbind, rows))
 
 Inside a pipeline the same holds: saving a `r mb(tsr("sav_rds", "bytes_meta") / 1e6)` text table took `r secs(tsr("sav_rds"))` as `rds`, `r secs(tsr("sav_qs"))` as `qs` and `r secs(tsr("sav_qs4"))` with `tar_resources_qs(nthreads = 4L)`. Every load pays the read side of this too, once per downstream target under worker retrieval (`branching.md`, `memory.md`).
 
-**Threads.** qs2 threads help big flat buffers and hurt small ones. On a list of 1e5 small data frames, reading with 4 threads took `r secs(r("qs2_t4", "c_listdf"))` vs `r secs(r("qs2_t1", "c_listdf"))` with 1. Use `tar_resources_qs(nthreads = 4L)` on the few big targets when cores are free, and `1L` inside parallel workers (see `parallelism.md`); \{targets\} stops at a number without the `L`. Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
+**Threads.** qs2 threads help big flat buffers most. Reading many small objects gains little: a list of 1e5 small data frames was read in `r secs(r("qs2_t4", "c_listdf"))` with 4 threads and in `r secs(r("qs2_t1", "c_listdf"))` with 1, and written in `r secs(w("qs2_t4", "c_listdf"))` and `r secs(w("qs2_t1", "c_listdf"))`. Use `tar_resources_qs(nthreads = 4L)` on the few big targets when cores are free, and `1L` inside parallel workers (see `parallelism.md`); \{targets\} stops at a number without the `L`. Multi-threaded qs2 needs a build with TBB (Intel's Threading Building Blocks library, which RcppParallel provides); without it, it warns and uses 1 thread.
 
 **Compression.** Random doubles barely compress (matrix of `r mb(pick(csv(st), task = "d_matrix_write", method = "rds_none", col = "file_mb"))` uncompressed vs `r mb(pick(csv(st), task = "d_matrix_write", method = "qs2_t1", col = "file_mb"))` in qs2). Compression level is rarely worth tuning.
 
@@ -183,23 +183,23 @@ tarchetypes::tar_quarto(report, "report.qmd", extra_files = "R/plot_means.R")
 rws is a new serializer for any R object, like qs2. Its distinguishing feature: data shared between parts of an object is written once and is still shared after loading`r ffn("rws_sharing")`, and with default compression identical copies are stored once too`r ffn("rws_dedup")`. Its README names lists of models or plots that each keep the same data frame as the case it is made for; the benchmark below uses the ideal form of that case (one data frame held by ten list elements), not real model objects. Same-run comparison with qs2 (1 and 4 threads; `rws_write()` has no thread setting`r ffn("rws_no_threads_arg")`):
 
 ```{r}
-robjs <- c(a_numdf = sprintf("numeric data frame, %s x 10", sci(rws_n[["a_numdf"]])), b_chartbl = sprintf("text tibble, %s rows (text drawn from 20,000 distinct strings)", sci(rws_n[["b_chartbl"]])),
+robjs <- c(a_numdf = sprintf("numeric data frame, %s x 10", sci(big_n[["a_numdf"]])), b_chartbl = sprintf("text tibble, %s rows (text drawn from 20,000 distinct strings)", sci(big_n[["b_chartbl"]])),
            c_listdf = "list of 1e5 small data frames", e_model = "lm fit + closure + environment",
            f_shared10 = "list of 10 elements holding the same 1e6 x 4 data frame")
 rows <- lapply(names(robjs), function(o) data.frame(
   object = robjs[[o]],
-  `write qs2 1t` = secs(w("qs2_t1", o, rws_n)), `write qs2 4t` = secs(w("qs2_t4", o, rws_n)), `write rws` = secs(w("rws", o, rws_n)),
-  `read qs2 1t` = secs(r("qs2_t1", o, rws_n)), `read qs2 4t` = secs(r("qs2_t4", o, rws_n)), `read rws` = secs(r("rws", o, rws_n)),
-  `MB qs2 / rws` = paste(round(f_mb("qs2_t1", o, rws_n), 1), "/", round(f_mb("rws", o, rws_n), 1)),
+  `write qs2 1t` = secs(w("qs2_t1", o)), `write qs2 4t` = secs(w("qs2_t4", o)), `write rws` = secs(w("rws", o)),
+  `read qs2 1t` = secs(r("qs2_t1", o)), `read qs2 4t` = secs(r("qs2_t4", o)), `read rws` = secs(r("rws", o)),
+  `MB qs2 / rws` = paste(round(f_mb("qs2_t1", o), 1), "/", round(f_mb("rws", o), 1)),
   check.names = FALSE))
 tbl(do.call(rbind, rows))
 ```
 
-`r src_line(st)` rws rows and the qs2 rows beside them are from the 2026-12-20 run; the numeric and the text table are smaller than in the first table.
+`r src_line(st)`
 
 - **Shared data.** The list of 10 elements that hold one data frame took `r mb(f_mb("rws", "f_shared10"))` on disk with rws and `r mb(f_mb("qs2_t1", "f_shared10"))` with qs2 (`r mb(f_mb("rds_none", "f_shared10"))` as uncompressed rds), because qs2 and rds write the data frame once per element. Writing was `r x(w("qs2_t4", "f_shared10") / w("rws", "f_shared10"))` faster than qs2 with 4 threads and reading `r x(r("qs2_t4", "f_shared10") / r("rws", "f_shared10"))` faster.
-- **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf", rws_n))` against `r secs(w("qs2_t4", "a_numdf", rws_n))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
-- **Compression modes.** `compress = "fast"` gave the same size and speed as the default on the numeric table (`r secs(w("rws_fast", "a_numdf", rws_n))`); `"compact"` cost `r x(w("rws_compact", "b_chartbl", rws_n) / w("rws", "b_chartbl", rws_n))` the write time on the text table for `r mb(f_mb("rws_compact", "b_chartbl", rws_n))` against `r mb(f_mb("rws", "b_chartbl", rws_n))`. Keep the default.
+- **Objects with nothing shared.** On the numeric data frame rws wrote in `r secs(w("rws", "a_numdf"))` against `r secs(w("qs2_t4", "a_numdf"))` for qs2 with 4 threads, with similar file sizes. The text table's small rws file probably reflects its repeated strings (20,000 distinct texts); text with few repeats was not tested.
+- **Compression modes.** `compress = "fast"` gave the same size and here about the same speed as the default on the numeric table (`r secs(w("rws_fast", "a_numdf"))`); `"compact"` cost `r x(w("rws_compact", "b_chartbl") / w("rws", "b_chartbl"))` the write time on the text table for `r mb(f_mb("rws_compact", "b_chartbl"))` against `r mb(f_mb("rws", "b_chartbl"))`. Keep the default.
 - **Round trips.** rws returned an `identical()` object for every feature in the table above that qs2 does.
 - **On `r ci_count(st, "qs2_t4", "rws", task = "f_shared10_write")` CI platforms**, against qs2 with 4 threads: the shared list `r ci_span(st, "qs2_t4", "rws", task = "f_shared10_write")` faster to write and `r ci_span(st, "qs2_t4", "rws", task = "f_shared10_read")` to read, the text table `r ci_span(st, "qs2_t4", "rws", task = "b_chartbl_write", n = ci_n[["b_chartbl"]])` and `r ci_span(st, "qs2_t4", "rws", task = "b_chartbl_read", n = ci_n[["b_chartbl"]])`, the numeric table `r ci_span(st, "qs2_t4", "rws", task = "a_numdf_write", n = ci_n[["a_numdf"]])` and `r ci_span(st, "qs2_t4", "rws", task = "a_numdf_read", n = ci_n[["a_numdf"]])`.
 - **In a pipeline** it needs a custom format. A `r mb(tsr("sav_qs", "bytes_meta") / 1e6)` (as `qs`) text table was stored in `r mb(tsr("sav_fmt_rws", "bytes_meta") / 1e6)`, built in `r secs(tsr("sav_fmt_rws"))` (`qs`: `r secs(tsr("sav_qs"))`) and read back with `tar_read()` in `r secs(tsr("sav_fmt_rws", "tar_read_s"))` (`qs`: `r secs(tsr("sav_qs", "tar_read_s"))`). `r src_line(ts)`
@@ -219,15 +219,15 @@ Before proposing it:
 
 ## Parquet: partial reads
 
-Parquet pays when downstream targets need a few columns or rows of a big table. Reading a whole table is about as fast as with qs2 or faster (text table: arrow `r secs(r("arrow_snappy", "b_chartbl"))`, nanoparquet `r secs(r("np_snappy", "b_chartbl"))`, qs2 `r secs(r("qs2_t1", "b_chartbl"))` with 1 thread and `r secs(r("qs2_t4", "b_chartbl"))` with 4), but some types change (see above) and arrow needs more memory (below). The larger gains come from not reading:
+Parquet pays when downstream targets need a few columns or rows of a big table. Reading a whole table gains little over qs2: the text table took `r secs(r("np_snappy", "b_chartbl"))` with nanoparquet, and `r secs(r("qs2_t1", "b_chartbl"))` with qs2 and 1 thread or `r secs(r("qs2_t4", "b_chartbl"))` with 4. arrow's `r secs(r("arrow_snappy", "b_chartbl"))` is a lazy read, which makes each text when it is first used. To read a smaller text table and use every text, arrow took `r secs(use_all("arrow_snappy"))`, and qs2 `r secs(use_all("qs2_t1"))` with 1 thread and `r secs(use_all("qs2_t4"))` with 4. Some types change too (see above), and arrow needs more memory (below). The gains come from not reading:
 
 ```{r}
 pc <- function(t, m) v1(st, task = t, method = m)
 tbl(data.frame(
   read = c("2 of 10 columns", "2 of 5 columns, text table", "1% of rows, file sorted by filter column", "1% of rows, unsorted file"),
   `parquet partial` = c(secs(pc("a_partial_cols", "arrow_col_select")), secs(pc("b_partial_cols", "np_col_select")),
-                        secs(pc("a_partial_filter_rg122880_sorted", "arrow_open_dataset_filter")), secs(pc("a_partial_filter_rg122880_unsorted", "duck_where"))),
-  `reader` = c("arrow `col_select`", "nanoparquet `col_select`", "arrow `open_dataset() |> filter()`", "duckdb `WHERE`"),
+                        secs(pc("a_partial_filter_rg122880_sorted", "arrow_open_dataset_filter")), secs(pc("a_partial_filter_rg122880_unsorted", "arrow_open_dataset_filter"))),
+  `reader` = c("arrow `col_select`", "nanoparquet `col_select`", rep("arrow `open_dataset() |> filter()`", 2)),
   `full qs2 read, then subset` = c(secs(pc("a_partial_cols", "qs2_full_then_subset")), secs(pc("b_partial_cols", "qs2_full_then_subset")),
                               rep(secs(pc("a_partial_filter_rg122880_unsorted", "qs2_full_then_filter")), 2)),
   check.names = FALSE
@@ -238,7 +238,7 @@ tbl(data.frame(
 
 Memory matters more than time. Peak RSS above baseline when reading 2 columns: nanoparquet `r mb(net("a_peak_rss_read", "np_cols@rg122880_unsorted.parquet"))`, arrow `r mb(net("a_peak_rss_read", "arrow_cols@rg122880_unsorted.parquet"))`, duckdb `r mb(net("a_peak_rss_read", "duck_cols@rg122880_unsorted.parquet"))`, vs `r mb(net("a_peak_rss_read", "qs2_full_cols@full.qs2"))` for a full qs2 read. A full arrow read peaked at `r mb(net("a_peak_rss_read", "arrow_full@rg122880_unsorted.parquet"))` vs `r mb(net("a_peak_rss_read", "qs2_full@full.qs2"))` for qs2: arrow builds a Table, then converts. `r src_line(rss)`
 
-Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was `r x(pc("a_partial_filter_rg122880_unsorted", "duck_where") / pc("a_partial_filter_rg122880_sorted", "duck_where"))` faster than unsorted; on the unsorted file it took `r ci_span(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` as long as a full qs2 read on `r ci_count(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` CI platforms. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
+Row filters only skip data when the file is **sorted by the filter column** (row-group min/max statistics); on unsorted data every row group must be read. Sorted, duckdb was `r x(pc("a_partial_filter_rg122880_unsorted", "duck_where") / pc("a_partial_filter_rg122880_sorted", "duck_where"))` faster than unsorted; on the unsorted file it took `r ci_span(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` as long as a full qs2 read on `r ci_count(st, "duck_where", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")` CI platforms, and arrow `r ci_span(st, "arrow_open_dataset_filter", "qs2_full_then_filter", task = "a_partial_filter_rg122880_unsorted")`. Default row groups (122,880 rows) worked as well as 10,000; 1e6-row groups pruned less.
 
 ## Partial loads in a pipeline
 
