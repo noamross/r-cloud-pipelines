@@ -302,20 +302,28 @@ Source: benchmark results `compiled/loops.csv` (Darwin arm64, 12 cores, R 4.6.2;
 
 Source: benchmark results `compiled/missing.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
 
-| task                                     | n   | method    | with_missing |
-|:-----------------------------------------|:----|:----------|:-------------|
-| a missing day, events 30 days apart      | 3   | loop in R | stops        |
-| a missing day, events 30 days apart      | 3   | Rcpp      | an answer    |
-| a missing day, events 30 days apart      | 3   | cpp11     | an answer    |
-| a missing day, events 30 days apart      | 3   | quickr    | an answer    |
-| a missing value, dynamic time warping    | 3   | loop in R | missing      |
-| a missing value, dynamic time warping    | 3   | Rcpp      | missing      |
-| a missing value, dynamic time warping    | 3   | cpp11     | missing      |
-| a missing value, dynamic time warping    | 3   | quickr    | 1e+300       |
-| a missing answer, share of equal answers | 3   | loop in R | missing      |
-| a missing answer, share of equal answers | 3   | Rcpp      | 0.5          |
-| a missing answer, share of equal answers | 3   | cpp11     | 0.5          |
-| a missing answer, share of equal answers | 3   | quickr    | 0.5          |
+| task | n | method | with_missing |
+|:---|:---|:---|:---|
+| a missing day, events 30 days apart | 3 | loop in R | stops |
+| a missing day, events 30 days apart | 3 | Rcpp | an answer |
+| a missing day, events 30 days apart | 3 | cpp11 | an answer |
+| a missing day, events 30 days apart | 3 | quickr | an answer |
+| a missing value, dynamic time warping | 3 | loop in R | missing |
+| a missing value, dynamic time warping | 3 | Rcpp | missing |
+| a missing value, dynamic time warping | 3 | cpp11 | missing |
+| a missing value, dynamic time warping | 3 | quickr | 1e+300 |
+| a missing answer, share of equal answers | 3 | loop in R | missing |
+| a missing answer, share of equal answers | 3 | Rcpp | 0.5 |
+| a missing answer, share of equal answers | 3 | cpp11 | 0.5 |
+| a missing answer, share of equal answers | 3 | quickr | 0.5 |
+| both answers missing, share of equal answers | 3 | loop in R | missing |
+| both answers missing, share of equal answers | 3 | Rcpp | 1 |
+| both answers missing, share of equal answers | 3 | cpp11 | 1 |
+| both answers missing, share of equal answers | 3 | quickr | 1 |
+| a missing string, split into named vectors | 3 | strsplit() and lapply() | missing |
+| a missing string, split into named vectors | 3 | stringi, one split of all strings | an answer |
+| a missing string, split into named vectors | 3 | Rcpp | stops |
+| a missing string, split into named vectors | 3 | cpp11 | stops |
 
 ## compiled/shared.csv
 
