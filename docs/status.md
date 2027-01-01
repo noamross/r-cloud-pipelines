@@ -1,6 +1,6 @@
 # Status and handoff
 
-As of 2026-12-27. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
+As of 2027-01-01. Everything in the plan is merged and released. Only its last test is left: [issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15), the installation from scratch. Read this first, then [merge-plan.md](merge-plan.md) for the plan and [decisions.md](decisions.md) for the reasons.
 
 ## Where things stand
 
@@ -16,6 +16,8 @@ As of 2026-12-27. Everything in the plan is merged and released. Only its last t
 
 Since the release, on 2026-12-29: four Alpine environments with binaries from rpkgs.com are in the matrix of 480 packages (`bench/packages/alpine.sh`). A run of the group `matrix` in `bench-cloud.yml` includes them, unless its input `environments` names others.
 
+On 2027-01-01 step 5 of the update skill was used for the first time: `check`, `capabilities` and `containers` are current, and all required environments pass, `copilot-r` for the first time.
+
 Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only one of them is written there.
 
 ## Next
@@ -23,8 +25,8 @@ Both packages have an `AGENTS.md` and `docs/` of their own. What concerns only o
 1. [Issue 15](https://github.com/noamross/r-cloud-pipelines/issues/15): install everything from scratch, with the published parts. That ends step 7. The plugin is done.
 2. Look at the monthly benchmarks of 28 December, the first ones with the new website. If a sentence on a page no longer holds, `site.yml` fails and the website stays as it was.
 3. [Issue 12](https://github.com/noamross/r-cloud-pipelines/issues/12): the cache of a targets pipeline over more than two runs, with a project that changes, compared with content-addressed stores. So far `test-actions.yml` has three runs in a row (`store-1` to `store-3`), and the last one has nothing to save.
-4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly), [18](https://github.com/noamross/r-cloud-pipelines/issues/18) (measurements that are out of date; step 5 of the skill `r-cloud-pipelines-update` has the procedure, and no refresh has used it yet) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
-5. **Release 0.9.1 at once after the branch `rig-cache` is merged,** and move `v0`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
+4. Issues [16](https://github.com/noamross/r-cloud-pipelines/issues/16) (real sessions and accounts, also for the shared memory of [issue 25](https://github.com/noamross/r-cloud-pipelines/issues/25)), [17](https://github.com/noamross/r-cloud-pipelines/issues/17) (speed on WebAssembly) and [5 of tarchive](https://github.com/noamross/tarchive/issues/5) (take over old stores).
+5. **Release 0.9.1 and move `v0`.** The branch `rig-cache` is merged since 2027-01-01, notes are in `notes/v0.9.1.md`: pages, skills and website then describe the input `cache` of `actions/setup-r`, which `v0` does not have before.
 6. The [open questions](decisions.md#open-questions).
 
 ## Work in parallel
