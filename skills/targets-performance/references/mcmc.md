@@ -111,7 +111,7 @@ Source: benchmark results `mcmc/chains.csv` (Darwin arm64, 12 cores, R 4.6.2; ru
 
 - Sharing model and matrix: 2.1x less memory in all than sending the model; the time did not change. The vectors that each step of a chain makes stay private.
 - A fork starts with the limit at which its parent collects garbage, which building the matrix raised, and lets its own garbage grow up to it; a fresh worker with mori never builds the matrix. So forks needed more even with the matrix built first and `gc()` called. Forks also do not work on Windows and are unsafe with threads[^20]: use mori.
-- Cutting the model down to what `gam.mh()` reads gave no clear further gain. `rw_accept` is the share of accepted random walk steps: the help says to increase `rw.scale` if it is above 0.25[^21]. The draws were those of plain `gam.mh()` with an offset, weights, a `by=` factor and `gaulss()` (tested in the skill's source repository). Not tested: Windows.
+- Cutting the model down to what `gam.mh()` reads gave no clear further gain. `rw_accept` is the share of accepted random walk steps: the help says to increase `rw.scale` if it is above 0.25[^21]. The draws were those of plain `gam.mh()` with an offset, weights, a `by=` factor and `gaulss()` (tested in the skill's source repository). On Windows only a Poisson model was tried, with the same draws ([results](https://github.com/noamross/r-cloud-pipelines/tree/bench-results/runs/2027-01-01-193923-1baf7da/windows-x64/mcmc/results/chains.csv)).
 
 ## Branches or one target
 
