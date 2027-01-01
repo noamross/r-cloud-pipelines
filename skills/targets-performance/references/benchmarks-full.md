@@ -1475,13 +1475,13 @@ Source: benchmark results `optimize/curves.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| 1,000 logistic curves of 12 points | 1000 | nls() with SSlogis() | 2.2360 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | nls(), one start for all curves | 1.1300 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | minpack.lm::nlsLM(), same start | 1.2060 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | gslnls::gsl_nls(), same start | 1.1630 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | optim() on the sum of squares, same start | 0.5199 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | optim(method = "BFGS") on the sum of squares | 0.6985 | FALSE |
-| 1,000 logistic curves of 12 points | 1000 | Levenberg-Marquardt, all curves as matrices (hand-written) | 0.1138 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | nls() with SSlogis() | 1.84600 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | nls(), one start for all curves | 0.50930 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | minpack.lm::nlsLM(), same start | 0.47310 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | gslnls::gsl_nls(), same start | 0.58960 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim() on the sum of squares, same start | 0.27910 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | optim(method = "BFGS") on the sum of squares | 0.39570 | FALSE |
+| 1,000 logistic curves of 12 points | 1000 | Levenberg-Marquardt, all curves as matrices (hand-written) | 0.05816 | FALSE |
 
 ## optimize/linear.csv
 
@@ -1489,23 +1489,35 @@ Source: benchmark results `optimize/linear.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | highs::highs_solve() | 0.025430 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | Rglpk::Rglpk_solve_LP() | 0.087890 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp() | 0.058670 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp.transport() | 0.048190 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | ROI::ROI_solve() with highs | 0.030390 | TRUE |
-| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | CVXR::psolve(), default solver | 0.131100 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | highs::highs_solve(), gap 1% | 0.640200 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit | 9.853000 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | lpSolve::lp(), no gap to set, 10 s limit | 10.310000 | FALSE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | ROI::ROI_solve() with highs, gap 1% | 0.653100 | TRUE |
-| reserve selection, 1,000 sites and 50 species (integer) | 1000 | CVXR::psolve() with highs, gap 1% | 0.653500 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | quadprog::solve.QP() | 0.061060 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), default tolerances | 0.014060 | FALSE |
-| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), tolerances 1e-9 | 0.042320 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | clarabel::clarabel() | 0.047920 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | highs::highs_solve() | 0.007777 | TRUE |
-| portfolio of 300 assets (quadratic) | 300 | CVXR::psolve(), default solver | 0.032200 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | highs::highs_solve() | 2.801e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | Rglpk::Rglpk_solve_LP() | 9.466e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp() | 6.789e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | lpSolve::lp.transport() | 5.133e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | ROI::ROI_solve() with highs | 3.549e-02 | TRUE |
+| transport, 100 sources and 200 sinks (linear, 20,000 variables) | 20000 | CVXR::psolve(), default solver | 1.454e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | highs::highs_solve(), gap 1% | 6.658e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit | 9.854e+00 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | lpSolve::lp(), no gap to set, 10 s limit | 1.078e+01 | FALSE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | ROI::ROI_solve() with highs, gap 1% | 6.574e-01 | TRUE |
+| reserve selection, 1,000 sites and 50 species (integer) | 1000 | CVXR::psolve() with highs, gap 1% | 6.350e-01 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | quadprog::solve.QP() | 6.000e-05 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), default tolerances | 3.796e-04 | FALSE |
+| portfolio of 30 assets (quadratic) | 30 | osqp::solve_osqp(), tolerances 1e-9 | 4.118e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | clarabel::clarabel() | 4.531e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | highs::highs_solve() | 5.748e-04 | TRUE |
+| portfolio of 30 assets (quadratic) | 30 | CVXR::psolve(), default solver | 1.277e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | quadprog::solve.QP() | 1.860e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), default tolerances | 1.359e-03 | FALSE |
+| portfolio of 100 assets (quadratic) | 100 | osqp::solve_osqp(), tolerances 1e-9 | 3.270e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | clarabel::clarabel() | 2.848e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | highs::highs_solve() | 1.251e-03 | TRUE |
+| portfolio of 100 assets (quadratic) | 100 | CVXR::psolve(), default solver | 2.944e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | quadprog::solve.QP() | 6.124e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), default tolerances | 1.472e-02 | FALSE |
+| portfolio of 300 assets (quadratic) | 300 | osqp::solve_osqp(), tolerances 1e-9 | 3.859e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | clarabel::clarabel() | 4.251e-02 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | highs::highs_solve() | 6.661e-03 | TRUE |
+| portfolio of 300 assets (quadratic) | 300 | CVXR::psolve(), default solver | 2.979e-02 | TRUE |
 
 ## optimize/smooth.csv
 
@@ -1513,63 +1525,87 @@ Source: benchmark results `optimize/smooth.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | survival::survreg() | 0.056530 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim() as it comes (Nelder-Mead) | 0.141100 | FALSE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") | 0.216000 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient | 0.052870 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient, parscale | 0.054000 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "L-BFGS-B"), gradient | 0.019750 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() | 0.085380 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), gradient | 0.023790 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlm() | 0.108800 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | ucminf::ucminf(), gradient | 0.047160 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nloptr LBFGS, gradient | 0.030400 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | lbfgs::lbfgs(), gradient, at most 1,000 iterations | 0.037230 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | gradient descent, fixed step (hand-written) | 0.097220 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | Newton without safeguards (hand-written) | 0.090090 | FALSE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() | 0.177200 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() with Hessian | 0.557700 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective | 0.202100 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.047980 | TRUE |
-| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), Rcpp objective and gradient | 0.024740 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | survival::survreg() | 0.133400 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim() as it comes (Nelder-Mead) | 0.155400 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") | 0.509000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient | 0.254400 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient, parscale | 0.213300 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "L-BFGS-B"), gradient | 0.173400 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() | 1.358000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), gradient | 0.134200 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlm() | 0.162400 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | ucminf::ucminf(), gradient | 0.007454 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nloptr LBFGS, gradient | 0.016980 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | lbfgs::lbfgs(), gradient, at most 1,000 iterations | 1.234000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | gradient descent, fixed step (hand-written) | 0.942900 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | Newton without safeguards (hand-written) | 0.621000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() | 0.859000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 4.582000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective | 0.450800 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.246500 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), Rcpp objective and gradient | 0.112100 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | survival::survreg() | 0.120000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim() as it comes (Nelder-Mead) | 0.152000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") | 2.342000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient | 0.191900 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient, parscale | 0.193900 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "L-BFGS-B"), gradient | 0.029930 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() | 0.459500 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), gradient | 0.028690 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlm() | 1.211000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | ucminf::ucminf(), gradient | 0.151700 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nloptr LBFGS, gradient | 0.051000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | lbfgs::lbfgs(), gradient, at most 1,000 iterations | 0.061130 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | gradient descent, fixed step (hand-written) | 0.173200 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | Newton without safeguards (hand-written) | 0.661500 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() | 0.257200 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 2.193000 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective | 2.177000 | FALSE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.174700 | TRUE |
-| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), Rcpp objective and gradient | 0.023280 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | survival::survreg() | 0.057880 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim() as most write it, default limits | 0.127500 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") as most write it, default limits | 0.223300 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() as most write it, default limits | 0.092970 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "Nelder-Mead") | 1.840000 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS") | 0.224200 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient | 0.054840 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), gradient, parscale | 0.132700 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "L-BFGS-B"), gradient | 0.060700 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb() | 0.112900 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), gradient | 0.035640 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlm() | 0.148700 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | ucminf::ucminf(), gradient | 0.059390 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nloptr LBFGS, gradient | 0.031760 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | lbfgs::lbfgs(), gradient | 0.051520 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | gradient descent, fixed step (hand-written) | 0.117400 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | Newton without safeguards (hand-written) | 0.125800 | FALSE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() | 0.246800 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | RTMB::MakeADFun() + nlminb() with Hessian | 0.671600 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective | 0.235000 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.072020 | TRUE |
+| Weibull, 20,000 rows, 12 parameters, predictors of similar size | 20000 | nlminb(), Rcpp objective and gradient | 0.024640 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | survival::survreg() | 0.148300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim() as most write it, default limits | 0.177300 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") as most write it, default limits | 0.571300 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() as most write it, default limits | 1.692000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "Nelder-Mead") | 29.510000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS") | 0.544400 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient | 0.310500 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), gradient, parscale | 0.320500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "L-BFGS-B"), gradient | 2.897000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb() | 11.200000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), gradient | 1.089000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlm() | 0.336300 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | ucminf::ucminf(), gradient | 0.010320 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nloptr LBFGS, gradient | 0.021960 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | lbfgs::lbfgs(), gradient | 1.468000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | gradient descent, fixed step (hand-written) | 10.450000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | Newton without safeguards (hand-written) | 0.685200 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() | 4.725000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 5.407000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective | 0.522600 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.249200 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors as they are | 10000 | nlminb(), Rcpp objective and gradient | 0.730500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | survival::survreg() | 0.134000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim() as most write it, default limits | 0.165900 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") as most write it, default limits | 2.724000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() as most write it, default limits | 0.477100 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "Nelder-Mead") | 24.070000 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS") | 2.546000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient | 0.201600 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), gradient, parscale | 0.203300 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "L-BFGS-B"), gradient | 0.030790 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb() | 0.481500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), gradient | 0.029460 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlm() | 1.262000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | ucminf::ucminf(), gradient | 0.155400 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nloptr LBFGS, gradient | 0.051920 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | lbfgs::lbfgs(), gradient | 0.062970 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | gradient descent, fixed step (hand-written) | 0.178800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | Newton without safeguards (hand-written) | 0.706900 | FALSE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() | 0.273700 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | RTMB::MakeADFun() + nlminb() with Hessian | 2.838000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective | 2.301000 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | optim(method = "BFGS"), Rcpp objective and gradient | 0.180500 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, predictors centred and scaled | 10000 | nlminb(), Rcpp objective and gradient | 0.024220 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb() | 0.014250 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | nlminb(), gradient | 0.005874 | TRUE |
+| Weibull, 10,000 rows, 5 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.034420 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb() | 0.047690 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | nlminb(), gradient | 0.009008 | TRUE |
+| Weibull, 10,000 rows, 12 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.074240 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb() | 0.124400 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | nlminb(), gradient | 0.018170 | TRUE |
+| Weibull, 10,000 rows, 25 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.151800 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb() | 0.479200 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | nlminb(), gradient | 0.030670 | TRUE |
+| Weibull, 10,000 rows, 50 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.286200 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb() | 2.023000 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | nlminb(), gradient | 0.064900 | TRUE |
+| Weibull, 10,000 rows, 100 parameters, by size | 10000 | RTMB::MakeADFun() + nlminb() | 0.607000 | TRUE |
 
 ## optimize/special.csv
 
@@ -1577,25 +1613,25 @@ Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.
 
 | task | n | method | median_s | identical_to_ref |
 |:---|---:|:---|---:|:---|
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | loop over margins with collapse::fsum(), warm start | 0.0233700 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | the same loop, cold start | 0.0239100 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | ipfp::ipfp() | 1.4790000 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with nloptr LBFGS, warm start | 0.1695000 | TRUE |
-| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with lbfgs::lbfgs(), warm start | 0.2787000 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0022880 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0007038 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0230700 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.2211000 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim(method = "SANN") | 0.0955100 | FALSE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.0613600 | TRUE |
-| one wave in a noisy series (3 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0205500 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0052980 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0031510 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.1007000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.9841000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim(method = "SANN") | 0.1133000 | FALSE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.1593000 | TRUE |
-| two waves in a noisy series (6 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0609100 | FALSE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | loop over margins with collapse::fsum(), warm start | 0.0410900 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | the same loop, cold start | 0.0350800 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | ipfp::ipfp() | 1.5370000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with nloptr LBFGS, warm start | 0.1636000 | TRUE |
+| raking, 9,000 cells, 230 totals, 20 bootstrap samples | 9000 | dual with lbfgs::lbfgs(), warm start | 0.2785000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0022950 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0007033 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0217300 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.2119000 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.0953500 | FALSE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.0592300 | TRUE |
+| one wave in a noisy series (3 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0201000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim() once, from a random point | 0.0052960 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nlminb() once, from a random point | 0.0031390 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 20 nlminb() starts | 0.0969200 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | best of 200 nlminb() starts | 0.9231000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | optim(method = "SANN"), then nlminb() | 0.1167000 | FALSE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | DEoptim::DEoptim(), then nlminb() | 0.1426000 | TRUE |
+| two waves in a noisy series (6 parameters), 20 seeds | 100 | nloptr CRS2 (global), then nlminb() | 0.0578800 | FALSE |
 
 ## remote/b12.csv
 

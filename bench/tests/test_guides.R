@@ -30,7 +30,7 @@ run_with <- list("shared-data.1" = pipeline("make_big_table <- function() data.f
   optimizers.2 = pipeline("curves <- do.call(rbind, lapply(1:40, \\(i) data.frame(id = i, x = 0:11, y = if (i == 1) 0 else 100 / (1 + exp(5 - 0:11)) + sin(0:11 + i))))"))
 after <- list(optimizers.1 = quote(stopifnot(abs(b - coef(survival::survreg(survival::Surv(exp(logt), event) ~ X - 1))) < c(1, 0.01, 0.001))),
   optimizers.2 = quote(stopifnot(identical(targets::tar_read(failed)$id, 1L))), optimizers.3 = quote(stopifnot(rowSums(occurs[, chosen, drop = FALSE]) >= target)),
-  optimizers.4 = quote(stopifnot(all.equal(sum(rake(c(1, 1, 1, 1), list(c(1, 1, 2, 2)), list(c(2, 6)))), 8))), optimizers.5 = quote(stopifnot(max(abs(fit$par - 1)) < 1e-4)),
+  optimizers.4 = quote(stopifnot(all.equal(rake(c(1, 1, 1), list(c("apple", "Banana", "cherry")), list(c(cherry = 30, apple = 50, Banana = 100))), c(50, 100, 30)))), optimizers.5 = quote(stopifnot(max(abs(fit$par - 1)) < 1e-4)),
   models.1 = quote(stopifnot(nrow(d) == 2)), models.2 = quote(stopifnot(all.equal(coef(fit), coef(glm(y ~ f1 + f2 + f3, binomial, d)), tolerance = 1e-6))),
   models.3 = quote(stopifnot(all.equal(coef(fit), coef(lm(y ~ f1 + f2 + x, d))))), models.4 = quote(stopifnot(all.equal(se, sqrt(diag(vcov(lm(y ~ f1 + f2 + x, d))))))),
   models.5 = quote(stopifnot(length(unique(to_grid(d$y, 20))) <= 20, max(abs(to_grid(d$y, 20) - d$y)) <= diff(range(d$y)) / 40 + 1e-12)),

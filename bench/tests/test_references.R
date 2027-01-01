@@ -5,6 +5,7 @@ suppressPackageStartupMessages(library(targets)); set.seed(1)
 Sys.setenv(TAR_ASK = "false", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep)) # workers find the optional packages too
 skill <- normalizePath("../skills/targets-performance", "/")
 source("tests/_blocks.R")
+o4_script <- normalizePath("optimize/o4_special.R")
 run <- function(code, ...) { e <- list2env(list(...), parent = globalenv()); out <- utils::capture.output(eval(parse(text = code, keep.source = FALSE), e)); e }
 # Definitions first, then the targets of a block in a list
 as_pipeline <- function(code) { x <- as.list(parse(text = code, keep.source = FALSE)); def <- vapply(x, \(e) identical(e[[1]], quote(`<-`)), NA); text <- \(e) paste(deparse(e), collapse = "\n"); c(vapply(x[def], text, ""), "list(", paste(vapply(x[!def], text, ""), collapse = ",\n"), ")") }
@@ -77,23 +78,38 @@ cases <- list(
     ref <- survival::survreg(survival::Surv(exp(logt), event) ~ X - 1); stopifnot(abs(e$b - coef(ref)) < 0.01 * sqrt(diag(vcov(ref)))[1:3])
   },
   "collapse: optimizers, raking to margins" = function() {
-    g <- list(sample(letters[1:4], 500, TRUE), sample(3, 500, TRUE)); w <- stats::runif(500, 1, 2); totals <- list(c(100, 200, 300, 400), c(500, 300, 200))
-    e <- run(block("optimizers", "rake <- function(w, g, totals")); out <- e$rake(w, g, totals)
-    stopifnot(all.equal(as.vector(rowsum(out, g[[1]])), totals[[1]], tolerance = 1e-6), all.equal(as.vector(rowsum(out, g[[2]])), totals[[2]], tolerance = 1e-6))
-    w[g[[1]] == "a"] <- 0; stopifnot(inherits(try(e$rake(w, g, totals), silent = TRUE), "try-error"))
+    rake <- run(block("optimizers", "rake <- function(w, g, totals"))$rake
+    # names decide, not the order: collapse sorts capital letters first, sort() does not
+    g <- list(c("apple", "Banana", "cherry"), c("x", "y", "y")); totals <- list(c(cherry = 30, apple = 50, Banana = 100), c(y = 130, x = 50))
+    stopifnot(all.equal(rake(c(1, 1, 1), g, totals), c(50, 100, 30)))
+    fails <- function(message, w = c(1, 1, 1), groups = g, t = totals, ...) { e <- try(rake(w, groups, t, ...), silent = TRUE); stopifnot(inherits(e, "try-error"), grepl(message, e)) }
+    fails("names of the totals", t = list(c(50, 100, 30), totals[[2]]))
+    fails("names of the totals", t = list(totals[[1]][-1], totals[[2]]))
+    fails("names of the totals", t = list(c(totals[[1]], date = 1), totals[[2]]))
+    fails("NA in a margin", groups = list(c("apple", NA, "cherry"), g[[2]]))
+    fails("same total", t = list(totals[[1]], c(y = 130, x = 51)))
+    fails("no weight", w = c(0, 1, 1))
+    fails("did not converge", groups = list(c("a", "a", "b"), c("x", "y", "y")), t = list(c(a = 2, b = 1), c(x = 1.5, y = 1.5)), maxit = 1)
+    # the benchmark measures the code of the page
+    o4 <- Filter(\(e) identical(e[[1]], quote(`<-`)) && identical(e[[2]], quote(rake)), as.list(parse(o4_script, keep.source = FALSE)))
+    stopifnot(identical(deparse(eval(o4[[1]][[3]])), deparse(eval(parse(text = deparse(rake), keep.source = FALSE)[[1]]))))
   },
   "highs, Matrix: optimizers, cheapest sites" = function() {
     occurs <- matrix(stats::rbinom(10 * 100, 1, 0.2), 10); cost <- stats::runif(100, 1, 2); target <- ceiling(0.2 * rowSums(occurs))
     e <- run(block("optimizers", "highs::highs_solve(L = cost"), occurs = occurs, cost = cost, target = target)
     stopifnot(length(e$chosen) > 0, rowSums(occurs[, e$chosen, drop = FALSE]) >= target)
+    occurs[1, 1] <- NA; stopifnot(inherits(try(run(block("optimizers", "highs::highs_solve(L = cost"), occurs = occurs, cost = cost, target = target), silent = TRUE), "try-error"))
   },
   "minpack.lm: optimizers, many curves in a pipeline" = function() {
-    build("curves <- do.call(rbind, lapply(1:40, \\(i) data.frame(id = i, x = 0:11, y = if (i == 1) 0 else 100 / (1 + exp((5 - 0:11) / 1)) + sin(0:11 + i))))", block("optimizers", "fit_one <- function(d)"))
-    stopifnot(nrow(tar_read(fits)) == 40, identical(tar_read(failed)$id, 1L))
+    # curve 1 is flat; curve 2 misses one value
+    make <- "curves <- do.call(rbind, lapply(1:40, \\(i) data.frame(id = i, x = 0:11, y = if (i == 1) 0 else replace(100 / (1 + exp((5 - 0:11) / 1)) + sin(0:11 + i), if (i == 2) 3 else 0, NA))))"
+    build(make, block("optimizers", "fit_one <- function(d)")); stopifnot(nrow(tar_read(fits)) == 40, identical(tar_read(failed)$id, 1L))
+    unlink("_targets", recursive = TRUE); build(make, "curves$x <- curves$x * 3600 # x in seconds", block("optimizers", "fit_one <- function(d)")); stopifnot(identical(tar_read(failed)$id, 1L))
   },
   "stats: optimizers, what an optimizer does with NaN and with no data" = function() {
     f <- function(p) if (p[1] > 2) NaN else sum((p - c(3, 1))^2); stops <- \(m) inherits(try(optim(c(0, 0), f, method = m), silent = TRUE), "try-error")
-    stopifnot(stops("BFGS"), stops("L-BFGS-B"), grepl("false convergence", suppressWarnings(nlminb(c(0, 0), f))$message), optim(1, \(p) sum((numeric(0) - p)^2), method = "BFGS")$convergence == 0)
+    inf <- \(m) inherits(try(optim(c(0, 0), \(p) { v <- f(p); if (is.nan(v)) Inf else v }, method = m), silent = TRUE), "try-error")
+    stopifnot(stops("BFGS"), stops("L-BFGS-B"), inf("BFGS"), inf("L-BFGS-B"), grepl("false convergence", suppressWarnings(nlminb(c(0, 0), f))$message), optim(1, \(p) sum((numeric(0) - p)^2), method = "BFGS")$convergence == 0)
   },
   "utils: diagnose, profile one function" = function() {
     dir.create("R"); writeLines("slow_function <- function(x) {\n  for (i in 1:60) y <- sort(stats::runif(2e5))\n  y\n}", "R/slow.R"); build("tar_source()", "list(tar_target(input, 1:10))")

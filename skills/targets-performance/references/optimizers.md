@@ -9,15 +9,15 @@
 | Smooth function, such as a likelihood | `RTMB::MakeADFun()` for the gradient, then `nlminb()` | `optim(method = "BFGS")` with a hand-written gradient | `optim()` as it comes; own gradient descent or Newton loops |
 | Many nonlinear least-squares fits | `minpack.lm::nlsLM()` | `gslnls::gsl_nls()` (needs the GSL library[^1]) | `nls()` without `tryCatch()`; `optim()` on the sum of squares |
 | Linear or mixed integer | `highs::highs_solve()` | `Rglpk`, `lpSolve` for small or special problems | an integer problem without gap and time limit |
-| Quadratic | `quadprog::solve.QP()` (dense), `highs`, `clarabel` | `osqp` with tight tolerances | `osqp` with its default tolerances when digits matter |
+| Quadratic | up to about 100 variables `quadprog::solve.QP()`, above `highs::highs_solve()` (table below) | `clarabel`; `osqp` with tight tolerances | `osqp` with its default tolerances when digits matter |
 | Convex problem that is easier to state than to build | `CVXR` | `ROI` to switch solvers | `CVXR` where the time of each solve matters |
-| Several optima | `DEoptim`, then `nlminb()` | many `nlminb()` starts | one run; `optim(method = "SANN")` |
+| Several optima | `DEoptim`, then `nlminb()` | many `nlminb()` starts | one run; `optim(method = "SANN")`, also with `nlminb()` after it |
 | Weights to margins | iterative proportional fitting | `survey::rake()` (not tested) | a general optimizer |
 
 ## A smooth objective
 
 1.  Make parameters unconstrained (`log()` of scales, `qlogis()` of shares; bounds are the second choice). Centre and scale the predictors. `parscale` only rescales; centring also undoes that a year column is nearly a copy of the intercept.
-2.  Give a gradient. `RTMB` computes it from the R code of the objective[^2]; write one by hand only when RTMB cannot, and compare it with finite differences.
+2.  Give a gradient. `RTMB` computes it from the R code of the objective[^2]; write one by hand only when RTMB cannot, and compare it with finite differences. RTMB pays in time from about 50 parameters (10,000 rows): with 100, 607 ms against 2.0 s for `nlminb()` alone; with 12, 74 ms against 48 ms. A gradient by hand was faster at every size (65 ms with 100). Below 50, take RTMB to save the work and the mistakes of your own gradient, not for speed.
 3.  At the end check the convergence code **and** the gradient. Start a second time from elsewhere.
 
 ``` r
@@ -27,7 +27,7 @@ nll <- function(p) {  # Weibull survival with censoring: logt, event (1 or 0)
   -sum(event * (z - p$logs) - exp(z))
 }
 obj <- RTMB::MakeADFun(nll, list(b = numeric(ncol(X)), logs = 0), silent = TRUE)
-fit <- nlminb(obj$par, obj$fn, obj$gr, control = list(iter.max = 1000, eval.max = 1000))
+fit <- nlminb(obj$par, obj$fn, obj$gr, control = list(iter.max = 10000, eval.max = 100000))
 stopifnot(fit$convergence == 0, max(abs(obj$gr(fit$par))) < 0.1)
 b <- fit$par[seq_len(ncol(X))]  # back to the units of X
 b <- c(b[1] - sum(b[-1] * attr(Z, "scaled:center") / attr(Z, "scaled:scale")), b[-1] / attr(Z, "scaled:scale"))
@@ -35,81 +35,88 @@ b <- c(b[1] - sum(b[-1] * attr(Z, "scaled:center") / attr(Z, "scaled:scale")), b
 
 ## What helps more: the evidence
 
-Weibull survival regression with censoring. Each cell: time, and the largest distance of a parameter from the best fit, in standard errors. **Bold**: more than 0.01, so the fit is wrong or not finished. "says ok": the function reported success for such a fit.
+Weibull survival regression with censoring. Each cell: time, and the largest distance of a parameter from the best fit, in standard errors. **right**: below 0.1, where a 95% interval still holds the true value in 94.9% of cases; **not finished**: 0.1 to 0.5, down to 92.1%; **wrong**: above 0.5. "says it converged": the function reported success for a fit that is not right. "Default limits": as most people write the call; all other rows may run 10,000 iterations.
 
 | Method | 12 parameters, similar sizes | 50 parameters, as they are | 50 parameters, centred and scaled |
 |:---|:---|:---|:---|
-| `survival::survreg()` | 57 ms, 0 | 133 ms, 0 | 120 ms, 0 |
-| `optim() as it comes (Nelder-Mead)` | 141 ms, **87** | 155 ms, **40** | 152 ms, **303** |
-| `optim(method = "BFGS")` | 216 ms, 0.002 | 509 ms, **over 1,000** (says ok) | 2.3 s, **0.026** (says ok) |
-| `optim(method = "BFGS"), gradient` | 53 ms, 0.002 | 254 ms, **0.3** | 192 ms, 0.001 |
-| `optim(method = "BFGS"), gradient, parscale` | 54 ms, 0.002 | 213 ms, 0.009 | 194 ms, 0.001 |
-| `optim(method = "L-BFGS-B"), gradient` | 20 ms, 0 | 173 ms, **36** | 30 ms, 0 |
-| `nlminb()` | 85 ms, 0 | 1.4 s, **24** | 459 ms, 0 |
-| `nlminb(), gradient` | 24 ms, 0 | 134 ms, **24** | 29 ms, 0 |
-| `nlm()` | 109 ms, 0 | 162 ms, **37** (says ok) | 1.2 s, 0 |
-| `ucminf::ucminf(), gradient` | 47 ms, 0 | 7 ms, **320** (says ok) | 152 ms, 0 |
-| `nloptr LBFGS, gradient` | 30 ms, 0 | 17 ms, **320** | 51 ms, 0 |
-| `lbfgs::lbfgs(), gradient, at most 1,000 iterations` | 37 ms, 0 | 1.2 s, **21** | 61 ms, 0 |
-| `gradient descent, fixed step (hand-written)` | 97 ms, 0.001 | 943 ms, **over 1,000** | 173 ms, 0.001 |
-| `Newton without safeguards (hand-written)` | 90 ms, **over 1,000** | 621 ms, **over 1,000** | 662 ms, **over 1,000** |
-| `RTMB::MakeADFun() + nlminb()` | 177 ms, 0 | 859 ms, **24** | 257 ms, 0 |
-| `RTMB::MakeADFun() + nlminb() with Hessian` | 558 ms, 0 | 4.6 s, 0 | 2.2 s, 0 |
-| `optim(method = "BFGS"), Rcpp objective` | 202 ms, 0.002 | 451 ms, **over 1,000** (says ok) | 2.2 s, **0.026** (says ok) |
-| `optim(method = "BFGS"), Rcpp objective and gradient` | 48 ms, 0.002 | 247 ms, **0.3** | 175 ms, 0.001 |
-| `nlminb(), Rcpp objective and gradient` | 25 ms, 0 | 112 ms, **24** | 23 ms, 0 |
+| `survival::survreg()` | 58 ms, 0 | 148 ms, 0 | 134 ms, 0 |
+| `optim() as most write it, default limits` | 127 ms, 87 **wrong** | 177 ms, 40 **wrong** | 166 ms, 303 **wrong** |
+| `optim(method = "BFGS") as most write it, default limits` | 223 ms, 0.002 | 571 ms, over 1,000 **wrong** (says it converged) | 2.7 s, 0.026 |
+| `nlminb() as most write it, default limits` | 93 ms, 0 | 1.7 s, 24 **wrong** | 477 ms, 0 |
+| `optim(method = "Nelder-Mead")` | 1.8 s, 45 **wrong** (says it converged) | 30 s, 30 **wrong** (says it converged) | 24 s, 22 **wrong** (says it converged) |
+| `optim(method = "BFGS")` | 224 ms, 0.002 | 544 ms, over 1,000 **wrong** (says it converged) | 2.5 s, 0.026 |
+| `optim(method = "BFGS"), gradient` | 55 ms, 0.002 | 311 ms, 0.138 **not finished** (says it converged) | 202 ms, 0.001 |
+| `optim(method = "BFGS"), gradient, parscale` | 133 ms, 0.002 | 321 ms, 0.009 | 203 ms, 0.001 |
+| `optim(method = "L-BFGS-B"), gradient` | 61 ms, 0 | 2.9 s, 22 **wrong** (says it converged) | 31 ms, 0 |
+| `nlminb()` | 113 ms, 0 | 11 s, 0 | 482 ms, 0 |
+| `nlminb(), gradient` | 36 ms, 0 | 1.1 s, 0 | 29 ms, 0 |
+| `nlm()` | 149 ms, 0 | 336 ms, 37 **wrong** (says it converged) | 1.3 s, 0 |
+| `ucminf::ucminf(), gradient` | 59 ms, 0 | 10 ms, 320 **wrong** (says it converged) | 155 ms, 0 |
+| `nloptr LBFGS, gradient` | 32 ms, 0 | 22 ms, 320 **wrong** | 52 ms, 0 |
+| `lbfgs::lbfgs(), gradient` | 52 ms, 0 | 1.5 s, 21 **wrong** | 63 ms, 0 |
+| `gradient descent, fixed step (hand-written)` | 117 ms, 0.001 | 10 s, over 1,000 **wrong** | 179 ms, 0.001 |
+| `Newton without safeguards (hand-written)` | 126 ms, over 1,000 **wrong** | 685 ms, over 1,000 **wrong** | 707 ms, over 1,000 **wrong** |
+| `RTMB::MakeADFun() + nlminb()` | 247 ms, 0 | 4.7 s, 0 | 274 ms, 0 |
+| `RTMB::MakeADFun() + nlminb() with Hessian` | 672 ms, 0 | 5.4 s, 0 | 2.8 s, 0 |
+| `optim(method = "BFGS"), Rcpp objective` | 235 ms, 0.002 | 523 ms, over 1,000 **wrong** (says it converged) | 2.3 s, 0.026 |
+| `optim(method = "BFGS"), Rcpp objective and gradient` | 72 ms, 0.002 | 249 ms, 0.142 **not finished** (says it converged) | 180 ms, 0.001 |
+| `nlminb(), Rcpp objective and gradient` | 25 ms, 0 | 731 ms, 0 | 24 ms, 0 |
 
 Source: benchmark results `optimize/smooth.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). The start is zero for every parameter. The hand-written methods are named as such.
 
-- **A gradient helps most.** With 50 scaled parameters, BFGS became 12x faster with a hand-written gradient. The same objective in Rcpp, without a gradient, made it only 1.1x faster than in R: this objective is already vectorized. For an objective that loops over rows, compiled code can gain much more[^3] (not tested here).
-- **Scaling decides whether the answer is right.** With predictors as they are, `optim(method = "BFGS")` reported success 1,018 standard errors from the fit. Its finite differences use a step of 1e-3 in every parameter[^4].
-- **A fitting function is safest.** `survreg()` was right on all three.
-- **Own routines fail quietly or loudly.** A Newton loop without safeguards broke down on all three. Gradient descent with a fixed step was near the fit on scaled data and far from it on data as they are.
+- **A gradient helps most.** With 50 scaled parameters, BFGS became 13x faster with a hand-written gradient. The same objective in Rcpp, without a gradient, made it only 1.1x faster than in R: this objective is already vectorized. For an objective that loops over rows, compiled code can gain much more[^3] (not tested here).
+- **Limits alone repair some fits.** With predictors as they are, `nlminb()` with its default limits was wrong (24 standard errors). With 10,000 iterations it was right, in 11 s against 482 ms on scaled data.
+- **Scaling repairs what limits do not.** `optim(method = "BFGS")` stopped by its own test, said it converged and was 1,018 standard errors away: its finite differences use a step of 1e-3 in every parameter[^4]. `L-BFGS-B` with a gradient stayed wrong with more iterations and was right on scaled data.
+- **A fitting function is safest:** `survreg()` was right on all three. **Own routines fail:** a Newton loop without safeguards broke down on all three. Gradient descent with a fixed step was right on scaled data and wrong on data as they are.
 - To compare many solvers on one problem: `optimx::opm()` does that[^5]. Nash recommends `optimx` or a successor over the defaults that `optim()` has[^6] (not timed here).
 
 ## Many curves
 
-| Method | Time | Stopped with an error | Ended elsewhere | of these, said converged |
-|:---|:---|---:|---:|---:|
-| `nls() with SSlogis()` | 2.2 s | 26 | 0 | 0 |
-| `nls(), one start for all curves` | 1.1 s | 31 | 0 | 0 |
-| `minpack.lm::nlsLM(), same start` | 1.2 s | 0 | 1 | 0 |
-| `gslnls::gsl_nls(), same start` | 1.2 s | 0 | 2 | 2 |
-| `optim() on the sum of squares, same start` | 520 ms | 0 | 14 | 13 |
-| `optim(method = "BFGS") on the sum of squares` | 699 ms | 0 | 155 | 48 |
-| `Levenberg-Marquardt, all curves as matrices (hand-written)` | 114 ms | 0 | 2 | 1 |
+| Method | Time | Stopped with an error | Not finished | Wrong | Not right, but said converged |
+|:---|:---|---:|---:|---:|---:|
+| `nls() with SSlogis()` | 1.8 s | 26 | 0 | 0 | 0 |
+| `nls(), one start for all curves` | 509 ms | 31 | 0 | 0 | 0 |
+| `minpack.lm::nlsLM(), same start` | 473 ms | 0 | 1 | 0 | 0 |
+| `gslnls::gsl_nls(), same start` | 590 ms | 0 | 0 | 2 | 2 |
+| `optim() on the sum of squares, same start` | 279 ms | 0 | 2 | 9 | 10 |
+| `optim(method = "BFGS") on the sum of squares` | 396 ms | 0 | 0 | 154 | 48 |
+| `Levenberg-Marquardt, all curves as matrices (hand-written)` | 58 ms | 0 | 1 | 1 | 1 |
 
-Source: benchmark results `optimize/curves.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). 1,000 logistic curves of 12 points; 100 stop before the curve levels off. "Ended elsewhere": sum of squares more than 0.01% above the best that any method found. The matrix version (`all_at_once()` in `bench/optimize/o2_curves.R` of the source repository) is worth its 30 lines only when the fits are a large part of the run.
+Source: benchmark results `optimize/curves.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). 1,000 logistic curves of 12 points; 100 stop before the curve levels off. The same three words as above: the distance of a curve is the square root of (its excess sum of squares / (the best sum / 9)), in standard errors, so 0.1 and 0.5 are 0.11% and 2.8% above the best sum of squares. The matrix version (`all_at_once()` in `bench/optimize/o2_curves.R` of the source repository) is worth its 30 lines only when the fits are a large part of the run.
 
 ## Linear, integer, quadratic
 
 | Problem | Method | Time | Result |
 |:---|:---|:---|:---|
-| transport (linear) | `highs::highs_solve()` | 25 ms | right |
-| transport (linear) | `Rglpk::Rglpk_solve_LP()` | 88 ms | right |
-| transport (linear) | `lpSolve::lp()` | 59 ms | right |
-| transport (linear) | `lpSolve::lp.transport()` | 48 ms | right |
-| transport (linear) | `ROI::ROI_solve() with highs` | 30 ms | right |
-| transport (linear) | `CVXR::psolve(), default solver` | 131 ms | right |
-| reserve sites (integer) | `highs::highs_solve(), gap 1%` | 640 ms | right |
+| transport (linear) | `highs::highs_solve()` | 28 ms | right |
+| transport (linear) | `Rglpk::Rglpk_solve_LP()` | 95 ms | right |
+| transport (linear) | `lpSolve::lp()` | 68 ms | right |
+| transport (linear) | `lpSolve::lp.transport()` | 51 ms | right |
+| transport (linear) | `ROI::ROI_solve() with highs` | 35 ms | right |
+| transport (linear) | `CVXR::psolve(), default solver` | 145 ms | right |
+| reserve sites (integer) | `highs::highs_solve(), gap 1%` | 666 ms | right |
 | reserve sites (integer) | `Rglpk::Rglpk_solve_LP(), no gap to set, 10 s limit` | 9.9 s | right |
-| reserve sites (integer) | `lpSolve::lp(), no gap to set, 10 s limit` | 10 s | **no solution** |
-| reserve sites (integer) | `ROI::ROI_solve() with highs, gap 1%` | 653 ms | right |
-| reserve sites (integer) | `CVXR::psolve() with highs, gap 1%` | 653 ms | right |
-| portfolio (quadratic) | `quadprog::solve.QP()` | 61 ms | right |
-| portfolio (quadratic) | `osqp::solve_osqp(), default tolerances` | 14 ms | **breaks a constraint by 2e-04** |
-| portfolio (quadratic) | `osqp::solve_osqp(), tolerances 1e-9` | 42 ms | right |
-| portfolio (quadratic) | `clarabel::clarabel()` | 48 ms | right |
-| portfolio (quadratic) | `highs::highs_solve()` | 8 ms | right |
-| portfolio (quadratic) | `CVXR::psolve(), default solver` | 32 ms | right |
+| reserve sites (integer) | `lpSolve::lp(), no gap to set, 10 s limit` | 11 s | **no solution** |
+| reserve sites (integer) | `ROI::ROI_solve() with highs, gap 1%` | 657 ms | right |
+| reserve sites (integer) | `CVXR::psolve() with highs, gap 1%` | 635 ms | right |
 
-Source: benchmark results `optimize/linear.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Transport: 100 sources, 200 sinks. Sites: 1,000 sites, 50 species, every solver that can set it may stop 1% above the best bound. Portfolio: 300 assets. "Time" includes building the input.
+| Quadratic: portfolio | 30 assets | 100 assets | 300 assets |
+|:---|:---|:---|:---|
+| `quadprog::solve.QP()` | 60 µs | 2 ms | 61 ms |
+| `osqp::solve_osqp(), default tolerances` | 380 µs, **breaks a constraint by 7e-04** | 1 ms, **breaks a constraint by 2e-04** | 15 ms, **breaks a constraint by 2e-04** |
+| `osqp::solve_osqp(), tolerances 1e-9` | 412 µs | 3 ms | 39 ms |
+| `clarabel::clarabel()` | 453 µs | 3 ms | 43 ms |
+| `highs::highs_solve()` | 575 µs | 1 ms | 7 ms |
+| `CVXR::psolve(), default solver` | 1 ms | 3 ms | 30 ms |
+
+Source: benchmark results `optimize/linear.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). Transport: 100 sources, 200 sinks. Sites: 1,000 sites, 50 species, every solver that can set it may stop 1% above the best bound. Portfolio: every solver, three sizes. "Time" includes building the input.
 
 - `highs` brings its solver with it; `Rglpk` needs the GLPK library[^7]. Commercial solvers (CPLEX, Gurobi, MOSEK) are installed separately[^8], and in the benchmark of `prioritizr` CPLEX and Gurobi tended to be fastest[^9] (not tested here).
 - CVXR 1.9: `sum_entries(v, axis = 2)` is a row. Compare it with `t(demand)`. With `demand` itself every column is compared with every demand, and there is no message.
 
 ``` r
 # The cheapest sites that hold at least target[i] sites of species i; occurs: species x sites, 0 or 1
+stopifnot(!anyNA(occurs), !anyNA(cost), !anyNA(target))  # highs() takes NA without a message
 r <- highs::highs_solve(L = cost, A = Matrix::Matrix(occurs, sparse = TRUE), lhs = target, rhs = rep(Inf, nrow(occurs)),
   lower = rep(0, ncol(occurs)), upper = rep(1, ncol(occurs)), types = rep("I", ncol(occurs)),
   control = highs::highs_control(threads = 1, mip_rel_gap = 0.01, time_limit = 60))
@@ -123,37 +130,46 @@ Raking is a smooth convex problem with 230 unknowns, and still the simple loop w
 
 | Method | Time | Largest error of a margin |
 |:---|:---|:---|
-| `loop over margins with collapse::fsum(), warm start` | 23 ms | 3e-10 |
-| `the same loop, cold start` | 24 ms | 2e-10 |
+| `loop over margins with collapse::fsum(), warm start` | 41 ms | 3e-10 |
+| `the same loop, cold start` | 35 ms | 2e-10 |
 | `ipfp::ipfp()` | 1.5 s | 6e-15 |
-| `dual with nloptr LBFGS, warm start` | 170 ms | 7e-07 |
+| `dual with nloptr LBFGS, warm start` | 164 ms | 7e-07 |
 | `dual with lbfgs::lbfgs(), warm start` | 279 ms | 2e-07 |
 
-Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). A warm start (begin from the weights of the full sample) changed little: 8 sweeps instead of 9.
+Source: benchmark results `optimize/special.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). A warm start (begin from the weights of the full sample) changed the time little.
 
 ``` r
-# g: one vector of categories per margin; totals: target per category, in the sorted order of the categories
+# g: one vector of categories per margin; totals: one vector per margin, named by category
 rake <- function(w, g, totals, tol = 1e-8, maxit = 1000) {
+  stopifnot("totals for each margin" = length(g) == length(totals), "NA in a margin" = !anyNA(g, recursive = TRUE), "NA in the weights" = !anyNA(w))
   g <- lapply(g, collapse::GRP)
-  for (i in seq_len(maxit)) { off <- 0; for (k in seq_along(g)) {
-      r <- totals[[k]] / collapse::fsum(w, g[[k]], use.g.names = FALSE); stopifnot(is.finite(r))  # r: no weight in a category
+  totals <- Map(function(group, total) {
+    category <- as.character(group$groups[[1]])
+    if (is.null(names(total)) || !identical(sort(names(total)), sort(category))) stop("the names of the totals must be the categories of the margin: ", toString(category))
+    unname(total[category]) }, g, totals)
+  sums <- vapply(totals, sum, 0)
+  if (!all(is.finite(sums)) || diff(range(sums)) > 1e-6 * max(sums)) stop("the margins do not sum to the same total: ", toString(sums))
+  for (i in seq_len(maxit)) {
+    off <- 0
+    for (k in seq_along(g)) { r <- totals[[k]] / collapse::fsum(w, g[[k]], use.g.names = FALSE)
+      if (!all(is.finite(r))) stop("a category has no weight, for example in a bootstrap sample")
       off <- max(off, abs(r - 1)); w <- w * r[g[[k]]$group.id] }
     if (off < tol) return(w) }
-  stop("raking did not converge")
+  stop("raking did not converge in ", maxit, " iterations")
 }
 ```
 
 Several optima: waves with unknown frequency in a noisy series. Seeds, of 20, that reached the best known sum of squares, and time per seed:
 
-| Method                                | 3 parameters | 6 parameters |
-|:--------------------------------------|:-------------|:-------------|
-| `optim() once, from a random point`   | 4, 2 ms      | 0, 5 ms      |
-| `nlminb() once, from a random point`  | 1, 704 µs    | 0, 3 ms      |
-| `best of 20 nlminb() starts`          | 8, 23 ms     | 0, 101 ms    |
-| `best of 200 nlminb() starts`         | 20, 221 ms   | 5, 984 ms    |
-| `optim(method = "SANN")`              | 0, 96 ms     | 0, 113 ms    |
-| `DEoptim::DEoptim(), then nlminb()`   | 20, 61 ms    | 20, 159 ms   |
-| `nloptr CRS2 (global), then nlminb()` | 8, 21 ms     | 4, 61 ms     |
+| Method                                  | 3 parameters | 6 parameters |
+|:----------------------------------------|:-------------|:-------------|
+| `optim() once, from a random point`     | 4, 2 ms      | 0, 5 ms      |
+| `nlminb() once, from a random point`    | 1, 703 µs    | 0, 3 ms      |
+| `best of 20 nlminb() starts`            | 8, 22 ms     | 0, 97 ms     |
+| `best of 200 nlminb() starts`           | 20, 212 ms   | 5, 923 ms    |
+| `optim(method = "SANN"), then nlminb()` | 6, 95 ms     | 1, 117 ms    |
+| `DEoptim::DEoptim(), then nlminb()`     | 20, 59 ms    | 20, 143 ms   |
+| `nloptr CRS2 (global), then nlminb()`   | 8, 20 ms     | 4, 58 ms     |
 
 Use `d <- DEoptim::DEoptim(f, lower, upper, DEoptim::DEoptim.control(trace = FALSE))` under `set.seed()`, then `nlminb(d$optim$bestmem, f, lower = lower, upper = upper)`. A global search cannot prove that it found the best point: run it twice with other seeds.
 
@@ -163,9 +179,10 @@ Split many fits into a few chunks (`branching.md`, `parallelism.md`), keep the c
 
 ``` r
 fit_one <- function(d) {
-  f <- tryCatch(minpack.lm::nlsLM(y ~ Asym / (1 + exp((xmid - x) / scal)), d, start = list(Asym = max(d$y), xmid = mean(d$x), scal = 1)), error = \(e) NULL)
+  id <- d$id[1]; d <- d[complete.cases(d$x, d$y), ]
+  f <- tryCatch(minpack.lm::nlsLM(y ~ Asym / (1 + exp((xmid - x) / scal)), d, start = list(Asym = max(d$y), xmid = mean(d$x), scal = diff(range(d$x)) / 10)), error = \(e) NULL)
   p <- if (is.null(f)) c(Asym = NA, xmid = NA, scal = NA) else coef(f)
-  data.frame(id = d$id[1], t(p), converged = !is.null(f) && f$convInfo$isConv)
+  data.frame(id = id, t(p), converged = !is.null(f) && f$convInfo$isConv)
 }
 list(tar_target(chunks, split(curves, curves$id %% 20), iteration = "list"),
   tar_target(fits, do.call(rbind, lapply(split(chunks, chunks$id), fit_one)), pattern = map(chunks)),
@@ -179,10 +196,9 @@ A compiled objective in a worker: RTMB needs no compiler. Rcpp code has to be co
 - `optim()` stops after 100 iterations (500 for Nelder-Mead) and says so only in `$convergence` of the result[^10].
 - `optim(method = "SANN")` always reports 0: it stops only at `maxit` evaluations[^11].
 - `nls()` stops with an error on one bad curve and takes the loop with it. It also fails on data without noise, such as data made for a test[^12].
-- An objective that returns `NaN`: `optim(method = "BFGS")` and `"L-BFGS-B"` stop with an error; `nlminb()` can report "false convergence" at a point that is not the best. Return `Inf`, or better, change the parameters so that it cannot happen.
+- An objective that returns `NaN` (or `Inf`): `optim(method = "BFGS")` and `"L-BFGS-B"` can stop with an error, and `nlminb()` can report "false convergence" at a point that is not the best. Returning `Inf` instead of `NaN` did not help in our test. Change the parameters so that the value cannot occur.
 - A sum over zero rows is 0: an objective on empty data "converges" at the start values. Check the number of rows first.
-- `nloptr` stops after 100 evaluations by default: set `maxeval` and `xtol_rel`.
-- The help page of `nlminb()` calls it kept for historical reasons[^13]; on scaled data it was among the best here.
+- The help page of `nlminb()` calls it kept for historical reasons[^13]; on scaled data it was among the best here. `nloptr` stops after 100 evaluations by default: set `maxeval` and `xtol_rel`.
 
 **Not tested:** objectives that loop over rows in R; more than 50 parameters for smooth functions; constraints other than bounds for smooth functions; `trust`, `marqLevAlg`, `roptim`; commercial solvers; `survey::rake()`; expensive black-box functions; several threads.
 
