@@ -79,16 +79,19 @@ gives <- function(f, ...) {
   if (identical(v, "stops")) v else if (anyNA(v)) "missing" else if (length(v) == 1) format(v) else "an answer"
 }
 pair <- function(f) function(answers) f(answers)[1, 2]
-two <- matrix(c(1L, NA, 1L, 1L), 2)
+two <- matrix(c(1L, NA, 1L, 1L), 2); both <- matrix(c(1L, NA, 1L, NA), 2)
+shares <- list("loop in R" = pairs_r, "Rcpp" = cpp$rcpp$pairs_rcpp, "cpp11" = cpp$cpp11$pairs_cpp11, "quickr" = q$pairs)
 missing <- list(
   "a missing day, events 30 days apart" = lapply(list("loop in R" = keep_r, "Rcpp" = cpp$rcpp$keep_rcpp, "cpp11" = cpp$cpp11$keep_cpp11, "quickr" = q$keep),
     \(f) if (!is.null(f)) gives(f, c(1L, 1L, 1L), c(0L, NA, 50L), 30L)),
   "a missing value, dynamic time warping" = lapply(list("loop in R" = dtw_r, "Rcpp" = cpp$rcpp$dtw_rcpp, "cpp11" = cpp$cpp11$dtw_cpp11, "quickr" = q$dtw),
     \(f) if (!is.null(f)) gives(f, c(1, NA, 3), c(1, 2))),
-  "a missing answer, share of equal answers" = lapply(list("loop in R" = pairs_r, "Rcpp" = cpp$rcpp$pairs_rcpp, "cpp11" = cpp$cpp11$pairs_cpp11, "quickr" = q$pairs),
-    \(f) if (!is.null(f)) gives(pair(f), two)))
+  "a missing answer, share of equal answers" = lapply(shares, \(f) if (!is.null(f)) gives(pair(f), two)),
+  "both answers missing, share of equal answers" = lapply(shares, \(f) if (!is.null(f)) gives(pair(f), both)),
+  "a missing string, split into named vectors" = lapply(list("strsplit() and lapply()" = parse_r, "stringi, one split of all strings" = if (requireNamespace("stringi", quietly = TRUE)) parse_stringi,
+    "Rcpp" = cpp$rcpp$parse_rcpp, "cpp11" = cpp$cpp11$parse_cpp11), \(f) if (!is.null(f)) gives(f, c("a=1", NA))))
 rows <- lapply(names(missing), \(task) { r <- unlist(missing[[task]]); data.frame(topic = "compiled", task = task, n = 3, method = names(r), with_missing = unname(r)) })
 rows <- cbind(do.call(rbind, rows), packages = pkg_versions(Filter(\(p) requireNamespace(p, quietly = TRUE), PKGS)), bench_env())
 print(rows[c("task", "method", "with_missing")])
-stopifnot(rows$with_missing[rows$method == "loop in R"] == c("stops", "missing", "missing"))
+stopifnot(rows$with_missing[rows$method == "loop in R"] == c("stops", "missing", "missing", "missing"))
 write_result(rows, "compiled/results/missing.csv")

@@ -17,7 +17,7 @@
 ## A smooth objective
 
 1.  Make parameters unconstrained (`log()` of scales, `qlogis()` of shares; bounds are the second choice). Centre and scale the predictors. `parscale` only rescales; centring also undoes that a year column is nearly a copy of the intercept.
-2.  Give a gradient. `RTMB` computes it from the R code of the objective[^2]; write one by hand only when RTMB cannot, and compare it with finite differences. RTMB pays in time from about 50 parameters (10,000 rows): with 100, 611 ms against 2.0 s for `nlminb()` alone; with 12, 85 ms against 61 ms. A gradient by hand was faster at every size (61 ms with 100). Below 50, take RTMB to save the work and the mistakes of your own gradient, not for speed.
+2.  Give a gradient. `RTMB` computes it from the R code of the objective[^2]; write one by hand only when RTMB cannot, and compare it with finite differences. RTMB pays in time from about 50 to 100 parameters, depending on the computer (10,000 rows): with 100, 611 ms against 2.0 s for `nlminb()` alone; with 12, 85 ms against 61 ms. A gradient by hand was faster at every size (61 ms with 100). With fewer, take RTMB to save the work and the mistakes of your own gradient, not for speed.
 3.  At the end check the convergence code **and** the gradient. Start a second time from elsewhere.
 
 ``` r
