@@ -1,10 +1,17 @@
 # Which way to keep a targets store between runs is fastest? Four chained jobs per setup:
-# first run, nothing changed, a late step changed, an early step changed. Manual only.
+# first run, nothing changed, a late step changed, an early step changed.
+# And what is built and wrong when the project changes? With what=history, steps 1 to 11 of
+# bench/stores/history/project.R as chained jobs, for four ways to keep the results. Manual only.
 name: "Benchmarks: keeping results"
 on:
   workflow_dispatch:
     inputs:
       runner: {type: string, default: ubuntu-latest}
+      what:
+        description: keep (the ways and sizes of `setups`) or history (11 runs of a project that changes)
+        type: choice
+        options: [keep, history]
+        default: keep
       setups:
         description: Way to keep results, and number of 10 kB and 25 MB results
         type: string
@@ -27,6 +34,7 @@ defaults:
 
 jobs:
   first:
+    if: inputs.what != 'history'
     name: first-${{ matrix.keep }}-${{ matrix.shape }}
     strategy: &setups
       fail-fast: false
@@ -115,3 +123,162 @@ jobs:
     timeout-minutes: 15
     env: *settings
     steps: *steps
+
+  # Each step is one job, after the one before. The ways are those of bench/stores/history/replay.R.
+  history-1:
+    if: inputs.what == 'history'
+    name: history 1 ${{ matrix.way }}
+    strategy: &ways
+      fail-fast: false
+      matrix:
+        way: [restore_keys, store, store_lock, cas_cache]
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: &root
+      run:
+        shell: bash
+        working-directory: .
+    env: {STEP: 1}
+    steps: &history
+      - uses: actions/checkout@v6
+      - uses: ./actions/setup-r
+        with:
+          packages: targets noamross/tarchive
+      - run: Rscript bench/stores/history/ci.R write "$STEP"
+      # actions/cache would save after the job, and only if it succeeded. The two halves of it do the same here,
+      # and the job of the step that fails stays green.
+      - id: cache
+        if: matrix.way == 'restore_keys'
+        uses: actions/cache/restore@v5
+        with:
+          path: hist-project/_targets
+          key: hist-${{ github.run_id }}-${{ hashFiles('hist-project/**/*.R', 'hist-project/data/**') }}
+          restore-keys: hist-${{ github.run_id }}-
+      - if: matrix.way != 'restore_keys'
+        uses: ./actions/targets-store/restore
+        with:
+          path: hist-project/_targets
+          name: &name hist-${{ github.run_id }}-${{ matrix.way }}${{ matrix.way == 'store_lock' && format('-{0}', hashFiles('hist-project/rproj.lock')) || '' }}
+          cache-token: ${{ matrix.way == 'cas_cache' }}
+      - id: make
+        run: Rscript bench/stores/history/ci.R make "${{ matrix.way }}" "$STEP"
+      - if: matrix.way == 'restore_keys' && steps.make.outputs.failed == '0' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: hist-project/_targets
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - if: always() && matrix.way != 'restore_keys'
+        uses: ./actions/targets-store/save
+        with:
+          path: hist-project/_targets
+          name: *name
+
+  history-2:
+    if: inputs.what == 'history'
+    needs: history-1
+    name: history 2 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 2}
+    steps: *history
+
+  history-3:
+    if: inputs.what == 'history'
+    needs: history-2
+    name: history 3 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 3}
+    steps: *history
+
+  history-4:
+    if: inputs.what == 'history'
+    needs: history-3
+    name: history 4 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 4}
+    steps: *history
+
+  history-5:
+    if: inputs.what == 'history'
+    needs: history-4
+    name: history 5 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 5}
+    steps: *history
+
+  history-6:
+    if: inputs.what == 'history'
+    needs: history-5
+    name: history 6 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 6}
+    steps: *history
+
+  history-7:
+    if: inputs.what == 'history'
+    needs: history-6
+    name: history 7 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 7}
+    steps: *history
+
+  history-8:
+    if: inputs.what == 'history'
+    needs: history-7
+    name: history 8 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 8}
+    steps: *history
+
+  history-9:
+    if: inputs.what == 'history'
+    needs: history-8
+    name: history 9 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 9}
+    steps: *history
+
+  history-10:
+    if: inputs.what == 'history'
+    needs: history-9
+    name: history 10 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 10}
+    steps: *history
+
+  history-11:
+    if: inputs.what == 'history'
+    needs: history-10
+    name: history 11 ${{ matrix.way }}
+    strategy: *ways
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults: *root
+    env: {STEP: 11}
+    steps: *history
