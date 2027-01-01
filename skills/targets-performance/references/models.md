@@ -153,7 +153,7 @@ glmmTMB::fixef(fit)$cond  # fixed effects
 
 - `glmmTMB` gave the estimates of `glmer()`: a swap to propose when `glmer()` is slow and the two timings differ on the user's data.
 - `glmer(nAGQ = 0)` and `bam(discrete = TRUE)` are other approximations, and a changed output. The largest gap of a fixed effect was 1.2 to 2.1 standard errors with `nAGQ = 0`, which pulled the effects towards zero and is useful for drafts, and 1.3 to 2.4 with `bam()`, which with random slopes was also slower than `glmmTMB` (16x the time here): not suggested.
-- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in 1/15 to 1/20 of the time of `glmmTMB`. On 12 models for data sets that come with `lme4` and `glmmTMB` (linear, yes/no, Poisson and negative binomial, with zero inflation, nested and crossed groups, and slopes) it reached the same log likelihood, and no fixed effect differed by more than 0.002 standard errors.
+- `turboglmm(nAGQ = 1)`, the approximation that `glmer()` uses, gave the estimates of `glmer()` as well, in 1/15 to 1/20 of the time of `glmmTMB`. On 12 models for data sets that come with `lme4` and `glmmTMB` (linear, yes/no, Poisson and negative binomial, with zero inflation, nested and crossed groups, and slopes) it reached the log likelihood of the one of these two that it was compared with. No fixed effect differed by more than 0.002 standard errors, and no standard error by more than 0.0%.
 
 ``` r
 # once: pak::pak("jaredhuling/turboglmm@a99afaf")   it compiles C++
@@ -163,7 +163,11 @@ turboglmm::check_fit(fit)  # convergence, and whether the approximation is good 
 ```
 
 - `turboglmm` is young: version 0.0.1, first commit on 2026-12-25[^3], not on CRAN[^4]. Propose it where a model is fitted many times (simulation, bootstrap, a search for a model) or takes minutes, install a fixed commit, and fit the final model once with `glmmTMB` or `lme4` too. Its fits are not `merMod` objects: check what later targets call on them.
-- Two of its defaults differ. Without `nAGQ = 1` it fits some models again with quadrature, where it finds the approximation too rough[^5]. That is closer to the exact likelihood and a changed output (here up to 0.009 standard errors and 1.6% of a standard deviation). And it uses half of the physical cores, up to 8[^6]: set `threads = 1` in workers.
+- Its defaults differ from `glmer()` and `glmmTMB`:
+  - Tests use a t distribution with few degrees of freedom[^5], so p-values are larger with few groups. `summary(fit, ddf = "asymptotic")` gives the z tests of the other two.
+  - Without `nAGQ = 1` it fits models with one grouping factor and up to three random coefficients again with quadrature, where it finds the approximation too rough[^6]. That is closer to the exact likelihood and a changed output (here up to 0.009 standard errors and 1.6% of a standard deviation).
+  - If a yes/no outcome is separated by the predictors, it fits with a mild penalty and says so[^7].
+  - It uses half of the physical cores, up to 8[^8]: set `threads = 1` in workers.
 
 ## In a pipeline
 
@@ -186,6 +190,10 @@ turboglmm::check_fit(fit)  # convergence, and whether the approximation is good 
 
 [^4]: Source: <https://github.com/jaredhuling/turboglmm> (retrieved 2027-01-01; Once the first release is available on CRAN).
 
-[^5]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Eligible models with one grouping factor and up to three random coefficients per level use quadrature if predicted changes reach 0.05 standard errors).
+[^5]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Tests of fixed effects use a t distribution, with between-within degrees of freedom for models that are not Gaussian).
 
-[^6]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/R/threads.R> (retrieved 2027-01-01; The default is half of the physical cores, up to 8,).
+[^6]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Eligible models with one grouping factor and up to three random coefficients per level use quadrature if predicted changes reach 0.05 standard errors).
+
+[^7]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/README.md> (retrieved 2027-01-01; Binary and binomial models with separation are refitted with the mild penalty of Sterzinger and Kosmidis (2023), and a message reports this).
+
+[^8]: Source: <https://github.com/jaredhuling/turboglmm/blob/a99afaf31389448d6e97bd06541b66d4548f19a0/R/threads.R> (retrieved 2027-01-01; The default is half of the physical cores, up to 8,).
