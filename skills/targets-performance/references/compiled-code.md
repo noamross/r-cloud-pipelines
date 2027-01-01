@@ -59,7 +59,7 @@ total <- function(x) {  # in R/, read with tar_source()
 }
 ```
 
-With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
+With a file of C++ and a cache folder that lasts[^9], a later worker does not compile again. Name the folder after the content of the file, because `sourceCpp()` compares file times only[^10]. With one folder for all versions, a changed file with an older time (from an archive, a synced folder) ran the old code, and {targets} kept that result. Two workers that compiled into one empty folder at the same time sometimes failed (`unable to load shared object`), so one target compiles first:
 
 ``` cpp
 #include <Rcpp.h>  // the file src/total.cpp
@@ -69,19 +69,20 @@ double total(Rcpp::NumericVector x) { double s = 0; for (double v : x) s += v; r
 
 ``` r
 library(targets)
-sum_file <- function(x, file) {
-  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = "cpp_cache")  # gitignore cpp_cache/
-  env$total(x)
+compiled <- function(file) {  # one cache folder for each content of the file; gitignore cpp_cache/
+  env <- new.env(); Rcpp::sourceCpp(file, env = env, cacheDir = file.path("cpp_cache", tools::md5sum(file)))
+  env
 }
+sum_file <- function(x, file) compiled(file)$total(x)
 list(
   tar_target(total_cpp, "src/total.cpp", format = "file"),
-  tar_target(total_ready, { Rcpp::sourceCpp(total_cpp, env = new.env(), cacheDir = "cpp_cache"); total_cpp }, format = "file", cue = tar_cue("always")),
+  tar_target(total_ready, { compiled(total_cpp); total_cpp }, format = "file", cue = tar_cue("always")),
   tar_target(x, as.numeric(1:1000)),
   tar_target(sum_x, sum_file(x, total_ready))
 )
 ```
 
-**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. {targets} does not see compiled code, also not with `tar_option_set(imports = )`[^10]. With only the sources as a file target, a forgotten install runs the targets with the old code and keeps that result, so stop the pipeline instead. Do not install from a target: a worker that has loaded the package keeps the old version.
+**A package**, installed before the run (`R CMD INSTALL --preclean mypkg`). No worker compiles. {targets} does not see compiled code, also not with `tar_option_set(imports = )`[^11]. With only the sources as a file target, a forgotten install runs the targets with the old code and keeps that result, so stop the pipeline instead. This check goes by file times too: install again after you unpack or sync the sources. Do not install from a target: a worker that has loaded the package keeps the old version.
 
 ``` r
 library(targets)
@@ -95,14 +96,15 @@ list(
 )
 ```
 
-`quickr::quick()` inside the function of a target works too, but it compiles at every call of that function. A package can hold `quick()` functions[^11] (not tested here).
+`quickr::quick()` inside the function of a target works too, but it compiles at every call of that function. A package can hold `quick()` functions[^12] (not tested here).
 
 | way | on a worker | runs again after a code change | worker compiles in the next run |
 |:---|:---|:---|:---|
 | `Rcpp::cppFunction() at the top of _targets.R` | **no** | **no** | \- |
 | `quickr::quick() at the top of _targets.R` | **no** | **no** | \- |
 | `a function that calls cppFunction() itself` | yes | yes | the first |
-| `code in a file target, sourceCpp() with a cache folder` | yes | yes | none |
+| `code in a file target, sourceCpp() with a cache folder` | yes | yes, but **with the old code** if the file has an older time | none |
+| `code in a file target, sourceCpp() with a cache folder per content` | yes | yes | none |
 | `a package` | yes | **no** | none |
 | `a package, tar_option_set(imports = )` | yes | **no** | none |
 | `a package, its src/ folder as a file target` | yes | yes | none |
@@ -112,7 +114,7 @@ Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.
 
 ## Vectors in shared memory (mori, mizu)
 
-**Warning: a compiled function can change data that every process reads, without an error.** Rcpp may write to its input[^12], also through `const NumericVector&`. In `cpp11`, `writable::doubles v(x["a"])` on a column, or on a list element, does not copy. Copy in two steps:
+**Warning: a compiled function can change data that every process reads, without an error.** Rcpp may write to its input[^13], also through `const NumericVector&`. In `cpp11`, `writable::doubles v(x["a"])` on a column, or on a list element, does not copy. Copy in two steps:
 
 ``` cpp
 // A copy of a column or of a list element takes two steps. One step writes into the caller's data.
@@ -146,17 +148,17 @@ double first_to_42(cpp11::data_frame d) {
 
 Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms). A vector of 153 MB.
 
-- `mori` maps the data read-only in a worker[^13], so a write crashes it. The process that shared them can write.
-- `quickr` asks for a writable pointer, and `mori` then copies the vector in the worker[^14]. Give it only the part that it needs, `x[i]`.
+- `mori` maps the data read-only in a worker[^14], so a write crashes it. The process that shared them can write.
+- `quickr` asks for a writable pointer, and `mori` then copies the vector in the worker[^15]. Give it only the part that it needs, `x[i]`.
 - `mizu_map()` gives its tasks one copy of a constant argument: when the first task wrote to it with `Rcpp`, the second was handed the changed value.
 - Safe: `Rcpp::clone()` before a write; `const double* p = REAL_RO(x)` to read; `cpp11::writable::doubles` as the type of the argument, or the two steps above; in `quickr`, `y <- x` and then change `y`.
 
 ## Traps
 
-- **`quickr` 0.3.0 can change the caller's vector** when a function assigns elements of an argument (`x[i] <- ...`) and returns it; when it does not return it, the function does not compile. Assign to a new name first. The development version says that this is repaired[^15], so the next release should not have it (not tested here).
-- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values[^16]: check with `stopifnot(!anyNA(x))` before the call.
-- **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector[^17].
-- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()` (not tested here). **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran[^18], which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, and Windows.
+- **`quickr` 0.3.0 can change the caller's vector** when a function assigns elements of an argument (`x[i] <- ...`) and returns it; when it does not return it, the function does not compile. Assign to a new name first. The development version says that this is repaired[^16], so the next release should not have it (not tested here).
+- **Missing values.** With a missing day the compiled event loops returned an answer where the loop in R stops. The C++ and `quickr` loops for the pairs counted two missing answers as equal. For time warping the C++ loops returned `NA` and `quickr` returned `1e300`. The C++ parsers stop on a missing string. `quickr` does not support missing values[^17]: check with `stopifnot(!anyNA(x))` before the call.
+- **Integer and double.** `cpp11` and `quickr` stop on the wrong type. `Rcpp` converts, which copies the vector[^18].
+- In long C++ loops call `Rcpp::checkUserInterrupt()` or `cpp11::check_user_interrupt()` (not tested here). **Compilers.** A C file compiled on GitHub's Ubuntu runners and in sessions of Claude and Copilot. It did not in the tested containers of AWS Lambda and Cloudflare (skill `r-containers`, if installed). `quickr` also needs Fortran[^19], which `ubuntu-slim` does not have. Not tested: Fortran in agents' sessions, compilers on macOS and Windows runners, and Windows.
 
 [^1]: Source: <https://github.com/cran/quickr/blob/0.3.0/README.md#L135-L139> (retrieved 2027-01-01; The return value must be an atomic array (e.g., not a list)).
 
@@ -176,20 +178,22 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 [^9]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/R/Attributes.R#L27> (retrieved 2027-01-01; cacheDir = getOption("rcpp.cache.dir", tempdir()),).
 
-[^10]: Source: <https://github.com/ropensci/targets/blob/56317c894ba7fdda6866251f758a774a1c89c7f8/R/tar_option_set.R#L56-L57> (retrieved 2027-01-01; It not account for low-level compiled code).
+[^10]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/src/attributes.cpp#L3265-L3269> (retrieved 2027-01-01; if (FileInfo(cppSourcePath\_).lastModified() \>).
 
-[^11]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/R/compile-package.R#L1-L6> (retrieved 2027-01-01; This will compile all `quick()` functions in an R package, and).
+[^11]: Source: <https://github.com/ropensci/targets/blob/56317c894ba7fdda6866251f758a774a1c89c7f8/R/tar_option_set.R#L56-L57> (retrieved 2027-01-01; It not account for low-level compiled code).
 
-[^12]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/src/barrier.cpp#L78-L81> (retrieved 2027-01-01; return const_cast\<void\*\>(DATAPTR_RO(x));).
+[^12]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/R/compile-package.R#L1-L6> (retrieved 2027-01-01; This will compile all `quick()` functions in an R package, and).
 
-[^13]: Source: <https://github.com/shikokuchuo/mori/blob/bb3cd2a814858a672385c9ae351c4c759ff7058f/README.md#L199> (retrieved 2027-01-01; Consumers map the shared data read-only. This prevents corruption of the).
+[^13]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/src/barrier.cpp#L78-L81> (retrieved 2027-01-01; return const_cast\<void\*\>(DATAPTR_RO(x));).
 
-[^14]: Source: <https://github.com/shikokuchuo/mori/blob/bb3cd2a814858a672385c9ae351c4c759ff7058f/src/altrep.c#L719-L722> (retrieved 2027-01-01; memcpy(p, v-\>data, (size_t) n \* mori_sizeof_elt(type));).
+[^14]: Source: <https://github.com/shikokuchuo/mori/blob/bb3cd2a814858a672385c9ae351c4c759ff7058f/README.md#L199> (retrieved 2027-01-01; Consumers map the shared data read-only. This prevents corruption of the).
 
-[^15]: Source: <https://github.com/t-kalinowski/quickr/blob/main/NEWS.md> (retrieved 2027-01-01; Subscript replacement (`x[i] <- value`) now preserves the caller's input array and other arguments that share it.).
+[^15]: Source: <https://github.com/shikokuchuo/mori/blob/bb3cd2a814858a672385c9ae351c4c759ff7058f/src/altrep.c#L719-L722> (retrieved 2027-01-01; memcpy(p, v-\>data, (size_t) n \* mori_sizeof_elt(type));).
 
-[^16]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/vignettes/quickr-semantics.Rmd#L341> (retrieved 2027-01-01; `NA` values are not supported, in inputs or as literals.).
+[^16]: Source: <https://github.com/t-kalinowski/quickr/blob/main/NEWS.md> (retrieved 2027-01-01; Subscript replacement (`x[i] <- value`) now preserves the caller's input array and other arguments that share it.).
 
-[^17]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/inst/include/Rcpp/r_cast.h#L66> (retrieved 2027-01-01; return Rf_coerceVector(x, RTYPE);).
+[^17]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/vignettes/quickr-semantics.Rmd#L341> (retrieved 2027-01-01; `NA` values are not supported, in inputs or as literals.).
 
-[^18]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/README.md#L643-L660> (retrieved 2027-01-01; You will also need a C and Fortran compiler, preferably the same ones).
+[^18]: Source: <https://github.com/RcppCore/Rcpp/blob/60c96a2dd10ae3e243ee0cd6064b564b2a23f2b0/inst/include/Rcpp/r_cast.h#L66> (retrieved 2027-01-01; return Rf_coerceVector(x, RTYPE);).
+
+[^19]: Source: <https://github.com/t-kalinowski/quickr/blob/2e2c648b15bf2242a60cecb17327ad417c8033e3/README.md#L643-L660> (retrieved 2027-01-01; You will also need a C and Fortran compiler, preferably the same ones).

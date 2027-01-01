@@ -370,16 +370,17 @@ Source: benchmark results `compiled/shared.csv` (Darwin arm64, 12 cores, R 4.6.2
 
 Source: benchmark results `compiled/targets.csv` (Darwin arm64, 12 cores, R 4.6.2; run 2027-01-01; not run on the CI platforms).
 
-| task | n | method | runs_main | runs_worker | skips | reruns | worker_compiles | next_run_compiles | error |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
-| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
-| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | the first | the first |  |
-| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | the first | none |  |
-| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | none | none |  |
-| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | none | none |  |
-| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | none | none |  |
-| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | both | both |  |
+| task | n | method | runs_main | runs_worker | skips | reruns | older_file | worker_compiles | next_run_compiles | error |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| a compiled function in a pipeline | 2 | Rcpp::cppFunction() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | quickr::quick() at the top of \_targets.R | TRUE | FALSE | TRUE | FALSE | NA | \- | \- | Error in tar_make(): NULL value passed as symbol address See https://books.ropensci.org/targets/debugging.html |
+| a compiled function in a pipeline | 2 | a function that calls cppFunction() itself | TRUE | TRUE | TRUE | TRUE | NA | the first | the first |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder | TRUE | TRUE | TRUE | TRUE | FALSE | the first | none |  |
+| a compiled function in a pipeline | 2 | code in a file target, sourceCpp() with a cache folder per content | TRUE | TRUE | TRUE | TRUE | TRUE | the first | none |  |
+| a compiled function in a pipeline | 2 | a package | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, tar_option_set(imports = ) | TRUE | TRUE | TRUE | FALSE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | a package, its src/ folder as a file target | TRUE | TRUE | TRUE | TRUE | NA | none | none |  |
+| a compiled function in a pipeline | 2 | quickr::quick() inside the function | TRUE | TRUE | TRUE | TRUE | NA | both | both |  |
 
 ## docker/b7_duckdb_spill.csv
 
